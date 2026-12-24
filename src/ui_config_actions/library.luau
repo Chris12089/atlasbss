@@ -1,0 +1,47 @@
+const Types = require("@s/types")
+const Modals = require("@s/ui_modals")
+
+const Config = require("@s/core/config")
+const StateConfig = Config.State
+const OnChange = Config.OnChange
+
+return function(library: Types.UI)
+	const function update_title(value: Config.ConfigValue?)
+		library.SetTitle(if type(value) == "string" then value else nil)
+	end
+
+	OnChange("window_title", update_title)
+	update_title(StateConfig.window_title)
+
+	OnChange("duped_tokens_open", function()
+		Modals.DupedTokens(library)
+	end)
+
+	OnChange("duped_tokens_open", function()
+		Modals.DupedTokens(library)
+	end)
+
+	OnChange("smiley_open", function()
+		Modals.Smiley(library)
+	end)
+
+	OnChange("memorymatch_bl_open", function()
+		Modals.MemoryMatch(library)
+	end)
+
+	OnChange("materials_open", function()
+		Modals.Materials(library)
+	end)
+
+	OnChange("sticker_stacker_open", function()
+		Modals.Stickers(library, "stacker")
+	end)
+
+	OnChange("sticker_discard_open", function()
+		Modals.Stickers(library, "discard")
+	end)
+
+	OnChange("changelogs_open", function()
+		Modals.Changelogs(library)
+	end)
+end

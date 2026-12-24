@@ -1,0 +1,28 @@
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+
+categories:
+  - type: 'pre-exclude'
+    when:
+      types: [ignore]
+
+  - title: '🚀 Features'
+    semver-increment: major
+    when:
+      conventional:
+        types: [feat]
+
+  - title: '🐛 Bug Fixes'
+    semver-increment: patch
+    when:
+      conventional:
+        types: [fix]
+
+include-commits: true
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
+commit-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
+change-title-escapes: '\<*_&'
+
+template: |
+  ## Changes
+  $CHANGES

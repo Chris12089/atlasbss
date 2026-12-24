@@ -1,0 +1,91 @@
+const Manager = require("@s/core/manager")
+const State = require("@s/state")
+const StateConfig = require("@s/core/config").State
+const StateFollow = require("@s/tasks/main/30.follow")
+
+const Walk = require("@s/movement/walk")
+const FarmParticle = require("@s/movement").FarmParticle
+
+const Remotes = require("@s/remotes")
+const Event = Remotes.Event
+const Cache = Remotes.Cache
+
+const SPRINKLER_POSITIONS: { [string]: { Vector3 }? } = {
+	["Silver Soakers"] = {
+		Vector3.new(-12, 0, -12),
+		Vector3.new(12, 0, 12),
+	},
+	["Golden Gushers"] = {
+		Vector3.new(12, 0, -12),
+		Vector3.new(-16, 0, -12),
+		Vector3.new(0, 0, 12),
+	},
+	["Diamond Drenchers"] = {
+		Vector3.new(-16, 0, 0),
+		Vector3.new(16, 0, 0),
+		Vector3.new(0, 0, 16),
+		Vector3.new(0, 0, -16),
+	},
+}
+
+Manager.Add("sprinklers", function(context)
+	const field = State.FieldName
+	const field_pos = State.FieldPosition
+
+	if not field or not field_pos then
+		return true
+	end
+
+	if State.SprinklersField == field or StateFollow.Field ~= field and StateConfig.follow_sprinkler_only then
+		return true
+	end
+
+	const sprinkler = Cache().EquippedSprinkler
+	local positions: { Vector3 }
+
+	if context.OneSprinkler and context.Origin then
+		positions = { context.Origin }
+	elseif sprinkler == "The Supreme Saturator" or sprinkler == "Basic Sprinkler" then
+		positions = { field_pos }
+	else
+		-- stylua: ignore start
+		const offsets = if sprinkler then SPRINKLER_POSITIONS[sprinkler] else nil
+		if not offsets then return true end
+		-- stylua: ignore end
+
+		positions = {}
+		for i, offset in offsets do
+			positions[i] = field_pos + offset
+		end
+	end
+
+	const count = #positions
+	for i, pos in positions do
+		if context.Cancelled or context.Cancelled2 or not FarmParticle(pos, 4) then
+			return false
+		end
+
+		task.wait(0.1)
+		if i > 1 then
+			Walk.Jump()
+			task.wait(0.2)
+		end
+
+		Walk.WaitUntilLanded(State.Character, State.Humanoid)
+		if context.Cancelled or context.Cancelled2 then
+			return false
+		end
+
+		Event.PlayerActivesCommand({
+			Name = "Sprinkler Builder",
+		})
+
+		if i < count then
+			task.wait(0.8)
+		end
+	end
+
+	State.SprinklersField = field
+	return true
+end, true, { "ComboField", "Loot", "IgnoreSprinklers" })
+return nil

@@ -1,0 +1,48 @@
+export type CacheNumberMap = { [string]: number? }
+export type CacheNumberMaps = { [string]: CacheNumberMap? }
+
+export type HiveBalloonData = {
+	Pollen: number,
+	LastDecayUpdate: number,
+	PollenReached: number,
+}
+
+export type AbilityData = {
+	StartTime: number,
+	UseTime: number,
+	OnCooldown: boolean,
+	TriggerValues: { number },
+}
+
+export type ClientStatCache = {
+	Abilities: { [string]: AbilityData? },
+	Accessories: { string },
+	Collectors: { string },
+	Eggs: CacheNumberMap,
+	EquippedSprinkler: string,
+	Groups: { number },
+	HiveBalloon: HiveBalloonData?,
+	MonsterTimes: CacheNumberMap,
+	PlayerActiveTimes: CacheNumberMap,
+	Quests: {
+		Active: { { Name: string, StartValues: { number } } },
+		Completed: { string },
+		PoolTimers: CacheNumberMap,
+		PoolLastQuests: { [string]: string? },
+	},
+	Stickers: {
+		BookSize: number,
+		Book: { [number]: { number }? },
+		Inbox: { [number]: { number }? },
+
+		SpreadID: number,
+		SpreadEpoch: number,
+
+		Stack: {
+			IDs: { number },
+			LastAddTime: number,
+			LastActivateTime: number,
+		},
+	},
+	SystemTimes: CacheNumberMap?,
+}

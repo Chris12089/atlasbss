@@ -1,0 +1,18 @@
+return {
+	--no ui schema
+	Changelogs = require("@s/ui_modals/changelogs"),
+
+	DupedTokens = require("@s/ui_modals/duped_tokens"),
+	MemoryMatch = require("@s/ui_modals/memory_match"),
+	Materials = require("@s/ui_modals/materials"),
+	Stickers = require("@s/ui_modals/stickers"),
+	Smiley = require("@s/ui_modals/smiley"),
+
+	Schemas = {
+		require("@s/ui_modals/schema/duped_tokens"),
+		require("@s/ui_modals/schema/memory_match"),
+		require("@s/ui_modals/schema/materials"),
+		require("@s/ui_modals/schema/stickers"),
+		require("@s/ui_modals/schema/smiley"),
+	},
+}

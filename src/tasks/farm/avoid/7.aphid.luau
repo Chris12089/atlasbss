@@ -1,0 +1,42 @@
+const Types = require("@s/types")
+const Manager = require("@s/core/manager")
+const State = require("@s/state")
+
+const AvoidContext = require("@s/tasks/farm/avoid/settings")
+const Aphids = require("@s/listeners/state").Items.Aphid
+
+local current_aphid: Instance?
+local current_data: Types.AphidData?
+
+Manager.Add("avoidaphid", function(context)
+	if current_aphid and not current_aphid.Parent then
+		current_aphid = nil
+		current_data = nil
+	end
+
+	if not current_aphid then
+		for aphid, data in Aphids do
+			if data.Field == State.FieldName then
+				current_aphid = aphid
+				current_data = data
+				break
+			end
+		end
+	end
+
+	const aphid = current_aphid
+	const data = current_data
+
+	if not aphid or not data then
+		return true
+	end
+
+	const avoid = AvoidContext(context)
+	avoid[data.Root] = 20
+
+	context.Origin = data.Root.Position
+	context.Range = 60
+
+	return true
+end, true, { "IgnoreField" })
+return nil

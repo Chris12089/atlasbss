@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/bin
+          gh release download -R lune-org/lune -p '*linux-x86_64.zip' -D /tmp
+          gh release download -R seaofvoices/darklua -p '*linux-x86_64.zip' -D /tmp
+          gh release download -R JohnnyMorganz/StyLua -p '*linux-x86_64.zip' -D /tmp
+          gh release download -R JohnnyMorganz/luau-lsp -p '*linux-x86_64.zip' -D /tmp
+          unzip -o '/tmp/*.zip' -d /tmp/bin
+          echo "/tmp/bin" >> "$GITHUB_PATH"
+
+      #todo - name: Check formatting
+      #  run: stylua --check src/
+
+      # todo - name: Check types
+      #  run: luau-lsp analyze src/
+
+      - name: Build
+        id: build
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          id=${SHA:0:7}
+          echo "artifact=${PR_NUM:+pr-$PR_NUM-}$id" >> "$GITHUB_OUTPUT"
+
+          printf 'return "Atlas #%s"' "$id" > src/build_title.luau
+          lune run .vscode/build.luau
+          test -s dist/dev.luau && test -s dist/script.luau
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.build.outputs.artifact }}
+          path: |
+            dist/dev.luau
+            dist/script.luau
+          if-no-files-found: error

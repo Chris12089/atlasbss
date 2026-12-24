@@ -1,0 +1,7 @@
+{
+	"languageMode": "strict",
+	"aliases": {
+		"s": "src",
+		"m": "priv/mesh_editor/src"
+	}
+}

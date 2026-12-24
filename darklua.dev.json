@@ -1,0 +1,36 @@
+{
+	"bundle": {
+		"require_mode": {
+			"name": "path",
+			"sources": {
+				"@s": "src",
+				"@m": "priv/mesh_editor/src"
+			}
+		}
+	},
+	"generator": "retain_lines",
+	"rules": [
+		{
+			"rule": "inject_global_value",
+			"identifier": "dev",
+			"value": true
+		},
+		"compute_expression",
+		"convert_function_to_assignment",
+		"convert_index_to_field",
+		"filter_after_early_return",
+		"remove_comments",
+		"remove_empty_do",
+		"remove_function_call_parens",
+		"remove_method_definition",
+		"remove_nil_declaration",
+		"remove_unused_if_branch",
+		"remove_unused_variable",
+		"remove_unused_while",
+		{
+			"rule": "append_text_comment",
+			"text": "Copyright (C) 2026 Chris12089\nSPDX-License-Identifier: AGPL-3.0-only\nLicensed strictly under GNU AGPL version 3 (no later version).\nProvided without warranty; see LICENSE.",
+			"location": "start"
+		}
+	]
+}

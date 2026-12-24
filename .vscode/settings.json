@@ -1,0 +1,27 @@
+{
+	"editor.formatOnSave": true,
+	"editor.guides.highlightActiveIndentation": "always",
+	"liveServer.settings.port": 5501,
+	"luau-lsp.sourcemap.enabled": true,
+	"luau-lsp.sourcemap.autogenerate": false,
+	"luau-lsp.sourcemap.sourcemapFile": "bss/sourcemap.json",
+	"luau-lsp.diagnostics.strictDatamodelTypes": true,
+	"luau-lsp.hover.includeStringLength": false,
+	"luau-lsp.studioPlugin.enabled": false,
+	"luau-lsp.fflags.enableNewSolver": true,
+	"luau-lsp.types.definitionFiles": {
+		"exploit": ".vscode/exploit.types.luau",
+	},
+	"luau-lsp.fflags.override": {
+		"LuauTableTypeMaximumStringifierLength": "1000",
+	},
+	"luau-lsp.diagnostics.workspace": true,
+	"luau-lsp.ignoreGlobs": [
+		".vscode/**",
+		"bss/**",
+		"dist/**",
+		"priv/**",
+		"!priv/mesh_editor/**",
+		"*.lua"
+	],
+}

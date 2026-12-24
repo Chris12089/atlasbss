@@ -1,0 +1,40 @@
+[
+	{
+		"key": "ctrl+shift+q",
+		"command": "toggle",
+		"args": {
+			"id": "toggleExcludes",
+			"value": [
+				{
+					"files.exclude": {
+						".github/": true,
+						".vscode/": true,
+						"bss/": true,
+						"dist/": true,
+						"src/types.luau": true,
+						".gitattributes": true,
+						".gitignore": true,
+						".luaurc": true,
+						"CONTRIBUTING.md": true,
+						"darklua.dev.json": true,
+						"darklua.json": true,
+						"LICENSE": true,
+						"README.md": true,
+						"stylua.toml": true,
+						"watch.fish": true,
+						"hivehub.lua": true,
+						"rewrite.lua": true,
+						"script.lua": true
+					},
+					"search.exclude": {
+						"priv": true
+					}
+				},
+				{
+					"files.exclude": {},
+					"search.exclude": {}
+				}
+			]
+		}
+	}
+]

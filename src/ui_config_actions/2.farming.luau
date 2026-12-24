@@ -1,0 +1,73 @@
+const Types = require("@s/types")
+
+const Config = require("@s/core/config")
+const OnChange = Config.OnChange
+const StateConfig = Config.State
+
+const State = require("@s/state")
+const Context = State.Context
+
+const Manager = require("@s/core/manager")
+const EnabledTasks = Manager.EnabledTasks
+
+const FaceToggle = require("@s/features/face")
+const BalloonsToggle = require("@s/listeners/events/balloons")
+const BloomsToggle = require("@s/listeners/functions/blooms")
+
+do -- Features
+	OnChange("field", function(value: Types.ConfigValue?)
+		const t1 = State.Task1
+
+		if value and t1 and t1.Name == "setfield" then
+			Context.Cancelled = true
+		end
+	end)
+
+	do -- Face
+		const balloons = function(value: Types.ConfigValue?)
+			BalloonsToggle(value)
+			FaceToggle(value)
+		end
+
+		for _, name in { "face_balloons", "face_gballoons" } do
+			OnChange(name, balloons)
+		end
+
+		for _, name in { "face_bubbles", "face_gbubbles", "face_center", "face_fires" } do
+			OnChange(name, FaceToggle)
+		end
+
+		OnChange("face_blooms", function(value: Types.ConfigValue?)
+			BloomsToggle(value)
+			FaceToggle(value)
+		end)
+	end
+end
+
+do -- Tokens
+	const simple_tasks = {
+		"fuzzbombs",
+		"combo",
+		"coconuts",
+		"showers",
+	}
+
+	for _, name in simple_tasks do
+		OnChange(name, function(value: Types.ConfigValue?)
+			if not value then
+				EnabledTasks[name] = nil
+			end
+		end)
+	end
+
+	const bubbles = function(value: Types.ConfigValue?)
+		if not StateConfig.bubbles and not StateConfig.pop_star then
+			EnabledTasks.bubbles = nil
+		end
+	end
+
+	OnChange("bubbles", bubbles)
+	OnChange("pop_star", bubbles)
+end
+
+return true

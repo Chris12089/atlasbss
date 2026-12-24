@@ -1,0 +1,171 @@
+const Types = require("@s/types")
+const Services = require("@s/services")
+const SecureCall = require("@s/remotes/secure_call")
+
+const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const Activatables = ReplicatedStorage.Activatables
+
+const Events = ReplicatedStorage.Events
+const ClientCall = require(Events).ClientCall
+
+const ClientStatCache = require(ReplicatedStorage.ClientStatCache)
+const StatTools2 = require(ReplicatedStorage.StatTools)
+
+const BuffTile = require(ReplicatedStorage.Gui.TileDisplay.BuffTile)
+const ClientMonsterTools = require(ReplicatedStorage.ClientMonsterTools)
+const LocalPlanters = require(ReplicatedStorage.LocalPlanters).CheckForNearbyHarvestablePlanters
+const IsBeesmas = Services.ReplicatedFirst.IsBeesmas.Value
+
+const CameraTools = require(ReplicatedStorage.CameraTools)
+const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
+
+const Quests = require(ReplicatedStorage.Quests)
+
+const activatables_fns = {
+	Hives = require(Activatables.Hives),
+	NPCs = require(Activatables.NPCs),
+	Shops = require(Activatables.Shops),
+	Toys = require(Activatables.Toys),
+}
+
+const Button: Types.ButtonFn = function(kind: string, text: boolean?, ...: unknown): ...unknown
+	const action = if text then "ButtonText" else "ButtonEffect"
+	return SecureCall(activatables_fns[kind][action], Activatables, ...)
+end :: any
+
+const function Cache(): Types.ClientStatCache
+	return debug.getupvalue(ClientStatCache.Get, 1)
+end
+
+const StatTools: Types.StatTools = setmetatable({}, {
+	__index = function(_, name: string)
+		return function(data: Types.ClientStatCache?, ...: unknown): ...unknown
+			const fn = (StatTools2 :: any)[name]
+			return SecureCall(fn, ReplicatedStorage.ClientStatCache, data or Cache(), ...)
+		end
+	end,
+}) :: any
+
+const Event: Types.Events = setmetatable({}, {
+	__index = function(_, name: string)
+		return function(...: unknown): ...unknown
+			return SecureCall(ClientCall, ReplicatedStorage.ClientStatTools, name, ...)
+		end
+	end,
+}) :: any
+
+const buffs = debug.getupvalue(BuffTile.GetBuffTile, 1).TilesByTag
+const buffs_permanent = debug.getupvalue(BuffTile.GetBuffTile, 2).TilesByTag
+
+const function GetBuffInfo(name: string, permanent: boolean?): (number?, number?)
+	if permanent then
+		const tile = buffs_permanent[name]
+		if tile then
+			return tile.TimerStart, tile.Combo
+		end
+	else
+		const tile = buffs[name]
+		if tile then
+			return tile.TimerStart, tile.Combo
+		end
+	end
+	return nil, nil
+end
+
+const function GetBuffTile(name: string): Types.BuffTile?
+	return buffs[name]
+end
+
+const function IsPlayerFrozen(): boolean
+	return CameraTools.PlayerFrozen
+end
+
+const function IsMobReady(mob: string): boolean
+	const cooldown = SecureCall(
+		ClientMonsterTools.GetSpawnerCooldown,
+		ReplicatedStorage.ClientScripts.Listeners.MonsterListener,
+		mob
+	)
+
+	if not cooldown then
+		return false
+	end
+
+	const last = Cache().MonsterTimes[mob]
+	const now = workspace:GetServerTimeNow()
+	return type(last) ~= "number" or now - last > cooldown
+end
+
+const function QuestProgress(
+	tasks: index<Types.Quest, "Tasks">,
+	data: Types.ClientStatCache,
+	start_values: { number },
+	name: string
+): { [number]: { number } }
+	return SecureCall(
+		Quests.GetProgression,
+		ReplicatedStorage.Quests,
+		Quests.GetProgression,
+		tasks,
+		data,
+		start_values,
+		name
+	)
+end
+
+const function CreateLocalFlyingEntity(
+	id: number,
+	pos: Vector3?,
+	facing: Vector3?,
+	data: Types.EntityData
+): Types.Entity
+	return SecureCall(LocalFlyingEntity, ReplicatedStorage.LocalFlyingEntity, id, pos, facing, data)
+end
+
+return {
+	SecureCall = SecureCall,
+	IsBeesmas = IsBeesmas,
+	Events = Events,
+
+	Button = Button,
+	Cache = Cache,
+	StatTools = StatTools,
+	Event = Event,
+
+	GetBuffInfo = GetBuffInfo,
+	GetBuffTile = GetBuffTile,
+
+	IsPlayerFrozen = IsPlayerFrozen,
+	IsMobReady = IsMobReady,
+
+	--for rbc mobs
+	LocalAnimation = ReplicatedStorage.LocalAnimation,
+	CreateLocalFlyingEntity = CreateLocalFlyingEntity,
+	FlyingEntitiesByID = debug.getupvalue(require(ReplicatedStorage.LocalFlyingEntity).new, 1),
+
+	--for planters upvalue
+	LocalPlanters = LocalPlanters,
+
+	--for autodig
+	ClickManager = ReplicatedStorage.ClickManager,
+	LocalCollect = require(ReplicatedStorage.Collectors.LocalCollect),
+
+	--for .PlayerFrozen and .DisablePlayerMovement()
+	CameraTools = require(ReplicatedStorage.CameraTools),
+
+	--for getting scene upvalue
+	CameraCutScenes = require(ReplicatedStorage.CameraTools.CameraCutScenes).ZoomDisplay,
+
+	--for getting game upvalue
+	MemoryMatchManager = require(ReplicatedStorage.MemoryMatchManager).SetActiveGame,
+	MemoryMatchGameTypes = require(ReplicatedStorage.MemoryMatchGameTypes),
+
+	--for stickers
+	StickerTypes = debug.getupvalue(require(ReplicatedStorage.Stickers.StickerTypes).GetTypes, 1) :: Types.Stickers,
+
+	--for quests
+	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).SyncStats, 1) :: Types.Collectors,
+	NPCData = debug.getupvalue(require(ReplicatedStorage.NPCs).Get, 1) :: Types.Npcs,
+	QuestData = debug.getupvalue(Quests.Get, 1) :: Types.Quests,
+	QuestProgress = QuestProgress,
+}
