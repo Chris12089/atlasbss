@@ -1,0 +1,16 @@
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local script_Parent = script.Parent;
+local _ = script.Parent;
+v1.Frame = script_Parent.BackgroundColor3;
+local Color3_fromRGB_ret = Color3.fromRGB(255, 255, 255);
+local v2 = math.random() * 60;
+
+while task.wait(0.03333333333333333) do
+    local v3 = (math.sin(v2 * 25 + 11.1) + 1) * 127.5;
+    local v4 = (math.cos(v2 * 11.5213) + 1) * 127.5;
+    local v5 = (math.sin(v2 * 6.1415) + 1) * 127.5;
+    script_Parent.BackgroundColor3 = Color3.fromRGB(v3, v4, v5):Lerp(v1.Frame, 0.7):Lerp(Color3_fromRGB_ret, 0.3);
+    v2 = v2 + 0.005714285714285714;
+end;
