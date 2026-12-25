@@ -242,7 +242,7 @@ end
 
 local hive: typeof(workspace.Honeycombs.Hive1)?
 
-Manager.Add("convert", function(context, rbc)
+Manager.Add("convert", function(context, rbc: boolean?)
 	if not hive then
 		hive = Player.Honeycomb.Value
 	end

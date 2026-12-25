@@ -226,6 +226,7 @@ const function face()
 			end
 		else
 			was_locked = false
+			State.StopDig = nil
 			const gyro = State.Gyro
 
 			if gyro then
@@ -233,7 +234,6 @@ const function face()
 				gyro:Destroy()
 				State.Gyro = nil
 			else
-				State.StopDig = nil
 				ShiftLock(false)
 			end
 		end

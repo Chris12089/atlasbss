@@ -6,7 +6,7 @@ export type Task = {
 	read Name: string,
 	read SkipConditions: { Types.TaskSkipCondition? }?,
 	read Priority: number,
-	read FN: (Types.Context) -> boolean | string,
+	read FN: (Types.Context, ...any) -> boolean | string,
 }
 
 const Queue: { Task } = {}

@@ -57,10 +57,14 @@ const toy_configs: { [string]: string } = {
 	--["Dapper Shop"] = "dapper",
 }
 
+const wealth_config = {
+	["Wealth Clock"] = toy_configs["Wealth Clock"],
+}
+
 const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({ [string]: Types.Toy }, number)
 	const ready = {}
 	local cooldown = 300
-	const configs = if wealth_only then { ["Wealth Clock"] = "wealth_clock" } else toy_configs
+	const configs = if wealth_only then wealth_config else toy_configs
 
 	for name, config_key in configs do
 		if not Config.Values[config_key] then
