@@ -197,7 +197,7 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 		return "honey"
 	end
 
-	const balloon = if StateConfig.balloons then Cache("HiveBalloon") else nil
+	const balloon = if StateConfig.convert_balloon then Cache("HiveBalloon") else nil
 
 	if converting and balloon and should_convert_balloon_with_bag() then
 		return "balloon"
