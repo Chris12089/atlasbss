@@ -66,7 +66,7 @@ const function face()
 					const dz = pos.Z - start_pos.Z
 					const distance = dx * dx + dz * dz
 
-					if distance > 36 and not (nearestd and distance <= nearestd) then
+					if distance > 36 and (not nearestd or distance > nearestd) then
 						nearest = pos
 						nearestd = distance
 					end
@@ -92,7 +92,7 @@ const function face()
 					const dz = pos.Z - start_pos.Z
 					const distance = dx * dx + dz * dz
 
-					if distance > 25 and not (nearestd and distance <= nearestd) then
+					if distance > 25 and (not nearestd or distance > nearestd) then
 						nearest = pos
 						nearestd = distance
 					end
@@ -111,7 +111,7 @@ const function face()
 					const dz = pos.Z - start_pos.Z
 					const distance = dx * dx + dz * dz
 
-					if distance > 36 and not (nearestd and distance <= nearestd) then
+					if distance > 36 and (not nearestd or distance > nearestd) then
 						nearest = pos
 						nearestd = distance
 					end
@@ -169,7 +169,7 @@ const function face()
 						const dz = pos.Z - start_pos.Z
 						const distance = dx * dx + dz * dz
 
-						if distance > 25 and not (nearestd and distance <= nearestd) then
+						if distance > 25 and (not nearestd or distance > nearestd) then
 							nearest = pos
 							nearestd = distance
 						end
