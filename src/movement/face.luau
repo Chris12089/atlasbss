@@ -11,17 +11,17 @@ const function is_enabled(): boolean
 end
 
 const function lock_button(): GuiButton?
-	const gui = Player.PlayerGui
-	--ShiftLockButton is mobile
-	--BottomLeftControl is desktop
+	const mobile = Player.PlayerGui.ShiftLockButton.MouseLockLabel
 
-	for _, name in { "ShiftLockButton", "BottomLeftControl" } do
-		const container = gui:FindFirstChild(name)
+	if mobile.Visible then
+		return mobile
+	else
+		const container = Player.PlayerGui:FindFirstChild("ControlGui")
+		const frame = container and container:FindFirstChild("BottomLeftControl")
+		const button = frame and frame:FindFirstChild("MouseLockLabel")
 
-		if container then
-			-- stylua: ignore start
-			const button = container:FindFirstChild("ShiftLockButton")
-			if button and button:IsA("GuiButton") then return button end
+		if button and button:IsA("ImageButton") then
+			return button
 		end
 	end
 
