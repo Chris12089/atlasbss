@@ -164,7 +164,7 @@ const function Refresh()
 					end
 
 					local description = task_info.Description
-					if type(description) ~= "string" then
+					if type(description) == "function" then
 						description = SecureCall(description, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
 					end
 					if type(description) ~= "string" then
@@ -173,7 +173,7 @@ const function Refresh()
 
 					local display_name = quest_data.DisplayName
 					if display_name then
-						if type(display_name) ~= "string" then
+						if type(display_name) == "function" then
 							display_name = SecureCall(display_name, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
 						end
 						if type(display_name) ~= "string" then
