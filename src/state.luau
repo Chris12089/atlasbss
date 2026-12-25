@@ -40,6 +40,7 @@ export type TaskSkipCondition =
 	| "IgnoreMats"
 	| "IgnoreAvoidMobs"
 	| "IgnoreStatus"
+	| "NoInterrupt"
 	| "Passive"
 	| "Avoid"
 	| "Origin"

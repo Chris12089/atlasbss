@@ -1,0 +1,214 @@
+const Types = require("@s/types")
+const Manager = require("@s/core/manager")
+const State = require("@s/state")
+
+const Config = require("@s/core/config")
+const StateConfig = Config.State
+
+const Movement = require("@s/movement")
+const GetPath = require("@s/movement/pathfinding").GetPath
+const Shops = require("@s/movement/shops")
+
+const Remotes = require("@s/remotes")
+const Toys = require("@s/features/toys")
+
+local next_wake, next_wealth_wake = 0, 0
+local gummy_platform: BasePart?
+
+type Route = {
+	Name: string,
+	Waypoints: Types.Path?,
+}
+
+const toy_configs: { [string]: string } = {
+	["Wealth Clock"] = "wealth_clock",
+	Honeystorm = "honeystorm",
+	["Sprout Summoner"] = "sprout_summoner",
+	["Mythic Meteor Shower"] = "meteor",
+
+	["Beesmas Feast"] = "beesmas_feast",
+	["Honeyday Candles"] = "candles",
+	["Gingerbread House"] = "gingerbread_house",
+	["Onett's Lid Art"] = "onett_lid_art",
+	Samovar = "samovar",
+	Stockings = "stockings",
+	["Snow Machine"] = "snow_machine",
+
+	["Blueberry Dispenser"] = "dispenser_blueberry",
+	["Honey Dispenser"] = "dispenser_honey",
+	["Strawberry Dispenser"] = "dispenser_strawberry",
+	["Treat Dispenser"] = "dispenser_treat",
+	["Coconut Dispenser"] = "dispenser_coconut",
+	["Free Ant Pass Dispenser"] = "dispenser_antpass",
+	["Free Robo Pass Dispenser"] = "dispenser_robopass",
+	["Free Royal Jelly Dispenser"] = "dispenser_royaljelly",
+	["Glue Dispenser"] = "dispenser_glue",
+
+	["Memory Match"] = "memorymatch_basic",
+	["Mega Memory Match"] = "memorymatch_mega",
+	["Night Memory Match"] = "memorymatch_night",
+	["Extreme Memory Match"] = "memorymatch_extreme",
+	["Winter Memory Match"] = "memorymatch_winter",
+	["Sticker Printer"] = "printer",
+
+	--["Gummy Beacon"] = "gummy_beacon_activate",
+	--["Sticker Stack"] = "stacker",
+	--["Wind Shrine"] = "windshrine",
+	--["Dapper Shop"] = "dapper",
+}
+
+const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({ [string]: Types.Toy }, number)
+	const ready = {}
+	local cooldown = 300
+	const configs = if wealth_only then { ["Wealth Clock"] = "wealth_clock" } else toy_configs
+
+	for name, config_key in configs do
+		if not Config.Values[config_key] then
+			continue
+		end
+
+		const toy = workspace.Toys:FindFirstChild(name)
+		const p = if toy then toy:FindFirstChild("Platform") else nil
+		const platform = if p and p:IsA("BasePart") then p else nil
+
+		if toy and platform then
+			const remaining = Toys.GetCooldown(name, toy, data)
+			if remaining > 0 then
+				cooldown = math.min(cooldown, remaining)
+			else
+				ready[name] = {
+					Instance = toy,
+					Position = platform.Position,
+				}
+			end
+		end
+	end
+
+	return ready, cooldown
+end
+
+const function get_next(ready: { [string]: Types.Toy }): Route?
+	const start_pos = State.Root.Position
+	local best: Route?
+	local best_cost = math.huge
+
+	for name, toy in ready do
+		const glue = name == "Glue Dispenser"
+		const glue_claimer = glue and (start_pos - toy.Position).Magnitude > 500
+
+		if glue_claimer and not gummy_platform then
+			const claimer = workspace.Toys:FindFirstChild("Gummy Bee Claimer")
+			const platform = if claimer then claimer:FindFirstChild("Platform") else nil
+
+			if platform and platform:IsA("BasePart") then
+				gummy_platform = platform
+			else
+				continue
+			end
+		end
+
+		const target = if glue_claimer and gummy_platform then assert(gummy_platform).Position else toy.Position
+		const distance = (start_pos - target).Magnitude
+
+		local path: Types.Path?
+		local cost = distance
+
+		if distance > 9 and not (glue and target == toy.Position) then
+			path = GetPath(start_pos, target, StateConfig.cannon)
+
+			if not path then
+				ready[name] = nil
+				continue
+			end
+
+			cost = 0
+			local previous = start_pos
+
+			for _, point in path do
+				cost += (point.Position - previous).Magnitude
+				previous = point.Position
+			end
+		end
+
+		if name == "Night Memory Match" then
+			return {
+				Name = name,
+				Waypoints = path,
+			}
+		end
+
+		if cost < best_cost then
+			const route: Route = {
+				Name = name,
+				Waypoints = if glue then nil else path,
+			}
+
+			best_cost = cost
+			best = route
+		end
+	end
+
+	return best
+end
+
+Manager.Add("toys", function(context, rbc)
+	const wealth_only = context.NoInterrupt == true or rbc == true
+	const wake = if wealth_only then next_wealth_wake else next_wake
+
+	if os.clock() < wake then
+		return true
+	end
+
+	const data = Remotes.Cache()
+	const ready, cooldown = get_ready(data, wealth_only)
+
+	while next(ready) and not context.Cancelled do
+		const in_cave = (State.Root.Position - Shops.GummyBearShop).Magnitude < 500
+		if in_cave and not ready["Glue Dispenser"] and not Movement.GummyLeave() then
+			return false
+		end
+
+		const route: Route? = if in_cave and ready["Glue Dispenser"]
+			then { Name = "Glue Dispenser" }
+			else get_next(ready)
+
+		if not route then
+			break
+		end
+
+		const toy = ready[route.Name]
+		const name = route.Name
+		ready[name] = nil
+
+		if not Toys.DoToy(name, toy, route.Waypoints) then
+			return false
+		end
+	end
+
+	if context.Cancelled then
+		return false
+	end
+
+	if wealth_only then
+		next_wealth_wake = os.clock() + cooldown
+	else
+		next_wake = os.clock() + cooldown
+	end
+
+	return true
+end, nil, { "Passive" })
+
+const function refresh()
+	next_wake, next_wealth_wake = 0, 0
+	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
+end
+
+refresh()
+Config.OnChange("toys_enabled", refresh)
+Config.OnChange("printer_eggs", refresh)
+
+for _, key in toy_configs do
+	Config.OnChange(key, refresh)
+end
+
+return nil

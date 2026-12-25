@@ -9,6 +9,7 @@ require("@s/tasks/tabs/10.config")
 require("@s/tasks/main/2.menus")
 require("@s/tasks/main/13.sprouts")
 require("@s/tasks/main/15.passives")
+require("@s/tasks/main/23.toys")
 require("@s/tasks/main/30.follow")
 require("@s/tasks/main/39.setfield")
 

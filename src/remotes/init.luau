@@ -20,6 +20,7 @@ const CameraTools = require(ReplicatedStorage.CameraTools)
 const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
 
 const Quests = require(ReplicatedStorage.Quests)
+const GateReqs = {}
 
 const activatables_fns = {
 	Hives = require(Activatables.Hives),
@@ -80,6 +81,26 @@ const function IsPlayerFrozen(): boolean
 	return CameraTools.PlayerFrozen
 end
 
+const function IsGateOpen(gate_name: string, data: Types.ClientStatCache): boolean
+	local reqs = GateReqs[gate_name]
+	if not reqs then
+		const gate = workspace.Gates:FindFirstChild(gate_name)
+		const module = if gate then gate:FindFirstChild("HideRequirements") else nil
+
+		if module then
+			const stat_reqs = require(module) :: { Types.StatReq }
+
+			reqs = stat_reqs
+			GateReqs[gate_name] = stat_reqs
+		end
+	end
+
+	if reqs then
+		return StatTools.CheckReqs(data, reqs)
+	end
+	return false
+end
+
 const function IsMobReady(mob: string): boolean
 	const cooldown = SecureCall(
 		ClientMonsterTools.GetSpawnerCooldown,
@@ -136,6 +157,7 @@ return {
 	GetBuffTile = GetBuffTile,
 
 	IsPlayerFrozen = IsPlayerFrozen,
+	IsGateOpen = IsGateOpen,
 	IsMobReady = IsMobReady,
 
 	--for rbc mobs
@@ -162,6 +184,12 @@ return {
 
 	--for stickers
 	StickerTypes = debug.getupvalue(require(ReplicatedStorage.Stickers.StickerTypes).GetTypes, 1) :: Types.Stickers,
+
+	--for IsAnimating upvalue
+	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
+
+	--for making types
+	--StatReqs = debug.getupvalue(require(ReplicatedStorage.StatReqs).Get, 1) :: Types.StatReqs,
 
 	--for quests
 	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).SyncStats, 1) :: Types.Collectors,

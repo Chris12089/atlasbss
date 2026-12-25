@@ -44,5 +44,7 @@ export type ClientStatCache = {
 			LastActivateTime: number,
 		},
 	},
-	SystemTimes: CacheNumberMap?,
+	SystemTimes: CacheNumberMap,
+	ToyTimes: CacheNumberMap,
+	ToyPlaytimes: CacheNumberMap?,
 }
