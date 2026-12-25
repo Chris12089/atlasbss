@@ -86,7 +86,7 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 			return "Duped"
 		elseif StateConfig.quest_rage_tokens and task_info.Tag == "Rage" then
 			return "Rage"
-		elseif StateConfig.quest_planters and string.find(task_info.Tag, "Planter", 1, true) then
+		elseif StateConfig.quest_planters and task_info.Tag and string.find(task_info.Tag, "Planter", 1, true) then
 			return "Planter Tokens"
 		end
 	elseif task_info.Type == "Use Toy" then
