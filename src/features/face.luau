@@ -15,6 +15,13 @@ const Balloons = Items.Balloon
 const Blooms = Items.Bloom
 const Flames = Items.Flame
 
+const DIRECTIONS = {
+	North = Vector3.new(0, 0, -1),
+	West = Vector3.new(-1, 0, 0),
+	South = Vector3.new(0, 0, 1),
+	East = Vector3.new(1, 0, 0),
+}
+
 const function face()
 	while RunService.Heartbeat:Wait() do
 		if State.Status == "farm" then
@@ -169,7 +176,9 @@ const function face()
 				end
 			end
 
-			if StateConfig.face_method == "BodyGyro" then
+			const use_gyro = StateConfig.farm_shiftlock or StateConfig.face_method == "BodyGyro"
+
+			if use_gyro then
 				local gyro = State.Gyro
 				if not gyro or not gyro.Parent then
 					gyro = Instance.new("BodyGyro")
@@ -181,20 +190,48 @@ const function face()
 				end
 				assert(gyro)
 
-				if nearest then
+				if StateConfig.farm_shiftlock then
+					ShiftLock(true)
+					const direction = DIRECTIONS[StateConfig.shiftlock_direction] or DIRECTIONS.North
+
+					if StateConfig.face_method ~= "BodyGyro" then
+						const camera = workspace.CurrentCamera
+						const cam_pos = camera.CFrame.Position
+
+						camera.CFrame = CFrame.lookAt(cam_pos, cam_pos + direction * 100 + Vector3.new(0, camera.CFrame.LookVector.Y * 100, 0))
+					end
+
+					gyro.MaxTorque = Vector3.new(0, math.huge, 0)
+					gyro.CFrame = CFrame.lookAt(start_pos, start_pos + direction)
+
+					if State.Humanoid then
+						State.Humanoid.AutoRotate = false
+					end
+				elseif nearest then
 					gyro.MaxTorque = Vector3.new(0, math.huge, 0)
 					gyro.CFrame = CFrame.new(start_pos, nearest)
 				else
 					gyro.MaxTorque = Vector3.new(0, 0, 0)
 				end
-			elseif nearest then
-				ShiftLock(true)
-				const camera = workspace.CurrentCamera
+			else
+				const gyro = State.Gyro
+				if gyro then
+					gyro.MaxTorque = Vector3.new(0, 0, 0)
 
-				camera.CFrame = CFrame.lookAt(
-					camera.CFrame.Position,
-					Vector3.new(nearest.X, camera.CFrame.Position.Y - 30, nearest.Z)
-				)
+					if State.Humanoid then
+						State.Humanoid.AutoRotate = true
+					end
+				end
+
+				if nearest then
+					ShiftLock(true)
+					const camera = workspace.CurrentCamera
+
+					camera.CFrame = CFrame.lookAt(
+						camera.CFrame.Position,
+						Vector3.new(nearest.X, camera.CFrame.Position.Y - 30, nearest.Z)
+					)
+				end
 			end
 		else
 			const gyro = State.Gyro
@@ -202,9 +239,11 @@ const function face()
 			if gyro then
 				gyro:Destroy()
 				State.Gyro = nil
+
+				if State.Humanoid then
+					State.Humanoid.AutoRotate = true
+				end
 			else
-				State.StopDig = nil
-				ShiftLock(false)
 			end
 		end
 	end
@@ -222,6 +261,7 @@ return function(enabled: Types.ConfigValue?)
 		and not StateConfig.face_fires
 		and not StateConfig.face_gballoons
 		and not StateConfig.face_gbubbles
+		and not StateConfig.farm_shiftlock
 	then
 		Tasks.Cancel("face")
 		ShiftLock(false)

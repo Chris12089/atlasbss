@@ -12,6 +12,8 @@ export type StateConfig = {
 	face_fires: boolean,
 	face_refresh: boolean,
 	face_method: "Shift Lock" | "BodyGyro",
+	farm_shiftlock: boolean,
+	shiftlock_direction: "North" | "West" | "South" | "East",
 	guiding: boolean,
 	guidingfieldsbl: { [string]: boolean? },
 	follow: string,

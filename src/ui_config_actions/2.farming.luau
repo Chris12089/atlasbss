@@ -33,7 +33,7 @@ do -- Features
 			OnChange(name, balloons)
 		end
 
-		for _, name in { "face_bubbles", "face_gbubbles", "face_center", "face_fires" } do
+		for _, name in { "face_bubbles", "face_gbubbles", "face_center", "face_fires", "farm_shiftlock" } do
 			OnChange(name, FaceToggle)
 		end
 

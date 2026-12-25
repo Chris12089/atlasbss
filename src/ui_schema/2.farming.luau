@@ -22,6 +22,11 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Face Fires", "face_fires", false),
 			UI.Switch("Refresh Flames", "face_refresh", false, { Indent = true }),
 			UI.Dropdown("Face Method", "face_method", { "Shift Lock", "BodyGyro" }, "Shift Lock"),
+
+			UI.Switch("Farm With Shift Lock", "farm_shiftlock", false),
+			UI.Dropdown("Shift Lock Direction", "shiftlock_direction", { "North", "West", "South", "East" }, "North", {
+				ShowIf = { Id = "farm_shiftlock" },
+			}),
 		}, { Right = true, Enabled_D = true }),
 
 		UI.Folder("Guiding Star Settings", {
