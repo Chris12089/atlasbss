@@ -9,6 +9,8 @@ export type StateConfig = {
 	face_gbubbles: boolean,
 	face_blooms: boolean,
 	face_center: boolean,
+	face_direction: boolean,
+	face_direction_dir: "North" | "West" | "South" | "East",
 	face_fires: boolean,
 	face_refresh: boolean,
 	face_method: "Shift Lock" | "BodyGyro",

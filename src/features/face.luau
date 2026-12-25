@@ -15,6 +15,13 @@ const Balloons = Items.Balloon
 const Blooms = Items.Bloom
 const Flames = Items.Flame
 
+const DIRECTIONS: { [string]: Vector3? } = {
+	North = Vector3.new(0, 0, -1),
+	West = Vector3.new(-1, 0, 0),
+	South = Vector3.new(0, 0, 1),
+	East = Vector3.new(1, 0, 0),
+}
+
 const function face()
 	while RunService.Heartbeat:Wait() do
 		if State.Status == "farm" then
@@ -181,25 +188,36 @@ const function face()
 				end
 				assert(gyro)
 
-				if nearest then
+				if nearest or StateConfig.face_direction then
+					const target = if nearest
+						then nearest
+						else start_pos + (DIRECTIONS[StateConfig.face_direction_dir] or assert(DIRECTIONS.North))
+
+					State.Humanoid.AutoRotate = false
 					gyro.MaxTorque = Vector3.new(0, math.huge, 0)
-					gyro.CFrame = CFrame.new(start_pos, nearest)
+					gyro.CFrame = CFrame.new(start_pos, target)
 				else
+					State.Humanoid.AutoRotate = true
 					gyro.MaxTorque = Vector3.new(0, 0, 0)
 				end
-			elseif nearest then
+			elseif nearest or StateConfig.face_direction then
+				const direction = if nearest
+					then Vector3.new(nearest.X - start_pos.X, 0, nearest.Z - start_pos.Z).Unit
+					else DIRECTIONS[StateConfig.face_direction_dir] or assert(DIRECTIONS.North)
+
+				const target = root.Position
+				const camera_pos = target - direction * 12 + Vector3.new(0, 8, 0)
+				--12 studs back, 8 studs up
+
 				ShiftLock(true)
 				const camera = workspace.CurrentCamera
-
-				camera.CFrame = CFrame.lookAt(
-					camera.CFrame.Position,
-					Vector3.new(nearest.X, camera.CFrame.Position.Y - 30, nearest.Z)
-				)
+				camera.CFrame = CFrame.lookAt(camera_pos, target)
 			end
 		else
 			const gyro = State.Gyro
 
 			if gyro then
+				State.Humanoid.AutoRotate = true
 				gyro:Destroy()
 				State.Gyro = nil
 			else
@@ -216,12 +234,13 @@ return function(enabled: Types.ConfigValue?)
 	elseif
 		not enabled
 		and not StateConfig.face_balloons
-		and not StateConfig.face_blooms
-		and not StateConfig.face_bubbles
-		and not StateConfig.face_center
-		and not StateConfig.face_fires
 		and not StateConfig.face_gballoons
+		and not StateConfig.face_bubbles
 		and not StateConfig.face_gbubbles
+		and not StateConfig.face_blooms
+		and not StateConfig.face_center
+		and not StateConfig.face_direction
+		and not StateConfig.face_fires
 	then
 		Tasks.Cancel("face")
 		ShiftLock(false)
@@ -230,6 +249,7 @@ return function(enabled: Types.ConfigValue?)
 		const gyro = State.Gyro
 
 		if gyro then
+			State.Humanoid.AutoRotate = true
 			gyro:Destroy()
 			State.Gyro = nil
 		end

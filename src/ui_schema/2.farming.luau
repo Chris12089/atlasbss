@@ -15,10 +15,18 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		UI.Folder("Face Settings", {
 			UI.Switch("Face Balloons During Tidal Surge", "face_balloons", false),
 			UI.Switch("Face Golden Balloons During Tidal Surge", "face_gballoons", false),
+
 			UI.Switch("Face Bubbles", "face_bubbles", false),
 			UI.Switch("Face Golden Bubbles", "face_gbubbles", false),
+
 			UI.Switch("Face Blooms", "face_blooms", false),
 			UI.Switch("Face Center", "face_center", false),
+
+			UI.Switch("Face Direction", "face_direction", false),
+			UI.Dropdown("Direction To Face", "face_direction_dir", { "North", "West", "South", "East" }, "North", {
+				ShowIf = { Id = "face_direction" },
+			}),
+
 			UI.Switch("Face Fires", "face_fires", false),
 			UI.Switch("Refresh Flames", "face_refresh", false, { Indent = true }),
 			UI.Dropdown("Face Method", "face_method", { "Shift Lock", "BodyGyro" }, "Shift Lock"),
