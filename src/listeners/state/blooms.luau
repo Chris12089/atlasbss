@@ -2,7 +2,7 @@ const Types = require("@s/types")
 
 export type BloomSpawnData = {
 	read ID: number,
-	read Position: Vector3,
+	read Pos: Vector3,
 }
 
 export type Bloom = {

@@ -20,7 +20,7 @@ const function on_spawn(data: Types.BloomSpawnData, ...: unknown): ...unknown
 
 	if farm or StateConfig.face_blooms then
 		Blooms[data.ID] = {
-			Position = data.Position,
+			Position = data.Pos,
 		}
 
 		if farm then

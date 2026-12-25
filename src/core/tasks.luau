@@ -13,9 +13,11 @@ const function Add<R...>(name: string, fn: () -> R...)
 	Cancel(name)
 
 	const t = coroutine.create(function()
-		const ok, err = pcall(function()
+		const ok, err = xpcall(function()
 			fn()
 			return nil
+		end, function(message)
+			return debug.traceback(tostring(message), 2)
 		end)
 
 		if list[name] == coroutine.running() then
@@ -24,7 +26,7 @@ const function Add<R...>(name: string, fn: () -> R...)
 
 		if not ok then
 			const notify = assert(State.Notify)
-			notify(`Task Failed`, `{name}: {err}`, { Type = "error" })
+			notify(`Task Failed`, `{name}: {err}`, { Type = "error", Persistent = true })
 		end
 	end)
 
