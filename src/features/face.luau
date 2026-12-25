@@ -1,9 +1,11 @@
 const Types = require("@s/types")
 const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
-
 const Tasks = require("@s/core/tasks")
-const RunService = require("@s/services").RunService
+
+const Services = require("@s/services")
+const RunService = Services.RunService
+const UserInputService = Services.UserInputService
 
 const ShiftLock = require("@s/movement/face").ShiftLock
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
@@ -23,8 +25,17 @@ const DIRECTIONS: { [string]: Vector3? } = {
 }
 
 const function face()
+	local was_locked = false
+	local shiftlock_cooldown = 0
+
 	while RunService.Heartbeat:Wait() do
 		if State.Status == "farm" then
+			const locked = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
+			if was_locked and not locked then
+				shiftlock_cooldown = os.clock() + 2
+			end
+			was_locked = locked
+
 			const field = State.FieldName
 			const field_pos = State.FieldPosition
 
@@ -200,7 +211,7 @@ const function face()
 					State.Humanoid.AutoRotate = true
 					gyro.MaxTorque = Vector3.new(0, 0, 0)
 				end
-			elseif nearest or StateConfig.face_direction then
+			elseif (nearest or StateConfig.face_direction) and os.clock() >= shiftlock_cooldown then
 				const direction = if nearest
 					then Vector3.new(nearest.X - start_pos.X, 0, nearest.Z - start_pos.Z).Unit
 					else DIRECTIONS[StateConfig.face_direction_dir] or assert(DIRECTIONS.North)
@@ -214,6 +225,7 @@ const function face()
 				camera.CFrame = CFrame.lookAt(camera_pos, target)
 			end
 		else
+			was_locked = false
 			const gyro = State.Gyro
 
 			if gyro then
