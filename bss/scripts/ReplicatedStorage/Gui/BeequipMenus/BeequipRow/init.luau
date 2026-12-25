@@ -170,7 +170,19 @@ function u1.UpdateTimeLeft(p35) -- Line: 299
         return;
     end;
 
-    local InboxTime = p35.File:GetInboxTime();
+    local File = p35.File;
+    local success, result = pcall(function() -- Line: 308
+        -- upvalues: File (copy)
+        return require(game.ReplicatedStorage.InboxKeep).IsKept(File, "Beequip");
+    end);
+
+    if success and result then
+        p35.Gui.BeequipSlot.EquippedLabel.Visible = false;
+
+        return;
+    end;
+
+    local InboxTime = File:GetInboxTime();
     local Beequips = require(game.ReplicatedStorage.Beequips);
     local v36 = require(game.ReplicatedStorage.OsTime)() - InboxTime;
     local INBOX_MAX_DUR = Beequips.INBOX_MAX_DUR;
@@ -185,7 +197,7 @@ function u1.UpdateTimeLeft(p35) -- Line: 299
     EquippedLabel.Visible = true;
 end;
 
-function u1.FetchGuiObject(u39, p40) -- Line: 340
+function u1.FetchGuiObject(u39, p40) -- Line: 350
     -- upvalues: u2 (copy), makeIconDraggable (copy)
     u39.MenuManager = p40;
 
@@ -203,7 +215,7 @@ function u1.FetchGuiObject(u39, p40) -- Line: 340
     local Size = BeequipIcon.Size;
     local u43 = nil;
 
-    local function startDrag() -- Line: 388
+    local function startDrag() -- Line: 398
         -- upvalues: u39 (copy), u42 (ref), BeequipIcon (copy), BeequipSlot (copy), u43 (ref)
         if not u39.Gui then
             print("NOT self.Gui: " .. tostring(u39.Gui));
@@ -225,7 +237,7 @@ function u1.FetchGuiObject(u39, p40) -- Line: 340
         if u43 then
             u43.DragStart();
             u43.DragUpdate();
-            task.spawn(function() -- Line: 431
+            task.spawn(function() -- Line: 441
                 -- upvalues: u42 (ref), u43 (ref)
                 task.wait();
 
@@ -237,7 +249,7 @@ function u1.FetchGuiObject(u39, p40) -- Line: 340
         end;
     end;
 
-    local function stopDrag(p45) -- Line: 448
+    local function stopDrag(p45) -- Line: 458
         -- upvalues: u42 (ref), BeequipIcon (copy), BeequipSlot (copy), Size (copy), u43 (ref), u41 (copy), u39 (copy)
         if not u42 then
             return;
@@ -272,7 +284,7 @@ function u1.FetchGuiObject(u39, p40) -- Line: 340
     return u41;
 end;
 
-function u1.SetFile(p46, p47, p48) -- Line: 505
+function u1.SetFile(p46, p47, p48) -- Line: 515
     if p46.File == p47 then
         return;
     end;
@@ -285,7 +297,7 @@ function u1.SetFile(p46, p47, p48) -- Line: 505
     end;
 end;
 
-function u1.UpdateAppearance(p49) -- Line: 535
+function u1.UpdateAppearance(p49) -- Line: 545
     if not p49.Gui then
         return;
     end;
@@ -330,7 +342,7 @@ function u1.UpdateAppearance(p49) -- Line: 535
     p49:UpdateTimeLeft();
 end;
 
-function u1.SetPosition(p50, p51, p52) -- Line: 583
+function u1.SetPosition(p50, p51, p52) -- Line: 593
     p50.Position = p51;
     local Gui = p50.Gui;
 
@@ -347,7 +359,7 @@ function u1.SetPosition(p50, p51, p52) -- Line: 583
     Gui:TweenPosition(p51, "Out", "Elastic", 0.7, true);
 end;
 
-function u1.GetSize(p53) -- Line: 606
+function u1.GetSize(p53) -- Line: 616
     if p53.Gui then
         return p53.Gui.Size;
     end;
@@ -355,7 +367,7 @@ function u1.GetSize(p53) -- Line: 606
     return script.BeequipRow.Size;
 end;
 
-function u1.Destroy(p54) -- Line: 614
+function u1.Destroy(p54) -- Line: 624
     if not p54.Active then
         return;
     end;

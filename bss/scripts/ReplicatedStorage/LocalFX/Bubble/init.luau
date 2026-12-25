@@ -6,7 +6,7 @@ require(game.ReplicatedStorage.ParticleTools);
 local TweenService = game:GetService("TweenService");
 local Easing = require(game.ReplicatedStorage.Utils.Easing);
 
-local function elasticEaseOut(p2) -- Line: 22
+local function elasticEaseOut(p2) -- Line: 26
     -- upvalues: Easing (copy)
     return Easing.inElastic();
 end;
@@ -15,7 +15,7 @@ local u3 = {};
 local u4 = {};
 local u5 = {};
 
-local function destroyBubble(p6) -- Line: 53
+local function destroyBubble(p6) -- Line: 57
     -- upvalues: u3 (copy)
     local v7 = u3[p6];
 
@@ -27,7 +27,7 @@ local function destroyBubble(p6) -- Line: 53
     u3[p6] = nil;
 end;
 
-local function spawnBubble(u8, p9) -- Line: 64
+local function spawnBubble(u8, p9) -- Line: 68
     -- upvalues: TweenService (copy), u3 (copy), u1 (copy)
     local Pos = p9.Pos;
     local v10 = p9.Radius or 8;
@@ -50,7 +50,7 @@ local function spawnBubble(u8, p9) -- Line: 64
     local v14 = TweenService:Create(v12, TweenInfo.new(v11, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
         Transparency = 0.8
     });
-    v14.Completed:Connect(function() -- Line: 100
+    v14.Completed:Connect(function() -- Line: 104
         -- upvalues: u8 (copy), u3 (ref)
         local v15 = u8;
         local v16 = u3[v15];
@@ -72,7 +72,7 @@ local function spawnBubble(u8, p9) -- Line: 64
     return v13;
 end;
 
-local function popBubble(p17) -- Line: 120
+local function popBubble(p17) -- Line: 124
     -- upvalues: u3 (copy), u5 (copy), u4 (copy)
     local u18 = u3[p17];
 
@@ -89,7 +89,7 @@ local function popBubble(p17) -- Line: 120
 
         if not u4[SetId] then
             u4[SetId] = time();
-            task.spawn(function() -- Line: 141
+            task.spawn(function() -- Line: 145
                 -- upvalues: u18 (copy), u5 (ref), SetId (copy), u4 (ref)
                 task.wait(u18.Dur or 10);
                 u5[SetId] = nil;
@@ -120,8 +120,8 @@ local function popBubble(p17) -- Line: 120
     u3[p17] = nil;
 end;
 
-local function makeGold(p22) -- Line: 198
-    -- upvalues: u3 (copy)
+local function makeGold(p22) -- Line: 202
+    -- upvalues: u3 (copy), Color3_fromRGB_ret (copy)
     local v23 = u3[p22];
 
     if not v23 then
@@ -142,13 +142,18 @@ local function makeGold(p22) -- Line: 198
     });
     v23.Gold = true;
     v23.Part.Color = script.GoldBubble.Color;
+
+    if v23.Pink then
+        v23.Part.Color = Color3_fromRGB_ret;
+    end;
+
     v23.Part.Reflectance = script.GoldBubble.Reflectance;
     script.GoldBubble.Sparkles:Clone().Parent = v23.Part;
 end;
 
 u1.MakeGold = makeGold;
 
-local function makePink(p24) -- Line: 233
+local function makePink(p24) -- Line: 241
     -- upvalues: u3 (copy), Color3_fromRGB_ret (copy)
     local v25 = u3[p24];
 
@@ -156,15 +161,12 @@ local function makePink(p24) -- Line: 233
         return;
     end;
 
-    if v25.Gold then
-        return;
-    end;
-
+    local _ = v25.Gold;
     v25.Pink = true;
     v25.Part.Color = Color3_fromRGB_ret;
 end;
 
-local function makeUnpink(p26) -- Line: 245
+local function makeUnpink(p26) -- Line: 253
     -- upvalues: u3 (copy)
     local v27 = u3[p26];
 
@@ -172,15 +174,12 @@ local function makeUnpink(p26) -- Line: 245
         return;
     end;
 
-    if v27.Gold then
-        return;
-    end;
-
+    local _ = v27.Gold;
     v27.Pink = nil;
-    v27.Part.Color = script.Bubble.Color;
+    v27.Part.Color = v27.Gold and script.GoldBubble.Color or script.Bubble.Color;
 end;
 
-return function(p28) -- Line: 258, Name: run
+return function(p28) -- Line: 266, Name: run
     -- upvalues: spawnBubble (copy), popBubble (copy), makeGold (copy), u3 (copy), Color3_fromRGB_ret (copy)
     local ID = p28.ID;
     local v29 = p28.Action or "Spawn";
@@ -211,12 +210,9 @@ return function(p28) -- Line: 258, Name: run
                 return;
             end;
 
-            if v30.Gold then
-                return;
-            end;
-
+            local _ = v30.Gold;
             v30.Pink = nil;
-            v30.Part.Color = script.Bubble.Color;
+            v30.Part.Color = v30.Gold and script.GoldBubble.Color or script.Bubble.Color;
         end;
 
         return;
@@ -228,10 +224,7 @@ return function(p28) -- Line: 258, Name: run
         return;
     end;
 
-    if v31.Gold then
-        return;
-    end;
-
+    local _ = v31.Gold;
     v31.Pink = true;
     v31.Part.Color = Color3_fromRGB_ret;
 end;

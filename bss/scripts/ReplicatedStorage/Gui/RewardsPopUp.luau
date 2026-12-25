@@ -12,12 +12,12 @@ local u7 = 0;
 local u8 = 1;
 local u9 = nil;
 
-local function px(p10) -- Line: 72
+local function px(p10) -- Line: 78
     -- upvalues: u8 (ref)
     return math.floor(p10 * u8 + 0.5);
 end;
 
-local function makePiece(p11, p12, p13, p14, p15, p16) -- Line: 75
+local function makePiece(p11, p12, p13, p14, p15, p16) -- Line: 81
     local Frame = Instance.new("Frame");
     Frame.Name = p12;
     Frame.BorderSizePixel = 0;
@@ -36,7 +36,7 @@ local function makePiece(p11, p12, p13, p14, p15, p16) -- Line: 75
     return Frame;
 end;
 
-local function makeRoundBottomPiece(p17, p18, p19, p20, p21, p22) -- Line: 93
+local function makeRoundBottomPiece(p17, p18, p19, p20, p21, p22) -- Line: 99
     -- upvalues: makePiece (copy)
     local v23 = makePiece(p17, p18, p19, p20, p21, p22);
     makePiece(v23, "SquareTop", p19, UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0.5, 0));
@@ -44,7 +44,7 @@ local function makeRoundBottomPiece(p17, p18, p19, p20, p21, p22) -- Line: 93
     return v23;
 end;
 
-local function shapeBox() -- Line: 102
+local function shapeBox() -- Line: 108
     -- upvalues: u2 (ref), u8 (ref), makeRoundBottomPiece (copy), makePiece (copy)
     local Children = u2:GetChildren();
     local AmuletFrame = u2.AmuletFrame;
@@ -73,7 +73,7 @@ local function shapeBox() -- Line: 102
     end;
 end;
 
-local function fitGrid(p25, p26, p27, p28, p29, p30) -- Line: 150
+local function fitGrid(p25, p26, p27, p28, p29, p30) -- Line: 156
     local v31 = 0;
     local v32 = 1;
 
@@ -98,7 +98,7 @@ local function fitGrid(p25, p26, p27, p28, p29, p30) -- Line: 150
     return v32, math.ceil(p25 / v32), v31;
 end;
 
-local function layoutItems(p36, p37) -- Line: 167
+local function layoutItems(p36, p37) -- Line: 173
     -- upvalues: u4 (ref), u2 (ref), u8 (ref), fitGrid (copy)
     local Offset = u4.X.Offset;
     local u38 = u4.Y.Offset * u2.ItemFrame.Size.Y.Scale;
@@ -109,7 +109,7 @@ local function layoutItems(p36, p37) -- Line: 167
     local u41 = u38 - math_floor_ret * 2;
     local u42 = {};
 
-    local function placeInCell(p43, p44, p45, p46, p47, p48) -- Line: 182
+    local function placeInCell(p43, p44, p45, p46, p47, p48) -- Line: 188
         -- upvalues: math_floor_ret2 (copy), u42 (copy)
         local math_max_ret = math.max(0.1, (p46 - math_floor_ret2) / p46);
         local v49 = p46 * math_max_ret;
@@ -124,7 +124,7 @@ local function layoutItems(p36, p37) -- Line: 167
         });
     end;
 
-    local function placeGrid(p51, p52, p53, p54, p55, p56, p57) -- Line: 190
+    local function placeGrid(p51, p52, p53, p54, p55, p56, p57) -- Line: 196
         -- upvalues: u39 (copy), u38 (copy), math_floor_ret (copy), u41 (copy), placeInCell (copy)
         local v58 = u39 * p57;
         local v59 = u38 * p57;
@@ -200,7 +200,7 @@ local function layoutItems(p36, p37) -- Line: 167
     return u42;
 end;
 
-local function rewardKey(p74) -- Line: 245
+local function rewardKey(p74) -- Line: 262
     if p74.Category == "Amulet" then
         return nil;
     end;
@@ -209,59 +209,70 @@ local function rewardKey(p74) -- Line: 245
         return nil;
     end;
 
-    local v75 = {};
+    if type(p74.Category) ~= "string" then
+        return nil;
+    end;
 
-    for i, v in pairs(p74) do
-        if type(v) == "table" then
+    local Type = p74.Type;
+
+    if Type == nil then
+        Type = p74.TypeID;
+    end;
+
+    if Type == nil then
+        if p74.Category ~= "Honey" then
             return nil;
         end;
-
-        if i ~= "Amount" then
-            local v76 = tostring(i) .. "=" .. type(v) .. ":" .. tostring(v);
-            table.insert(v75, v76);
-        end;
+    elseif type(Type) ~= "string" and type(Type) ~= "number" then
+        return nil;
     end;
 
-    table.sort(v75);
-
-    return table.concat(v75, "|");
+    return p74.Category .. "|" .. type(Type) .. ":" .. tostring(Type);
 end;
 
-local function consolidateRewards(p77) -- Line: 263
+local function consolidateRewards(p75) -- Line: 282
     -- upvalues: rewardKey (copy)
-    local v78 = {};
-    local v79 = {};
+    local v76 = {};
+    local v77 = {};
 
-    for _, v in ipairs(p77) do
-        local v80 = rewardKey(v);
-        local v81;
+    for _, v in ipairs(p75) do
+        local v78 = rewardKey(v);
+        local v79;
 
-        if v80 then
-            v81 = v78[v80];
+        if v78 then
+            v79 = v76[v78];
         else
-            v81 = v80;
+            v79 = v78;
         end;
 
-        if v81 then
-            v81.Amount = (v81.Amount or 1) + (v.Amount or 1);
+        if v79 then
+            v79.Amount = (v79.Amount or 1) + (v.Amount or 1);
         else
-            local v82;
+            local v80;
 
-            if v80 then
-                v82 = table.clone(v);
-                v78[v80] = v82;
+            if v78 then
+                v80 = table.clone(v);
+                v76[v78] = v80;
             else
-                v82 = v;
+                v80 = v;
             end;
 
-            table.insert(v79, v82);
+            table.insert(v77, v80);
         end;
     end;
 
-    return v79;
+    return v77;
 end;
 
-local function animateAmuletIcon(p83, p84) -- Line: 287
+local function amountText(p81) -- Line: 309
+    if type(p81) == "number" and p81 >= 1000000 then
+        return require(game.ReplicatedStorage.Utils.MoneyLib).NumToString(p81);
+    end;
+
+    return require(game.ReplicatedStorage.NumberCommas)(p81);
+end;
+
+local function animateAmuletIcon(p82, p83) -- Line: 323
     local TweenService = game:GetService("TweenService");
     local CanvasGroup = Instance.new("CanvasGroup");
     CanvasGroup.Name = "Glimmer";
@@ -290,29 +301,29 @@ local function animateAmuletIcon(p83, p84) -- Line: 287
     UIGradient.Offset = Vector2.new(-1, 0);
     UIGradient.Parent = Frame;
     Frame.Parent = CanvasGroup;
-    CanvasGroup.Parent = p83;
-    local v85 = 0.5;
+    CanvasGroup.Parent = p82;
+    local v84 = 0.5;
 
-    while p84() do
-        task.wait(v85);
-        v85 = 3.5;
+    while p83() do
+        task.wait(v84);
+        v84 = 3.5;
 
-        if not p84() then
+        if not p83() then
             break;
         end;
 
         UIGradient.Offset = Vector2.new(-1, 0);
-        local v86 = TweenService:Create(UIGradient, TweenInfo.new(0.45, Enum.EasingStyle.Linear), {
+        local v85 = TweenService:Create(UIGradient, TweenInfo.new(0.45, Enum.EasingStyle.Linear), {
             Offset = Vector2.new(1, 0)
         });
-        v86:Play();
-        v86.Completed:Wait();
+        v85:Play();
+        v85.Completed:Wait();
     end;
 end;
 
-function u1.Init(p87) -- Line: 339
+function u1.Init(p86) -- Line: 375
     -- upvalues: u2 (ref), u4 (ref), u3 (ref), u8 (ref), u9 (ref), shapeBox (copy), u7 (ref), u1 (copy), u6 (ref), Amulets (copy)
-    u2 = p87:WaitForChild("RewardsPopUp");
+    u2 = p86:WaitForChild("RewardsPopUp");
     local ScreenInfo = require(game.ReplicatedStorage.ScreenInfo);
     ScreenInfo.ResizeGui(u2);
     u2.Visible = false;
@@ -326,10 +337,10 @@ function u1.Init(p87) -- Line: 339
     end;
 
     shapeBox();
-    local u88 = false;
-    u2.NoButton.MouseButton1Click:connect(function() -- Line: 369
-        -- upvalues: u88 (ref), u7 (ref), u1 (ref), u6 (ref), Amulets (ref)
-        if u88 then
+    local u87 = false;
+    u2.NoButton.MouseButton1Click:connect(function() -- Line: 405
+        -- upvalues: u87 (ref), u7 (ref), u1 (ref), u6 (ref), Amulets (ref)
+        if u87 then
             return;
         end;
 
@@ -337,7 +348,7 @@ function u1.Init(p87) -- Line: 339
             return;
         end;
 
-        u88 = true;
+        u87 = true;
         u1.Close();
 
         if u6 then
@@ -348,12 +359,12 @@ function u1.Init(p87) -- Line: 339
         end;
 
         task.wait(0.2);
-        u88 = false;
+        u87 = false;
     end);
-    local u89 = false;
-    u2.YesButton.MouseButton1Click:connect(function() -- Line: 393
-        -- upvalues: u89 (ref), u7 (ref), u6 (ref), Amulets (ref), u1 (ref)
-        if u89 then
+    local u88 = false;
+    u2.YesButton.MouseButton1Click:connect(function() -- Line: 429
+        -- upvalues: u88 (ref), u7 (ref), u6 (ref), Amulets (ref), u1 (ref)
+        if u88 then
             return;
         end;
 
@@ -361,14 +372,14 @@ function u1.Init(p87) -- Line: 339
             return;
         end;
 
-        u89 = true;
+        u88 = true;
 
         if u6 then
             if require(game.ReplicatedStorage.Gui.QuestionBox).Ask("Equip the new amulet?", false) then
                 local Events = require(game.ReplicatedStorage.Events);
                 local Group = Amulets.GetGroup(u6.Type);
-                local v90 = Amulets.ModsDescription(u6);
-                Events.ClientCall("ClientAcceptAmulet", Group, u6.Type, v90);
+                local v89 = Amulets.ModsDescription(u6);
+                Events.ClientCall("ClientAcceptAmulet", Group, u6.Type, v89);
                 u6 = nil;
                 u1.Close();
             end;
@@ -377,19 +388,19 @@ function u1.Init(p87) -- Line: 339
         end;
 
         task.wait(0.2);
-        u89 = false;
+        u88 = false;
     end);
 end;
 
-function u1.Close() -- Line: 443
+function u1.Close() -- Line: 479
     -- upvalues: u2 (ref), u3 (ref)
     if not u2 then
         return;
     end;
 
-    u2:TweenSize(u3, "Out", "Quint", 0.2, true, function(p91) -- Line: 447
+    u2:TweenSize(u3, "Out", "Quint", 0.2, true, function(p90) -- Line: 483
         -- upvalues: u2 (ref)
-        if p91 ~= Enum.TweenStatus.Completed then
+        if p90 ~= Enum.TweenStatus.Completed then
             return;
         end;
 
@@ -404,26 +415,26 @@ function u1.Close() -- Line: 443
     end;
 end;
 
-function u1.Show(p92, p93) -- Line: 470
-    -- upvalues: u2 (ref), u5 (ref), u7 (ref), u3 (ref), u4 (ref), Amulets (copy), u6 (ref), ClientStatCache (copy), consolidateRewards (copy), layoutItems (copy), u9 (ref), animateAmuletIcon (copy)
+function u1.Show(p91, p92) -- Line: 506
+    -- upvalues: u2 (ref), u5 (ref), u7 (ref), u3 (ref), u4 (ref), Amulets (copy), u6 (ref), ClientStatCache (copy), consolidateRewards (copy), layoutItems (copy), u9 (ref), amountText (copy), animateAmuletIcon (copy)
     if not u2 then
         return;
     end;
 
-    local u94 = u5 + 1;
-    u5 = u94;
+    local u93 = u5 + 1;
+    u5 = u93;
     u7 = tick();
     u2.Size = u3;
     u2:TweenSize(u4, "Out", "Back", 0.35, true);
-    u2.Title.Text = p93 or "Rewards:";
+    u2.Title.Text = p92 or "Rewards:";
+    local v94 = nil;
     local v95 = nil;
-    local v96 = nil;
 
-    for _, v in ipairs(p92) do
+    for _, v in ipairs(p91) do
         if v.Category == "Amulet" then
             if Amulets.Exists(v.Type) then
-                v96 = Amulets.GetGroup(v.Type);
-                v95 = v;
+                v95 = Amulets.GetGroup(v.Type);
+                v94 = v;
                 break;
             end;
 
@@ -431,37 +442,37 @@ function u1.Show(p92, p93) -- Line: 470
         end;
     end;
 
-    u6 = v95;
+    u6 = v94;
     local AmuletFrame = u2.AmuletFrame;
 
-    if v95 then
-        AmuletFrame.Title.Text = v95.Type;
-        local v97 = (ClientStatCache:Get("Amulets") or {})[v96];
+    if v94 then
+        AmuletFrame.Title.Text = v94.Type;
+        local v96 = (ClientStatCache:Get("Amulets") or {})[v95];
 
-        if v97 then
-            AmuletFrame.InfoOld.Text = Amulets.ModsDescription(v97);
+        if v96 then
+            AmuletFrame.InfoOld.Text = Amulets.ModsDescription(v96);
         else
             AmuletFrame.InfoOld.Text = "None";
         end;
 
-        AmuletFrame.InfoNew.Text = Amulets.ModsDescription(v95);
+        AmuletFrame.InfoNew.Text = Amulets.ModsDescription(v94);
     else
         AmuletFrame.InfoOld.Text = "";
         AmuletFrame.InfoNew.Text = "";
     end;
 
     local ItemPackages = require(game.ReplicatedStorage.ItemPackages);
-    local NumberCommas = require(game.ReplicatedStorage.NumberCommas);
+    require(game.ReplicatedStorage.NumberCommas);
     local EggTypes = require(game.ReplicatedStorage.EggTypes);
-    local v98 = {};
+    local v97 = {};
 
-    for _, v in ipairs(p92) do
+    for _, v in ipairs(p91) do
         if (v.Category ~= "Eggs" or not EggTypes.Get(v.Type).Hidden) and true or false then
-            table.insert(v98, v);
+            table.insert(v97, v);
         end;
     end;
 
-    local v99 = consolidateRewards(v98);
+    local v98 = consolidateRewards(v97);
     local ItemFrame = u2.ItemFrame;
 
     for _, child in ipairs(ItemFrame:GetChildren()) do
@@ -471,72 +482,72 @@ function u1.Show(p92, p93) -- Line: 470
     end;
 
     local Offset = u4.X.Offset;
-    local v100 = u4.Y.Offset * ItemFrame.Size.Y.Scale;
-    local v101 = layoutItems(v99, v95);
-    local v102 = 0.6 / math.max(1, #v101);
-    local math_min_ret = math.min(0.15, v102);
+    local v99 = u4.Y.Offset * ItemFrame.Size.Y.Scale;
+    local v100 = layoutItems(v98, v94);
+    local v101 = 0.6 / math.max(1, #v100);
+    local math_min_ret = math.min(0.15, v101);
 
-    for i, v in ipairs(v101) do
+    for i, v in ipairs(v100) do
         local Reward = v.Reward;
-        local u103 = u9:Clone();
-        u103.Name = "Item";
-        u103.Position = UDim2.new(v.X / Offset, 0, v.Y / v100, 0);
-        u103.Size = UDim2.new(v.W / Offset, 0, v.H / v100, 0);
-        u103.Visible = true;
-        u103.Icon.Image = ItemPackages.Icon(Reward);
-        require(game.ReplicatedStorage.Gui.EggBeeFace).AttachForItem(u103.Icon, Reward);
-        local Size = u103.Icon.Size;
+        local u102 = u9:Clone();
+        u102.Name = "Item";
+        u102.Position = UDim2.new(v.X / Offset, 0, v.Y / v99, 0);
+        u102.Size = UDim2.new(v.W / Offset, 0, v.H / v99, 0);
+        u102.Visible = true;
+        u102.Icon.Image = ItemPackages.Icon(Reward);
+        require(game.ReplicatedStorage.Gui.EggBeeFace).AttachForItem(u102.Icon, Reward);
+        local Size = u102.Icon.Size;
 
         if v.IsAmulet then
             Size = UDim2.new(0.94 * v.H / v.W, 0, 0.94, 0);
-            u103.Icon.AnchorPoint = Vector2.new(0.5, 0.5);
-            u103.Icon.Position = UDim2.new(0.5, 0, 0.5, 0);
-            u103.TextLabel.Visible = false;
+            u102.Icon.AnchorPoint = Vector2.new(0.5, 0.5);
+            u102.Icon.Position = UDim2.new(0.5, 0, 0.5, 0);
+            u102.TextLabel.Visible = false;
         else
-            u103.TextLabel.Text = "x" .. NumberCommas(not Reward.Amount and 1 or Reward.Amount);
+            u102.TextLabel.Text = "x" .. amountText(not Reward.Amount and 1 or Reward.Amount);
         end;
 
-        u103.Icon.Size = UDim2.new(0.05, 0, 0.05, 0);
-        u103.Parent = ItemFrame;
-        task.spawn(function() -- Line: 615
-            -- upvalues: u5 (ref), u94 (copy), u2 (ref), u103 (copy), math_min_ret (copy), i (copy), Size (ref), v (copy), animateAmuletIcon (ref)
-            local function isShowing() -- Line: 616
-                -- upvalues: u5 (ref), u94 (ref), u2 (ref), u103 (ref)
-                local v104;
+        u102.Icon.Size = UDim2.new(0.05, 0, 0.05, 0);
+        u102.Parent = ItemFrame;
+        task.spawn(function() -- Line: 651
+            -- upvalues: u5 (ref), u93 (copy), u2 (ref), u102 (copy), math_min_ret (copy), i (copy), Size (ref), v (copy), animateAmuletIcon (ref)
+            local function isShowing() -- Line: 652
+                -- upvalues: u5 (ref), u93 (ref), u2 (ref), u102 (ref)
+                local v103;
 
-                if u5 == u94 then
-                    v104 = u2.Visible and u103.Parent ~= nil;
+                if u5 == u93 then
+                    v103 = u2.Visible and u102.Parent ~= nil;
                 else
-                    v104 = false;
+                    v103 = false;
                 end;
 
-                return v104;
+                return v103;
             end;
 
             task.wait(math_min_ret * (i - 1));
-            local v105;
+            local v104;
 
-            if u5 == u94 then
-                v105 = u2.Visible and u103.Parent ~= nil;
+            if u5 == u93 then
+                v104 = u2.Visible and u102.Parent ~= nil;
             else
-                v105 = false;
+                v104 = false;
             end;
 
-            if v105 then
-                u103.Icon:TweenSize(Size, Enum.EasingDirection.Out, Enum.EasingStyle.Elastic, 1, true);
+            if v104 then
+                u102.Icon:TweenSize(Size, Enum.EasingDirection.Out, Enum.EasingStyle.Elastic, 1, true);
 
                 if v.IsAmulet then
                     task.wait(1);
-                    local v106;
+                    local v105;
 
-                    if u5 == u94 then
-                        v106 = u2.Visible and u103.Parent ~= nil;
+                    if u5 == u93 then
+                        v105 = u2.Visible and u102.Parent ~= nil;
                     else
-                        v106 = false;
+                        v105 = false;
                     end;
 
-                    if v106 then
-                        animateAmuletIcon(u103.Icon, isShowing);
+                    if v105 then
+                        animateAmuletIcon(u102.Icon, isShowing);
                     end;
                 end;
             end;
@@ -544,7 +555,7 @@ function u1.Show(p92, p93) -- Line: 470
     end;
 
     u2.Visible = true;
-    task.spawn(function() -- Line: 647
+    task.spawn(function() -- Line: 683
         -- upvalues: u2 (ref)
         task.wait(0.3);
 

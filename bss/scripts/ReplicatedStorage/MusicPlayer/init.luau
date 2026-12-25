@@ -53,7 +53,16 @@ function u1.AddSoundDampener(p14, p15, p16) -- Line: 69
     return v17;
 end;
 
-function u1.UpdateSoundDampening() -- Line: 87
+function u1.SetExtraZone(p18, p19, p20) -- Line: 87
+    -- upvalues: u3 (copy)
+    local v21 = u3[p18];
+
+    if v21 then
+        v21.ExtraZone = p19 and { p19, p20 };
+    end;
+end;
+
+function u1.UpdateSoundDampening() -- Line: 95
     -- upvalues: u5 (ref)
     if #u5 <= 0 then
         return 0;
@@ -66,108 +75,123 @@ function u1.UpdateSoundDampening() -- Line: 87
     end;
 
     local Position = CurrentCamera.CFrame.Position;
-    local v18 = 0;
-    local v19 = {};
+    local v22 = 0;
+    local v23 = {};
 
     for _, v in ipairs(u5) do
         if v.Part and v.Part.Parent then
-            local v20 = v.Part.Position - Position;
-            local v21 = v20:Dot(v20);
+            local v24 = v.Part.Position - Position;
+            local v25 = v24:Dot(v24);
 
-            if v21 <= v.Rad2 then
-                local v22 = (1 - math.sqrt(v21) * v.InvRad) * v.Power;
-                v18 = math.max(v22, v18);
+            if v25 <= v.Rad2 then
+                local v26 = (1 - math.sqrt(v25) * v.InvRad) * v.Power;
+                v22 = math.max(v26, v22);
             end;
 
-            table.insert(v19, v);
+            table.insert(v23, v);
         end;
     end;
 
-    u5 = v19;
+    u5 = v23;
 
-    return v18;
+    return v22;
 end;
 
-function u1.SetMute(p23) -- Line: 141
-    -- upvalues: u4 (ref)
-    u4 = p23;
+local u27 = {};
+
+function u1.IsForcedOn(p28) -- Line: 163
+    -- upvalues: u27 (copy)
+    return u27[p28] == true;
 end;
 
-function u1.GetMuted() -- Line: 157
-    -- upvalues: u4 (ref)
-    local v24 = require(game.ReplicatedStorage.ClientStatCache):Get();
-    local v25;
-
-    if v24.Settings == nil then
-        v25 = false;
-    else
-        v25 = v24.Settings.MusicMuted == true;
+function u1.SetMute(p29) -- Line: 169
+    -- upvalues: u27 (copy), u4 (ref)
+    if p29 then
+        table.clear(u27);
     end;
 
-    u4 = v25;
+    u4 = p29;
+end;
+
+function u1.GetMuted() -- Line: 186
+    -- upvalues: u4 (ref), u27 (copy)
+    local v30 = require(game.ReplicatedStorage.ClientStatCache):Get();
+    local v31;
+
+    if v30.Settings == nil then
+        v31 = false;
+    else
+        v31 = v30.Settings.MusicMuted == true;
+    end;
+
+    u4 = v31;
+
+    if next(u27) ~= nil then
+        u4 = false;
+    end;
 
     return u4;
 end;
 
-local u26 = false;
+local u32 = false;
 
 for _, child in ipairs(script:GetChildren()) do
-    local v27 = {};
-    local v28, v29, v30;
+    local v33 = {};
+    local v34, v35, v36;
 
     if child:FindFirstChild("Zones") then
-        v28 = child;
-        local v31 = (-1 / 0);
-        local v32 = (1 / 0);
-        local v33 = (1 / 0);
-        local v34 = (1 / 0);
-        local v35 = (-1 / 0);
-        local v36 = (-1 / 0);
+        v34 = child;
+        local v37 = (-1 / 0);
+        local v38 = (1 / 0);
+        local v39 = (1 / 0);
+        local v40 = (1 / 0);
+        local v41 = (-1 / 0);
+        local v42 = (-1 / 0);
 
         for _, child2 in ipairs(child.Zones:GetChildren()) do
             local Position = child2.Position;
-            local v37 = child2.Size * Vector3.new(0.5, 0.5, 0.5);
-            local v38 = Position - v37;
-            local v39 = Position + v37;
+            local v43 = child2.Size * Vector3.new(0.5, 0.5, 0.5);
+            local v44 = Position - v43;
+            local v45 = Position + v43;
 
-            if v38.X < v32 then
-                v32 = v38.X;
+            if v44.X < v38 then
+                v38 = v44.X;
             end;
 
-            if v38.Y < v33 then
-                v33 = v38.Y;
+            if v44.Y < v39 then
+                v39 = v44.Y;
             end;
 
-            if v38.Z < v34 then
-                v34 = v38.Z;
+            if v44.Z < v40 then
+                v40 = v44.Z;
             end;
 
-            if v35 < v39.X then
-                v35 = v39.X;
+            if v41 < v45.X then
+                v41 = v45.X;
             end;
 
-            if v36 < v39.Y then
-                v36 = v39.Y;
+            if v42 < v45.Y then
+                v42 = v45.Y;
             end;
 
-            if v31 < v39.Z then
-                v31 = v39.Z;
+            if v37 < v45.Z then
+                v37 = v45.Z;
             end;
 
-            table.insert(v27, { v38, v39 });
+            table.insert(v33, { v44, v45 });
         end;
 
-        v29 = Vector3.new(v32, v33, v34);
-        v30 = Vector3.new(v35, v36, v31);
+        v35 = Vector3.new(v38, v39, v40);
+        v36 = Vector3.new(v41, v42, v37);
     else
-        v28 = child;
-        v29 = nil;
-        v30 = nil;
+        v34 = child;
+        v35 = nil;
+        v36 = nil;
     end;
 
-    local v40 = v28:FindFirstChild("Event") ~= nil;
-    local v41 = v28:FindFirstChild("Silent") ~= nil;
-    local v42 = {
+    local v46 = v34:FindFirstChild("Event") ~= nil;
+    local v47 = v34:FindFirstChild("Silent") ~= nil;
+    local v48 = {
         StopTime = nil,
         StartTime = nil,
         NoFadeIn = true,
@@ -179,49 +203,49 @@ for _, child in ipairs(script:GetChildren()) do
         ImmediateStart = nil,
         ImmediateEnd = nil,
         Priority = 1,
-        Name = v28.Name,
-        Sound = v28.Sound,
-        Volume = v28:FindFirstChild("BaseVolume").Value,
-        Zones = v27,
-        BoundingZoneMin = v29,
-        BoundingZoneMax = v30,
-        Silent = v41,
-        Event = v40
+        Name = v34.Name,
+        Sound = v34.Sound,
+        Volume = v34:FindFirstChild("BaseVolume").Value,
+        Zones = v33,
+        BoundingZoneMin = v35,
+        BoundingZoneMax = v36,
+        Silent = v47,
+        Event = v46
     };
-    v42.Sound.Playing = false;
-    v42.Sound.Volume = 0;
+    v48.Sound.Playing = false;
+    v48.Sound.Volume = 0;
 
-    if v28:FindFirstChild("Priority") then
-        v42.Priority = v28.Priority.Value;
+    if v34:FindFirstChild("Priority") then
+        v48.Priority = v34.Priority.Value;
     end;
 
-    if v28:FindFirstChild("AbruptStart") then
-        v42.AbruptStart = v28.AbruptStart.Value;
+    if v34:FindFirstChild("AbruptStart") then
+        v48.AbruptStart = v34.AbruptStart.Value;
     end;
 
-    if v28:FindFirstChild("AbruptEnd") then
-        v42.AbruptEnd = v28.AbruptEnd.Value;
+    if v34:FindFirstChild("AbruptEnd") then
+        v48.AbruptEnd = v34.AbruptEnd.Value;
     end;
 
-    if v28:FindFirstChild("ImmediateStart") then
-        v42.ImmediateStart = v28.ImmediateStart.Value;
+    if v34:FindFirstChild("ImmediateStart") then
+        v48.ImmediateStart = v34.ImmediateStart.Value;
     end;
 
-    if v28:FindFirstChild("ImmediateEnd") then
-        v42.ImmediateEnd = v28.ImmediateEnd.Value;
+    if v34:FindFirstChild("ImmediateEnd") then
+        v48.ImmediateEnd = v34.ImmediateEnd.Value;
     end;
 
-    if v28:FindFirstChild("PlayOnce") then
-        v42.PlayOnce = v28.PlayOnce.Value;
+    if v34:FindFirstChild("PlayOnce") then
+        v48.PlayOnce = v34.PlayOnce.Value;
     end;
 
-    table.insert(u2, v42);
-    u3[v42.Name] = v42;
+    table.insert(u2, v48);
+    u3[v48.Name] = v48;
 end;
 
 local Players = game:GetService("Players");
 
-local function checkZone() -- Line: 253
+local function checkZone() -- Line: 283
     -- upvalues: Players (copy), u2 (copy), u10 (ref)
     local LocalPlayer = Players.LocalPlayer;
 
@@ -249,189 +273,195 @@ local function checkZone() -- Line: 253
     local X = p.X;
     local Y = p.Y;
     local Z = p.Z;
-    local v43 = 0;
-    local v44 = nil;
+    local v49 = 0;
+    local v50 = nil;
 
     for _, v in pairs(u2) do
-        local v45 = false;
-        local v46;
+        local v51 = false;
+        local v52;
 
         if v.Silent then
-            v45 = u10;
-            v46 = v;
+            v51 = u10;
+            v52 = v;
         elseif v.Event then
-            v45 = game.Workspace.EventSong.Value == v.Name;
-            v46 = v;
+            v51 = game.Workspace.EventSong.Value == v.Name;
+            v52 = v;
         else
             local BoundingZoneMin = v.BoundingZoneMin;
             local BoundingZoneMax = v.BoundingZoneMax;
 
             if BoundingZoneMin.X <= X and (BoundingZoneMin.Y <= Y and (BoundingZoneMin.Z <= Z and (X <= BoundingZoneMax.X and (Y <= BoundingZoneMax.Y and Z < BoundingZoneMax.Z)))) then
-                v46 = v;
+                v52 = v;
 
                 for _, v2 in ipairs(v.Zones) do
                     if v2[1].X < X and (v2[1].Y < Y and (v2[1].Z < Z and (X < v2[2].X and (Y < v2[2].Y and Z < v2[2].Z)))) then
-                        v45 = true;
+                        v51 = true;
                         break;
                     end;
                 end;
             else
-                v46 = v;
+                v52 = v;
+            end;
+
+            local ExtraZone = v52.ExtraZone;
+
+            if ExtraZone and (ExtraZone[1].X < X and (ExtraZone[1].Y < Y and (ExtraZone[1].Z < Z and (X < ExtraZone[2].X and (Y < ExtraZone[2].Y and Z < ExtraZone[2].Z))))) then
+                v51 = true;
             end;
         end;
 
-        if v45 and v43 < v46.Priority then
-            v43 = v46.Priority;
-            v44 = v46;
+        if v51 and v49 < v52.Priority then
+            v49 = v52.Priority;
+            v50 = v52;
         end;
     end;
 
-    return v44;
+    return v50;
 end;
 
-local u47 = nil;
+local u53 = nil;
 
-local function selectSong() -- Line: 362
-    -- upvalues: u11 (ref), u3 (copy), u47 (ref), checkZone (copy)
-    local v48;
+local function selectSong() -- Line: 398
+    -- upvalues: u11 (ref), u3 (copy), u53 (ref), checkZone (copy)
+    local v54;
 
     if u11 then
-        v48 = u3[u11];
+        v54 = u3[u11];
 
-        if v48 == u47 then
-            v48 = nil;
+        if v54 == u53 then
+            v54 = nil;
         end;
     else
-        v48 = checkZone();
+        v54 = checkZone();
     end;
 
-    if v48 then
-        if u47 then
-            if u47.ImmediateEnd or v48.ImmediateStart then
-                u47.Action = "Stopped";
+    if v54 then
+        if u53 then
+            if u53.ImmediateEnd or v54.ImmediateStart then
+                u53.Action = "Stopped";
             else
-                u47.Action = "FadeOut";
-                u47.FadeOutTime = v48.AbruptStart and 2 or 3;
+                u53.Action = "FadeOut";
+                u53.FadeOutTime = v54.AbruptStart and 2 or 3;
             end;
         end;
 
-        v48.Action = "Play";
-        u47 = v48;
+        v54.Action = "Play";
+        u53 = v54;
     end;
 end;
 
-local function updateSong(p49) -- Line: 413
-    -- upvalues: u47 (ref), u4 (ref), u9 (ref)
-    if p49.Action == "Stopped" then
-        if p49.LastAction ~= "Stopped" then
-            p49.Activated = false;
-            p49.Sound:Stop();
+local function updateSong(p55) -- Line: 449
+    -- upvalues: u53 (ref), u4 (ref), u9 (ref)
+    if p55.Action == "Stopped" then
+        if p55.LastAction ~= "Stopped" then
+            p55.Activated = false;
+            p55.Sound:Stop();
         end;
-    elseif p49.Action == "FadeOut" then
-        if p49.LastAction ~= "FadeOut" then
-            p49.StopTime = tick();
-        end;
-
-        if p49.Activated then
-            local v50 = tick() - p49.StopTime;
-            local v51 = p49.FadeOutTime or 3;
-
-            if u47 and u47.AbruptStart then
-                v51 = v51 * 0.5;
-            end;
-
-            if v51 < v50 then
-                v50 = v51;
-            end;
-
-            local v52 = v50 / v51;
-
-            if p49.NoFadeIn and (p49.Activated and v52 >= 0.9999) then
-                p49.Activated = false;
-                p49.Sound:Stop();
-            end;
-
-            if p49.Activated then
-                p49.Sound.Volume = (u4 and 0 or p49.Volume - p49.Volume * v52) * u9;
-            end;
-        end;
-    elseif p49.Action == "Play" then
-        if p49.LastAction ~= "Play" then
-            p49.StartTime = tick();
-
-            if p49.NoFadeIn and p49.Activated then
-                p49.Sound:Stop();
-            end;
+    elseif p55.Action == "FadeOut" then
+        if p55.LastAction ~= "FadeOut" then
+            p55.StopTime = tick();
         end;
 
-        if p49.ImmediateStart then
-            p49.Sound.Volume = p49.Volume * ((p49.Silent or u4) and 0 or u9);
+        if p55.Activated then
+            local v56 = tick() - p55.StopTime;
+            local v57 = p55.FadeOutTime or 3;
 
-            if not p49.Activated then
-                p49.Activated = true;
-                p49.Sound:Play();
+            if u53 and u53.AbruptStart then
+                v57 = v57 * 0.5;
+            end;
+
+            if v57 < v56 then
+                v56 = v57;
+            end;
+
+            local v58 = v56 / v57;
+
+            if p55.NoFadeIn and (p55.Activated and v58 >= 0.9999) then
+                p55.Activated = false;
+                p55.Sound:Stop();
+            end;
+
+            if p55.Activated then
+                p55.Sound.Volume = (u4 and 0 or p55.Volume - p55.Volume * v58) * u9;
+            end;
+        end;
+    elseif p55.Action == "Play" then
+        if p55.LastAction ~= "Play" then
+            p55.StartTime = tick();
+
+            if p55.NoFadeIn and p55.Activated then
+                p55.Sound:Stop();
+            end;
+        end;
+
+        if p55.ImmediateStart then
+            p55.Sound.Volume = p55.Volume * ((p55.Silent or u4) and 0 or u9);
+
+            if not p55.Activated then
+                p55.Activated = true;
+                p55.Sound:Play();
             end;
         else
-            local v53 = tick() - p49.StartTime;
+            local v59 = tick() - p55.StartTime;
 
-            if p49.Silent then
-                p49.Sound.Volume = 0;
-            elseif v53 < 1 then
-                p49.Sound.Volume = 0;
+            if p55.Silent then
+                p55.Sound.Volume = 0;
+            elseif v59 < 1 then
+                p55.Sound.Volume = 0;
             else
-                local v54 = v53 - 1;
-                local v55 = p49.AbruptStart and 0.01 or 2;
+                local v60 = v59 - 1;
+                local v61 = p55.AbruptStart and 0.01 or 2;
 
-                if v55 < v54 then
-                    v54 = v55;
+                if v61 < v60 then
+                    v60 = v61;
                 end;
 
-                local v56 = u4 and 0 or v54 / v55;
+                local v62 = u4 and 0 or v60 / v61;
 
-                if p49.Activated then
-                    if not p49.Sound.IsPlaying and v56 > 0.001 then
-                        p49.Sound:Play();
+                if p55.Activated then
+                    if not p55.Sound.IsPlaying and v62 > 0.001 then
+                        p55.Sound:Play();
                     end;
 
-                    p49.Sound.Volume = p49.Volume * v56 * u9;
-                elseif v56 >= 0.9999 then
-                    p49.Activated = true;
-                    p49.Sound:Play();
-                    p49.Sound.Volume = p49.Volume * u9;
+                    p55.Sound.Volume = p55.Volume * v62 * u9;
+                elseif v62 >= 0.9999 then
+                    p55.Activated = true;
+                    p55.Sound:Play();
+                    p55.Sound.Volume = p55.Volume * u9;
                 end;
             end;
         end;
     end;
 
-    p49.LastAction = p49.Action;
+    p55.LastAction = p55.Action;
 end;
 
-function u1.ForceUpdate() -- Line: 549
-    -- upvalues: u11 (ref), u3 (copy), u47 (ref), checkZone (copy), u2 (copy), updateSong (copy)
-    local v57;
+function u1.ForceUpdate() -- Line: 585
+    -- upvalues: u11 (ref), u3 (copy), u53 (ref), checkZone (copy), u2 (copy), updateSong (copy)
+    local v63;
 
     if u11 then
-        v57 = u3[u11];
+        v63 = u3[u11];
 
-        if v57 == u47 then
-            v57 = nil;
+        if v63 == u53 then
+            v63 = nil;
         end;
     else
-        v57 = checkZone();
+        v63 = checkZone();
     end;
 
-    if v57 then
-        if u47 then
-            if u47.ImmediateEnd or v57.ImmediateStart then
-                u47.Action = "Stopped";
+    if v63 then
+        if u53 then
+            if u53.ImmediateEnd or v63.ImmediateStart then
+                u53.Action = "Stopped";
             else
-                u47.Action = "FadeOut";
-                u47.FadeOutTime = v57.AbruptStart and 2 or 3;
+                u53.Action = "FadeOut";
+                u53.FadeOutTime = v63.AbruptStart and 2 or 3;
             end;
         end;
 
-        v57.Action = "Play";
-        u47 = v57;
+        v63.Action = "Play";
+        u53 = v63;
     end;
 
     for _, v in ipairs(u2) do
@@ -439,47 +469,88 @@ function u1.ForceUpdate() -- Line: 549
     end;
 end;
 
-function u1.UpdateLoop() -- Line: 558
-    -- upvalues: u26 (ref), u11 (ref), u3 (copy), u47 (ref), checkZone (copy), u7 (ref), u1 (copy), u8 (ref), u9 (ref), u2 (copy), updateSong (copy)
-    local v58 = 0;
+function u1.SetForcedOn(p64, p65) -- Line: 595
+    -- upvalues: u27 (copy), u1 (copy), u11 (ref), u3 (copy), u53 (ref), checkZone (copy), u2 (copy)
+    if p65 and (not u27[p64] and u1.GetMuted()) then
+        local v66;
 
-    while true do
-        if u26 or v58 % 10 == 0 then
-            u26 = false;
-            local v59;
+        if u11 then
+            v66 = u3[u11];
 
-            if u11 then
-                v59 = u3[u11];
+            if v66 == u53 then
+                v66 = nil;
+            end;
+        else
+            v66 = checkZone();
+        end;
 
-                if v59 == u47 then
-                    v59 = nil;
+        if v66 then
+            if u53 then
+                if u53.ImmediateEnd or v66.ImmediateStart then
+                    u53.Action = "Stopped";
+                else
+                    u53.Action = "FadeOut";
+                    u53.FadeOutTime = v66.AbruptStart and 2 or 3;
                 end;
-            else
-                v59 = checkZone();
             end;
 
-            if v59 then
-                if u47 then
-                    if u47.ImmediateEnd or v59.ImmediateStart then
-                        u47.Action = "Stopped";
+            v66.Action = "Play";
+            u53 = v66;
+        end;
+
+        for _, v in ipairs(u2) do
+            if v ~= u53 and v.Activated then
+                v.Action = "Stopped";
+            end;
+        end;
+    end;
+
+    u27[p64] = p65 and true or nil;
+    u1.GetMuted();
+    u1.ForceUpdate();
+end;
+
+function u1.UpdateLoop() -- Line: 615
+    -- upvalues: u32 (ref), u11 (ref), u3 (copy), u53 (ref), checkZone (copy), u7 (ref), u1 (copy), u8 (ref), u9 (ref), u2 (copy), updateSong (copy)
+    local v67 = 0;
+
+    while true do
+        if u32 or v67 % 10 == 0 then
+            u32 = false;
+            local v68;
+
+            if u11 then
+                v68 = u3[u11];
+
+                if v68 == u53 then
+                    v68 = nil;
+                end;
+            else
+                v68 = checkZone();
+            end;
+
+            if v68 then
+                if u53 then
+                    if u53.ImmediateEnd or v68.ImmediateStart then
+                        u53.Action = "Stopped";
                     else
-                        u47.Action = "FadeOut";
-                        u47.FadeOutTime = v59.AbruptStart and 2 or 3;
+                        u53.Action = "FadeOut";
+                        u53.FadeOutTime = v68.AbruptStart and 2 or 3;
                     end;
                 end;
 
-                v59.Action = "Play";
-                u47 = v59;
+                v68.Action = "Play";
+                u53 = v68;
             end;
         end;
 
-        if v58 % 3 == 0 then
+        if v67 % 3 == 0 then
             u7 = u1.UpdateSoundDampening();
             u8 = u8 + (u7 - u8) * 0.2;
             u9 = 1 - math.min(u8, 0.95);
         end;
 
-        v58 = v58 + 1;
+        v67 = v67 + 1;
 
         for _, v in ipairs(u2) do
             updateSong(v);
@@ -489,9 +560,9 @@ function u1.UpdateLoop() -- Line: 558
     end;
 end;
 
-function u1.SetSilence(p60) -- Line: 600
+function u1.SetSilence(p69) -- Line: 657
     -- upvalues: u10 (ref)
-    u10 = p60;
+    u10 = p69;
 end;
 
 return u1;

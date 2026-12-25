@@ -324,7 +324,7 @@ local u9 = {
         Color = Color3.fromRGB(0, 255, 0)
     },
     ["Combo Coconuts"] = {
-        Description = "Every 40th Coconut you drop onto a field (through items or abilities) becomes a Combo Coconut.\nWhen caught by any player, Combo Coconuts are kicked and fall again, onto your own field if caught on the first drop\nwithin the blue circle, or onto another players field. Every time they are kicked, they speed up, and gain stacks of\nCoconut Combo. Many more stacks are granted if caught by other players in fields with different colors.\nCatching the Coconut grants a buff that grants between +10% to +75% Unique Instant Conversion, between x1.1 to x1.5 Pollen\nand between +1% to +50% Pollen, Red Pollen, Blue Pollen, White Pollen, Bee Attack, and Honey From Tokens.\nWhen the Coconut fails to be caught it despawns and reapplies the buff to all players who caught it at least once.",
+        Description = "Every 40th Coconut you drop onto a field (through items or abilities) becomes a Combo Coconut.\nWhen caught by any player, Combo Coconuts are kicked and fall again, onto your own field if caught on the first drop\nwithin the blue circle, or onto another players field. Every time they are kicked, they speed up, and gain stacks of\nCoconut Combo. Many more stacks are granted if caught by other players in fields with different colors.\nCatching the Coconut grants a buff that grants between +25% to +75% Unique Instant Conversion, between x1.2 to x2 Pollen\nand between +1% to +50% Red Pollen, Blue Pollen, White Pollen, Bee Attack, and Honey From Tokens.\nWhen the Coconut fails to be caught it despawns and reapplies the buff to all players who caught it at least once.",
         Trigger = { {
                 Type = "Have Total",
                 Tag = "RegularCoconutsSpawned",
@@ -380,7 +380,7 @@ local u9 = {
                 Type = "SpawnChick",
                 Zone = "Sunflower Field",
 
-                Lvl = function(p4) -- Line: 828, Name: Lvl
+                Lvl = function(p4) -- Line: 832, Name: Lvl
                     local PlayerTools = require(game.ServerStorage.PlayerTools);
                     local v5 = PlayerTools.ModelToPlayer(p4);
 
@@ -419,7 +419,7 @@ local u9 = {
                 Type = "SpawnChick",
                 Zone = "Pumpkin Patch",
 
-                Lvl = function(p8) -- Line: 905, Name: Lvl
+                Lvl = function(p8) -- Line: 909, Name: Lvl
                     return 4 + math.random(5);
                 end
             }
@@ -528,7 +528,7 @@ for i, v in pairs(u9) do
     end;
 end;
 
-function v10.Get(p13) -- Line: 1059
+function v10.Get(p13) -- Line: 1063
     -- upvalues: u9 (copy)
     return u9[p13];
 end;

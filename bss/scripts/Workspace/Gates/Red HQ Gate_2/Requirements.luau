@@ -1,7 +1,7 @@
 -- Decompiled with Potassium's decompiler.
 
 return { {
-        Type = "Complete Quests",
-        Pool = "Riley Bee",
-        Amount = 250
+        Type = "Discover Bees",
+        Color = "Red",
+        Amount = 4
     } };

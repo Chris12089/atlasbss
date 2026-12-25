@@ -1,20 +1,20 @@
 -- Decompiled with Potassium's decompiler.
 
 return {
-    Validate = function(p1) -- Line: 14, Name: Validate
+    Validate = function(p1) -- Line: 23, Name: Validate
         return p1.Type == "Mark";
     end,
 
-    Sound = function(p2) -- Line: 20, Name: Sound
+    Sound = function(p2) -- Line: 29, Name: Sound
         return nil;
     end,
 
-    Effect = function(u3, p4) -- Line: 31, Name: Effect
+    Effect = function(u3, u4) -- Line: 40, Name: Effect
         local v5 = require(game.ServerStorage.FlowerTools):PosToZone(u3.Pos, 10);
 
         if not v5 then
-            if p4 then
-                v5 = require(game.ServerStorage.PlayerTools).RecentFlowerZone(p4);
+            if u4 then
+                v5 = require(game.ServerStorage.PlayerTools).RecentFlowerZone(u4);
             end;
 
             if not v5 then
@@ -31,21 +31,33 @@ return {
             v9 = (v9 + u3.MarkParams.DurPerLvl * (u3.Bee.File.Lvl - 1)) * require(game.ReplicatedStorage.BeeStats).GetMarkDurationMultiplier(u3.Bee.File);
         end;
 
-        local v10 = v9 * (require(game.ServerStorage.StatModManager).Get(p4.Player, "MarkDurationMultiplier") or 1);
-        local u11 = require(game.ServerStorage.StationsManager).CreateFlowerSign(v6, u3.MarkParams.Buff, v7, v8, { p4.Player }, v10);
-        pcall(function() -- Line: 122
-            -- upvalues: u11 (copy), u3 (copy)
-            require(game.ServerStorage.HiveComboEffects).MarkMade(u11, u3);
+        local StatModManager = require(game.ServerStorage.StatModManager);
+        local u10 = v9 * (StatModManager.Get(u4.Player, "MarkDurationMultiplier") or 1);
+        pcall(function() -- Line: 127
+            -- upvalues: StatModManager (copy), u4 (copy), u3 (copy), u10 (ref)
+            local v11 = StatModManager.Get(u4.Player, "BuffDuration", {
+                Buff = u3.MarkParams.Buff
+            });
+
+            if type(v11) == "number" and (v11 > 0 and v11 ~= 1) then
+                local math_min_ret = math.min(u10, 1);
+                u10 = math.max(u10 * v11, math_min_ret);
+            end;
+        end);
+        local u12 = require(game.ServerStorage.StationsManager).CreateFlowerSign(v6, u3.MarkParams.Buff, v7, v8, { u4.Player }, u10);
+        pcall(function() -- Line: 143
+            -- upvalues: u12 (copy), u3 (copy)
+            require(game.ServerStorage.HiveComboEffects).MarkMade(u12, u3);
         end);
     end,
 
-    Description = function(p12) -- Line: 139, Name: Description
+    Description = function(p13) -- Line: 160, Name: Description
         return "";
     end,
 
-    Visuals = function(p13) -- Line: 145, Name: Visuals
-        local v14 = require(game.ReplicatedStorage.Buffs).Get(p13.MarkParams.Buff);
+    Visuals = function(p14) -- Line: 166, Name: Visuals
+        local v15 = require(game.ReplicatedStorage.Buffs).Get(p14.MarkParams.Buff);
 
-        return Color3.fromRGB(250, 250, 250), v14.Icon, Color3.fromRGB(255, 255, 255);
+        return Color3.fromRGB(250, 250, 250), v15.Icon, Color3.fromRGB(255, 255, 255);
     end
 };

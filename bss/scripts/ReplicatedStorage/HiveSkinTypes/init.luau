@@ -196,6 +196,39 @@ u2["Icy Crowned"] = {
     },
     DescSources = { "Exclusive to the Royal Winter Wonder Haul of Winter 2024/25" }
 };
+u2["Black Crowned"] = {
+    ID = 14,
+    Image = "rbxassetid://129640729461526",
+    Font = Enum.Font.Merriweather,
+    StackBuffDesc = "+1% Honey At Hive",
+    StackBuffs = { {
+            Type = "HoneyAtHive",
+            Value = 0.01,
+            Op = "Add"
+        } },
+    Description = "A hive adorned with curved ascending peaks.",
+    {
+        Category = "Eggs",
+        Type = "Ticket",
+        Amount = 10
+    },
+    DescSources = { "???" }
+};
+u2["Hex Trim"] = {
+    ID = 17,
+    Image = "rbxassetid://133845936079927",
+    StackBuffDesc = "+10,000 Capacity",
+    Description = "A hexagonal edged hive skin with a pulsing rainbow trim.",
+    BuiltToFit = "HexTrimHiveSkin",
+    Limited = true,
+    Font = Enum.Font.Sarpanch,
+    StackBuffs = { {
+            Type = "ContainerSpace",
+            Value = 10000,
+            Op = "Add"
+        } },
+    DescSources = { "Exclusively obtained from receiving all 4 of the Special Offers of Beesmas 2026" }
+};
 
 for i, v in pairs(u2) do
     v.Name = i;
@@ -204,12 +237,12 @@ for i, v in pairs(u2) do
     v1.TypesByID[v.ID] = v;
 end;
 
-function v1.Get(p3) -- Line: 398
+function v1.Get(p3) -- Line: 428
     -- upvalues: u2 (copy)
     return u2[p3];
 end;
 
-function v1.PushStickers(p4, p5) -- Line: 402
+function v1.PushStickers(p4, p5) -- Line: 432
     -- upvalues: u2 (copy)
     for i, v in pairs(u2) do
         local v6 = {

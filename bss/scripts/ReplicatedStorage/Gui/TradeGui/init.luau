@@ -443,7 +443,7 @@ function u1.AttemptCancel() -- Line: 653
     return true;
 end;
 
-function u1.Show(p64, p65) -- Line: 674
+function u1.Show(u64, p65) -- Line: 674
     -- upvalues: u5 (ref), u7 (ref), script_TradeItemInspector (copy), u8 (ref), u1 (copy), u13 (ref), script_TradableGrid (copy), u14 (ref), u15 (ref), u18 (ref), u19 (ref), u17 (ref), Events (copy), u9 (ref), u6 (ref)
     if u5 then
         return;
@@ -470,7 +470,7 @@ function u1.Show(p64, p65) -- Line: 674
     u5.TradeFrame.TextProcessing.Visible = false;
     u5.TradeFrame.ButtonCancel.Visible = true;
     u5.TradeFrame.ButtonAccept.Visible = true;
-    local v66 = (p64.Name or "Tester2353463463456345634534534534") .. "\'s Offer";
+    local v66 = (u64.Name or "Tester2353463463456345634534534534") .. "\'s Offer";
     local v67 = { u5:FindFirstChild("TheirOfferLabel", true), u5:FindFirstChild("TheirOfferShadowLabel", true) };
 
     for _, v in ipairs(v67) do
@@ -580,6 +580,10 @@ function u1.Show(p64, p65) -- Line: 674
     end;
 
     u5.Parent = u6;
+    pcall(function() -- Line: 870
+        -- upvalues: u5 (ref), u64 (copy)
+        require(game.ReplicatedStorage.Gui.TradeListsGui).AttachToTradeMenu(u5, u64);
+    end);
 
     for _, v in ipairs(v67) do
         v.TextScaled = not v.TextFits;
@@ -594,7 +598,7 @@ function u1.Show(p64, p65) -- Line: 674
     end;
 
     if game:GetService("UserInputService").GamepadEnabled then
-        game:GetService("ContextActionService"):BindAction("TradeGamepadClose", function(p77, p78, p79) -- Line: 887
+        game:GetService("ContextActionService"):BindAction("TradeGamepadClose", function(p77, p78, p79) -- Line: 892
             -- upvalues: u5 (ref), u1 (ref)
             if p78 ~= Enum.UserInputState.Begin then
                 return Enum.ContextActionResult.Pass;
@@ -613,7 +617,7 @@ function u1.Show(p64, p65) -- Line: 674
     end;
 end;
 
-function u1.Hide(p80) -- Line: 906
+function u1.Hide(p80) -- Line: 911
     -- upvalues: u5 (ref), u7 (ref), u8 (ref), u9 (ref), u10 (ref), u11 (ref), u12 (ref), u13 (ref), u14 (ref), u15 (ref), u17 (ref)
     if not u5 then
         return;
@@ -644,12 +648,12 @@ function u1.Hide(p80) -- Line: 906
     CameraTools.DisableBlur("TradeGui");
 end;
 
-function u1.GetItemInspector() -- Line: 953
+function u1.GetItemInspector() -- Line: 958
     -- upvalues: u7 (ref)
     return u7;
 end;
 
-function u1.InitTrade(p81) -- Line: 957
+function u1.InitTrade(p81) -- Line: 962
     -- upvalues: u17 (ref), u1 (copy), u19 (ref)
     local v82;
 
@@ -707,7 +711,7 @@ function u1.InitTrade(p81) -- Line: 957
     return true;
 end;
 
-function u1.CanAddCubBuddyToOffer() -- Line: 1029
+function u1.CanAddCubBuddyToOffer() -- Line: 1034
     -- upvalues: u17 (ref)
     if not u17 then
         return false;
@@ -722,7 +726,7 @@ function u1.CanAddCubBuddyToOffer() -- Line: 1029
     return false;
 end;
 
-function u1.CanAddBeequipsToOffer() -- Line: 1042
+function u1.CanAddBeequipsToOffer() -- Line: 1047
     -- upvalues: u17 (ref)
     if not u17 then
         return false;
@@ -737,7 +741,7 @@ function u1.CanAddBeequipsToOffer() -- Line: 1042
     return false;
 end;
 
-function u1.OtherPlayerCanReceiveTradable(p87) -- Line: 1056
+function u1.OtherPlayerCanReceiveTradable(p87) -- Line: 1061
     -- upvalues: u17 (ref), u1 (copy)
     if not u17 then
         return false, "Error: No trade session";
@@ -754,7 +758,7 @@ function u1.OtherPlayerCanReceiveTradable(p87) -- Line: 1056
     return true;
 end;
 
-function u1.UpdateResolveTimer(p88) -- Line: 1079
+function u1.UpdateResolveTimer(p88) -- Line: 1084
     -- upvalues: u5 (ref), u17 (ref)
     print("endOsTime ", p88);
 
@@ -783,7 +787,7 @@ function u1.UpdateResolveTimer(p88) -- Line: 1079
     end;
 
     ResolveCountdown.Visible = false;
-    task.spawn(function() -- Line: 1104
+    task.spawn(function() -- Line: 1109
         -- upvalues: u5 (ref), u17 (ref), ResolveCountdown (copy)
         task.wait();
         print("client start resolve timer");
@@ -815,7 +819,7 @@ function u1.UpdateResolveTimer(p88) -- Line: 1079
     end);
 end;
 
-function u1.ProcessEventInfo(p90) -- Line: 1141
+function u1.ProcessEventInfo(p90) -- Line: 1146
     -- upvalues: u19 (ref), u17 (ref), u1 (copy), Tradable (copy), u14 (ref), u13 (ref), u15 (ref), u18 (ref)
     print("ProcessEventInfo ", p90);
     u19 = false;
@@ -917,14 +921,14 @@ function u1.ProcessEventInfo(p90) -- Line: 1141
     u1.UpdateToAcceptedStatus(1, u17.Accepts[v91] or u18);
 end;
 
-function u1.ProcessCanceled() -- Line: 1318
+function u1.ProcessCanceled() -- Line: 1323
     -- upvalues: u1 (copy), u17 (ref)
     u1.Hide();
     u17 = nil;
     require(game.ReplicatedStorage.Gui.MessagePromptBox).Show("The trade was canceled");
 end;
 
-function u1.ProcessCompleted() -- Line: 1331
+function u1.ProcessCompleted() -- Line: 1336
     -- upvalues: u1 (copy), u17 (ref), u16 (ref)
     u1.Hide();
     u17 = nil;
@@ -932,7 +936,7 @@ function u1.ProcessCompleted() -- Line: 1331
     u16 = os.time();
 end;
 
-function u1.ProcessResolving() -- Line: 1345
+function u1.ProcessResolving() -- Line: 1350
     -- upvalues: u19 (ref), u5 (ref)
     u19 = true;
     u5.TradeFrame.TextProcessing.Visible = true;

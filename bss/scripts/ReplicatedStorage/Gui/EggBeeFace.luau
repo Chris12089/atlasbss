@@ -15,11 +15,11 @@ local u3 = {
     Event = "Basic"
 };
 
-local function isDark(p4) -- Line: 120
+local function isDark(p4) -- Line: 124
     return 0.299 * p4.R + 0.587 * p4.G + 0.114 * p4.B <= 0.27;
 end;
 
-local function scaleAbove(p5) -- Line: 128
+local function scaleAbove(p5) -- Line: 132
     local v6 = 1;
 
     while p5 and p5:IsA("GuiBase2d") do
@@ -35,7 +35,7 @@ local function scaleAbove(p5) -- Line: 128
     return v6;
 end;
 
-function u1.GetBee(p8) -- Line: 142
+function u1.GetBee(p8) -- Line: 146
     local EggTypes = require(game.ReplicatedStorage.EggTypes);
     local BeeTypes = require(game.ReplicatedStorage.BeeTypes);
 
@@ -66,7 +66,7 @@ function u1.GetBee(p8) -- Line: 142
     return v9.BeeType, v10, Type, v9.Transform and true or false;
 end;
 
-local function pictureBehind(p11) -- Line: 172
+local function pictureBehind(p11) -- Line: 176
     -- upvalues: u1 (copy), u3 (copy)
     local EggTypes = require(game.ReplicatedStorage.EggTypes);
     local Bee, v12, v13, v14 = u1.GetBee(p11);
@@ -97,18 +97,18 @@ local function pictureBehind(p11) -- Line: 172
     return nil;
 end;
 
-function u1.GetPicture(p18) -- Line: 203
+function u1.GetPicture(p18) -- Line: 207
     -- upvalues: pictureBehind (copy)
     local v19 = pictureBehind(p18);
 
     if v19 then
-        return require(game.ReplicatedStorage.EggTypes).Get(v19).Icon;
+        return v19 == "Star" and "rbxassetid://77935131615532" or require(game.ReplicatedStorage.EggTypes).Get(v19).Icon;
     end;
 
     return nil;
 end;
 
-function u1.Remove(p20) -- Line: 216
+function u1.Remove(p20) -- Line: 223
     if p20 then
         p20 = p20:FindFirstChild("BeeFace");
     end;
@@ -118,10 +118,10 @@ function u1.Remove(p20) -- Line: 216
     end;
 end;
 
-function u1.Attach(u21, u22, u23) -- Line: 227
+function u1.Attach(u21, u22, u23) -- Line: 234
     -- upvalues: u1 (copy), pictureBehind (copy), u2 (copy), Color3_fromRGB_ret2 (copy), Color3_fromRGB_ret (copy), scaleAbove (copy)
     local u24 = nil;
-    local success, result = pcall(function() -- Line: 240
+    local success, result = pcall(function() -- Line: 247
         -- upvalues: u1 (ref), u21 (copy), u22 (copy), pictureBehind (ref), u2 (ref), u23 (copy), Color3_fromRGB_ret2 (ref), Color3_fromRGB_ret (ref), scaleAbove (ref), u24 (ref)
         u1.Remove(u21);
         local Bee, v25, v26, v27 = u1.GetBee(u22);
@@ -164,7 +164,7 @@ function u1.Attach(u21, u22, u23) -- Line: 227
         UIStroke.Color = 0.299 * BackgroundColor3.R + 0.587 * BackgroundColor3.G + 0.114 * BackgroundColor3.B <= 0.27 and Color3_fromRGB_ret2 or Color3_fromRGB_ret;
         UIStroke.Parent = Face;
 
-        local function sizeBorder() -- Line: 285
+        local function sizeBorder() -- Line: 292
             -- upvalues: Face (copy), scaleAbove (ref), UIStroke (copy)
             local v30 = Face.AbsoluteSize.X / 0.44;
             local v31 = scaleAbove(Face);
@@ -174,7 +174,7 @@ function u1.Attach(u21, u22, u23) -- Line: 227
 
         Face:GetPropertyChangedSignal("AbsoluteSize"):Connect(sizeBorder);
 
-        local function follow() -- Line: 293
+        local function follow() -- Line: 300
             -- upvalues: Face (copy), u21 (ref), UIStroke (copy)
             Face.ImageTransparency = u21.ImageTransparency;
             Face.BackgroundTransparency = u21.ImageTransparency;
@@ -182,7 +182,7 @@ function u1.Attach(u21, u22, u23) -- Line: 227
         end;
 
         local u33 = u21:GetPropertyChangedSignal("ImageTransparency"):Connect(follow);
-        Face.Destroying:Connect(function() -- Line: 299
+        Face.Destroying:Connect(function() -- Line: 306
             -- upvalues: u33 (copy)
             u33:Disconnect();
         end);
@@ -209,7 +209,7 @@ function u1.Attach(u21, u22, u23) -- Line: 227
     return u24;
 end;
 
-function u1.AttachForItem(p37, p38, p39) -- Line: 327
+function u1.AttachForItem(p37, p38, p39) -- Line: 334
     -- upvalues: u1 (copy)
     if type(p38) == "table" and p38.Category == "Eggs" then
         return u1.Attach(p37, p38.Type, p39);

@@ -2,7 +2,6 @@
 
 return function(p1) -- Line: 2, Name: init
     p1.DisplayName = "Bubble Bee Man";
-    require(game.ReplicatedStorage.Quests.Beesmas2026Quests).InitBubbleBeeMan(p1);
     p1:AddOverrideEvent({
         Type = "Dialogue",
         StartReqs = { {
@@ -26,7 +25,7 @@ return function(p1) -- Line: 2, Name: init
                     Flags = { "BBMApologized" }
                 } },
 
-            Action = function(p2) -- Line: 61, Name: Action
+            Action = function(p2) -- Line: 62, Name: Action
                 local PlayerTools = require(game.ServerStorage.PlayerTools);
                 local Stats = PlayerTools.GetStats(p2);
 
@@ -66,7 +65,7 @@ return function(p1) -- Line: 2, Name: init
             ActionTag = "SelectAndEquipBBMMask",
             Say = { "If you.. when you, like, believe in me in a spiritual way...", "Well I don\'t know exactly what happens but..", "Like, it can make you happier around a certain time of the year.", "They call it... beesmas", "...", "But not right now" },
 
-            Action = function(p3) -- Line: 170, Name: Action
+            Action = function(p3) -- Line: 171, Name: Action
                 local Stats = require(game.ServerStorage.PlayerTools).GetStats(p3);
 
                 if not Stats then

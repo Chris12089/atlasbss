@@ -39,31 +39,33 @@ local u6 = UDim2_new_ret3:lerp(UDim2.new(), 0.15000000000000002);
 local TitleBar = script:WaitForChild("TitleBar");
 ScreenInfo.ResizeGui(TitleBar);
 
-function u1.GetDefaultRowSize(p7) -- Line: 117
+function u1.GetDefaultRowSize(p7) -- Line: 132
     -- upvalues: UDim2_new_ret2 (copy)
     return UDim2_new_ret2 + UDim2.new();
 end;
 
-local function newGuiElem(p8) -- Line: 128
+local function newGuiElem(p8) -- Line: 143
     local Instance_new_ret = Instance.new(p8);
     Instance_new_ret.BorderSizePixel = 2;
 
     return Instance_new_ret;
 end;
 
-local function eSetColor(p9, p10) -- Line: 134
+local function eSetColor(p9, p10) -- Line: 149
     p9.BackgroundColor3 = p10;
     p9.BorderColor3 = p10:lerp(Color3.new(0, 0, 0), 0.2);
 end;
 
-local u102 = {
-    Open = function(p11, p12) -- Line: 145
+local u104 = {
+    Open = function(p11, p12) -- Line: 160
         -- upvalues: UDim2_new_ret3 (copy)
         if p11.IsOpen then
             return;
         end;
 
         p11.IsOpen = true;
+        local v13 = (p11.OpenID or 0) + 1;
+        p11.OpenID = v13;
         p11.AlertOn = false;
         p11.UpdateAlert();
 
@@ -82,7 +84,7 @@ local u102 = {
             if p12 then
                 Tab.Size = UDim2_new_ret3;
             else
-                task.spawn(function() -- Line: 168
+                task.spawn(function() -- Line: 187
                     -- upvalues: Tab (copy), UDim2_new_ret3 (ref)
                     task.wait();
                     Tab:TweenSize(UDim2_new_ret3, "Out", "Quad", 0.1, true);
@@ -102,12 +104,17 @@ local u102 = {
 
         if Frame ~= nil then
             p11.ConstructContent();
-            local v13 = p11.OpenRightToLeft and -1 or 0;
+
+            if not p11.IsOpen or p11.OpenID ~= v13 then
+                return;
+            end;
+
+            local v14 = p11.OpenRightToLeft and -1 or 0;
 
             if p12 then
-                Frame.Position = UDim2.new(v13, 0, 0, 0);
+                Frame.Position = UDim2.new(v14, 0, 0, 0);
             else
-                Frame:TweenPosition(UDim2.new(v13, 0, 0, 0), "Out", "Quint", 0.25, true);
+                Frame:TweenPosition(UDim2.new(v14, 0, 0, 0), "Out", "Quint", 0.25, true);
             end;
         end;
 
@@ -116,286 +123,286 @@ local u102 = {
         end;
     end,
 
-    Close = function(u14, p15) -- Line: 252
+    Close = function(u15, p16) -- Line: 277
         -- upvalues: u6 (copy)
-        if not u14.IsOpen then
+        if not u15.IsOpen then
             return;
         end;
 
-        u14.IsOpen = false;
+        u15.IsOpen = false;
 
-        if u14.OnClose then
-            for _, v in ipairs(u14.OnClose) do
-                v(u14);
+        if u15.OnClose then
+            for _, v in ipairs(u15.OnClose) do
+                v(u15);
             end;
         end;
 
-        if u14.Tab ~= nil then
-            local Tab = u14.Tab;
+        if u15.Tab ~= nil then
+            local Tab = u15.Tab;
             local Icon = Tab.Icon;
 
             if Icon then
-                if u14.Decal == nil then
+                if u15.Decal == nil then
                     Icon.BackgroundTransparency = 0.2;
                 else
                     Icon.ImageTransparency = 0.2;
                 end;
             end;
 
-            if p15 then
+            if p16 then
                 Tab.Size = u6;
             else
                 Tab:TweenSize(u6, "Out", "Quad", 0.1, true);
             end;
         end;
 
-        for _, v in ipairs(u14.Children) do
-            v.Close(p15);
+        for _, v in ipairs(u15.Children) do
+            v.Close(p16);
         end;
 
-        local Frame = u14.Frame;
+        local Frame = u15.Frame;
 
         if Frame ~= nil then
-            local v16 = u14.OpenRightToLeft and 0.01 or -1.01;
+            local v17 = u15.OpenRightToLeft and 0.01 or -1.01;
 
-            if p15 then
-                Frame.Position = UDim2.new(v16, 0, 0, 0);
-                u14.ClearContent();
+            if p16 then
+                Frame.Position = UDim2.new(v17, 0, 0, 0);
+                u15.ClearContent();
 
                 return;
             end;
 
-            Frame:TweenPosition(UDim2.new(v16, 0, 0, 0), "Out", "Quint", 0.25, true, function() -- Line: 346
-                -- upvalues: u14 (copy)
-                if not u14.IsOpen then
-                    u14.ClearContent();
+            Frame:TweenPosition(UDim2.new(v17, 0, 0, 0), "Out", "Quint", 0.25, true, function() -- Line: 371
+                -- upvalues: u15 (copy)
+                if not u15.IsOpen then
+                    u15.ClearContent();
                 end;
             end);
         end;
     end,
 
-    OpenWithParent = function(p17, p18) -- Line: 363
-        if p17.Parent then
-            p17.Parent.OpenWithParent();
-            p17.Open();
+    OpenWithParent = function(p18, p19) -- Line: 388
+        if p18.Parent then
+            p18.Parent.OpenWithParent();
+            p18.Open();
         end;
     end,
 
-    CloseWithParent = function(p19, p20) -- Line: 373
-        if p19.Parent then
-            p19.Parent.CloseWithParent();
+    CloseWithParent = function(p20, p21) -- Line: 398
+        if p20.Parent then
+            p20.Parent.CloseWithParent();
 
             return;
         end;
 
-        p19.Close();
+        p20.Close();
     end,
 
-    Toggle = function(p21, p22) -- Line: 384
-        if p21.IsOpen then
-            p21.Close(p22);
+    Toggle = function(p22, p23) -- Line: 409
+        if p22.IsOpen then
+            p22.Close(p23);
 
             return;
         end;
 
-        p21.Open(p22);
+        p22.Open(p23);
     end,
 
-    AddChild = function(p23, p24) -- Line: 401
-        table.insert(p23.Children, p24);
-        p23.ChildrenByName[p24.Name] = p24;
-        p24.Parent = p23;
+    AddChild = function(p24, p25) -- Line: 426
+        table.insert(p24.Children, p25);
+        p24.ChildrenByName[p25.Name] = p25;
+        p25.Parent = p24;
 
-        if p23.MenuSize and not p24.MenuSize then
-            p24.MenuSize = p23.MenuSize;
+        if p24.MenuSize and not p25.MenuSize then
+            p25.MenuSize = p24.MenuSize;
         end;
     end,
 
-    MakeChild = function(p25, p26, p27) -- Line: 413
+    MakeChild = function(p26, p27, p28) -- Line: 438
         -- upvalues: u1 (copy)
-        if p27 == nil then
-            p27 = p25.Color;
+        if p28 == nil then
+            p28 = p26.Color;
         end;
 
-        local v28 = u1.Make(p26, p27);
-        p25.AddChild(v28);
+        local v29 = u1.Make(p27, p28);
+        p26.AddChild(v29);
 
-        return v28;
+        return v29;
     end,
 
-    GetChild = function(p29, p30) -- Line: 420
-        return p29.ChildrenByName[p30];
+    GetChild = function(p30, p31) -- Line: 445
+        return p30.ChildrenByName[p31];
     end,
 
-    AddRow = function(p31, u32, u33) -- Line: 424
-        table.insert(p31.Rows, u33 and function() -- Line: 431
-            -- upvalues: u32 (copy), u33 (copy)
-            local v34 = u32();
+    AddRow = function(p32, u33, u34) -- Line: 449
+        table.insert(p32.Rows, u34 and function() -- Line: 456
+            -- upvalues: u33 (copy), u34 (copy)
+            local v35 = u33();
 
-            if type(v34) ~= "userdata" then
-                return v34;
+            if type(v35) ~= "userdata" then
+                return v35;
             end;
 
-            if u33.Center then
+            if u34.Center then
                 local BoolValue = Instance.new("BoolValue");
                 BoolValue.Name = "MenuCenterX";
                 BoolValue.Value = true;
-                BoolValue.Parent = v34;
+                BoolValue.Parent = v35;
             end;
 
-            if u33.SkipPadY then
+            if u34.SkipPadY then
                 local BoolValue = Instance.new("BoolValue");
                 BoolValue.Name = "SkipPadY";
                 BoolValue.Value = true;
-                BoolValue.Parent = v34;
+                BoolValue.Parent = v35;
             end;
 
-            return v34;
-        end or u32);
+            return v35;
+        end or u33);
     end,
 
-    Construct = function(u35) -- Line: 461
+    Construct = function(u36) -- Line: 486
         -- upvalues: u6 (copy), MouseoverBox (copy)
-        if u35.Frame ~= nil then
-            u35.Frame:Destroy();
+        if u36.Frame ~= nil then
+            u36.Frame:Destroy();
         end;
 
-        local v36 = u35.CreateFrame();
-        local v37 = 0;
+        local v37 = u36.CreateFrame();
+        local v38 = 0;
 
-        for _, v in ipairs(u35.Children) do
+        for _, v in ipairs(u36.Children) do
             if v.HasTab then
-                v37 = v37 + 1;
+                v38 = v38 + 1;
                 break;
             end;
         end;
 
-        if u35.GamepadDoOnOpen then
-            u35.RemoveOnOpen(u35.GamepadDoOnOpen);
-            u35.GamepadDoOnOpen = nil;
+        if u36.GamepadDoOnOpen then
+            u36.RemoveOnOpen(u36.GamepadDoOnOpen);
+            u36.GamepadDoOnOpen = nil;
         end;
 
-        if u35.GamepadDoOnClose then
-            u35.RemoveOnClose(u35.GamepadDoOnClose);
-            u35.GamepadDoOnClose = nil;
+        if u36.GamepadDoOnClose then
+            u36.RemoveOnClose(u36.GamepadDoOnClose);
+            u36.GamepadDoOnClose = nil;
         end;
 
-        local u38 = "ButtonBCloseMenu" .. tostring(u35);
+        local u39 = "ButtonBCloseMenu" .. tostring(u36);
 
-        local function v46() -- Line: 499
-            -- upvalues: u38 (copy), u35 (copy)
+        local function v47() -- Line: 524
+            -- upvalues: u39 (copy), u36 (copy)
             local ContextActionService = game:GetService("ContextActionService");
-            ContextActionService:BindAction(u38, function(p39, p40, p41) -- Line: 504
-                -- upvalues: u35 (ref)
-                if p40 ~= Enum.UserInputState.Begin then
+            ContextActionService:BindAction(u39, function(p40, p41, p42) -- Line: 529
+                -- upvalues: u36 (ref)
+                if p41 ~= Enum.UserInputState.Begin then
                     return Enum.ContextActionResult.Pass;
                 end;
 
-                u35.Close();
+                u36.Close();
             end, false, Enum.KeyCode.ButtonB);
-            local Content = u35.Frame:FindFirstChild("Content");
-            local u42;
+            local Content = u36.Frame:FindFirstChild("Content");
+            local u43;
 
             if Content then
-                u42 = Content:GetPropertyChangedSignal("CanvasPosition"):Connect(function() -- Line: 517
+                u43 = Content:GetPropertyChangedSignal("CanvasPosition"):Connect(function() -- Line: 542
                     -- upvalues: Content (copy)
                     Content.CanvasPosition = Vector2.new(0, Content.CanvasPosition.Y);
                 end);
             else
-                u42 = nil;
+                u43 = nil;
             end;
 
             local GamepadUtil = require(game.ReplicatedStorage.Gui.GamepadUtil);
 
             if not GamepadUtil.UseGamepadUI() then
-                local function u43() -- Line: 527
-                    -- upvalues: ContextActionService (copy), u38 (ref), u43 (ref), u35 (ref), u42 (ref)
-                    ContextActionService:UnbindAction(u38);
+                local function u44() -- Line: 552
+                    -- upvalues: ContextActionService (copy), u39 (ref), u44 (ref), u36 (ref), u43 (ref)
+                    ContextActionService:UnbindAction(u39);
+
+                    if u44 then
+                        u36.RemoveOnClose(u44);
+                        u44 = nil;
+                    end;
 
                     if u43 then
-                        u35.RemoveOnClose(u43);
+                        u43:Disconnect();
                         u43 = nil;
                     end;
 
-                    if u42 then
-                        u42:Disconnect();
-                        u42 = nil;
-                    end;
-
-                    u35.GamepadDoOnClose = nil;
+                    u36.GamepadDoOnClose = nil;
                 end;
 
-                u35.DoOnClose(u43);
-                u35.GamepadDoOnClose = u43;
+                u36.DoOnClose(u44);
+                u36.GamepadDoOnClose = u44;
 
                 return;
             end;
 
             if game.GamepadService.GamepadCursorEnabled then
-                local function u44() -- Line: 564
-                    -- upvalues: ContextActionService (copy), u38 (ref), u44 (ref), u35 (ref), u42 (ref)
-                    ContextActionService:UnbindAction(u38);
+                local function u45() -- Line: 589
+                    -- upvalues: ContextActionService (copy), u39 (ref), u45 (ref), u36 (ref), u43 (ref)
+                    ContextActionService:UnbindAction(u39);
 
-                    if u44 then
-                        u35.RemoveOnClose(u44);
-                        u44 = nil;
+                    if u45 then
+                        u36.RemoveOnClose(u45);
+                        u45 = nil;
                     end;
 
-                    if u42 then
-                        u42:Disconnect();
-                        u42 = nil;
+                    if u43 then
+                        u43:Disconnect();
+                        u43 = nil;
                     end;
 
-                    u35.GamepadDoOnClose = nil;
+                    u36.GamepadDoOnClose = nil;
                 end;
 
-                u35.DoOnClose(u44);
-                u35.GamepadDoOnClose = u44;
+                u36.DoOnClose(u45);
+                u36.GamepadDoOnClose = u45;
 
                 return;
             end;
 
-            GamepadUtil.EnableCursor(u35.Tab);
+            GamepadUtil.EnableCursor(u36.Tab);
 
-            local function u45() -- Line: 590
-                -- upvalues: ContextActionService (copy), u38 (ref), GamepadUtil (copy), u45 (ref), u35 (ref), u42 (ref)
-                ContextActionService:UnbindAction(u38);
+            local function u46() -- Line: 615
+                -- upvalues: ContextActionService (copy), u39 (ref), GamepadUtil (copy), u46 (ref), u36 (ref), u43 (ref)
+                ContextActionService:UnbindAction(u39);
                 GamepadUtil.DisableCursor();
 
-                if u45 then
-                    u35.RemoveOnClose(u45);
-                    u45 = nil;
+                if u46 then
+                    u36.RemoveOnClose(u46);
+                    u46 = nil;
                 end;
 
-                if u42 then
-                    u42:Disconnect();
-                    u42 = nil;
+                if u43 then
+                    u43:Disconnect();
+                    u43 = nil;
                 end;
 
-                u35.GamepadDoOnClose = nil;
+                u36.GamepadDoOnClose = nil;
             end;
 
-            u35.DoOnClose(u45);
-            u35.GamepadDoOnClose = u45;
+            u36.DoOnClose(u46);
+            u36.GamepadDoOnClose = u46;
         end;
 
-        u35.DoOnOpen(v46);
-        u35.GamepadDoOnOpen = v46;
+        u36.DoOnOpen(v47);
+        u36.GamepadDoOnOpen = v47;
 
-        if v37 > 0 then
-            local v47 = u35.RowSize.X.Offset * 0.25 * 0.7;
-            local v48 = u35.RowSize.Y.Offset * 0.7;
-            UDim2.new(0, v47, 0, v48);
+        if v38 > 0 then
+            local v48 = u36.RowSize.X.Offset * 0.25 * 0.7;
+            local v49 = u36.RowSize.Y.Offset * 0.7;
+            UDim2.new(0, v48, 0, v49);
             local Frame = Instance.new("Frame");
             Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0);
             Frame.BackgroundTransparency = 1;
             Frame.BorderSizePixel = 0;
-            Frame.Size = UDim2.new(0, v47 * 6, 0, v48);
-            Frame.Parent = v36.ChildTabs;
-            Frame.Position = UDim2.new(0, 0, 0, u35.RowSize.Y.Offset * 0.15000000000000002);
-            local v49 = 0;
+            Frame.Size = UDim2.new(0, v48 * 6, 0, v49);
+            Frame.Parent = v37.ChildTabs;
+            Frame.Position = UDim2.new(0, 0, 0, u36.RowSize.Y.Offset * 0.15000000000000002);
+            local v50 = 0;
 
-            for _, v in ipairs(u35.Children) do
+            for _, v in ipairs(u36.Children) do
                 if v.HasTab then
                     local ImageButton = Instance.new("ImageButton");
                     ImageButton.BorderSizePixel = 0;
@@ -406,15 +413,15 @@ local u102 = {
                     ImageButton.BackgroundTransparency = 0.5;
                     ImageButton.BackgroundTransparency = 1;
                     ImageButton.ImageTransparency = 1;
-                    local v50 = (v49 + 0.5) * v47;
+                    local v51 = (v50 + 0.5) * v48;
 
-                    if u35.TabsRightToLeft then
-                        v50 = -v50;
+                    if u36.TabsRightToLeft then
+                        v51 = -v51;
                     end;
 
-                    ImageButton.Position = UDim2.new(0, v50, 0, v48 * 1.15);
-                    ImageButton.Parent = v36.ChildTabs;
-                    ImageButton.MouseButton1Click:Connect(function(p51) -- Line: 662
+                    ImageButton.Position = UDim2.new(0, v51, 0, v49 * 1.15);
+                    ImageButton.Parent = v37.ChildTabs;
+                    ImageButton.MouseButton1Click:Connect(function(p52) -- Line: 687
                         -- upvalues: v (copy)
                         v.Toggle();
                     end);
@@ -440,215 +447,227 @@ local u102 = {
                         ImageButton.Icon.BackgroundTransparency = 1;
                     end;
 
-                    v49 = v49 + 1;
+                    v50 = v50 + 1;
                     MouseoverBox.Register(ImageButton, "   " .. (v.DisplayName or v.Name));
                 end;
             end;
         end;
 
-        local Children = v36:WaitForChild("Children");
+        local Children = v37:WaitForChild("Children");
 
-        for _, v in ipairs(u35.Children) do
+        for _, v in ipairs(u36.Children) do
             v.Construct().Parent = Children;
         end;
 
-        if u35.Parent == nil then
-            u35.Close(true);
+        if u36.Parent == nil then
+            u36.Close(true);
         end;
 
-        if u35.OnConstruct then
-            for _, v in pairs(u35.OnConstruct) do
+        if u36.OnConstruct then
+            for _, v in pairs(u36.OnConstruct) do
                 v();
             end;
         end;
 
-        return v36;
+        return v37;
     end,
 
-    ConstructContent = function(u52) -- Line: 738
+    ConstructContent = function(u53) -- Line: 763
         -- upvalues: TitleBar (copy)
-        if not u52.ContentVisible then
-            if u52.Frame then
-                u52.Frame.Active = false;
+        if not u53.ContentVisible then
+            if u53.Frame then
+                u53.Frame.Active = false;
             end;
 
             return;
         end;
 
-        if not u52.Frame then
+        if not u53.Frame then
             return;
         end;
 
-        u52.Frame.Active = true;
-        local Content = u52.Frame:FindFirstChild("Content");
-        u52.Canvas = Content;
-        Content.ScrollBarThickness = u52.ScrollBarThickness;
+        u53.Frame.Active = true;
+        local Content = u53.Frame:FindFirstChild("Content");
+        u53.Canvas = Content;
+        Content.ScrollBarThickness = u53.ScrollBarThickness;
         Content.ScrollingEnabled = true;
         Content.ScrollingDirection = Enum.ScrollingDirection.Y;
         Content:ClearAllChildren();
-        local RowPadY = u52.RowPadY;
-        local u53 = RowPadY;
-        local u54 = 0;
+        local v54 = (u53.ContentBuildID or 0) + 1;
+        u53.ContentBuildID = v54;
+        local RowPadY = u53.RowPadY;
+        local u55 = RowPadY;
+        local u56 = 0;
 
-        local function _(p55) -- Line: 779
-            -- upvalues: u53 (ref)
-            p55.Position = UDim2.new(0, 0, 0, u53);
+        local function _(p57) -- Line: 808
+            -- upvalues: u55 (ref)
+            p57.Position = UDim2.new(0, 0, 0, u55);
         end;
 
         local Offset = Content.Size.X.Offset;
 
-        if u52.ForceVerticalScrollBarVisible then
-            Offset = Offset - u52.ScrollBarThickness;
+        if u53.ForceVerticalScrollBarVisible then
+            Offset = Offset - u53.ScrollBarThickness;
         end;
 
-        local u56;
+        local u58;
 
-        if u52.RowsUnsized then
-            u56 = function(p57) -- Line: 795
-                -- upvalues: Offset (ref), u53 (ref), RowPadY (copy)
-                local MenuCenterX = p57:FindFirstChild("MenuCenterX");
+        if u53.RowsUnsized then
+            u58 = function(p59) -- Line: 824
+                -- upvalues: Offset (ref), u55 (ref), RowPadY (copy)
+                local MenuCenterX = p59:FindFirstChild("MenuCenterX");
 
                 if MenuCenterX and MenuCenterX.Value then
-                    p57.Position = UDim2.new(0, (Offset - p57.Size.X.Offset) * 0.5, 0, u53);
+                    p59.Position = UDim2.new(0, (Offset - p59.Size.X.Offset) * 0.5, 0, u55);
                 else
-                    p57.Position = UDim2.new(0, 0, 0, u53);
+                    p59.Position = UDim2.new(0, 0, 0, u55);
                 end;
 
-                local Offset2 = p57.Size.Y.Offset;
+                local Offset2 = p59.Size.Y.Offset;
 
-                if not p57:FindFirstChild("SkipPadY") then
+                if not p59:FindFirstChild("SkipPadY") then
                     Offset2 = Offset2 + RowPadY;
                 end;
 
-                u53 = u53 + Offset2;
+                u55 = u55 + Offset2;
             end;
         else
-            u56 = function(p58) -- Line: 819
-                -- upvalues: u52 (copy), u53 (ref), u54 (ref), RowPadY (copy)
-                p58.Size = u52.RowSize;
-                p58.Position = UDim2.new(0, 0, 0, u53);
-                u54 = u54 + 1;
-                local Offset2 = u52.RowSize.Y.Offset;
+            u58 = function(p60) -- Line: 848
+                -- upvalues: u53 (copy), u55 (ref), u56 (ref), RowPadY (copy)
+                p60.Size = u53.RowSize;
+                p60.Position = UDim2.new(0, 0, 0, u55);
+                u56 = u56 + 1;
+                local Offset2 = u53.RowSize.Y.Offset;
 
-                if not p58:FindFirstChild("SkipPadY") then
+                if not p60:FindFirstChild("SkipPadY") then
                     Offset2 = Offset2 + RowPadY;
                 end;
 
-                u53 = u53 + Offset2;
+                u55 = u55 + Offset2;
             end;
         end;
 
-        local function addRow(u59) -- Line: 835
-            -- upvalues: u53 (ref), RowPadY (copy), TitleBar (ref), u52 (copy), addRow (copy), Content (copy), u56 (ref), u54 (ref)
-            if typeof(u59) == "table" then
-                for i, v in pairs(u59) do
+        local function addRow(u61) -- Line: 864
+            -- upvalues: u55 (ref), RowPadY (copy), TitleBar (ref), u53 (copy), addRow (copy), Content (copy), u58 (ref), u56 (ref)
+            if typeof(u61) == "table" then
+                for i, v in pairs(u61) do
                     if i == "TitleBar" then
-                        u53 = u53 - RowPadY;
-                        local v60 = TitleBar:Clone();
-                        local v61 = v.Color or u52.Color;
-                        v60.BackgroundColor3 = v61;
-                        v60.TextLabel.BackgroundColor3 = v61;
-                        v60.TextLabel.Text = v.Name;
+                        u55 = u55 - RowPadY;
+                        local v62 = TitleBar:Clone();
+                        local v63 = v.Color or u53.Color;
+                        v62.BackgroundColor3 = v63;
+                        v62.TextLabel.BackgroundColor3 = v63;
+                        v62.TextLabel.Text = v.Name;
 
                         if v.TextSize then
-                            v60.TextLabel.TextSize = v.TextSize;
+                            v62.TextLabel.TextSize = v.TextSize;
                         else
-                            v60.TextLabel.TextScaled = string.len(v.Name) >= 18;
+                            v62.TextLabel.TextScaled = string.len(v.Name) >= 18;
                         end;
 
-                        v60.MouseButton1Click:Connect(function(p62) -- Line: 863
-                            -- upvalues: u52 (ref)
-                            u52.Toggle();
+                        v62.MouseButton1Click:Connect(function(p64) -- Line: 892
+                            -- upvalues: u53 (ref)
+                            u53.Toggle();
                         end);
-                        addRow(v60);
+                        addRow(v62);
                     end;
                 end;
 
                 return;
             end;
 
-            local success, result = pcall(function() -- Line: 878
-                -- upvalues: u59 (copy), Content (ref)
-                u59.Parent = Content;
+            local success, result = pcall(function() -- Line: 907
+                -- upvalues: u61 (copy), Content (ref)
+                u61.Parent = Content;
             end);
 
             if not success then
                 print("Menu error: " .. result);
-                print("Suspect: " .. u59.Name);
+                print("Suspect: " .. u61.Name);
             end;
 
-            u56(u59);
-            u54 = u54 + 1;
+            u58(u61);
+            u56 = u56 + 1;
         end;
 
-        for _, v in ipairs(u52.Rows) do
-            local v63 = v(Content);
+        for _, v in ipairs(u53.Rows) do
+            local v65 = v(Content);
 
-            if v63 then
-                addRow(v63);
+            if u53.ContentBuildID ~= v54 then
+                if typeof(v65) == "Instance" then
+                    v65:Destroy();
+                end;
+
+                return;
+            end;
+
+            if v65 then
+                addRow(v65);
             end;
         end;
 
-        if u52.ForcedContentCanvasSize ~= nil then
-            Content.CanvasSize = u52.ForcedContentCanvasSize;
+        if u53.ForcedContentCanvasSize ~= nil then
+            Content.CanvasSize = u53.ForcedContentCanvasSize;
 
             return;
         end;
 
-        if u52.ForceVerticalScrollBarVisible and u53 < Content.Size.Y.Offset then
-            u53 = Content.Size.Y.Offset + 1;
+        if u53.ForceVerticalScrollBarVisible and u55 < Content.Size.Y.Offset then
+            u55 = Content.Size.Y.Offset + 1;
         end;
 
-        Content.CanvasSize = UDim2.new(1, 0, 0, u53);
+        Content.CanvasSize = UDim2.new(1, 0, 0, u55);
     end,
 
-    ClearContent = function(p64) -- Line: 950
-        if not p64.ContentVisible then
+    ClearContent = function(p66) -- Line: 988
+        p66.ContentBuildID = (p66.ContentBuildID or 0) + 1;
+
+        if not p66.ContentVisible then
             return;
         end;
 
-        if p64.Frame == nil then
+        if p66.Frame == nil then
             return;
         end;
 
-        local Content = p64.Frame:FindFirstChild("Content");
+        local Content = p66.Frame:FindFirstChild("Content");
 
-        if not p64.PreserveScrollPosition then
+        if not p66.PreserveScrollPosition then
             Content.CanvasPosition = Vector2.new(0, 0);
         end;
 
         Content:ClearAllChildren();
 
-        if p64.OnClearContent then
-            for _, v in ipairs(p64.OnClearContent) do
-                v(p64);
+        if p66.OnClearContent then
+            for _, v in ipairs(p66.OnClearContent) do
+                v(p66);
             end;
         end;
     end,
 
-    CreateFrame = function(p65) -- Line: 970
+    CreateFrame = function(p67) -- Line: 1012
         -- upvalues: UDim2_new_ret (copy), UDim2_new_ret2 (copy)
-        local Name = p65.Name;
-        local Color = p65.Color;
-        local v66 = p65.BlockMouse and "ImageButton" or "Frame";
-        local v67;
+        local Name = p67.Name;
+        local Color = p67.Color;
+        local v68 = p67.BlockMouse and "ImageButton" or "Frame";
+        local v69;
 
-        if p65.MenuSize then
-            v67 = p65.MenuSize;
-        elseif p65.SizeYScale then
-            v67 = UDim2.new(UDim2_new_ret.X.Scale, UDim2_new_ret.X.Offset, UDim2_new_ret.Y.Scale * p65.SizeYScale, UDim2_new_ret.Y.Offset * p65.SizeYScale);
+        if p67.MenuSize then
+            v69 = p67.MenuSize;
+        elseif p67.SizeYScale then
+            v69 = UDim2.new(UDim2_new_ret.X.Scale, UDim2_new_ret.X.Offset, UDim2_new_ret.Y.Scale * p67.SizeYScale, UDim2_new_ret.Y.Offset * p67.SizeYScale);
         else
-            v67 = UDim2_new_ret;
+            v69 = UDim2_new_ret;
         end;
 
-        local Instance_new_ret = Instance.new(v66);
+        local Instance_new_ret = Instance.new(v68);
         Instance_new_ret.Name = Name;
-        Instance_new_ret.Size = v67;
+        Instance_new_ret.Size = v69;
         Instance_new_ret.BackgroundTransparency = 1;
         Instance_new_ret.Active = false;
-        Instance_new_ret.Selectable = p65.FrameSelectable;
+        Instance_new_ret.Selectable = p67.FrameSelectable;
 
-        if p65.BlockMouse then
+        if p67.BlockMouse then
             Instance_new_ret.AutoButtonColor = false;
             Instance_new_ret:SetAttribute("BlocksHover", true);
         end;
@@ -659,19 +678,19 @@ local u102 = {
         Frame.Name = "Backstage";
         Frame.Parent = Instance_new_ret;
 
-        if p65.ContentVisible then
+        if p67.ContentVisible then
             local ScrollingFrame = Instance.new("ScrollingFrame");
             ScrollingFrame.BorderSizePixel = 2;
             ScrollingFrame.Name = "Content";
-            local v68 = p65.ContentColor or Color:lerp(Color3.new(0, 0, 0), 0.2);
-            ScrollingFrame.BackgroundColor3 = v68;
-            ScrollingFrame.BorderColor3 = v68:lerp(Color3.new(0, 0, 0), 0.2);
-            ScrollingFrame.Size = UDim2.new(0, v67.Width.Offset, 0, v67.Height.Offset - UDim2_new_ret2.Height.Offset);
-            ScrollingFrame.CanvasSize = v67;
-            ScrollingFrame.ScrollBarThickness = p65.ScrollBarThickness;
+            local v70 = p67.ContentColor or Color:lerp(Color3.new(0, 0, 0), 0.2);
+            ScrollingFrame.BackgroundColor3 = v70;
+            ScrollingFrame.BorderColor3 = v70:lerp(Color3.new(0, 0, 0), 0.2);
+            ScrollingFrame.Size = UDim2.new(0, v69.Width.Offset, 0, v69.Height.Offset - UDim2_new_ret2.Height.Offset);
+            ScrollingFrame.CanvasSize = v69;
+            ScrollingFrame.ScrollBarThickness = p67.ScrollBarThickness;
             ScrollingFrame.Parent = Instance_new_ret;
             ScrollingFrame.Position = UDim2.new(0, 0, 0, UDim2_new_ret2.Y.Offset);
-            ScrollingFrame.BackgroundTransparency = p65.BackgroundTransparency;
+            ScrollingFrame.BackgroundTransparency = p67.BackgroundTransparency;
         end;
 
         local Frame2 = Instance.new("Frame");
@@ -684,47 +703,47 @@ local u102 = {
         Frame2.Size = UDim2.new(1, 0, 1, 0);
         Frame3.Name = "ChildTabs";
         Frame3.Parent = Instance_new_ret;
-        p65.Frame = Instance_new_ret;
+        p67.Frame = Instance_new_ret;
 
         return Instance_new_ret;
     end,
 
-    ForceContentCanvasSize = function(p69, p70) -- Line: 1080
-        if not p70 then
-            p69.ForcedContentCanvasSize = nil;
+    ForceContentCanvasSize = function(p71, p72) -- Line: 1122
+        if not p72 then
+            p71.ForcedContentCanvasSize = nil;
 
             return;
         end;
 
-        p69.ForcedContentCanvasSize = p70;
+        p71.ForcedContentCanvasSize = p72;
 
-        if p69.Frame and p69.Frame.Content then
-            p69.Frame.Content.CanvasSize = p70;
+        if p71.Frame and p71.Frame.Content then
+            p71.Frame.Content.CanvasSize = p72;
         end;
     end,
 
-    VisibleRowSize = function(p71) -- Line: 1096
-        local RowSize = p71.RowSize;
+    VisibleRowSize = function(p73) -- Line: 1138
+        local RowSize = p73.RowSize;
 
-        return UDim2.new(RowSize.X.Scale, RowSize.X.Offset - p71.ScrollBarThickness, RowSize.Y.Scale, RowSize.Y.Offset);
+        return UDim2.new(RowSize.X.Scale, RowSize.X.Offset - p73.ScrollBarThickness, RowSize.Y.Scale, RowSize.Y.Offset);
     end,
 
-    SetRowHeightScale = function(p72, p73) -- Line: 1109
+    SetRowHeightScale = function(p74, p75) -- Line: 1151
         -- upvalues: UDim2_new_ret2 (copy)
-        p72.RowSize = UDim2.new(UDim2_new_ret2.X.Scale, UDim2_new_ret2.X.Offset, UDim2_new_ret2.Y.Scale, (math.floor(UDim2_new_ret2.Y.Offset * p73 + 0.5)));
+        p74.RowSize = UDim2.new(UDim2_new_ret2.X.Scale, UDim2_new_ret2.X.Offset, UDim2_new_ret2.Y.Scale, (math.floor(UDim2_new_ret2.Y.Offset * p75 + 0.5)));
     end,
 
-    Alert = function(p74) -- Line: 1121
-        p74.ShakeTab();
+    Alert = function(p76) -- Line: 1163
+        p76.ShakeTab();
 
-        if not (p74.AlertOn or p74.IsOpen) then
-            p74.AlertOn = true;
-            p74.UpdateAlert();
+        if not (p76.AlertOn or p76.IsOpen) then
+            p76.AlertOn = true;
+            p76.UpdateAlert();
         end;
     end,
 
-    ShakeTab = function(p75) -- Line: 1136
-        local Tab = p75.Tab;
+    ShakeTab = function(p77) -- Line: 1178
+        local Tab = p77.Tab;
 
         if not Tab then
             return;
@@ -740,22 +759,22 @@ local u102 = {
         Icon:TweenSize(UDim2.new(1, 0, 1, 0), "Out", "Elastic", 1, true);
     end,
 
-    UpdateAlert = function(p76) -- Line: 1157
-        if p76.Tab == nil then
+    UpdateAlert = function(p78) -- Line: 1199
+        if p78.Tab == nil then
             return;
         end;
 
-        if p76.Tab.Icon == nil then
+        if p78.Tab.Icon == nil then
             return;
         end;
 
-        local Alert = p76.Tab.Alert;
+        local Alert = p78.Tab.Alert;
 
         if Alert == nil then
             return;
         end;
 
-        if p76.AlertOn then
+        if p78.AlertOn then
             Alert:TweenSize(UDim2.new(0.4, 0, 0.4, 0), "Out", "Elastic", 0.5, true);
 
             return;
@@ -764,118 +783,118 @@ local u102 = {
         Alert:TweenSize(UDim2.new(0, 0, 0, 0), "Out", "Quad", 0.25, true);
     end,
 
-    UpdateAlerts = function(p77) -- Line: 1191
-        p77.UpdateAlert();
+    UpdateAlerts = function(p79) -- Line: 1233
+        p79.UpdateAlert();
 
-        for _, v in ipairs(p77.Children) do
+        for _, v in ipairs(p79.Children) do
             v.UpdateAlerts();
         end;
     end,
 
-    MakeContentInvisible = function(p78) -- Line: 1201
-        p78.ContentVisible = false;
+    MakeContentInvisible = function(p80) -- Line: 1243
+        p80.ContentVisible = false;
     end,
 
-    ShowGuiObject = function(p79) -- Line: 1211
-        p79.Frame.Visible = true;
+    ShowGuiObject = function(p81) -- Line: 1253
+        p81.Frame.Visible = true;
     end,
 
-    HideGuiObject = function(p80) -- Line: 1220
-        p80.Frame.Visible = false;
+    HideGuiObject = function(p82) -- Line: 1262
+        p82.Frame.Visible = false;
     end,
 
-    DoOnClearContent = function(p81, p82) -- Line: 1230
-        if p81.OnClearContent then
-            table.insert(p81.OnClearContent, p82);
+    DoOnClearContent = function(p83, p84) -- Line: 1272
+        if p83.OnClearContent then
+            table.insert(p83.OnClearContent, p84);
 
             return;
         end;
 
-        p81.OnClearContent = { p82 };
+        p83.OnClearContent = { p84 };
     end,
 
-    DoOnOpen = function(p83, p84) -- Line: 1241
-        if p83.OnOpen then
-            table.insert(p83.OnOpen, p84);
+    DoOnOpen = function(p85, p86) -- Line: 1283
+        if p85.OnOpen then
+            table.insert(p85.OnOpen, p86);
 
             return;
         end;
 
-        p83.OnOpen = { p84 };
+        p85.OnOpen = { p86 };
     end,
 
-    DoOnClose = function(p85, p86) -- Line: 1253
-        if p85.OnClose then
-            table.insert(p85.OnClose, p86);
+    DoOnClose = function(p87, p88) -- Line: 1295
+        if p87.OnClose then
+            table.insert(p87.OnClose, p88);
 
             return;
         end;
 
-        p85.OnClose = { p86 };
+        p87.OnClose = { p88 };
     end,
 
-    DoOnConstruct = function(p87, p88) -- Line: 1267
-        if p87.OnConstruct then
-            table.insert(p87.OnConstruct, p88);
+    DoOnConstruct = function(p89, p90) -- Line: 1309
+        if p89.OnConstruct then
+            table.insert(p89.OnConstruct, p90);
 
             return;
         end;
 
-        p87.OnConstruct = { p88 };
+        p89.OnConstruct = { p90 };
     end,
 
-    RemoveOnOpen = function(p89, p90) -- Line: 1278
-        if not p89.OnOpen then
+    RemoveOnOpen = function(p91, p92) -- Line: 1320
+        if not p91.OnOpen then
             return;
         end;
 
-        local v91 = {};
+        local v93 = {};
 
-        for _, v in ipairs(p89.OnOpen) do
-            if v ~= p90 then
-                table.insert(v91, v);
+        for _, v in ipairs(p91.OnOpen) do
+            if v ~= p92 then
+                table.insert(v93, v);
             end;
         end;
 
-        p89.OnOpen = v91;
+        p91.OnOpen = v93;
     end,
 
-    RemoveOnClose = function(p92, p93) -- Line: 1290
-        if not p92.OnClose then
+    RemoveOnClose = function(p94, p95) -- Line: 1332
+        if not p94.OnClose then
             return;
         end;
 
-        local v94 = {};
+        local v96 = {};
 
-        for _, v in ipairs(p92.OnClose) do
-            if v ~= p93 then
-                table.insert(v94, v);
+        for _, v in ipairs(p94.OnClose) do
+            if v ~= p95 then
+                table.insert(v96, v);
             end;
         end;
 
-        p92.OnClose = v94;
+        p94.OnClose = v96;
     end,
 
-    ChildIsOpen = function(p95) -- Line: 1305
-        local v96, v97, v98;
-        v96, v97, v98 = ipairs(p95.Children);
-        local v99, v100, v101;
+    ChildIsOpen = function(p97) -- Line: 1347
+        local v98, v99, v100;
+        v98, v99, v100 = ipairs(p97.Children);
+        local v101, v102, v103;
 
-        if type(v96) == "function" then
-            v99, v100 = v96(v97, v101);
+        if type(v98) == "function" then
+            v101, v102 = v98(v99, v103);
         else
-            v99, v100 = next(v96, v101);
+            v101, v102 = next(v98, v103);
         end;
 
-        v101 = v99;
+        v103 = v101;
 
-        return v100.IsOpen and true or v100:ChildIsOpen();
+        return v102.IsOpen and true or v102:ChildIsOpen();
     end
 };
 
-function u1.Make(p103, p104) -- Line: 1316
-    -- upvalues: u3 (copy), UDim2_new_ret2 (copy), TileSize (copy), u102 (copy)
-    local u105 = {
+function u1.Make(p105, p106) -- Line: 1358
+    -- upvalues: u3 (copy), UDim2_new_ret2 (copy), TileSize (copy), u104 (copy)
+    local u107 = {
         Parent = nil,
         IsOpen = true,
         Frame = nil,
@@ -889,11 +908,11 @@ function u1.Make(p103, p104) -- Line: 1316
         Decal = nil,
         PreserveScrollPosition = false,
         AlertOn = false,
-        Name = p103,
+        Name = p105,
         ScrollBarThickness = 12 * u3,
         RowSize = UDim2_new_ret2,
         RowPadY = TileSize * 0.125,
-        Color = p104,
+        Color = p106,
         Rows = {},
         RowsByName = {},
         Children = {},
@@ -903,14 +922,14 @@ function u1.Make(p103, p104) -- Line: 1316
         OnClearContent = {}
     };
 
-    for i, v in pairs(u102) do
-        u105[i] = function(...) -- Line: 1359
-            -- upvalues: v (copy), u105 (copy)
-            return v(u105, ...);
+    for i, v in pairs(u104) do
+        u107[i] = function(...) -- Line: 1401
+            -- upvalues: v (copy), u107 (copy)
+            return v(u107, ...);
         end;
     end;
 
-    return u105;
+    return u107;
 end;
 
 return u1;

@@ -84,7 +84,7 @@ local function trigger(u5, p6, p7, p8, p9) -- Line: 62
     end;
 
     if p9 then
-        table.insert(u18, "Lob Ability");
+        table.insert(u18, "Lob");
     end;
 
     local function fire() -- Line: 146

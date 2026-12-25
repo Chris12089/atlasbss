@@ -13,24 +13,24 @@ local Color3_fromRGB_ret4 = Color3.fromRGB(255, 255, 255);
 local Color3_fromRGB_ret5 = Color3.fromRGB(190, 190, 190);
 local SourceSansBold = Enum.Font.SourceSansBold;
 
-local function measure(p2, p3, p4) -- Line: 99
+local function measure(p2, p3, p4) -- Line: 100
     -- upvalues: TextService (copy), SourceSansBold (copy)
     return TextService:GetTextSize(p2, p3, SourceSansBold, Vector2.new(p4, 100000));
 end;
 
-function u1.GetColor(p5) -- Line: 104
+function u1.GetColor(p5) -- Line: 105
     -- upvalues: Color3_fromRGB_ret4 (copy)
     return (p5 and p5.Color or Color3_fromRGB_ret4):Lerp(Color3.new(1, 1, 1), 0.3);
 end;
 
-function u1.ColorWord(p6, p7, p8, p9) -- Line: 113
+function u1.ColorWord(p6, p7, p8, p9) -- Line: 114
     local string_find_ret, v10 = string.find(p6, p7, 1, true);
 
     if not string_find_ret then
         return nil;
     end;
 
-    local function plain(p11) -- Line: 123
+    local function plain(p11) -- Line: 124
         return string.gsub(p11, "[&<>\"\']", {
             ["&"] = "&amp;",
             ["<"] = "&lt;",
@@ -71,19 +71,19 @@ function u1.ColorWord(p6, p7, p8, p9) -- Line: 113
     });
 end;
 
-function u1.Make(p13, p14) -- Line: 138
+function u1.Make(p13, p14) -- Line: 139
     -- upvalues: ScreenInfo (copy), Translate (copy), Color3_fromRGB_ret3 (copy), Color3_fromRGB_ret5 (copy), Color3_new_ret (copy), Color3_fromRGB_ret (copy), Color3_fromRGB_ret2 (copy), u1 (copy), HiveComboText (copy), TextService (copy), SourceSansBold (copy)
     local v15 = p14 or {};
     local u16 = ScreenInfo.GetTileScale() * (v15.Scale or 1);
 
-    local function px(p17) -- Line: 164
+    local function px(p17) -- Line: 166
         -- upvalues: u16 (copy)
         local math_floor_ret = math.floor(p17 * u16 + 0.5);
 
         return math.max(1, math_floor_ret);
     end;
 
-    local function textPx(p18) -- Line: 168
+    local function textPx(p18) -- Line: 170
         -- upvalues: u16 (copy)
         local math_floor_ret = math.floor(p18 * u16 + 0.5);
 
@@ -122,7 +122,7 @@ function u1.Make(p13, p14) -- Line: 138
 
         local u22 = Color3_fromRGB_ret:Lerp(Color3_fromRGB_ret2, 0.5);
 
-        local function faded(p23, p24) -- Line: 185
+        local function faded(p23, p24) -- Line: 187
             -- upvalues: u21 (copy)
             if u21 then
                 return p23:Lerp(p24, u21);
@@ -173,7 +173,7 @@ function u1.Make(p13, p14) -- Line: 138
             u29 = nil;
         end;
 
-        local function addMutationRow() -- Line: 207
+        local function addMutationRow() -- Line: 209
             -- upvalues: u29 (ref), HiveComboText (ref), u22 (copy), u21 (copy), u1 (ref), u19 (copy), u16 (copy), Color3_fromRGB_ret2 (ref)
             if not u29 then
                 return;

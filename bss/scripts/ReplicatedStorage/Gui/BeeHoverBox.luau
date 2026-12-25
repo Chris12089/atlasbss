@@ -39,7 +39,7 @@ local u10 = {};
 local RaycastParams_new_ret = RaycastParams.new();
 RaycastParams_new_ret.FilterType = Enum.RaycastFilterType.Exclude;
 
-local function px(p11) -- Line: 154
+local function px(p11) -- Line: 170
     -- upvalues: ScreenInfo (copy)
     local v12 = p11 * ScreenInfo.GetTileScale() + 0.5;
     local math_floor_ret = math.floor(v12);
@@ -47,7 +47,7 @@ local function px(p11) -- Line: 154
     return math.max(1, math_floor_ret);
 end;
 
-local function textPx(p13) -- Line: 159
+local function textPx(p13) -- Line: 175
     -- upvalues: ScreenInfo (copy)
     local v14 = p13 * ScreenInfo.GetTileScale() + 0.5;
     local math_floor_ret = math.floor(v14);
@@ -55,14 +55,14 @@ local function textPx(p13) -- Line: 159
     return math.max(9, math_floor_ret);
 end;
 
-local function measure(p15, p16, p17) -- Line: 164
+local function measure(p15, p16, p17) -- Line: 180
     -- upvalues: TextService (copy)
     local X = TextService:GetTextSize(p15, p16, p17, Vector2.new(100000, 100000)).X;
 
     return math.ceil(X);
 end;
 
-local function warnOnce(p18) -- Line: 169
+local function warnOnce(p18) -- Line: 185
     -- upvalues: u10 (copy)
     if u10[p18] then
         return;
@@ -72,7 +72,7 @@ local function warnOnce(p18) -- Line: 169
     warn(p18);
 end;
 
-local function getGui() -- Line: 176
+local function getGui() -- Line: 192
     -- upvalues: u2 (ref), Players (copy)
     if u2 and u2.Parent then
         return u2;
@@ -92,7 +92,7 @@ local function getGui() -- Line: 176
     ScreenGui.Name = "BeeHoverBox";
     ScreenGui.ResetOnSpawn = false;
     ScreenGui.IgnoreGuiInset = true;
-    pcall(function() -- Line: 188
+    pcall(function() -- Line: 204
         -- upvalues: ScreenGui (copy)
         ScreenGui.ScreenInsets = Enum.ScreenInsets.None;
     end);
@@ -104,7 +104,7 @@ local function getGui() -- Line: 176
     return ScreenGui;
 end;
 
-local function readBee(p19, p20) -- Line: 205
+local function readBee(p19, p20) -- Line: 221
     -- upvalues: ClientStatCache (copy), BeeStats (copy), Translate (copy), Color3_fromRGB_ret13 (copy)
     local v21 = ClientStatCache:Get({ "Honeycomb", "x" .. p19, "y" .. p20 });
 
@@ -160,7 +160,7 @@ local function readBee(p19, p20) -- Line: 205
     return v22;
 end;
 
-local function makePanel(p28) -- Line: 254
+local function makePanel(p28) -- Line: 270
     -- upvalues: ScreenInfo (copy), Highway (copy), TextService (copy), Code (copy), RobotoMono (copy), Color3_fromRGB_ret (copy), Color3_fromRGB_ret2 (copy), Color3_fromRGB_ret3 (copy), Color3_fromRGB_ret4 (copy), Color3_fromRGB_ret5 (copy), Color3_fromRGB_ret7 (copy), Color3_fromRGB_ret6 (copy), SourceSans (copy), Color3_fromRGB_ret8 (copy), Color3_fromRGB_ret9 (copy), Color3_fromRGB_ret10 (copy), Color3_fromRGB_ret11 (copy)
     local v29 = 2 * ScreenInfo.GetTileScale() + 0.5;
     local math_floor_ret = math.floor(v29);
@@ -354,7 +354,7 @@ local function makePanel(p28) -- Line: 254
     };
 end;
 
-local function project(p61) -- Line: 418
+local function project(p61) -- Line: 434
     local workspace_CurrentCamera = workspace.CurrentCamera;
     local v62 = {};
 
@@ -369,7 +369,7 @@ local function project(p61) -- Line: 418
     return v62;
 end;
 
-local function isCovered(u64) -- Line: 437
+local function isCovered(u64) -- Line: 453
     -- upvalues: getGui (copy), GuiService (copy), ScreenInfo (copy)
     local v65 = getGui();
     local u66;
@@ -385,7 +385,7 @@ local function isCovered(u64) -- Line: 437
     end;
 
     local GuiInset = GuiService:GetGuiInset();
-    local success, result = pcall(function() -- Line: 448
+    local success, result = pcall(function() -- Line: 464
         -- upvalues: u66 (copy), u64 (copy), GuiInset (copy)
         return u66:GetGuiObjectsAtPosition(u64.X - GuiInset.X, u64.Y - GuiInset.Y);
     end);
@@ -430,10 +430,10 @@ end;
 
 local u70 = nil;
 
-local function getCombos() -- Line: 474
+local function getCombos() -- Line: 490
     -- upvalues: u70 (ref)
     if u70 == nil then
-        local success, result = pcall(function() -- Line: 477
+        local success, result = pcall(function() -- Line: 493
             return require(game.ReplicatedStorage.HiveComboBorders);
         end);
         u70 = success and result and result or false;
@@ -442,10 +442,10 @@ local function getCombos() -- Line: 474
     return u70 or nil;
 end;
 
-local function getComboPlace() -- Line: 488
+local function getComboPlace() -- Line: 504
     -- upvalues: u70 (ref)
     if u70 == nil then
-        local success, result = pcall(function() -- Line: 477
+        local success, result = pcall(function() -- Line: 493
             return require(game.ReplicatedStorage.HiveComboBorders);
         end);
         u70 = success and result and result or false;
@@ -466,10 +466,10 @@ local function getComboPlace() -- Line: 488
     return nil;
 end;
 
-local function setCompanion(p72) -- Line: 504
+local function setCompanion(p72) -- Line: 520
     -- upvalues: u70 (ref)
     if u70 == nil then
-        local success, result = pcall(function() -- Line: 477
+        local success, result = pcall(function() -- Line: 493
             return require(game.ReplicatedStorage.HiveComboBorders);
         end);
         u70 = success and result and result or false;
@@ -482,10 +482,10 @@ local function setCompanion(p72) -- Line: 504
     end;
 end;
 
-local function boxIsClear(p74, p75, p76) -- Line: 517
+local function boxIsClear(p74, p75, p76) -- Line: 533
     -- upvalues: u70 (ref)
     if u70 == nil then
-        local success, result = pcall(function() -- Line: 477
+        local success, result = pcall(function() -- Line: 493
             return require(game.ReplicatedStorage.HiveComboBorders);
         end);
         u70 = success and result and result or false;
@@ -502,10 +502,10 @@ local function boxIsClear(p74, p75, p76) -- Line: 517
     return not success or result ~= false;
 end;
 
-local function lineIsClear(p78, p79) -- Line: 532
+local function lineIsClear(p78, p79) -- Line: 548
     -- upvalues: u70 (ref)
     if u70 == nil then
-        local success, result = pcall(function() -- Line: 477
+        local success, result = pcall(function() -- Line: 493
             return require(game.ReplicatedStorage.HiveComboBorders);
         end);
         u70 = success and result and result or false;
@@ -522,12 +522,12 @@ local function lineIsClear(p78, p79) -- Line: 532
     return not success or result ~= false;
 end;
 
-local function isComboComing(u81) -- Line: 546
+local function isComboComing(u81) -- Line: 562
     -- upvalues: u70 (ref)
-    local success, result = pcall(function() -- Line: 550
+    local success, result = pcall(function() -- Line: 566
         -- upvalues: u70 (ref), u81 (copy)
         if u70 == nil then
-            local success, result = pcall(function() -- Line: 477
+            local success, result = pcall(function() -- Line: 493
                 return require(game.ReplicatedStorage.HiveComboBorders);
             end);
             u70 = success and result and result or false;
@@ -555,7 +555,7 @@ local function isComboComing(u81) -- Line: 546
     return success;
 end;
 
-local function findPlace() -- Line: 563
+local function findPlace() -- Line: 579
     -- upvalues: u3 (ref), u70 (ref), ScreenInfo (copy), project (copy), isCovered (copy)
     local workspace_CurrentCamera = workspace.CurrentCamera;
 
@@ -573,7 +573,7 @@ local function findPlace() -- Line: 563
     local Vector2_new_ret = Vector2.new(v84.X, v84.Y);
 
     if u70 == nil then
-        local success, result = pcall(function() -- Line: 477
+        local success, result = pcall(function() -- Line: 493
             return require(game.ReplicatedStorage.HiveComboBorders);
         end);
         u70 = success and result and result or false;
@@ -619,7 +619,7 @@ local function findPlace() -- Line: 563
         u92 = math.max(u92, v.X);
     end;
 
-    local function xFor(p93) -- Line: 602
+    local function xFor(p93) -- Line: 618
         -- upvalues: u91 (ref), math_max_ret (copy), Width (copy), u92 (ref)
         if p93 < 0 then
             return u91 - math_max_ret - Width / 2;
@@ -628,14 +628,14 @@ local function findPlace() -- Line: 563
         return u92 + math_max_ret + Width / 2;
     end;
 
-    local function onScreenX(p94) -- Line: 609
+    local function onScreenX(p94) -- Line: 625
         -- upvalues: math_max_ret2 (copy), Width (copy), ViewportSize (copy)
         local math_max_ret3 = math.max(math_max_ret2 + Width / 2, ViewportSize.X - math_max_ret2 - Width / 2);
 
         return math.clamp(p94, math_max_ret2 + Width / 2, math_max_ret3);
     end;
 
-    local function fits(p95) -- Line: 613
+    local function fits(p95) -- Line: 629
         -- upvalues: u91 (ref), math_max_ret (copy), Width (copy), u92 (ref), math_max_ret2 (copy), ViewportSize (copy)
         local v96;
 
@@ -665,7 +665,7 @@ local function findPlace() -- Line: 563
     local math_max_ret4 = math.max(1, math_floor_ret3);
     local math_min_ret = math.min(math_max_ret4, Height / 2);
 
-    local function placeOn(p100) -- Line: 623
+    local function placeOn(p100) -- Line: 639
         -- upvalues: u91 (ref), math_max_ret (copy), Width (copy), u92 (ref), math_max_ret2 (copy), ViewportSize (copy), math_clamp_ret (copy), Height (copy), u70 (ref), Vector2_new_ret (copy), math_min_ret (copy)
         local Vector2_new = Vector2.new;
         local v101;
@@ -682,7 +682,7 @@ local function findPlace() -- Line: 563
         local v104 = Height;
 
         if u70 == nil then
-            local success, result = pcall(function() -- Line: 477
+            local success, result = pcall(function() -- Line: 493
                 return require(game.ReplicatedStorage.HiveComboBorders);
             end);
             u70 = success and result and result or false;
@@ -706,7 +706,7 @@ local function findPlace() -- Line: 563
         local v107 = Vector2_new_ret;
 
         if u70 == nil then
-            local success, result = pcall(function() -- Line: 477
+            local success, result = pcall(function() -- Line: 493
                 return require(game.ReplicatedStorage.HiveComboBorders);
             end);
             u70 = success and result and result or false;
@@ -851,7 +851,7 @@ local function findPlace() -- Line: 563
     return nil;
 end;
 
-local function placeLine(p122, p123) -- Line: 677
+local function placeLine(p122, p123) -- Line: 693
     -- upvalues: u3 (ref), ScreenInfo (copy)
     local v124 = p123 - p122;
     local Magnitude = v124.Magnitude;
@@ -872,7 +872,7 @@ local function placeLine(p122, p123) -- Line: 677
     end;
 end;
 
-local function stepPlace() -- Line: 697
+local function stepPlace() -- Line: 713
     -- upvalues: u3 (ref), findPlace (copy), u4 (ref), placeLine (copy)
     if not u3 then
         return;
@@ -931,9 +931,115 @@ local function stepPlace() -- Line: 697
     end;
 end;
 
-function u1.Hide() -- Line: 747
-    -- upvalues: u4 (ref), u5 (ref), u3 (ref), u70 (ref)
+local u133 = nil;
+local u134 = false;
+
+local function sameColor(p135, p136) -- Line: 775
+    local v137;
+
+    if math.floor(p135.R * 255 + 0.5) == math.floor(p136.R * 255 + 0.5) and math.floor(p135.G * 255 + 0.5) == math.floor(p136.G * 255 + 0.5) then
+        v137 = math.floor(p135.B * 255 + 0.5) == math.floor(p136.B * 255 + 0.5);
+    else
+        v137 = false;
+    end;
+
+    return v137;
+end;
+
+local function restColor(p138) -- Line: 783
+    return require(game.ReplicatedStorage.HCCellTypes):GetColor(p138);
+end;
+
+local function endPulse() -- Line: 790
+    -- upvalues: u133 (ref), sameColor (copy), restColor (copy)
+    local v139 = u133;
+    u133 = nil;
+
+    if not (v139 and v139.Last) then
+        return;
+    end;
+
+    local Plate = v139.Plate;
+
+    if not (Plate.Parent and (Plate.Material ~= Enum.Material.Neon and sameColor(Plate.Color, v139.Last))) then
+        return;
+    end;
+
+    local success, result = pcall(restColor, v139.CellType.Value);
+    Plate.Color = success and result and result or v139.Rest;
+end;
+
+local function stepPulse() -- Line: 808
+    -- upvalues: u134 (ref), u3 (ref), UserInputService (copy), endPulse (copy), u133 (ref), sameColor (copy)
+    if u134 then
+        return;
+    end;
+
+    if not (u3 and (u3.Cell and (u3.Panel.Visible and not UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)))) then
+        endPulse();
+
+        return;
+    end;
+
+    if u133 and u133.Cell ~= u3.Cell then
+        endPulse();
+    end;
+
+    if not u133 then
+        local Backplate = u3.Cell:FindFirstChild("Backplate");
+        local CellType = u3.Cell:FindFirstChild("CellType");
+
+        if not (Backplate and (Backplate:IsA("BasePart") and CellType)) then
+            return;
+        end;
+
+        u133 = {
+            Cell = u3.Cell,
+            Plate = Backplate,
+            CellType = CellType
+        };
+    end;
+
+    local Plate = u133.Plate;
+    local Value = u133.CellType.Value;
+    local Color = require(game.ReplicatedStorage.HCCellTypes):GetColor(Value);
+    local v140 = Plate.Material == Enum.Material.Neon;
+
+    if u133.Last then
+        if v140 or not (sameColor(Plate.Color, u133.Last) or sameColor(Plate.Color, Color)) then
+            u133.Last = nil;
+
+            return;
+        end;
+    else
+        if v140 or not sameColor(Plate.Color, Color) then
+            return;
+        end;
+
+        u133.Start = os.clock();
+    end;
+
+    local v141 = (os.clock() - u133.Start) / 1 * 2 * 3.141592653589793;
+    local v142 = (1 - math.cos(v141)) * 0.5;
+    local Color3_new_ret = Color3.new(1, 1, 1);
+    local v143;
+
+    if 1 - math.min(Color.R, Color.G, Color.B) < 0.25 then
+        Color3_new_ret = Color3.new(0, 0, 0);
+        v143 = 0.1;
+    else
+        v143 = 0.25;
+    end;
+
+    Plate.Color = Color:Lerp(Color3_new_ret, v143 * v142);
+    u133.Last = Plate.Color;
+    u133.Rest = Color;
+end;
+
+function u1.Hide() -- Line: 868
+    -- upvalues: u4 (ref), endPulse (copy), u5 (ref), u3 (ref), u70 (ref)
     u4 = nil;
+    pcall(endPulse);
 
     if u5 then
         u5:Disconnect();
@@ -942,16 +1048,16 @@ function u1.Hide() -- Line: 747
 
     if u3 then
         if u70 == nil then
-            local success, result = pcall(function() -- Line: 477
+            local success, result = pcall(function() -- Line: 493
                 return require(game.ReplicatedStorage.HiveComboBorders);
             end);
             u70 = success and result and result or false;
         end;
 
-        local v133 = u70 or nil;
+        local v144 = u70 or nil;
 
-        if v133 and v133.SetBoxCompanion then
-            pcall(v133.SetBoxCompanion, nil);
+        if v144 and v144.SetBoxCompanion then
+            pcall(v144.SetBoxCompanion, nil);
         end;
 
         u3.Panel:Destroy();
@@ -965,57 +1071,57 @@ function u1.Hide() -- Line: 747
     end;
 end;
 
-local function show(p134, p135, p136, p137, p138) -- Line: 769
-    -- upvalues: getGui (copy), u1 (copy), makePanel (copy), Color3_fromRGB_ret12 (copy), ScreenInfo (copy), u3 (ref), u70 (ref), u4 (ref), u5 (ref), RunService (copy), stepPlace (copy), u10 (copy)
-    local v139 = getGui();
+local function show(p145, p146, p147, p148, p149) -- Line: 892
+    -- upvalues: getGui (copy), u1 (copy), makePanel (copy), Color3_fromRGB_ret12 (copy), ScreenInfo (copy), u3 (ref), u70 (ref), u4 (ref), u5 (ref), RunService (copy), stepPlace (copy), u10 (copy), stepPulse (copy), u134 (ref), endPulse (copy)
+    local v150 = getGui();
 
-    if not v139 then
+    if not v150 then
         return;
     end;
 
     u1.Hide();
-    local v140 = makePanel(p137);
-    v140.Obj.ZIndex = 3;
-    v140.Obj.Visible = false;
-    v140.Obj.Parent = v139;
+    local v151 = makePanel(p148);
+    v151.Obj.ZIndex = 3;
+    v151.Obj.Visible = false;
+    v151.Obj.Parent = v150;
 
-    local function addEdge(p141) -- Line: 784
+    local function addEdge(p152) -- Line: 907
         -- upvalues: Color3_fromRGB_ret12 (ref), ScreenInfo (ref)
         local UIStroke = Instance.new("UIStroke");
         UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
         UIStroke.Color = Color3_fromRGB_ret12;
-        local v142 = 1 * ScreenInfo.GetTileScale() + 0.5;
-        local math_floor_ret = math.floor(v142);
+        local v153 = 1 * ScreenInfo.GetTileScale() + 0.5;
+        local math_floor_ret = math.floor(v153);
         UIStroke.Thickness = math.max(1, math_floor_ret);
-        UIStroke.Parent = p141;
+        UIStroke.Parent = p152;
     end;
 
     local Frame = Instance.new("Frame");
     Frame.Name = "Line";
     Frame.AnchorPoint = Vector2.new(0.5, 0.5);
-    Frame.BackgroundColor3 = p137.Color;
+    Frame.BackgroundColor3 = p148.Color;
     Frame.BorderSizePixel = 0;
     Frame.Visible = false;
     Frame.ZIndex = 1;
     local UIStroke = Instance.new("UIStroke");
     UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
     UIStroke.Color = Color3_fromRGB_ret12;
-    local v143 = 1 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret = math.floor(v143);
+    local v154 = 1 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret = math.floor(v154);
     UIStroke.Thickness = math.max(1, math_floor_ret);
     UIStroke.Parent = Frame;
-    Frame.Parent = v139;
+    Frame.Parent = v150;
     local Frame2 = Instance.new("Frame");
     Frame2.Name = "Dot";
     Frame2.AnchorPoint = Vector2.new(0.5, 0.5);
-    Frame2.BackgroundColor3 = p137.Color;
+    Frame2.BackgroundColor3 = p148.Color;
     Frame2.BorderSizePixel = 0;
     local UDim2_fromOffset = UDim2.fromOffset;
-    local v144 = 9 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret2 = math.floor(v144);
+    local v155 = 9 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret2 = math.floor(v155);
     local math_max_ret = math.max(1, math_floor_ret2);
-    local v145 = 9 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret3 = math.floor(v145);
+    local v156 = 9 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret3 = math.floor(v156);
     Frame2.Size = UDim2_fromOffset(math_max_ret, (math.max(1, math_floor_ret3)));
     Frame2.Visible = false;
     Frame2.ZIndex = 2;
@@ -1025,127 +1131,144 @@ local function show(p134, p135, p136, p137, p138) -- Line: 769
     local UIStroke2 = Instance.new("UIStroke");
     UIStroke2.ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
     UIStroke2.Color = Color3_fromRGB_ret12;
-    local v146 = 1 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret4 = math.floor(v146);
+    local v157 = 1 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret4 = math.floor(v157);
     UIStroke2.Thickness = math.max(1, math_floor_ret4);
     UIStroke2.Parent = Frame2;
-    Frame2.Parent = v139;
-    local Parent = p134.Parent;
-    local v147;
+    Frame2.Parent = v150;
+    local Parent = p145.Parent;
+    local v158;
 
     if Parent then
-        v147 = Parent:FindFirstChild("C1,1");
+        v158 = Parent:FindFirstChild("C1,1");
     else
-        v147 = Parent;
+        v158 = Parent;
     end;
 
-    local v148 = v147 and v147:IsA("PVInstance") and v147:GetPivot() or p134:GetPivot();
-    local v149 = 3.74;
-    local v150 = 1.185;
-    local v151;
+    local v159 = v158 and v158:IsA("PVInstance") and v158:GetPivot() or p145:GetPivot();
+    local v160 = 3.74;
+    local v161 = 1.185;
+    local v162;
 
     if Parent then
-        v151 = Parent:FindFirstChild("C2,1");
+        v162 = Parent:FindFirstChild("C2,1");
     else
-        v151 = Parent;
+        v162 = Parent;
     end;
 
-    local v152;
+    local v163;
 
-    if v151 and v151:IsA("PVInstance") then
-        v152 = v148:PointToObjectSpace(v151:GetPivot().Position).X;
+    if v162 and v162:IsA("PVInstance") then
+        v163 = v159:PointToObjectSpace(v162:GetPivot().Position).X;
 
-        if v152 <= 0.5 then
-            v152 = v149;
+        if v163 <= 0.5 then
+            v163 = v160;
         end;
     else
-        v152 = v149;
+        v163 = v160;
     end;
 
-    if v147 and (v147:IsA("Model") and v147.PrimaryPart) then
-        v150 = v147.PrimaryPart.Size.Z / 2;
+    if v158 and (v158:IsA("Model") and v158.PrimaryPart) then
+        v161 = v158.PrimaryPart.Size.Z / 2;
     end;
 
-    local v153 = v148.RightVector * (v152 * 0.6666666666666666);
-    local v154 = {};
+    local v164 = v159.RightVector * (v163 * 0.6666666666666666);
+    local v165 = {};
 
     if Parent then
         for _, child in ipairs(Parent:GetChildren()) do
             if child:IsA("PVInstance") then
                 local Position = child:GetPivot().Position;
-                table.insert(v154, Position - v153);
-                table.insert(v154, Position + v153);
+                table.insert(v165, Position - v164);
+                table.insert(v165, Position + v164);
             end;
         end;
     end;
 
     u3 = {
         Side = nil,
-        Id = p135 .. "," .. p136,
-        Key = p137.Key,
-        Panel = v140.Obj,
-        Width = v140.Width,
-        Height = v140.Height,
+        Id = p146 .. "," .. p147,
+        Key = p148.Key,
+        Panel = v151.Obj,
+        Width = v151.Width,
+        Height = v151.Height,
         Line = Frame,
         Dot = Frame2,
-        SlotPoint = (p134:GetPivot() * CFrame.new(0, 0, v150)).Position,
-        Edges = v154
+        SlotPoint = (p145:GetPivot() * CFrame.new(0, 0, v161)).Position,
+        Edges = v165,
+        Cell = p145
     };
-    local v155 = {
-        Width = v140.Width,
-        Height = v140.Height
+    local v166 = {
+        Width = v151.Width,
+        Height = v151.Height
     };
 
     if u70 == nil then
-        local success, result = pcall(function() -- Line: 477
+        local success, result = pcall(function() -- Line: 493
             return require(game.ReplicatedStorage.HiveComboBorders);
         end);
         u70 = success and result and result or false;
     end;
 
-    local v156 = u70 or nil;
+    local v167 = u70 or nil;
 
-    if v156 and v156.SetBoxCompanion then
-        pcall(v156.SetBoxCompanion, v155);
+    if v167 and v167.SetBoxCompanion then
+        pcall(v167.SetBoxCompanion, v166);
     end;
 
     u4 = nil;
 
-    if p138 then
-        local u157 = 0.15;
-        pcall(function() -- Line: 873
-            -- upvalues: u157 (ref)
-            u157 = require(game.ReplicatedStorage.HiveComboTuning).Get("BoxGrowTime");
+    if p149 then
+        local u168 = 0.15;
+        pcall(function() -- Line: 997
+            -- upvalues: u168 (ref)
+            u168 = require(game.ReplicatedStorage.HiveComboTuning).Get("BoxGrowTime");
         end);
 
-        if type(u157) == "number" and u157 > 0 then
+        if type(u168) == "number" and u168 > 0 then
             u4 = {
                 Start = os.clock(),
-                From = p138,
-                Time = u157
+                From = p149,
+                Time = u168
             };
         end;
     end;
 
-    u5 = RunService.RenderStepped:Connect(function() -- Line: 881
-        -- upvalues: stepPlace (ref), u10 (ref), u1 (ref)
+    u5 = RunService.RenderStepped:Connect(function() -- Line: 1005
+        -- upvalues: stepPlace (ref), u10 (ref), u1 (ref), stepPulse (ref), u134 (ref), endPulse (ref)
         local success, result = pcall(stepPlace);
 
-        if not success then
-            local v158 = "BeeHoverBox could not place the box: " .. tostring(result);
+        if success then
+            local success2, result2 = pcall(stepPulse);
 
-            if not u10[v158] then
-                u10[v158] = true;
-                warn(v158);
+            if not success2 then
+                u134 = true;
+                local v169 = "BeeHoverBox could not pulse the slot: " .. tostring(result2);
+
+                if not u10[v169] then
+                    u10[v169] = true;
+                    warn(v169);
+                end;
+
+                pcall(endPulse);
             end;
 
-            u1.Hide();
+            return;
         end;
+
+        local v170 = "BeeHoverBox could not place the box: " .. tostring(result);
+
+        if not u10[v170] then
+            u10[v170] = true;
+            warn(v170);
+        end;
+
+        u1.Hide();
     end);
     stepPlace();
 end;
 
-local function slotUnderMouse(p159) -- Line: 894
+local function slotUnderMouse(p171) -- Line: 1026
     -- upvalues: Players (copy), RaycastParams_new_ret (copy)
     local workspace_CurrentCamera = workspace.CurrentCamera;
 
@@ -1153,95 +1276,95 @@ local function slotUnderMouse(p159) -- Line: 894
         return nil;
     end;
 
-    local v160 = {};
+    local v172 = {};
     local Bees = workspace:FindFirstChild("Bees");
 
     if Bees then
-        table.insert(v160, Bees);
+        table.insert(v172, Bees);
     end;
 
     local LocalPlayer = Players.LocalPlayer;
 
     if LocalPlayer and LocalPlayer.Character then
-        table.insert(v160, LocalPlayer.Character);
+        table.insert(v172, LocalPlayer.Character);
     end;
 
-    RaycastParams_new_ret.FilterDescendantsInstances = v160;
-    local v161 = workspace_CurrentCamera:ViewportPointToRay(p159.X, p159.Y);
-    local v162 = workspace:Raycast(v161.Origin, v161.Direction * 150, RaycastParams_new_ret);
+    RaycastParams_new_ret.FilterDescendantsInstances = v172;
+    local v173 = workspace_CurrentCamera:ViewportPointToRay(p171.X, p171.Y);
+    local v174 = workspace:Raycast(v173.Origin, v173.Direction * 150, RaycastParams_new_ret);
     local PartToCellModel = require(game.ReplicatedStorage.HoneycombTools).PartToCellModel;
 
-    if v162 then
-        v162 = v162.Instance;
+    if v174 then
+        v174 = v174.Instance;
     end;
 
-    return PartToCellModel(v162);
+    return PartToCellModel(v174);
 end;
 
-local function look() -- Line: 926
+local function look() -- Line: 1058
     -- upvalues: UserInputService (copy), u7 (ref), u70 (ref), slotUnderMouse (copy), readBee (copy), u8 (ref), u9 (ref), u1 (copy), u3 (ref), show (copy)
-    local v163 = nil;
-    local v164 = nil;
-    local v165 = nil;
-    local v166 = nil;
+    local v175 = nil;
+    local v176 = nil;
+    local v177 = nil;
+    local v178 = nil;
     local MouseLocation = UserInputService:GetMouseLocation();
 
     if UserInputService.MouseEnabled and not (u7 or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)) then
         if u70 == nil then
-            local success, result = pcall(function() -- Line: 477
+            local success, result = pcall(function() -- Line: 493
                 return require(game.ReplicatedStorage.HiveComboBorders);
             end);
             u70 = success and result or false;
         end;
 
-        local v167 = u70 or nil;
-        local v168;
+        local v179 = u70 or nil;
+        local v180;
 
-        if v167 and v167.BoxIsClear then
-            local success, result = pcall(v167.BoxIsClear, MouseLocation, 0, 0);
-            v168 = not success or result ~= false;
+        if v179 and v179.BoxIsClear then
+            local success, result = pcall(v179.BoxIsClear, MouseLocation, 0, 0);
+            v180 = not success or result ~= false;
         else
-            v168 = true;
+            v180 = true;
         end;
 
-        if v168 then
-            v163 = slotUnderMouse(MouseLocation);
-            local v169;
+        if v180 then
+            v175 = slotUnderMouse(MouseLocation);
+            local v181;
 
-            if v163 then
-                v169 = v163:FindFirstChild("CellX");
+            if v175 then
+                v181 = v175:FindFirstChild("CellX");
             else
-                v169 = v163;
+                v181 = v175;
             end;
 
-            local v170;
+            local v182;
 
-            if v163 then
-                v170 = v163:FindFirstChild("CellY");
+            if v175 then
+                v182 = v175:FindFirstChild("CellY");
             else
-                v170 = v163;
+                v182 = v175;
             end;
 
-            if v169 and v170 then
-                v164 = v169.Value;
-                v165 = v170.Value;
-                local u171 = nil;
-                local u172 = nil;
-                pcall(function() -- Line: 952
-                    -- upvalues: u171 (ref), u172 (ref)
-                    local ActiveSlot, v173 = require(game.ReplicatedStorage.Gui.BeeInspector).GetActiveSlot();
-                    u171 = ActiveSlot;
-                    u172 = v173;
+            if v181 and v182 then
+                v176 = v181.Value;
+                v177 = v182.Value;
+                local u183 = nil;
+                local u184 = nil;
+                pcall(function() -- Line: 1084
+                    -- upvalues: u183 (ref), u184 (ref)
+                    local ActiveSlot, v185 = require(game.ReplicatedStorage.Gui.BeeInspector).GetActiveSlot();
+                    u183 = ActiveSlot;
+                    u184 = v185;
                 end);
 
-                if u171 ~= v164 or u172 ~= v165 then
-                    v166 = readBee(v164, v165);
+                if u183 ~= v176 or u184 ~= v177 then
+                    v178 = readBee(v176, v177);
                 end;
             end;
         end;
     end;
 
-    if not v166 then
+    if not v178 then
         u8 = nil;
         u9 = nil;
         u1.Hide();
@@ -1249,10 +1372,10 @@ local function look() -- Line: 926
         return;
     end;
 
-    local v174 = v164 .. "," .. v165;
+    local v186 = v176 .. "," .. v177;
 
-    if u8 ~= v174 then
-        u8 = v174;
+    if u8 ~= v186 then
+        u8 = v186;
         u9 = nil;
 
         if not u3 then
@@ -1260,35 +1383,35 @@ local function look() -- Line: 926
         end;
     end;
 
-    if u3 and (u3.Id == v174 and u3.Key == v166.Key) then
+    if u3 and (u3.Id == v186 and u3.Key == v178.Key) then
         return;
     end;
 
     if u3 then
-        show(v163, v164, v165, v166, nil);
+        show(v175, v176, v177, v178, nil);
 
         return;
     end;
 
-    local success, result = pcall(function() -- Line: 550
+    local success, result = pcall(function() -- Line: 566
         -- upvalues: u70 (ref), MouseLocation (copy)
         if u70 == nil then
-            local success, result = pcall(function() -- Line: 477
+            local success, result = pcall(function() -- Line: 493
                 return require(game.ReplicatedStorage.HiveComboBorders);
             end);
             u70 = success and result and result or false;
         end;
 
-        local v175 = u70 or nil;
+        local v187 = u70 or nil;
 
-        if not (v175 and v175.GetComboAt) then
+        if not (v187 and v187.GetComboAt) then
             return false;
         end;
 
-        local _, v176 = v175.GetComboAt(MouseLocation.X, MouseLocation.Y);
+        local _, v188 = v187.GetComboAt(MouseLocation.X, MouseLocation.Y);
 
-        if v176 and v176.Name then
-            return require(game.ReplicatedStorage.HiveCombos).Get(v176.Name) ~= nil;
+        if v188 and v188.Name then
+            return require(game.ReplicatedStorage.HiveCombos).Get(v188.Name) ~= nil;
         end;
 
         return false;
@@ -1296,27 +1419,27 @@ local function look() -- Line: 926
 
     if success and result == true then
         if u70 == nil then
-            local success2, result2 = pcall(function() -- Line: 477
+            local success2, result2 = pcall(function() -- Line: 493
                 return require(game.ReplicatedStorage.HiveComboBorders);
             end);
             u70 = success2 and result2 or false;
         end;
 
-        local v177 = u70 or nil;
-        local v178;
+        local v189 = u70 or nil;
+        local v190;
 
-        if v177 and v177.GetBoxPlace then
-            local v179;
-            v179, v178 = pcall(v177.GetBoxPlace);
+        if v189 and v189.GetBoxPlace then
+            local v191;
+            v191, v190 = pcall(v189.GetBoxPlace);
 
-            if not v179 then
-                v178 = nil;
+            if not v191 then
+                v190 = nil;
             end;
         else
-            v178 = nil;
+            v190 = nil;
         end;
 
-        if not v178 then
+        if not v190 then
             u9 = u9 or os.clock();
 
             if os.clock() - u9 < 0.3 then
@@ -1325,43 +1448,43 @@ local function look() -- Line: 926
         end;
     end;
 
-    show(v163, v164, v165, v166, MouseLocation);
+    show(v175, v176, v177, v178, MouseLocation);
 end;
 
-function u1.Init() -- Line: 1000
+function u1.Init() -- Line: 1132
     -- upvalues: u6 (ref), RunService (copy), look (copy), u10 (copy), u1 (copy), UserInputService (copy), u7 (ref)
     if u6 then
         return;
     end;
 
     u6 = true;
-    local u180 = 0;
-    RunService.Heartbeat:Connect(function(p181) -- Line: 1009
-        -- upvalues: u180 (ref), look (ref), u10 (ref), u1 (ref)
-        u180 = u180 + p181;
+    local u192 = 0;
+    RunService.Heartbeat:Connect(function(p193) -- Line: 1141
+        -- upvalues: u192 (ref), look (ref), u10 (ref), u1 (ref)
+        u192 = u192 + p193;
 
-        if u180 < 0.1 then
+        if u192 < 0.1 then
             return;
         end;
 
-        u180 = 0;
+        u192 = 0;
         local success, result = pcall(look);
 
         if not success then
-            local v182 = "BeeHoverBox could not look under the mouse: " .. tostring(result);
+            local v194 = "BeeHoverBox could not look under the mouse: " .. tostring(result);
 
-            if not u10[v182] then
-                u10[v182] = true;
-                warn(v182);
+            if not u10[v194] then
+                u10[v194] = true;
+                warn(v194);
             end;
 
             pcall(u1.Hide);
         end;
     end);
-    UserInputService.InputChanged:Connect(function(p183, p184) -- Line: 1023
+    UserInputService.InputChanged:Connect(function(p195, p196) -- Line: 1155
         -- upvalues: u7 (ref)
-        if p183.UserInputType == Enum.UserInputType.MouseMovement then
-            u7 = p184;
+        if p195.UserInputType == Enum.UserInputType.MouseMovement then
+            u7 = p196;
         end;
     end);
 end;

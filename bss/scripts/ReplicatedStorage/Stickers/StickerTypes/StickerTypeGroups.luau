@@ -26,6 +26,8 @@ local u2 = {
     "Wavy Festive Hive Skin",
     "Wavy Doodle Hive Skin",
     "Icy Crowned Hive Skin",
+    "Black Crowned Hive Skin",
+    "Hex Trim Hive Skin",
     "Bear Bee Voucher",
     "Cub Buddy Voucher",
     "x2 Bee Gather Voucher",
@@ -295,7 +297,7 @@ local u2 = {
     "BBM From Below"
 };
 
-function v1._AssignSortIDs(p3) -- Line: 408
+function v1._AssignSortIDs(p3) -- Line: 409
     -- upvalues: u2 (copy)
     local v4 = {};
 

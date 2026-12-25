@@ -206,104 +206,151 @@ function u1.AddBeequipToPlayerCase(p28, p29) -- Line: 340
     return true;
 end;
 
-function u1.AddBeequipToPlayerStorage(p31, p32) -- Line: 351
+local function cullIndex(u31, p32) -- Line: 356
+    local v33 = #u31;
+
+    if p32 ~= "Inbox" then
+        return v33;
+    end;
+
+    local success, result = pcall(function() -- Line: 362
+        -- upvalues: u31 (copy)
+        return require(game.ReplicatedStorage.InboxKeep).CullIndex(u31, "Beequip");
+    end);
+
+    if success and (type(result) == "number" and (result >= 1 and result <= v33)) then
+        return result;
+    end;
+
+    return v33;
+end;
+
+function u1.AddBeequipToPlayerStorage(p34, p35) -- Line: 375
     -- upvalues: u1 (copy)
-    local TypeDef = p32:GetTypeDef();
+    local TypeDef = p35:GetTypeDef();
 
     if not TypeDef then
         return false;
     end;
 
-    local v33, v34;
+    local v36, v37;
 
     if TypeDef.Permanent then
-        v33 = "Permanents";
-        v34 = 1000000;
+        v36 = "Permanents";
+        v37 = 1000000;
     else
-        local Beequips = p31.Beequips;
+        local Beequips = p34.Beequips;
 
         if #Beequips.Storage >= Beequips.StorageSize then
-            v34 = u1.INBOX_CAPACITY;
-            p32:SetInboxTime(require(game.ReplicatedStorage.OsTime)());
-            v33 = "Inbox";
+            v37 = u1.INBOX_CAPACITY;
+            p35:SetInboxTime(require(game.ReplicatedStorage.OsTime)());
+            v36 = "Inbox";
         else
-            v34 = math.min(Beequips.StorageSize, u1.STORAGE_SIZE_MAX);
-            v33 = "Storage";
+            v37 = math.min(Beequips.StorageSize, u1.STORAGE_SIZE_MAX);
+            v36 = "Storage";
         end;
     end;
 
-    local v35 = p31.Beequips[v33];
-    table.insert(v35, 1, p32);
+    local u38 = p34.Beequips[v36];
+    table.insert(u38, 1, p35);
 
-    while v34 < #v35 do
-        table.remove(v35, #v35);
+    while v37 < #u38 do
+        local table_remove = table.remove;
+        local v39 = #u38;
+
+        if v36 == "Inbox" then
+            local success, result = pcall(function() -- Line: 362
+                -- upvalues: u38 (copy)
+                return require(game.ReplicatedStorage.InboxKeep).CullIndex(u38, "Beequip");
+            end);
+
+            if success and (type(result) == "number" and (result >= 1 and result <= v39)) then
+                v39 = result;
+            end;
+        end;
+
+        table_remove(u38, v39);
     end;
 
-    return true, v33;
+    return true, v36;
 end;
 
-function u1.CullStorageArray(p36, p37) -- Line: 395
+function u1.CullStorageArray(p40, p41) -- Line: 419
     -- upvalues: u1 (copy)
-    if not p36.Beequips then
+    if not p40.Beequips then
         return false;
     end;
 
-    local v38;
+    local v42;
 
-    if p37 == "Permanent" then
-        v38 = 1000000;
-    elseif p37 == "Inbox" then
-        v38 = u1.INBOX_CAPACITY;
+    if p41 == "Permanent" then
+        v42 = 1000000;
+    elseif p41 == "Inbox" then
+        v42 = u1.INBOX_CAPACITY;
     else
-        v38 = math.min(p36.Beequips.StorageSize, u1.STORAGE_SIZE_MAX);
+        v42 = math.min(p40.Beequips.StorageSize, u1.STORAGE_SIZE_MAX);
     end;
 
-    local v39 = p36.Beequips[p37];
+    local u43 = p40.Beequips[p41];
 
-    if not v39 then
+    if not u43 then
         return false;
     end;
 
-    while v38 < #v39 do
-        table.remove(v39, #v39);
+    while v42 < #u43 do
+        local table_remove = table.remove;
+        local v44 = #u43;
+
+        if p41 == "Inbox" then
+            local success, result = pcall(function() -- Line: 362
+                -- upvalues: u43 (copy)
+                return require(game.ReplicatedStorage.InboxKeep).CullIndex(u43, "Beequip");
+            end);
+
+            if success and (type(result) == "number" and (result >= 1 and result <= v44)) then
+                v44 = result;
+            end;
+        end;
+
+        table_remove(u43, v44);
     end;
 
     return true;
 end;
 
-function u1.MoveBeequipFromStorageToCase() -- Line: 430
+function u1.MoveBeequipFromStorageToCase() -- Line: 454
 end;
 
-local function _initBeeEquips(p40) -- Line: 437
-    if not p40.Equips then
+local function _initBeeEquips(p45) -- Line: 461
+    if not p45.Equips then
         return;
     end;
 
     local script_BeequipFile = require(script.BeequipFile);
 
-    for _, v in ipairs(p40.Equips) do
+    for _, v in ipairs(p45.Equips) do
         script_BeequipFile.FromData(v);
     end;
 end;
 
-function u1.InitializePlayerStatClasses(p41) -- Line: 448
+function u1.InitializePlayerStatClasses(p46) -- Line: 472
     -- upvalues: u1 (copy), _initBeeEquips (copy)
-    if not p41 then
+    if not p46 then
         warn("trying to initialize nil player stats", debug.traceback());
 
         return;
     end;
 
-    local Beequips = p41.Beequips;
+    local Beequips = p46.Beequips;
 
-    if not p41.Beequips then
+    if not p46.Beequips then
         Beequips = u1.CreatePlayerBeequipsFile();
-        p41.Beequips = Beequips;
+        p46.Beequips = Beequips;
     end;
 
     local HoneycombFileTools = require(game.ReplicatedStorage.HoneycombFileTools);
     local script_BeequipFile = require(script.BeequipFile);
-    HoneycombFileTools.ForEachBee(p41.Honeycomb, _initBeeEquips);
+    HoneycombFileTools.ForEachBee(p46.Honeycomb, _initBeeEquips);
     local script_BeequipCaseEntry = require(script.BeequipCaseEntry);
 
     for _, v in ipairs(Beequips.Case) do
@@ -317,98 +364,98 @@ function u1.InitializePlayerStatClasses(p41) -- Line: 448
     end;
 end;
 
-function u1.EquipToPlayerStatsBeeAt(p42, p43, p44, p45) -- Line: 490
+function u1.EquipToPlayerStatsBeeAt(p47, p48, p49, p50) -- Line: 514
 end;
 
-function u1.GetFilesForPlayerStats(p46, p47) -- Line: 497
+function u1.GetFilesForPlayerStats(p51, p52) -- Line: 521
     -- upvalues: u1 (copy)
-    local u48 = {};
-    local u49, v50;
+    local u53 = {};
+    local u54, v55;
 
-    if p47 then
-        u49 = {};
+    if p52 then
+        u54 = {};
 
-        v50 = function(p51, p52, p53) -- Line: 510
-            -- upvalues: u48 (copy), u49 (ref)
-            table.insert(u48, p51);
-            u49[p51] = {
-                Space = p52,
-                Index = p53
+        v55 = function(p56, p57, p58) -- Line: 534
+            -- upvalues: u53 (copy), u54 (ref)
+            table.insert(u53, p56);
+            u54[p56] = {
+                Space = p57,
+                Index = p58
             };
         end;
     else
-        v50 = function(p54, p55, p56) -- Line: 516
-            -- upvalues: u48 (copy)
-            table.insert(u48, p54);
+        v55 = function(p59, p60, p61) -- Line: 540
+            -- upvalues: u53 (copy)
+            table.insert(u53, p59);
         end;
 
-        u49 = nil;
+        u54 = nil;
     end;
 
     local BeequipCaseEntry = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry);
-    local Beequips = p46.Beequips;
+    local Beequips = p51.Beequips;
 
     for i, v in ipairs(Beequips.Case) do
-        local v57 = BeequipCaseEntry.FromData(v):FetchBeequip(p46);
+        local v62 = BeequipCaseEntry.FromData(v):FetchBeequip(p51);
 
-        if v57 then
-            v50(v57, "Case", i);
+        if v62 then
+            v55(v62, "Case", i);
         end;
     end;
 
     for _, v in ipairs(u1.STORAGE_ARRAY_NAMES) do
-        local v58 = v;
+        local v63 = v;
 
         for i, v2 in ipairs(Beequips[v]) do
-            v50(v2, v58, i);
+            v55(v2, v63, i);
         end;
     end;
 
-    return u48, u49;
+    return u53, u54;
 end;
 
-function u1.SearchPlayerStatsForFile(p59, p60, p61) -- Line: 544
+function u1.SearchPlayerStatsForFile(p64, p65, p66) -- Line: 568
     -- upvalues: u1 (copy)
-    local Beequips = p59.Beequips;
+    local Beequips = p64.Beequips;
 
-    if not p61 then
+    if not p66 then
         for _, v in ipairs(u1.STORAGE_ARRAY_NAMES) do
-            local v62 = v;
+            local v67 = v;
 
             for i, v2 in ipairs(Beequips[v]) do
-                if p60:Equals(v2) then
-                    return true, v62, i, v2;
+                if p65:Equals(v2) then
+                    return true, v67, i, v2;
                 end;
             end;
         end;
     end;
 
-    for i, v in ipairs(p59.Beequips.Case) do
-        local v63 = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry).FromData(v);
+    for i, v in ipairs(p64.Beequips.Case) do
+        local v68 = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry).FromData(v);
 
-        if v63:BeequipEquals(p60) then
-            return true, "Case", i, v63:FetchBeequip(p59);
+        if v68:BeequipEquals(p65) then
+            return true, "Case", i, v68:FetchBeequip(p64);
         end;
     end;
 
     return false;
 end;
 
-function u1.SearchForCaseEntry(p64, p65) -- Line: 580
-    for _, v in ipairs(p64.Beequips.Case) do
-        local v66 = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry).FromData(v);
+function u1.SearchForCaseEntry(p69, p70) -- Line: 604
+    for _, v in ipairs(p69.Beequips.Case) do
+        local v71 = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry).FromData(v);
 
-        if v66:BeequipEquals(p65) then
-            return v66;
+        if v71:BeequipEquals(p70) then
+            return v71;
         end;
     end;
 
     return nil;
 end;
 
-function u1.ForEachBeequipFile(p67, p68, p69, p70) -- Line: 597
+function u1.ForEachBeequipFile(p72, p73, p74, p75) -- Line: 621
     -- upvalues: u1 (copy)
-    local Beequips = p67.Beequips;
+    local Beequips = p72.Beequips;
 
     if not Beequips then
         return;
@@ -416,126 +463,126 @@ function u1.ForEachBeequipFile(p67, p68, p69, p70) -- Line: 597
 
     local BeequipFile = require(game.ReplicatedStorage.Beequips.BeequipFile);
 
-    if not p70 then
+    if not p75 then
         for _, v in ipairs(u1.STORAGE_ARRAY_NAMES) do
             for _, v2 in ipairs(Beequips[v]) do
-                p68((BeequipFile.FromData(v2)));
+                p73((BeequipFile.FromData(v2)));
 
-                if p69 and p69.Break then
+                if p74 and p74.Break then
                     return;
                 end;
             end;
         end;
     end;
 
-    local Beequips2 = p67.Beequips;
+    local Beequips2 = p72.Beequips;
     local BeequipCaseEntry = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry);
 
     for _, v in ipairs(Beequips2.Case) do
-        local v71 = BeequipCaseEntry.FromData(v):FetchBeequip(p67);
+        local v76 = BeequipCaseEntry.FromData(v):FetchBeequip(p72);
 
-        if v71 then
-            BeequipFile.FromData(v71);
-            p68(v71);
+        if v76 then
+            BeequipFile.FromData(v76);
+            p73(v76);
 
-            if p69 and p69.Break then
+            if p74 and p74.Break then
                 return;
             end;
         end;
     end;
 end;
 
-function u1.PlayerHasBeequipOfType(p72, u73, p74) -- Line: 638
+function u1.PlayerHasBeequipOfType(p77, u78, p79) -- Line: 662
     -- upvalues: u1 (copy)
-    if typeof(u73) ~= "string" then
-        u73 = u73.Name;
+    if typeof(u78) ~= "string" then
+        u78 = u78.Name;
     end;
 
-    local u75 = false;
-    local u76 = {
+    local u80 = false;
+    local u81 = {
         Break = false
     };
     local BeequipFile = require(game.ReplicatedStorage.Beequips.BeequipFile);
-    u1.ForEachBeequipFile(p72, function(p77) -- Line: 650
-        -- upvalues: BeequipFile (copy), u73 (ref), u76 (copy), u75 (ref)
-        if BeequipFile.FromData(p77):GetType() == u73 then
-            u76.Break = true;
-            u75 = true;
+    u1.ForEachBeequipFile(p77, function(p82) -- Line: 674
+        -- upvalues: BeequipFile (copy), u78 (ref), u81 (copy), u80 (ref)
+        if BeequipFile.FromData(p82):GetType() == u78 then
+            u81.Break = true;
+            u80 = true;
         end;
-    end, u76, p74);
+    end, u81, p79);
 
-    return u75;
+    return u80;
 end;
 
-function u1.PlayerUnequipAll(p78) -- Line: 668
-    for _, v in ipairs(p78.Beequips.Case) do
-        v:Unequip(p78);
+function u1.PlayerUnequipAll(p83) -- Line: 692
+    for _, v in ipairs(p83.Beequips.Case) do
+        v:Unequip(p83);
     end;
 end;
 
-function u1.UnequipBee(p79, p80) -- Line: 678
+function u1.UnequipBee(p84, p85) -- Line: 702
     local BeequipCaseEntry = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry);
-    local v81 = nil;
+    local v86 = nil;
 
-    for _, v in ipairs(p79.Beequips.Case) do
-        local v82 = BeequipCaseEntry.FromData(v);
+    for _, v in ipairs(p84.Beequips.Case) do
+        local v87 = BeequipCaseEntry.FromData(v);
 
-        if v82:FetchBeeFile(p79) == p80 then
-            v81 = v82;
+        if v87:FetchBeeFile(p84) == p85 then
+            v86 = v87;
             break;
         end;
     end;
 
-    if not v81 then
+    if not v86 then
         return false;
     end;
 
-    local v83, _ = v81:Unequip(p79);
-
-    return v83;
-end;
-
-function u1.CountEquipped(p84) -- Line: 713
-    local BeequipCaseEntry = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry);
-    local v85 = 0;
-
-    for _, v in ipairs(p84.Beequips.Case) do
-        if BeequipCaseEntry.FromData(v):IsEquipped() then
-            v85 = v85 + 1;
-        end;
-    end;
-
-    return v85;
-end;
-
-function u1.CountEquippedByType(p86, p87) -- Line: 732
-    local BeequipCaseEntry = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry);
-    local v88 = 0;
-
-    for _, v in ipairs(p86.Beequips.Case) do
-        local v89 = BeequipCaseEntry.FromData(v);
-
-        if v89:IsEquipped() then
-            local v90 = v89:FetchBeequip(p86);
-
-            if v90 and v90:GetType() == p87 then
-                v88 = v88 + 1;
-            end;
-        end;
-    end;
+    local v88, _ = v86:Unequip(p84);
 
     return v88;
 end;
 
-function u1.BeequipFileToBee(p91, p92) -- Line: 758
-    local v93 = require(game.ReplicatedStorage.Beequips.BeequipFile).FromData(p92);
+function u1.CountEquipped(p89) -- Line: 737
     local BeequipCaseEntry = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry);
+    local v90 = 0;
+
+    for _, v in ipairs(p89.Beequips.Case) do
+        if BeequipCaseEntry.FromData(v):IsEquipped() then
+            v90 = v90 + 1;
+        end;
+    end;
+
+    return v90;
+end;
+
+function u1.CountEquippedByType(p91, p92) -- Line: 756
+    local BeequipCaseEntry = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry);
+    local v93 = 0;
 
     for _, v in ipairs(p91.Beequips.Case) do
-        local v94, v95 = BeequipCaseEntry.FromData(v):FetchBeequip(p91);
+        local v94 = BeequipCaseEntry.FromData(v);
 
-        if v94:Equals(v93) then
-            return v95;
+        if v94:IsEquipped() then
+            local v95 = v94:FetchBeequip(p91);
+
+            if v95 and v95:GetType() == p92 then
+                v93 = v93 + 1;
+            end;
+        end;
+    end;
+
+    return v93;
+end;
+
+function u1.BeequipFileToBee(p96, p97) -- Line: 782
+    local v98 = require(game.ReplicatedStorage.Beequips.BeequipFile).FromData(p97);
+    local BeequipCaseEntry = require(game.ReplicatedStorage.Beequips.BeequipCaseEntry);
+
+    for _, v in ipairs(p96.Beequips.Case) do
+        local v99, v100 = BeequipCaseEntry.FromData(v):FetchBeequip(p96);
+
+        if v99:Equals(v98) then
+            return v100;
         end;
     end;
 

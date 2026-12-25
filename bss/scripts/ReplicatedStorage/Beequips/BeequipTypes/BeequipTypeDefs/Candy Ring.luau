@@ -52,8 +52,8 @@ return {
             Max = 10,
             Chance = 0.5,
             Value = {
-                Resolution = 1,
-                Value = { 0.03, 0.5 },
+                Resolution = 0.01,
+                Value = { 0.03, 0.05 },
                 Bias = { 2, 1 }
             }
         }, {

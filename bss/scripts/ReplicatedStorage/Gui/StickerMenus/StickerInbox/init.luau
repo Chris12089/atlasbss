@@ -380,15 +380,26 @@ function u1.CreateStickerTile(u44, u45, p46, p47) -- Line: 371
     end;
 end;
 
-function u1.UpdateTimeLeft(p59, p60, p61) -- Line: 523
+function u1.UpdateTimeLeft(p59, u60, p61) -- Line: 523
     -- upvalues: Stickers (copy)
-    local v62 = p61 or p59:StickerToTile(p60);
+    local v62 = p61 or p59:StickerToTile(u60);
 
     if not v62 then
         return;
     end;
 
-    local InboxAddedTime = p60:GetInboxAddedTime();
+    local success, result = pcall(function() -- Line: 532
+        -- upvalues: u60 (copy)
+        return require(game.ReplicatedStorage.InboxKeep).IsKept(u60, "Sticker");
+    end);
+
+    if success and result then
+        v62.Obj.TimeLabel.Visible = false;
+
+        return;
+    end;
+
+    local InboxAddedTime = u60:GetInboxAddedTime();
     local v63 = require(game.ReplicatedStorage.OsTime)() - InboxAddedTime;
     local INBOX_MAX_DUR = Stickers.INBOX_MAX_DUR;
     local Color3_fromRGB_ret = Color3.fromRGB(229, 6, 10);
@@ -402,7 +413,7 @@ function u1.UpdateTimeLeft(p59, p60, p61) -- Line: 523
     TimeLabel.Visible = true;
 end;
 
-function u1.MoveTileToBook(p66, p67, p68) -- Line: 557
+function u1.MoveTileToBook(p66, p67, p68) -- Line: 567
     -- upvalues: Stickers (copy)
     local StickerBookMenu = require(game.ReplicatedStorage.Gui.StickerMenus.StickerBookMenu);
     local v69, v70 = StickerBookMenu.ScreenPointToBookSlot(p68);
@@ -450,7 +461,7 @@ function u1.MoveTileToBook(p66, p67, p68) -- Line: 557
     return true;
 end;
 
-function u1.MoveStickerToSlot(p72, p73, p74) -- Line: 629
+function u1.MoveStickerToSlot(p72, p73, p74) -- Line: 639
     local Grid = p72.Grid;
 
     if p74 < 1 or Grid.NumSlots < p74 then
@@ -486,7 +497,7 @@ function u1.MoveStickerToSlot(p72, p73, p74) -- Line: 629
     return true;
 end;
 
-function u1.FullUpdate(p77) -- Line: 669
+function u1.FullUpdate(p77) -- Line: 679
     if p77.Grid then
         local Grid = p77.Grid;
         p77:CreateGrid().Obj.Parent = Grid.Obj.Parent;

@@ -22,6 +22,10 @@ return {
 
     Description = function(p3, p4) -- Line: 26, Name: Description
         -- upvalues: EggTypes (copy), NumberCommas (copy)
+        if p3.DescriptionOverride then
+            return p3.DescriptionOverride;
+        end;
+
         local v5 = EggTypes.Get(p3.Item);
         local Amount = p3.Amount;
 
@@ -56,11 +60,11 @@ return {
         return v10 .. ".";
     end,
 
-    GetStat = function(p11, p12) -- Line: 71, Name: GetStat
+    GetStat = function(p11, p12) -- Line: 77, Name: GetStat
         return p12.Totals.EggUses[p11.Item] or 0;
     end,
 
-    Fulfill = function(p13, p14) -- Line: 80, Name: Fulfill
+    Fulfill = function(p13, p14) -- Line: 86, Name: Fulfill
         local Stats = require(game.ServerStorage.PlayerStatManager).GetStats(p14);
 
         if not Stats then

@@ -22,12 +22,12 @@ local Highway = Enum.Font.Highway;
 local SourceSansBold = Enum.Font.SourceSansBold;
 local TileScale = ScreenInfo.GetTileScale();
 
-local function px(p2) -- Line: 116
+local function px(p2) -- Line: 119
     -- upvalues: TileScale (copy)
     return math.floor(p2 * TileScale + 0.5);
 end;
 
-local function textPx(p3) -- Line: 120
+local function textPx(p3) -- Line: 123
     -- upvalues: TileScale (copy)
     local math_floor_ret = math.floor(p3 * TileScale + 0.5);
 
@@ -48,46 +48,48 @@ local math_max_ret = math.max(1, math_floor_ret2);
 local math_floor_ret3 = math.floor(14 * TileScale + 0.5);
 local math_max_ret2 = math.max(8, math_floor_ret3);
 local math_floor_ret4 = math.floor(2 * TileScale + 0.5);
-local math_floor_ret5 = math.floor(33 * TileScale + 0.5);
-local math_floor_ret6 = math.floor(8 * TileScale + 0.5);
-local math_floor_ret7 = math.floor(18 * TileScale + 0.5);
-local math_max_ret3 = math.max(8, math_floor_ret7);
-local math_floor_ret8 = math.floor(8 * TileScale + 0.5);
-local math_floor_ret9 = math.floor(13 * TileScale + 0.5);
-local math_floor_ret10 = math.floor(8 * TileScale + 0.5);
+local math_floor_ret5 = math.floor(11 * TileScale + 0.5);
+local math_max_ret3 = math.max(8, math_floor_ret5);
+local math_floor_ret6 = math.floor(33 * TileScale + 0.5);
+local math_floor_ret7 = math.floor(8 * TileScale + 0.5);
+local math_floor_ret8 = math.floor(18 * TileScale + 0.5);
+local math_max_ret4 = math.max(8, math_floor_ret8);
+local math_floor_ret9 = math.floor(8 * TileScale + 0.5);
+local math_floor_ret10 = math.floor(13 * TileScale + 0.5);
+local math_floor_ret11 = math.floor(8 * TileScale + 0.5);
 local v9 = math.floor(2 * TileScale + 0.5) * 2;
-local math_max_ret4 = math.max(2, v9);
-local math_floor_ret11 = math.floor(5 * TileScale + 0.5);
-local math_floor_ret12 = math.floor(34 * TileScale + 0.5);
-local math_floor_ret13 = math.floor(4 * TileScale + 0.5);
-local math_floor_ret14 = math.floor(6 * TileScale + 0.5);
-local math_floor_ret15 = math.floor(4 * TileScale + 0.5);
-local math_floor_ret16 = math.floor(8 * TileScale + 0.5);
-local math_floor_ret17 = math.floor(6 * TileScale + 0.5);
-local math_floor_ret18 = math.floor(40 * TileScale + 0.5);
-local math_floor_ret19 = math.floor(104 * TileScale + 0.5);
-local math_floor_ret20 = math.floor(6 * TileScale + 0.5);
-local math_floor_ret21 = math.floor(24 * TileScale + 0.5);
-local math_floor_ret22 = math.floor(20 * TileScale + 0.5);
-local math_max_ret5 = math.max(8, math_floor_ret22);
-local math_floor_ret23 = math.floor(13 * TileScale + 0.5);
+local math_max_ret5 = math.max(2, v9);
+local math_floor_ret12 = math.floor(5 * TileScale + 0.5);
+local math_floor_ret13 = math.floor(34 * TileScale + 0.5);
+local math_floor_ret14 = math.floor(4 * TileScale + 0.5);
+local math_floor_ret15 = math.floor(6 * TileScale + 0.5);
+local math_floor_ret16 = math.floor(4 * TileScale + 0.5);
+local math_floor_ret17 = math.floor(8 * TileScale + 0.5);
+local math_floor_ret18 = math.floor(6 * TileScale + 0.5);
+local math_floor_ret19 = math.floor(40 * TileScale + 0.5);
+local math_floor_ret20 = math.floor(104 * TileScale + 0.5);
+local math_floor_ret21 = math.floor(6 * TileScale + 0.5);
+local math_floor_ret22 = math.floor(24 * TileScale + 0.5);
+local math_floor_ret23 = math.floor(20 * TileScale + 0.5);
 local math_max_ret6 = math.max(8, math_floor_ret23);
-local math_floor_ret24 = math.floor(4 * TileScale + 0.5);
-local math_floor_ret25 = math.floor(22 * TileScale + 0.5);
-local math_max_ret7 = math.max(8, math_floor_ret25);
-local math_floor_ret26 = math.floor(4 * TileScale + 0.5);
-local math_floor_ret27 = math.floor(30 * TileScale + 0.5);
-local math_floor_ret28 = math.floor(4 * TileScale + 0.5);
+local math_floor_ret24 = math.floor(13 * TileScale + 0.5);
+local math_max_ret7 = math.max(8, math_floor_ret24);
+local math_floor_ret25 = math.floor(4 * TileScale + 0.5);
+local math_floor_ret26 = math.floor(22 * TileScale + 0.5);
+local math_max_ret8 = math.max(8, math_floor_ret26);
+local math_floor_ret27 = math.floor(4 * TileScale + 0.5);
+local math_floor_ret28 = math.floor(30 * TileScale + 0.5);
 local math_floor_ret29 = math.floor(4 * TileScale + 0.5);
-local math_floor_ret30 = math.floor(6 * TileScale + 0.5);
-local math_floor_ret31 = math.floor(17 * TileScale + 0.5);
-local math_max_ret8 = math.max(8, math_floor_ret31);
-local math_floor_ret32 = math.floor(20 * TileScale + 0.5);
+local math_floor_ret30 = math.floor(4 * TileScale + 0.5);
+local math_floor_ret31 = math.floor(6 * TileScale + 0.5);
+local math_floor_ret32 = math.floor(17 * TileScale + 0.5);
+local math_max_ret9 = math.max(8, math_floor_ret32);
+local math_floor_ret33 = math.floor(20 * TileScale + 0.5);
 local Color3_fromRGB_ret3 = Color3.fromRGB(215, 218, 223);
 local Color3_fromRGB_ret4 = Color3.fromRGB(70, 80, 90);
 local TweenInfo_new_ret = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
 
-local function newFrame(p10, p11) -- Line: 323
+local function newFrame(p10, p11) -- Line: 354
     local Frame = Instance.new("Frame");
     Frame.Name = p10;
     Frame.BackgroundTransparency = 1;
@@ -97,7 +99,7 @@ local function newFrame(p10, p11) -- Line: 323
     return Frame;
 end;
 
-local function newLabel(p12, p13, p14, p15) -- Line: 332
+local function newLabel(p12, p13, p14, p15) -- Line: 363
     -- upvalues: Color3_fromRGB_ret (copy)
     local TextLabel = Instance.new("TextLabel");
     TextLabel.Name = p12;
@@ -113,7 +115,7 @@ local function newLabel(p12, p13, p14, p15) -- Line: 332
     return TextLabel;
 end;
 
-local function giveRowsRoom(p16) -- Line: 346
+local function giveRowsRoom(p16) -- Line: 377
     local math_ceil_ret = math.ceil(p16.TextSize * 1);
 
     if math_ceil_ret <= 0 then
@@ -125,7 +127,7 @@ local function giveRowsRoom(p16) -- Line: 346
     p16.Size = p16.Size + UDim2.new(0, 0, 0, math_ceil_ret * 2);
 end;
 
-local function addCorner(p17, p18) -- Line: 361
+local function addCorner(p17, p18) -- Line: 392
     local UICorner = Instance.new("UICorner");
     UICorner.CornerRadius = UDim.new(0, p18);
     UICorner.Parent = p17;
@@ -133,12 +135,12 @@ local function addCorner(p17, p18) -- Line: 361
     return UICorner;
 end;
 
-local function measure(p19, p20, p21) -- Line: 368
+local function measure(p19, p20, p21) -- Line: 399
     -- upvalues: TextService (copy)
     return TextService:GetTextSize(p19, p20, p21, Vector2.new(100000, 100000)).X;
 end;
 
-local function fitText(p22, p23, p24, p25, p26) -- Line: 372
+local function fitText(p22, p23, p24, p25, p26) -- Line: 403
     -- upvalues: TextService (copy)
     while p25 < p24 and p26 < TextService:GetTextSize(p23, p24, p22.Font, Vector2.new(100000, 100000)).X do
         p24 = p24 - 1;
@@ -149,9 +151,9 @@ local function fitText(p22, p23, p24, p25, p26) -- Line: 372
     p22.TextScaled = p26 < TextService:GetTextSize(p23, p24, p22.Font, Vector2.new(100000, 100000)).X;
 end;
 
-local function onPress(p27, u28) -- Line: 388
+local function onPress(p27, u28) -- Line: 419
     local u29 = false;
-    p27.MouseButton1Click:Connect(function() -- Line: 394
+    p27.MouseButton1Click:Connect(function() -- Line: 425
         -- upvalues: u29 (ref), u28 (copy)
         if u29 then
             return;
@@ -164,11 +166,11 @@ local function onPress(p27, u28) -- Line: 388
     end);
 end;
 
-local function getVisibleWidth(p30) -- Line: 404
+local function getVisibleWidth(p30) -- Line: 435
     return p30.RowSize.X.Offset - p30.ScrollBarThickness;
 end;
 
-local function addHex(p31, p32, p33, p34, p35) -- Line: 409
+local function addHex(p31, p32, p33, p34, p35) -- Line: 440
     for i = 0, 2 do
         local Frame = Instance.new("Frame");
         Frame.Name = "Hex";
@@ -185,7 +187,7 @@ local function addHex(p31, p32, p33, p34, p35) -- Line: 409
     end;
 end;
 
-local function getKnown() -- Line: 431
+local function getKnown() -- Line: 462
     -- upvalues: ClientStatCache (copy), HiveCombos (copy), Players (copy)
     local v36 = {};
     local v37 = 0;
@@ -231,7 +233,7 @@ local function getKnown() -- Line: 431
     return v36, v37;
 end;
 
-local function getKnownText() -- Line: 487
+local function getKnownText() -- Line: 518
     -- upvalues: HiveCombos (copy), ClientStatCache (copy), Players (copy)
     local v42 = {};
     local v43 = "told:" .. tostring(HiveCombos.GetVersion());
@@ -274,15 +276,15 @@ end;
 
 local AlertDecal = game.ReplicatedStorage.Menus:FindFirstChild("AlertDecal");
 local u47 = AlertDecal and AlertDecal.Texture or "";
-local math_floor_ret33 = math.floor(18 * TileScale + 0.5);
-local math_floor_ret34 = math.floor(15 * TileScale + 0.5);
-local math_floor_ret35 = math.floor(19 * TileScale + 0.5);
-local math_floor_ret36 = math.floor(8 * TileScale + 0.5);
+local math_floor_ret34 = math.floor(18 * TileScale + 0.5);
+local math_floor_ret35 = math.floor(15 * TileScale + 0.5);
+local math_floor_ret36 = math.floor(19 * TileScale + 0.5);
+local math_floor_ret37 = math.floor(8 * TileScale + 0.5);
 local TweenInfo_new_ret2 = TweenInfo.new(0.5, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out);
 local TweenInfo_new_ret3 = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
 local u48 = {};
 
-local function getUnopened() -- Line: 587
+local function getUnopened() -- Line: 618
     -- upvalues: ClientStatCache (copy), HiveCombos (copy), u48 (copy)
     local v49 = {};
     local v50 = 0;
@@ -304,7 +306,7 @@ local function getUnopened() -- Line: 587
     return v49, v50;
 end;
 
-local function makeAlert(p52, p53, p54) -- Line: 610
+local function makeAlert(p52, p53, p54) -- Line: 641
     -- upvalues: u47 (copy), TweenService (copy), TweenInfo_new_ret2 (copy)
     local ImageLabel = Instance.new("ImageLabel");
     ImageLabel.Name = "Alert";
@@ -323,7 +325,7 @@ local function makeAlert(p52, p53, p54) -- Line: 610
     return ImageLabel;
 end;
 
-local function removeAlert(u55, p56) -- Line: 631
+local function removeAlert(u55, p56) -- Line: 662
     -- upvalues: TweenService (copy), TweenInfo_new_ret3 (copy)
     if not (u55 and u55.Parent) then
         return;
@@ -341,7 +343,7 @@ local function removeAlert(u55, p56) -- Line: 631
     local v57 = TweenService:Create(u55, TweenInfo_new_ret3, {
         Size = UDim2.new(0, 0, 0, 0)
     });
-    v57.Completed:Connect(function() -- Line: 649
+    v57.Completed:Connect(function() -- Line: 680
         -- upvalues: u55 (copy)
         u55:Destroy();
     end);
@@ -351,8 +353,8 @@ end;
 local u58 = nil;
 local u59 = nil;
 
-local function updateButtonAlert() -- Line: 659
-    -- upvalues: getUnopened (copy), u59 (ref), u58 (ref), makeAlert (copy), math_floor_ret35 (copy), math_floor_ret36 (copy), removeAlert (copy)
+local function updateButtonAlert() -- Line: 690
+    -- upvalues: getUnopened (copy), u59 (ref), u58 (ref), makeAlert (copy), math_floor_ret36 (copy), math_floor_ret37 (copy), removeAlert (copy)
     local _, v60 = getUnopened();
 
     if u59 and (not u58 or u59.Parent ~= u58) then
@@ -364,7 +366,7 @@ local function updateButtonAlert() -- Line: 659
     end;
 
     if v60 > 0 and not u59 then
-        u59 = makeAlert(u58, math_floor_ret35, UDim2.new(1, -math_floor_ret36, 0, math_floor_ret36));
+        u59 = makeAlert(u58, math_floor_ret36, UDim2.new(1, -math_floor_ret37, 0, math_floor_ret37));
 
         return v60;
     end;
@@ -377,7 +379,7 @@ local function updateButtonAlert() -- Line: 659
     return v60;
 end;
 
-local function makeButtonIcon(p61, p62) -- Line: 686
+local function makeButtonIcon(p61, p62) -- Line: 717
     -- upvalues: math_max_ret (copy), addHex (copy)
     local CanvasGroup = Instance.new("CanvasGroup");
     CanvasGroup.Name = "Icon";
@@ -396,7 +398,7 @@ local function makeButtonIcon(p61, p62) -- Line: 686
     return CanvasGroup;
 end;
 
-local function makeOpenRow(u67) -- Line: 712
+local function makeOpenRow(u67) -- Line: 743
     -- upvalues: ScreenInfo (copy), u8 (copy), u6 (copy), Translate (copy), Color3_fromRGB_ret (copy), makeButtonIcon (copy), math_floor_ret (copy), u58 (ref), u59 (ref), updateButtonAlert (copy)
     local v68 = game.ReplicatedStorage.Gui.EggMenu.SubmenuButtons.ButtonStickerBook:Clone();
     ScreenInfo.ResizeGui(v68);
@@ -431,7 +433,7 @@ local function makeOpenRow(u67) -- Line: 712
     Frame.Size = UDim2.new(0, v68.Size.X.Offset, 0, v68.Size.Y.Offset);
     v68.Parent = Frame;
     local u72 = false;
-    ButtonTop.MouseButton1Click:Connect(function() -- Line: 394
+    ButtonTop.MouseButton1Click:Connect(function() -- Line: 425
         -- upvalues: u72 (ref), u67 (copy)
         if u72 then
             return;
@@ -452,7 +454,7 @@ end;
 local u73 = nil;
 local u74 = nil;
 
-local function getShapeCells(p75) -- Line: 780
+local function getShapeCells(p75) -- Line: 811
     -- upvalues: HiveCombos (copy)
     local v76 = {};
 
@@ -464,7 +466,7 @@ local function getShapeCells(p75) -- Line: 780
     return v76;
 end;
 
-local function turnCells(p78, p79, p80) -- Line: 799
+local function turnCells(p78, p79, p80) -- Line: 830
     local v81 = {};
 
     for i, v in ipairs(p78) do
@@ -490,8 +492,8 @@ local function turnCells(p78, p79, p80) -- Line: 799
     return v81;
 end;
 
-local function getCellsKey(p86) -- Line: 820
-    table.sort(p86, function(p87, p88) -- Line: 825
+local function getCellsKey(p86) -- Line: 851
+    table.sort(p86, function(p87, p88) -- Line: 856
         if p87[1] == p88[1] then
             return p87[2] < p88[2];
         end;
@@ -507,7 +509,7 @@ local function getCellsKey(p86) -- Line: 820
     return table.concat(v89, " ");
 end;
 
-local function getSpread(p90) -- Line: 839
+local function getSpread(p90) -- Line: 870
     local v91 = 0;
 
     for i = 1, #p90 do
@@ -524,7 +526,7 @@ local function getSpread(p90) -- Line: 839
     return v91;
 end;
 
-local function getOrderedDefs() -- Line: 857
+local function getOrderedDefs() -- Line: 888
     -- upvalues: HiveCombos (copy), u73 (ref), u74 (ref), getShapeCells (copy), getCellsKey (copy), turnCells (copy), getSpread (copy)
     local ListVersion = HiveCombos.GetListVersion();
 
@@ -569,7 +571,7 @@ local function getOrderedDefs() -- Line: 857
         table.insert(v95, v103);
     end;
 
-    table.sort(v95, function(p104, p105) -- Line: 894
+    table.sort(v95, function(p104, p105) -- Line: 925
         if p104.Slots ~= p105.Slots then
             return p104.Slots < p105.Slots;
         end;
@@ -597,13 +599,26 @@ local function getOrderedDefs() -- Line: 857
     return u73;
 end;
 
-local function makeDescriptionRow(p106, p107, p108) -- Line: 915
-    -- upvalues: Translate (copy), math_floor_ret4 (copy), TextService (copy), math_max_ret2 (copy), Highway (copy), Color3_fromRGB_ret (copy), giveRowsRoom (copy)
-    local v109 = Translate("Hive Combos are special arrangements of 3 or more specific bees in the hive. These grant special bonuses to your entire swarm!");
-    local v110 = p107 - math_floor_ret4 * 2;
-    local Y = TextService:GetTextSize(v109, math_max_ret2, Highway, Vector2.new(v110 - 2, 100000)).Y;
+local function makeDescriptionRow(p106, p107, p108, p109, p110, p111) -- Line: 946
+    -- upvalues: Translate (copy), math_floor_ret4 (copy), math_max_ret2 (copy), Highway (copy), TextService (copy), Color3_fromRGB_ret (copy), giveRowsRoom (copy)
+    local v112 = Translate(p109 or "Hive Combos are special arrangements of 3 or more specific bees in the hive. These grant special bonuses to your entire swarm!");
+    local v113 = p107 - math_floor_ret4 * 2;
+    local v114 = math_max_ret2;
+
+    if p111 then
+        for i = math_max_ret2, math.min(p111, math_max_ret2), -1 do
+            if TextService:GetTextSize(v112, i, Highway, Vector2.new(100000, 100000)).X <= v113 - 2 then
+                v114 = i;
+                break;
+            end;
+
+            local _ = i;
+        end;
+    end;
+
+    local Y = TextService:GetTextSize(v112, v114, Highway, Vector2.new(v113 - 2, 100000)).Y;
     local Frame = Instance.new("Frame");
-    Frame.Name = "HiveCombosDescription";
+    Frame.Name = p110 or "HiveCombosDescription";
     Frame.BackgroundTransparency = 1;
     Frame.BorderSizePixel = 0;
     Frame.Parent = nil;
@@ -613,28 +628,28 @@ local function makeDescriptionRow(p106, p107, p108) -- Line: 915
     TextLabel.BackgroundTransparency = 1;
     TextLabel.BorderSizePixel = 0;
     TextLabel.Font = Highway;
-    TextLabel.TextSize = math_max_ret2;
+    TextLabel.TextSize = v114;
     TextLabel.TextColor3 = Color3_fromRGB_ret;
     TextLabel.Text = "";
     TextLabel.AutoLocalize = false;
     TextLabel.Parent = Frame;
     TextLabel.Position = UDim2.new(0, p108 + math_floor_ret4, 0, 0);
-    TextLabel.Size = UDim2.new(0, v110, 0, Y);
+    TextLabel.Size = UDim2.new(0, v113, 0, Y);
     TextLabel.TextWrapped = true;
-    TextLabel.Text = v109;
+    TextLabel.Text = v112;
     giveRowsRoom(TextLabel);
 
     return Frame;
 end;
 
-local function makeCountRow(p111, p112, u113, p114) -- Line: 942
-    -- upvalues: math_floor_ret5 (copy), u6 (copy), math_floor_ret6 (copy), Highway (copy), math_max_ret3 (copy), Color3_fromRGB_ret (copy), fitText (copy), Translate (copy), HiveCombos (copy), TileScale (copy), math_floor_ret8 (copy), getKnown (copy)
+local function makeCountRow(p115, p116, u117, p118) -- Line: 988
+    -- upvalues: math_floor_ret6 (copy), u6 (copy), math_floor_ret7 (copy), Highway (copy), math_max_ret4 (copy), Color3_fromRGB_ret (copy), fitText (copy), Translate (copy), HiveCombos (copy), TileScale (copy), math_floor_ret9 (copy), getKnown (copy)
     local Frame = Instance.new("Frame");
     Frame.Name = "HiveCombosCount";
     Frame.BackgroundTransparency = 1;
     Frame.BorderSizePixel = 0;
     Frame.Parent = nil;
-    Frame.Size = UDim2.new(0, p111.RowSize.X.Offset - p111.ScrollBarThickness, 0, math_floor_ret5);
+    Frame.Size = UDim2.new(0, p115.RowSize.X.Offset - p115.ScrollBarThickness, 0, math_floor_ret6);
     local Frame2 = Instance.new("Frame");
     Frame2.Name = "Panel";
     Frame2.BackgroundTransparency = 1;
@@ -642,200 +657,196 @@ local function makeCountRow(p111, p112, u113, p114) -- Line: 942
     Frame2.Parent = Frame;
     Frame2.BackgroundTransparency = 0;
     Frame2.BackgroundColor3 = u6;
-    Frame2.Position = UDim2.new(0, p114, 0, 0);
-    Frame2.Size = UDim2.new(0, u113, 1, 0);
+    Frame2.Position = UDim2.new(0, p118, 0, 0);
+    Frame2.Size = UDim2.new(0, u117, 1, 0);
     local UICorner = Instance.new("UICorner");
-    UICorner.CornerRadius = UDim.new(0, math_floor_ret6);
+    UICorner.CornerRadius = UDim.new(0, math_floor_ret7);
     UICorner.Parent = Frame2;
     local TextLabel = Instance.new("TextLabel");
     TextLabel.Name = "Count";
     TextLabel.BackgroundTransparency = 1;
     TextLabel.BorderSizePixel = 0;
     TextLabel.Font = Highway;
-    TextLabel.TextSize = math_max_ret3;
+    TextLabel.TextSize = math_max_ret4;
     TextLabel.TextColor3 = Color3_fromRGB_ret;
     TextLabel.Text = "";
     TextLabel.AutoLocalize = false;
     TextLabel.Parent = Frame2;
     TextLabel.Size = UDim2.new(1, 0, 1, 0);
 
-    function p112.SetCount(p115) -- Line: 958
-        -- upvalues: TextLabel (copy), fitText (ref), Translate (ref), HiveCombos (ref), math_max_ret3 (ref), TileScale (ref), u113 (copy), math_floor_ret8 (ref)
+    function p116.SetCount(p119) -- Line: 1004
+        -- upvalues: TextLabel (copy), fitText (ref), Translate (ref), HiveCombos (ref), math_max_ret4 (ref), TileScale (ref), u117 (copy), math_floor_ret9 (ref)
         if not TextLabel.Parent then
             return;
         end;
 
-        local string_format_ret = string.format(Translate("You\'ve Discovered %d of %d Hive Combos"), p115, #HiveCombos.GetAll());
-        local math_floor_ret37 = math.floor(10 * TileScale + 0.5);
-        fitText(TextLabel, string_format_ret, math_max_ret3, math.max(8, math_floor_ret37), u113 - math_floor_ret8 * 2);
+        local string_format_ret = string.format(Translate("You\'ve Discovered %d of %d Hive Combos"), p119, #HiveCombos.GetAll());
+        local math_floor_ret38 = math.floor(10 * TileScale + 0.5);
+        fitText(TextLabel, string_format_ret, math_max_ret4, math.max(8, math_floor_ret38), u117 - math_floor_ret9 * 2);
     end;
 
-    local _, v116 = getKnown();
-    p112.SetCount(v116);
+    local _, v120 = getKnown();
+    p116.SetCount(v120);
 
     return Frame;
 end;
 
-local function getLook(p117, p118) -- Line: 974
-    return p118 and "Full" or (p117.Hidden and "Shadow" or "Shaded");
+local function getLook(p121, p122) -- Line: 1020
+    return p122 and "Full" or (p121.Hidden and "Shadow" or "Shaded");
 end;
 
-local function getShownName(p119, p120) -- Line: 990
+local function getShownName(p123, p124) -- Line: 1036
     -- upvalues: Translate (copy)
-    if p120 == "Shaded" then
-        return Translate("???");
-    end;
-
-    return Translate(p119.DisplayName or p119.Name);
+    return Translate(p123.DisplayName or p123.Name);
 end;
 
-local function makeLookPiece(p121, p122, p123) -- Line: 1003
+local function makeLookPiece(p125, p126, p127) -- Line: 1050
     -- upvalues: HiveComboPiece (copy), Color3_fromRGB_ret3 (copy)
-    p123.Shadow = p122 == "Shadow";
-    local v124 = HiveComboPiece.Make(p121, p123);
+    p127.Shadow = p126 == "Shadow";
+    local v128 = HiveComboPiece.Make(p125, p127);
 
-    if p122 == "Shaded" then
-        v124.Obj.GroupColor3 = Color3_fromRGB_ret3;
-        v124.Obj.GroupTransparency = 0.5;
+    if p126 == "Shaded" then
+        v128.Obj.GroupColor3 = Color3_fromRGB_ret3;
+        v128.Obj.GroupTransparency = 0.5;
     end;
 
-    return v124;
+    return v128;
 end;
 
-local function getMutationName(p125) -- Line: 1026
+local function getMutationName(p129) -- Line: 1073
     -- upvalues: BeeMutations (copy)
-    local v126 = nil;
-    local v127 = nil;
-
-    for i, v in pairs(BeeMutations.GetMutationTypes()) do
-        if v.Group == p125 and (v.DisplayName and (not v126 or i < v126)) then
-            v127 = v.DisplayName;
-            v126 = i;
-        end;
-    end;
-
-    return v127 or p125;
-end;
-
-local function getMutationColor(p128) -- Line: 1045
-    -- upvalues: BeeMutations (copy)
-    local v129 = nil;
     local v130 = nil;
+    local v131 = nil;
 
     for i, v in pairs(BeeMutations.GetMutationTypes()) do
-        if v.Group == p128 and (typeof(v.Color) == "Color3" and (not v129 or i < v129)) then
-            v130 = v.Color;
-            v129 = i;
+        if v.Group == p129 and (v.DisplayName and (not v130 or i < v130)) then
+            v131 = v.DisplayName;
+            v130 = i;
         end;
     end;
 
-    return v130;
+    return v131 or p129;
 end;
 
-local function getMutationLine(p131) -- Line: 1064
+local function getMutationColor(p132) -- Line: 1092
+    -- upvalues: BeeMutations (copy)
+    local v133 = nil;
+    local v134 = nil;
+
+    for i, v in pairs(BeeMutations.GetMutationTypes()) do
+        if v.Group == p132 and (typeof(v.Color) == "Color3" and (not v133 or i < v133)) then
+            v134 = v.Color;
+            v133 = i;
+        end;
+    end;
+
+    return v134;
+end;
+
+local function getMutationLine(p135) -- Line: 1111
     -- upvalues: getMutationName (copy), Translate (copy), Color3_fromRGB_ret (copy), getMutationColor (copy), Color3_fromRGB_ret4 (copy)
-    if type(p131.Mutation) ~= "string" or p131.Mutation == "" then
+    if type(p135.Mutation) ~= "string" or p135.Mutation == "" then
         return nil;
     end;
 
-    local v132 = getMutationName(p131.Mutation);
-    local v133 = {
+    local v136 = getMutationName(p135.Mutation);
+    local v137 = {
         Kind = "Level",
         Negative = false,
         Translated = true,
         Plain = true,
-        Text = Translate(string.format("Requires %s Mutations", v132)),
+        Text = Translate(string.format("Requires %s Mutations", v136)),
         Color = Color3_fromRGB_ret
     };
-    local v134 = getMutationColor(p131.Mutation);
+    local v138 = getMutationColor(p135.Mutation);
 
-    if v134 and string.find(v133.Text, v132, 1, true) then
-        v133.Word = v132;
-        v133.WordColor = v134;
-        v133.WordOutline = Color3_fromRGB_ret4;
+    if v138 and string.find(v137.Text, v136, 1, true) then
+        v137.Word = v136;
+        v137.WordColor = v138;
+        v137.WordOutline = Color3_fromRGB_ret4;
     end;
 
-    return v133;
+    return v137;
 end;
 
-local function getCardLines(p135) -- Line: 1095
+local function getCardLines(p139) -- Line: 1142
     -- upvalues: HiveComboText (copy), getMutationLine (copy)
-    local Lines = HiveComboText.GetLines(p135, false);
-    local v136 = getMutationLine(p135);
+    local Lines = HiveComboText.GetLines(p139, false);
+    local v140 = getMutationLine(p139);
 
-    if v136 then
-        local v137 = 1;
+    if v140 then
+        local v141 = 1;
 
-        while Lines[v137] and (Lines[v137].Kind == "Level" or Lines[v137].Kind == "Locked") do
-            v137 = v137 + 1;
+        while Lines[v141] and (Lines[v141].Kind == "Level" or Lines[v141].Kind == "Locked") do
+            v141 = v141 + 1;
         end;
 
-        table.insert(Lines, v137, v136);
+        table.insert(Lines, v141, v140);
     end;
 
     return Lines;
 end;
 
-local math_floor_ret37 = math.floor(62 * TileScale + 0.5);
-local math_floor_ret38 = math.floor(6 * TileScale + 0.5);
-local math_floor_ret39 = math.floor(15 * TileScale + 0.5);
-local math_max_ret9 = math.max(8, math_floor_ret39);
-local math_floor_ret40 = math.floor(9 * TileScale + 0.5);
+local math_floor_ret38 = math.floor(62 * TileScale + 0.5);
+local math_floor_ret39 = math.floor(6 * TileScale + 0.5);
+local math_floor_ret40 = math.floor(15 * TileScale + 0.5);
 local math_max_ret10 = math.max(8, math_floor_ret40);
-local math_floor_ret41 = math.floor(3 * TileScale + 0.5);
-local math_floor_ret42 = math.floor(44 * TileScale + 0.5);
-local math_floor_ret43 = math.floor(6 * TileScale + 0.5);
-local math_floor_ret44 = math.floor(16 * TileScale + 0.5);
-local math_max_ret11 = math.max(8, math_floor_ret44);
-local math_floor_ret45 = math.floor(3 * TileScale + 0.5);
+local math_floor_ret41 = math.floor(9 * TileScale + 0.5);
+local math_max_ret11 = math.max(8, math_floor_ret41);
+local math_floor_ret42 = math.floor(3 * TileScale + 0.5);
+local math_floor_ret43 = math.floor(44 * TileScale + 0.5);
+local math_floor_ret44 = math.floor(6 * TileScale + 0.5);
+local math_floor_ret45 = math.floor(16 * TileScale + 0.5);
+local math_max_ret12 = math.max(8, math_floor_ret45);
+local math_floor_ret46 = math.floor(3 * TileScale + 0.5);
 local Color3_fromRGB_ret5 = Color3.fromRGB(255, 250, 232);
 local Color3_fromRGB_ret6 = Color3.fromRGB(53, 48, 15);
 local Color3_fromRGB_ret7 = Color3.fromRGB(31, 181, 14);
 local TweenInfo_new_ret4 = TweenInfo.new(1, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out);
 local TweenInfo_new_ret5 = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut);
-local u138 = {};
-local u139 = nil;
+local u142 = {};
+local u143 = nil;
 
-local function isOnList(p140, p141) -- Line: 1217
+local function isOnList(p144, p145) -- Line: 1264
     -- upvalues: ClientStatCache (copy)
-    local v142 = ClientStatCache:Get();
+    local v146 = ClientStatCache:Get();
 
-    if v142 then
-        v142 = v142.HiveCombos;
+    if v146 then
+        v146 = v146.HiveCombos;
     end;
 
-    local v143;
+    local v147;
 
-    if type(v142) == "table" then
-        v143 = v142[p140];
+    if type(v146) == "table" then
+        v147 = v146[p144];
     else
-        v143 = false;
+        v147 = false;
     end;
 
-    local v144;
+    local v148;
 
-    if type(v143) == "table" then
-        v144 = table.find(v143, p141) ~= nil;
+    if type(v147) == "table" then
+        v148 = table.find(v147, p145) ~= nil;
     else
-        v144 = false;
+        v148 = false;
     end;
 
-    return v144;
+    return v148;
 end;
 
-local function getReward(p145) -- Line: 1230
+local function getReward(p149) -- Line: 1277
     -- upvalues: HiveCombos (copy)
     if not HiveCombos.DiscoveryRewardsEnabled then
         return nil;
     end;
 
-    local DiscoveryReward = p145.DiscoveryReward;
+    local DiscoveryReward = p149.DiscoveryReward;
 
     if type(DiscoveryReward) ~= "table" then
         return nil;
     end;
 
-    local success, result = pcall(function() -- Line: 1240
+    local success, result = pcall(function() -- Line: 1287
         -- upvalues: DiscoveryReward (copy)
         return require(game.ReplicatedStorage.ItemPackages).Icon(DiscoveryReward);
     end);
@@ -846,93 +857,93 @@ local function getReward(p145) -- Line: 1230
     } or nil;
 end;
 
-local function rewardIsDue(p146) -- Line: 1250
+local function rewardIsDue(p150) -- Line: 1297
     -- upvalues: HiveCombos (copy), ClientStatCache (copy)
     if not HiveCombos.DiscoveryRewardsEnabled then
         return false;
     end;
 
-    if type(p146.DiscoveryReward) ~= "table" then
+    if type(p150.DiscoveryReward) ~= "table" then
         return false;
     end;
 
-    if not HiveCombos.RewardCanBeGivenNow(p146.DiscoveryReward) then
+    if not HiveCombos.RewardCanBeGivenNow(p150.DiscoveryReward) then
         return false;
     end;
 
-    local Name = p146.Name;
-    local v147 = ClientStatCache:Get();
+    local Name = p150.Name;
+    local v151 = ClientStatCache:Get();
 
-    if v147 then
-        v147 = v147.HiveCombos;
+    if v151 then
+        v151 = v151.HiveCombos;
     end;
 
-    local v148;
+    local v152;
 
-    if type(v147) == "table" then
-        v148 = v147.Discovered;
+    if type(v151) == "table" then
+        v152 = v151.Discovered;
     else
-        v148 = false;
+        v152 = false;
     end;
 
-    local v149;
+    local v153;
 
-    if type(v148) == "table" then
-        v149 = table.find(v148, Name) ~= nil;
+    if type(v152) == "table" then
+        v153 = table.find(v152, Name) ~= nil;
     else
-        v149 = false;
+        v153 = false;
     end;
 
-    if v149 then
-        local Name2 = p146.Name;
-        local v150 = ClientStatCache:Get();
+    if v153 then
+        local Name2 = p150.Name;
+        local v154 = ClientStatCache:Get();
 
-        if v150 then
-            v150 = v150.HiveCombos;
+        if v154 then
+            v154 = v154.HiveCombos;
         end;
 
-        local v151;
+        local v155;
 
-        if type(v150) == "table" then
-            v151 = v150.Rewarded;
+        if type(v154) == "table" then
+            v155 = v154.Rewarded;
         else
-            v151 = false;
+            v155 = false;
         end;
 
-        local v152;
+        local v156;
 
-        if type(v151) == "table" then
-            v152 = table.find(v151, Name2) ~= nil;
+        if type(v155) == "table" then
+            v156 = table.find(v155, Name2) ~= nil;
         else
-            v152 = false;
+            v156 = false;
         end;
 
-        v149 = not v152;
+        v153 = not v156;
     end;
 
-    return v149;
+    return v153;
 end;
 
-local function makeReward(p153, p154) -- Line: 1265
-    -- upvalues: Translate (copy), TextService (copy), Highway (copy), math_floor_ret37 (copy), math_max_ret9 (copy), math_max_ret10 (copy), Color3_fromRGB_ret (copy), giveRowsRoom (copy), Color3_fromRGB_ret2 (copy), math_floor_ret41 (copy), math_floor_ret42 (copy), math_floor_ret43 (copy), SourceSansBold (copy), math_max_ret11 (copy), math_floor_ret45 (copy), Color3_fromRGB_ret5 (copy), Color3_fromRGB_ret6 (copy), Color3_fromRGB_ret7 (copy), TweenService (copy), TweenInfo_new_ret4 (copy)
-    local u155 = Translate("Discovery Reward");
+local function makeReward(p157, p158) -- Line: 1312
+    -- upvalues: Translate (copy), TextService (copy), Highway (copy), math_floor_ret38 (copy), math_max_ret10 (copy), math_max_ret11 (copy), Color3_fromRGB_ret (copy), giveRowsRoom (copy), Color3_fromRGB_ret2 (copy), math_floor_ret42 (copy), math_floor_ret43 (copy), math_floor_ret44 (copy), SourceSansBold (copy), math_max_ret12 (copy), math_floor_ret46 (copy), Color3_fromRGB_ret5 (copy), Color3_fromRGB_ret6 (copy), Color3_fromRGB_ret7 (copy), TweenService (copy), TweenInfo_new_ret4 (copy)
+    local u159 = Translate("Discovery Reward");
 
-    local function measureWords(p156) -- Line: 1275
-        -- upvalues: TextService (ref), Highway (ref), u155 (copy), math_floor_ret37 (ref)
-        local Y = TextService:GetTextSize("A", p156, Highway, Vector2.new(100000, 100000)).Y;
+    local function measureWords(p160) -- Line: 1322
+        -- upvalues: TextService (ref), Highway (ref), u159 (copy), math_floor_ret38 (ref)
+        local Y = TextService:GetTextSize("A", p160, Highway, Vector2.new(100000, 100000)).Y;
 
-        return TextService:GetTextSize(u155, p156, Highway, Vector2.new(math_floor_ret37, 100000)).Y, Y;
+        return TextService:GetTextSize(u159, p160, Highway, Vector2.new(math_floor_ret38, 100000)).Y, Y;
     end;
 
-    local v157 = math_max_ret9;
-    local v158, v159 = measureWords(v157);
+    local v161 = math_max_ret10;
+    local v162, v163 = measureWords(v161);
 
-    while math_max_ret10 < v157 and v159 * 2 + 1 < v158 do
-        v157 = v157 - 1;
-        v158, v159 = measureWords(v157);
+    while math_max_ret11 < v161 and v163 * 2 + 1 < v162 do
+        v161 = v161 - 1;
+        v162, v163 = measureWords(v161);
     end;
 
-    local math_ceil_ret = math.ceil(v159 * 2);
+    local math_ceil_ret = math.ceil(v163 * 2);
     local Frame = Instance.new("Frame");
     Frame.Name = "DiscoveryReward";
     Frame.BackgroundTransparency = 1;
@@ -943,14 +954,14 @@ local function makeReward(p153, p154) -- Line: 1265
     TextLabel.BackgroundTransparency = 1;
     TextLabel.BorderSizePixel = 0;
     TextLabel.Font = Highway;
-    TextLabel.TextSize = v157;
+    TextLabel.TextSize = v161;
     TextLabel.TextColor3 = Color3_fromRGB_ret;
     TextLabel.Text = "";
     TextLabel.AutoLocalize = false;
     TextLabel.Parent = Frame;
     TextLabel.Size = UDim2.new(1, 0, 0, math_ceil_ret);
     TextLabel.TextWrapped = true;
-    TextLabel.Text = u155;
+    TextLabel.Text = u159;
     giveRowsRoom(TextLabel);
     local Frame2 = Instance.new("Frame");
     Frame2.Name = "Tile";
@@ -960,16 +971,16 @@ local function makeReward(p153, p154) -- Line: 1265
     Frame2.BackgroundTransparency = 0.5;
     Frame2.BackgroundColor3 = Color3_fromRGB_ret2;
     Frame2.AnchorPoint = Vector2.new(0.5, 0);
-    Frame2.Position = UDim2.new(0.5, 0, 0, math_ceil_ret + math_floor_ret41);
-    Frame2.Size = UDim2.new(0, math_floor_ret42, 0, math_floor_ret42);
+    Frame2.Position = UDim2.new(0.5, 0, 0, math_ceil_ret + math_floor_ret42);
+    Frame2.Size = UDim2.new(0, math_floor_ret43, 0, math_floor_ret43);
     local UICorner = Instance.new("UICorner");
-    UICorner.CornerRadius = UDim.new(0, math_floor_ret43);
+    UICorner.CornerRadius = UDim.new(0, math_floor_ret44);
     UICorner.Parent = Frame2;
     local ImageLabel = Instance.new("ImageLabel");
     ImageLabel.Name = "Icon";
     ImageLabel.BackgroundTransparency = 1;
     ImageLabel.BorderSizePixel = 0;
-    ImageLabel.Image = p153.Icon;
+    ImageLabel.Image = p157.Icon;
     ImageLabel.AnchorPoint = Vector2.new(0.5, 0.5);
     ImageLabel.Position = UDim2.new(0.5, 0, 0.5, 0);
     ImageLabel.Size = UDim2.new(0.76, 0, 0.76, 0);
@@ -980,157 +991,157 @@ local function makeReward(p153, p154) -- Line: 1265
     TextLabel2.BackgroundTransparency = 1;
     TextLabel2.BorderSizePixel = 0;
     TextLabel2.Font = SourceSansBold;
-    TextLabel2.TextSize = math_max_ret11;
+    TextLabel2.TextSize = math_max_ret12;
     TextLabel2.TextColor3 = Color3_fromRGB_ret;
     TextLabel2.Text = "";
     TextLabel2.AutoLocalize = false;
     TextLabel2.Parent = Frame2;
     TextLabel2.AnchorPoint = Vector2.new(1, 1);
-    TextLabel2.Position = UDim2.new(1, -math_floor_ret45, 1, 0);
-    TextLabel2.Size = UDim2.new(1, -math_floor_ret45 * 2, 0, math_max_ret11 + 2);
+    TextLabel2.Position = UDim2.new(1, -math_floor_ret46, 1, 0);
+    TextLabel2.Size = UDim2.new(1, -math_floor_ret46 * 2, 0, math_max_ret12 + 2);
     TextLabel2.TextXAlignment = Enum.TextXAlignment.Right;
     TextLabel2.TextColor3 = Color3_fromRGB_ret5;
     TextLabel2.TextStrokeColor3 = Color3_fromRGB_ret6;
     TextLabel2.TextStrokeTransparency = 0;
-    TextLabel2.Text = string.format("x%d", p153.Amount);
+    TextLabel2.Text = string.format("x%d", p157.Amount);
     TextLabel2.ZIndex = 2;
-    local u160 = nil;
+    local u164 = nil;
 
-    local function setChecked(p161, p162) -- Line: 1332
-        -- upvalues: u160 (ref), Color3_fromRGB_ret7 (ref), Frame2 (copy), TweenService (ref), TweenInfo_new_ret4 (ref)
-        if p161 == (u160 ~= nil) then
+    local function setChecked(p165, p166) -- Line: 1379
+        -- upvalues: u164 (ref), Color3_fromRGB_ret7 (ref), Frame2 (copy), TweenService (ref), TweenInfo_new_ret4 (ref)
+        if p165 == (u164 ~= nil) then
             return;
         end;
 
-        if not p161 then
-            u160:Destroy();
-            u160 = nil;
+        if not p165 then
+            u164:Destroy();
+            u164 = nil;
 
             return;
         end;
 
         local UDim2_new_ret = UDim2.new(0.7, 0, 0.7, 0);
-        u160 = Instance.new("ImageLabel");
-        u160.Name = "CheckMark";
-        u160.BackgroundTransparency = 1;
-        u160.BorderSizePixel = 0;
-        u160.Image = "http://www.roblox.com/asset/?id=4919148038";
-        u160.ImageColor3 = Color3_fromRGB_ret7;
-        u160.AnchorPoint = Vector2.new(0.5, 0.5);
-        u160.Position = UDim2.new(0.5, 0, 0.5, 0);
-        u160.Size = p162 and UDim2_new_ret and UDim2_new_ret or UDim2.new(0, 0, 0, 0);
-        u160.ZIndex = 3;
-        u160.Parent = Frame2;
+        u164 = Instance.new("ImageLabel");
+        u164.Name = "CheckMark";
+        u164.BackgroundTransparency = 1;
+        u164.BorderSizePixel = 0;
+        u164.Image = "http://www.roblox.com/asset/?id=4919148038";
+        u164.ImageColor3 = Color3_fromRGB_ret7;
+        u164.AnchorPoint = Vector2.new(0.5, 0.5);
+        u164.Position = UDim2.new(0.5, 0, 0.5, 0);
+        u164.Size = p166 and UDim2_new_ret and UDim2_new_ret or UDim2.new(0, 0, 0, 0);
+        u164.ZIndex = 3;
+        u164.Parent = Frame2;
 
-        if not p162 then
-            TweenService:Create(u160, TweenInfo_new_ret4, {
+        if not p166 then
+            TweenService:Create(u164, TweenInfo_new_ret4, {
                 Size = UDim2_new_ret
             }):Play();
         end;
     end;
 
-    setChecked(p154 == true, true);
-    local v163 = math_ceil_ret + math_floor_ret41 + math_floor_ret42;
-    Frame.Size = UDim2.new(0, math_floor_ret37, 0, v163);
+    setChecked(p158 == true, true);
+    local v167 = math_ceil_ret + math_floor_ret42 + math_floor_ret43;
+    Frame.Size = UDim2.new(0, math_floor_ret38, 0, v167);
 
     return {
         Obj = Frame,
-        Width = math_floor_ret37,
-        Height = v163,
+        Width = math_floor_ret38,
+        Height = v167,
         Icon = ImageLabel,
         SetChecked = setChecked
     };
 end;
 
-local function swayIcon(p164) -- Line: 1374
+local function swayIcon(p168) -- Line: 1421
     -- upvalues: RunService (copy)
-    local v165 = 0;
+    local v169 = 0;
 
-    while v165 < 0.4 and p164:IsDescendantOf(game) do
-        local v166 = v165 / 0.4;
-        local v167;
+    while v169 < 0.4 and p168:IsDescendantOf(game) do
+        local v170 = v169 / 0.4;
+        local v171;
 
-        if v166 < 0.25 then
-            local v168 = v166 / 0.25;
-            v167 = v168 * -30 * v168;
-        elseif v166 < 0.75 then
-            local v169 = (v166 - 0.25) / 0.5;
-            v167 = v169 * 60 * v169 + -30;
+        if v170 < 0.25 then
+            local v172 = v170 / 0.25;
+            v171 = v172 * -30 * v172;
+        elseif v170 < 0.75 then
+            local v173 = (v170 - 0.25) / 0.5;
+            v171 = v173 * 60 * v173 + -30;
         else
-            local v170 = (v166 - 0.75) / 0.25;
-            v167 = 30 - v170 * 30 * v170;
+            local v174 = (v170 - 0.75) / 0.25;
+            v171 = 30 - v174 * 30 * v174;
         end;
 
-        p164.Rotation = v167;
-        v165 = v165 + RunService.RenderStepped:Wait();
+        p168.Rotation = v171;
+        v169 = v169 + RunService.RenderStepped:Wait();
     end;
 
-    p164.Rotation = 0;
+    p168.Rotation = 0;
 end;
 
-local function popIcon(p171) -- Line: 1407
+local function popIcon(p175) -- Line: 1454
     -- upvalues: RunService (copy)
-    local v172 = 0;
+    local v176 = 0;
 
-    while v172 < 0.39 and p171:IsDescendantOf(game) do
-        local v173 = 0;
-        local v174;
+    while v176 < 0.39 and p175:IsDescendantOf(game) do
+        local v177 = 0;
+        local v178;
 
-        if v172 < 0.12 then
-            v174 = 1 - (1 - v172 / 0.12) ^ 2;
-        elseif v172 < 0.27 then
-            v173 = math.sin((v172 - 0.12) / 0.15 * 3 * 3.141592653589793) * 10;
-            v174 = 1;
+        if v176 < 0.12 then
+            v178 = 1 - (1 - v176 / 0.12) ^ 2;
+        elseif v176 < 0.27 then
+            v177 = math.sin((v176 - 0.12) / 0.15 * 3 * 3.141592653589793) * 10;
+            v178 = 1;
         else
-            v174 = (1 - (v172 - 0.27) / 0.12) ^ 5;
+            v178 = (1 - (v176 - 0.27) / 0.12) ^ 5;
         end;
 
-        local v175 = 0.76 * (1 + 0.30000000000000004 * v174);
-        p171.Size = UDim2.new(v175, 0, v175, 0);
-        p171.Rotation = v173;
-        v172 = v172 + RunService.RenderStepped:Wait();
+        local v179 = 0.76 * (1 + 0.30000000000000004 * v178);
+        p175.Size = UDim2.new(v179, 0, v179, 0);
+        p175.Rotation = v177;
+        v176 = v176 + RunService.RenderStepped:Wait();
     end;
 
-    p171.Size = UDim2.new(0.76, 0, 0.76, 0);
-    p171.Rotation = 0;
+    p175.Size = UDim2.new(0.76, 0, 0.76, 0);
+    p175.Rotation = 0;
 end;
 
-local function isOnScreen(p176) -- Line: 1451
-    if not p176:IsDescendantOf(game) then
+local function isOnScreen(p180) -- Line: 1498
+    if not p180:IsDescendantOf(game) then
         return false;
     end;
 
-    while p176 do
-        if p176:IsA("GuiObject") and not p176.Visible then
+    while p180 do
+        if p180:IsA("GuiObject") and not p180.Visible then
             return false;
         end;
 
-        if p176:IsA("ScreenGui") then
-            return p176.Enabled;
+        if p180:IsA("ScreenGui") then
+            return p180.Enabled;
         end;
 
-        p176 = p176.Parent;
+        p180 = p180.Parent;
     end;
 
     return false;
 end;
 
-local function flyToEggsTab(p177) -- Line: 1469
-    -- upvalues: isOnScreen (copy), Players (copy), u139 (ref), GuiService (copy), TweenService (copy), TweenInfo_new_ret5 (copy)
+local function flyToEggsTab(p181) -- Line: 1516
+    -- upvalues: isOnScreen (copy), Players (copy), u143 (ref), GuiService (copy), TweenService (copy), TweenInfo_new_ret5 (copy)
     local Singleton = require(game.ReplicatedStorage.Gui.EggMenu).GetSingleton();
-    local v178;
+    local v182;
 
     if Singleton then
-        v178 = Singleton.Tab;
+        v182 = Singleton.Tab;
     else
-        v178 = Singleton;
+        v182 = Singleton;
     end;
 
-    if v178 then
-        v178 = v178:FindFirstChild("Icon") or v178;
+    if v182 then
+        v182 = v182:FindFirstChild("Icon") or v182;
     end;
 
-    if not (v178 and (isOnScreen(v178) and v178.AbsoluteSize.X > 0)) then
+    if not (v182 and (isOnScreen(v182) and v182.AbsoluteSize.X > 0)) then
         return;
     end;
 
@@ -1144,154 +1155,154 @@ local function flyToEggsTab(p177) -- Line: 1469
         return;
     end;
 
-    if not (u139 and u139.Parent) then
-        u139 = Instance.new("ScreenGui");
-        u139.Name = "HiveComboRewardFlight";
-        u139.ResetOnSpawn = false;
-        u139.IgnoreGuiInset = true;
-        u139.DisplayOrder = 11;
-        u139.Parent = LocalPlayer;
+    if not (u143 and u143.Parent) then
+        u143 = Instance.new("ScreenGui");
+        u143.Name = "HiveComboRewardFlight";
+        u143.ResetOnSpawn = false;
+        u143.IgnoreGuiInset = true;
+        u143.DisplayOrder = 11;
+        u143.Parent = LocalPlayer;
     end;
 
     local GuiInset = GuiService:GetGuiInset();
 
-    local function middleOf(p179) -- Line: 1498
+    local function middleOf(p183) -- Line: 1545
         -- upvalues: GuiInset (copy)
-        local v180 = p179.AbsolutePosition + p179.AbsoluteSize / 2;
-        local v181 = p179:FindFirstAncestorWhichIsA("ScreenGui");
+        local v184 = p183.AbsolutePosition + p183.AbsoluteSize / 2;
+        local v185 = p183:FindFirstAncestorWhichIsA("ScreenGui");
 
-        if not (v181 and v181.IgnoreGuiInset) then
-            v180 = v180 + GuiInset;
+        if not (v185 and v185.IgnoreGuiInset) then
+            v184 = v184 + GuiInset;
         end;
 
-        return v180;
+        return v184;
     end;
 
-    local v182 = p177.AbsolutePosition + p177.AbsoluteSize / 2;
-    local v183 = p177:FindFirstAncestorWhichIsA("ScreenGui");
+    local v186 = p181.AbsolutePosition + p181.AbsoluteSize / 2;
+    local v187 = p181:FindFirstAncestorWhichIsA("ScreenGui");
 
-    if not (v183 and v183.IgnoreGuiInset) then
-        v182 = v182 + GuiInset;
+    if not (v187 and v187.IgnoreGuiInset) then
+        v186 = v186 + GuiInset;
     end;
 
-    local v184 = v178.AbsolutePosition + v178.AbsoluteSize / 2;
-    local v185 = v178:FindFirstAncestorWhichIsA("ScreenGui");
+    local v188 = v182.AbsolutePosition + v182.AbsoluteSize / 2;
+    local v189 = v182:FindFirstAncestorWhichIsA("ScreenGui");
 
-    if not (v185 and v185.IgnoreGuiInset) then
-        v184 = v184 + GuiInset;
+    if not (v189 and v189.IgnoreGuiInset) then
+        v188 = v188 + GuiInset;
     end;
 
-    local AbsoluteSize = p177.AbsoluteSize;
+    local AbsoluteSize = p181.AbsoluteSize;
     local ImageLabel = Instance.new("ImageLabel");
     ImageLabel.Name = "RewardCopy";
     ImageLabel.BackgroundTransparency = 1;
     ImageLabel.BorderSizePixel = 0;
-    ImageLabel.Image = p177.Image;
+    ImageLabel.Image = p181.Image;
     ImageLabel.AnchorPoint = Vector2.new(0.5, 0.5);
-    ImageLabel.Position = UDim2.new(0, v182.X, 0, v182.Y);
+    ImageLabel.Position = UDim2.new(0, v186.X, 0, v186.Y);
     ImageLabel.Size = UDim2.new(0, AbsoluteSize.X, 0, AbsoluteSize.Y);
-    ImageLabel.Parent = u139;
-    local v186 = TweenService:Create(ImageLabel, TweenInfo_new_ret5, {
-        Position = UDim2.new(0, v184.X, 0, v184.Y),
+    ImageLabel.Parent = u143;
+    local v190 = TweenService:Create(ImageLabel, TweenInfo_new_ret5, {
+        Position = UDim2.new(0, v188.X, 0, v188.Y),
         Size = UDim2.new(0, AbsoluteSize.X * 0.6, 0, AbsoluteSize.Y * 0.6)
     });
-    v186.Completed:Connect(function() -- Line: 1525
+    v190.Completed:Connect(function() -- Line: 1572
         -- upvalues: ImageLabel (copy), Singleton (copy)
         ImageLabel:Destroy();
-        pcall(function() -- Line: 1528
+        pcall(function() -- Line: 1575
             -- upvalues: Singleton (ref)
             Singleton.ShakeTab();
         end);
     end);
-    v186:Play();
+    v190:Play();
 end;
 
-local function showRewardGiven(u187, u188) -- Line: 1537
-    -- upvalues: u138 (copy), popIcon (copy), ClientStatCache (copy), flyToEggsTab (copy)
-    if u138[u187] then
+local function showRewardGiven(u191, u192) -- Line: 1584
+    -- upvalues: u142 (copy), popIcon (copy), ClientStatCache (copy), flyToEggsTab (copy)
+    if u142[u191] then
         return;
     end;
 
-    u138[u187] = true;
-    task.spawn(function() -- Line: 1545
-        -- upvalues: u188 (copy), popIcon (ref), u187 (copy), ClientStatCache (ref), flyToEggsTab (ref), u138 (ref)
-        local success, result = pcall(function() -- Line: 1547
-            -- upvalues: u188 (ref), popIcon (ref), u187 (ref), ClientStatCache (ref), flyToEggsTab (ref)
+    u142[u191] = true;
+    task.spawn(function() -- Line: 1592
+        -- upvalues: u192 (copy), popIcon (ref), u191 (copy), ClientStatCache (ref), flyToEggsTab (ref), u142 (ref)
+        local success, result = pcall(function() -- Line: 1594
+            -- upvalues: u192 (ref), popIcon (ref), u191 (ref), ClientStatCache (ref), flyToEggsTab (ref)
             task.wait(0.2);
 
-            if not u188.Obj:IsDescendantOf(game) then
+            if not u192.Obj:IsDescendantOf(game) then
                 return;
             end;
 
-            popIcon(u188.Icon);
-            local v189 = 0;
+            popIcon(u192.Icon);
+            local v193 = 0;
 
             while true do
-                local v190 = u187;
-                local v191 = ClientStatCache:Get();
+                local v194 = u191;
+                local v195 = ClientStatCache:Get();
 
-                if v191 then
-                    v191 = v191.HiveCombos;
+                if v195 then
+                    v195 = v195.HiveCombos;
                 end;
 
-                local v192;
+                local v196;
 
-                if type(v191) == "table" then
-                    v192 = v191.Rewarded;
+                if type(v195) == "table" then
+                    v196 = v195.Rewarded;
                 else
-                    v192 = false;
+                    v196 = false;
                 end;
 
-                local v193;
+                local v197;
 
-                if type(v192) == "table" then
-                    v193 = table.find(v192, v190) ~= nil;
+                if type(v196) == "table" then
+                    v197 = table.find(v196, v194) ~= nil;
                 else
-                    v193 = false;
+                    v197 = false;
                 end;
 
-                if v193 or v189 >= 3 then
-                    local v194 = u187;
-                    local v195 = ClientStatCache:Get();
+                if v197 or v193 >= 3 then
+                    local v198 = u191;
+                    local v199 = ClientStatCache:Get();
 
-                    if v195 then
-                        v195 = v195.HiveCombos;
+                    if v199 then
+                        v199 = v199.HiveCombos;
                     end;
 
-                    local v196;
+                    local v200;
 
-                    if type(v195) == "table" then
-                        v196 = v195.Rewarded;
+                    if type(v199) == "table" then
+                        v200 = v199.Rewarded;
                     else
-                        v196 = false;
+                        v200 = false;
                     end;
 
-                    local v197;
+                    local v201;
 
-                    if type(v196) == "table" then
-                        v197 = table.find(v196, v194) ~= nil;
+                    if type(v200) == "table" then
+                        v201 = table.find(v200, v198) ~= nil;
                     else
-                        v197 = false;
+                        v201 = false;
                     end;
 
-                    if not v197 then
+                    if not v201 then
                         return;
                     end;
 
-                    if not u188.Obj:IsDescendantOf(game) then
+                    if not u192.Obj:IsDescendantOf(game) then
                         return;
                     end;
 
-                    pcall(flyToEggsTab, u188.Icon);
-                    u188.SetChecked(true, false);
+                    pcall(flyToEggsTab, u192.Icon);
+                    u192.SetChecked(true, false);
 
                     return;
                 end;
 
-                v189 = v189 + task.wait(0.05);
+                v193 = v193 + task.wait(0.05);
             end;
         end);
-        u138[u187] = nil;
+        u142[u191] = nil;
 
         if not success then
             warn("HiveComboMenu: the giving of a Discovery Reward wasn\'t shown: " .. tostring(result));
@@ -1299,118 +1310,118 @@ local function showRewardGiven(u187, u188) -- Line: 1537
     end);
 end;
 
-local function makeCard(p198, p199) -- Line: 1586
-    -- upvalues: u6 (copy), math_floor_ret14 (copy), math_floor_ret16 (copy), math_floor_ret17 (copy), getReward (copy), math_floor_ret37 (copy), math_floor_ret38 (copy), math_floor_ret19 (copy), math_floor_ret18 (copy), HiveComboPiece (copy), Color3_fromRGB_ret3 (copy), makeReward (copy), ClientStatCache (copy), math_floor_ret20 (copy), Color3_new_ret (copy), math_floor_ret21 (copy), math_floor_ret29 (copy), Highway (copy), math_max_ret5 (copy), Color3_fromRGB_ret (copy), math_floor_ret30 (copy), fitText (copy), Translate (copy), math_max_ret6 (copy), math_floor_ret24 (copy), Color3_fromRGB_ret2 (copy), math_max_ret8 (copy), math_floor_ret32 (copy), getCardLines (copy), SourceSansBold (copy), math_max_ret7 (copy), math_max_ret5 (copy), TextService (copy), math_floor_ret27 (copy), math_floor_ret26 (copy), HiveComboText (copy), giveRowsRoom (copy), HiveComboInfoBox (copy), math_floor_ret28 (copy)
-    local Def = p198.Def;
-    local v200 = Def.Name .. " Card";
+local function makeCard(p202, p203) -- Line: 1633
+    -- upvalues: u6 (copy), math_floor_ret15 (copy), math_floor_ret17 (copy), math_floor_ret18 (copy), getReward (copy), math_floor_ret38 (copy), math_floor_ret39 (copy), math_floor_ret20 (copy), math_floor_ret19 (copy), HiveComboPiece (copy), Color3_fromRGB_ret3 (copy), makeReward (copy), ClientStatCache (copy), math_floor_ret21 (copy), Color3_new_ret (copy), math_floor_ret22 (copy), math_floor_ret30 (copy), Highway (copy), math_max_ret6 (copy), Color3_fromRGB_ret (copy), math_floor_ret31 (copy), fitText (copy), Translate (copy), math_max_ret7 (copy), math_floor_ret25 (copy), Color3_fromRGB_ret2 (copy), math_max_ret9 (copy), math_floor_ret33 (copy), getCardLines (copy), SourceSansBold (copy), math_max_ret8 (copy), math_max_ret6 (copy), TextService (copy), math_floor_ret28 (copy), math_floor_ret27 (copy), HiveComboText (copy), giveRowsRoom (copy), HiveComboInfoBox (copy), math_floor_ret29 (copy)
+    local Def = p202.Def;
+    local v204 = Def.Name .. " Card";
     local Frame = Instance.new("Frame");
-    Frame.Name = v200;
+    Frame.Name = v204;
     Frame.BackgroundTransparency = 1;
     Frame.BorderSizePixel = 0;
     Frame.Parent = nil;
     Frame.BackgroundTransparency = 0;
     Frame.BackgroundColor3 = u6;
     local UICorner = Instance.new("UICorner");
-    UICorner.CornerRadius = UDim.new(0, math_floor_ret14);
+    UICorner.CornerRadius = UDim.new(0, math_floor_ret15);
     UICorner.Parent = Frame;
-    local v201 = p199 - math_floor_ret16 * 2;
-    local v202 = math_floor_ret17;
-    local v203 = p198.Known and "Full" or (Def.Hidden and "Shadow" or "Shaded");
-    local v204 = v203 == "Shaded";
-    local v205;
+    local v205 = p203 - math_floor_ret17 * 2;
+    local v206 = math_floor_ret18;
+    local v207 = p202.Known and "Full" or (Def.Hidden and "Shadow" or "Shaded");
+    local v208 = v207 == "Shaded";
+    local v209;
 
-    if v203 == "Shadow" then
-        v205 = nil;
+    if v207 == "Shadow" then
+        v209 = nil;
     else
-        v205 = getReward(Def) or nil;
+        v209 = getReward(Def) or nil;
     end;
 
-    local v206;
+    local v210;
 
-    if v205 then
-        v206 = v201 - math_floor_ret37 - math_floor_ret38;
+    if v209 then
+        v210 = v205 - math_floor_ret38 - math_floor_ret39;
     else
-        v206 = v201;
+        v210 = v205;
     end;
 
-    local v207 = HiveComboPiece.Make(Def, {
-        MaxWidth = v206,
-        MaxHeight = math_floor_ret19,
-        MaxCell = math_floor_ret18,
-        Shadow = v203 == "Shadow"
+    local v211 = HiveComboPiece.Make(Def, {
+        MaxWidth = v210,
+        MaxHeight = math_floor_ret20,
+        MaxCell = math_floor_ret19,
+        Shadow = v207 == "Shadow"
     });
 
-    if v203 == "Shaded" then
-        v207.Obj.GroupColor3 = Color3_fromRGB_ret3;
-        v207.Obj.GroupTransparency = 0.5;
+    if v207 == "Shaded" then
+        v211.Obj.GroupColor3 = Color3_fromRGB_ret3;
+        v211.Obj.GroupTransparency = 0.5;
     end;
 
-    v207.Obj.Name = "BigPiece";
-    v207.Obj.AnchorPoint = Vector2.new(0.5, 0);
-    v207.Obj.Position = UDim2.new(0.5, 0, 0, v202);
-    v207.Obj.Parent = Frame;
-    local Height = v207.Height;
-    local v208;
+    v211.Obj.Name = "BigPiece";
+    v211.Obj.AnchorPoint = Vector2.new(0.5, 0);
+    v211.Obj.Position = UDim2.new(0.5, 0, 0, v206);
+    v211.Obj.Parent = Frame;
+    local Height = v211.Height;
+    local v212;
 
-    if v205 then
+    if v209 then
         local Name = Def.Name;
-        local v209 = ClientStatCache:Get();
+        local v213 = ClientStatCache:Get();
 
-        if v209 then
-            v209 = v209.HiveCombos;
+        if v213 then
+            v213 = v213.HiveCombos;
         end;
 
-        local v210;
+        local v214;
 
-        if type(v209) == "table" then
-            v210 = v209.Rewarded;
+        if type(v213) == "table" then
+            v214 = v213.Rewarded;
         else
-            v210 = false;
+            v214 = false;
         end;
 
-        local v211;
+        local v215;
 
-        if type(v210) == "table" then
-            v211 = table.find(v210, Name) ~= nil;
+        if type(v214) == "table" then
+            v215 = table.find(v214, Name) ~= nil;
         else
-            v211 = false;
+            v215 = false;
         end;
 
-        v208 = makeReward(v205, v211);
-        v208.Obj.AnchorPoint = Vector2.new(1, 0);
-        v208.Obj.Position = UDim2.new(1, -math_floor_ret16, 0, v202);
-        v208.Obj.Parent = Frame;
-        Height = math.max(v207.Height, v208.Height);
-        local v212 = v201 / 2;
+        v212 = makeReward(v209, v215);
+        v212.Obj.AnchorPoint = Vector2.new(1, 0);
+        v212.Obj.Position = UDim2.new(1, -math_floor_ret17, 0, v206);
+        v212.Obj.Parent = Frame;
+        Height = math.max(v211.Height, v212.Height);
+        local v216 = v205 / 2;
 
-        if v207.Width / 2 > v212 - math_floor_ret37 - math_floor_ret38 then
-            v212 = v206 / 2;
+        if v211.Width / 2 > v216 - math_floor_ret38 - math_floor_ret39 then
+            v216 = v210 / 2;
         end;
 
-        v207.Obj.Position = UDim2.new(0, math_floor_ret16 + math.floor(v212 + 0.5), 0, v202 + math.floor((Height - v207.Height) / 2 + 0.5));
+        v211.Obj.Position = UDim2.new(0, math_floor_ret17 + math.floor(v216 + 0.5), 0, v206 + math.floor((Height - v211.Height) / 2 + 0.5));
     else
-        v208 = nil;
+        v212 = nil;
     end;
 
-    local v213 = v202 + Height + math_floor_ret20;
-    local v214;
+    local v217 = v206 + Height + math_floor_ret21;
+    local v218;
 
-    if v203 == "Shadow" then
+    if v207 == "Shadow" then
         local TextLabel = Instance.new("TextLabel");
         TextLabel.Name = "Undiscovered";
         TextLabel.BackgroundTransparency = 1;
         TextLabel.BorderSizePixel = 0;
         TextLabel.Font = Highway;
-        TextLabel.TextSize = math_max_ret8;
+        TextLabel.TextSize = math_max_ret9;
         TextLabel.TextColor3 = Color3_fromRGB_ret;
         TextLabel.Text = "";
         TextLabel.AutoLocalize = false;
         TextLabel.Parent = Frame;
-        TextLabel.Position = UDim2.new(0, math_floor_ret16, 0, v213);
-        TextLabel.Size = UDim2.new(0, v201, 0, math_floor_ret21);
+        TextLabel.Position = UDim2.new(0, math_floor_ret17, 0, v217);
+        TextLabel.Size = UDim2.new(0, v205, 0, math_floor_ret22);
         TextLabel.TextTransparency = 0.5;
         TextLabel.Text = Translate("(Undiscovered)");
-        v214 = v213 + math_floor_ret21;
+        v218 = v217 + math_floor_ret22;
     else
         local Frame2 = Instance.new("Frame");
         Frame2.Name = "NameBar";
@@ -1419,66 +1430,58 @@ local function makeCard(p198, p199) -- Line: 1586
         Frame2.Parent = Frame;
         Frame2.BackgroundTransparency = 0.25;
         Frame2.BackgroundColor3 = Color3_new_ret;
-        Frame2.Position = UDim2.new(0, math_floor_ret16, 0, v213);
-        Frame2.Size = UDim2.new(0, v201, 0, math_floor_ret21);
+        Frame2.Position = UDim2.new(0, math_floor_ret17, 0, v217);
+        Frame2.Size = UDim2.new(0, v205, 0, math_floor_ret22);
         local UICorner2 = Instance.new("UICorner");
-        UICorner2.CornerRadius = UDim.new(0, math_floor_ret29);
+        UICorner2.CornerRadius = UDim.new(0, math_floor_ret30);
         UICorner2.Parent = Frame2;
         local TextLabel = Instance.new("TextLabel");
         TextLabel.Name = "ComboName";
         TextLabel.BackgroundTransparency = 1;
         TextLabel.BorderSizePixel = 0;
         TextLabel.Font = Highway;
-        TextLabel.TextSize = math_max_ret5;
+        TextLabel.TextSize = math_max_ret6;
         TextLabel.TextColor3 = Color3_fromRGB_ret;
         TextLabel.Text = "";
         TextLabel.AutoLocalize = false;
         TextLabel.Parent = Frame2;
-        TextLabel.Position = UDim2.new(0, math_floor_ret30, 0, 0);
-        TextLabel.Size = UDim2.new(1, -math_floor_ret30 * 2, 1, 0);
-        local v215;
+        TextLabel.Position = UDim2.new(0, math_floor_ret31, 0, 0);
+        TextLabel.Size = UDim2.new(1, -math_floor_ret31 * 2, 1, 0);
+        fitText(TextLabel, Translate(Def.DisplayName or Def.Name), math_max_ret6, math_max_ret7, v205 - math_floor_ret31 * 2);
+        local v219 = v217 + math_floor_ret22 + math_floor_ret25;
+        local v220 = u6:Lerp(Color3_fromRGB_ret2, 0.5);
 
-        if v203 == "Shaded" then
-            v215 = Translate("???");
-        else
-            v215 = Translate(Def.DisplayName or Def.Name);
-        end;
-
-        fitText(TextLabel, v215, math_max_ret5, math_max_ret6, v201 - math_floor_ret30 * 2);
-        local v216 = v213 + math_floor_ret21 + math_floor_ret24;
-        local v217 = u6:Lerp(Color3_fromRGB_ret2, 0.5);
-
-        if v204 then
+        if v208 then
             TextLabel.TextTransparency = 0.5;
             local TextLabel2 = Instance.new("TextLabel");
             TextLabel2.Name = "Undiscovered";
             TextLabel2.BackgroundTransparency = 1;
             TextLabel2.BorderSizePixel = 0;
             TextLabel2.Font = Highway;
-            TextLabel2.TextSize = math_max_ret8;
+            TextLabel2.TextSize = math_max_ret9;
             TextLabel2.TextColor3 = Color3_fromRGB_ret;
             TextLabel2.Text = "";
             TextLabel2.AutoLocalize = false;
             TextLabel2.Parent = Frame;
-            TextLabel2.Position = UDim2.new(0, math_floor_ret16, 0, v216);
-            TextLabel2.Size = UDim2.new(0, v201, 0, math_floor_ret32);
+            TextLabel2.Position = UDim2.new(0, math_floor_ret17, 0, v219);
+            TextLabel2.Size = UDim2.new(0, v205, 0, math_floor_ret33);
             TextLabel2.TextTransparency = 0.5;
             TextLabel2.Text = Translate("(Undiscovered)");
-            v216 = v216 + math_floor_ret32 + math_floor_ret24;
+            v219 = v219 + math_floor_ret33 + math_floor_ret25;
         end;
 
         for i, v in ipairs((getCardLines(Def))) do
-            local v218 = v.Translated and v.Text or Translate(v.Text);
-            local v219 = SourceSansBold;
-            local v220 = math_max_ret7;
+            local v221 = v.Translated and v.Text or Translate(v.Text);
+            local v222 = SourceSansBold;
+            local v223 = math_max_ret8;
 
             if v.Plain then
-                v219 = Highway;
-                v220 = math_max_ret5;
+                v222 = Highway;
+                v223 = math_max_ret6;
             end;
 
-            local v221 = TextService:GetTextSize(v218, v220, v219, Vector2.new(v201 - math_floor_ret30 * 2 - 2, 100000)).Y + math_floor_ret26 * 2;
-            local math_max_ret12 = math.max(math_floor_ret27, v221);
+            local v224 = TextService:GetTextSize(v221, v223, v222, Vector2.new(v205 - math_floor_ret31 * 2 - 2, 100000)).Y + math_floor_ret27 * 2;
+            local math_max_ret13 = math.max(math_floor_ret28, v224);
             local Frame3 = Instance.new("Frame");
             Frame3.Name = "Line" .. i;
             Frame3.BackgroundTransparency = 1;
@@ -1486,12 +1489,12 @@ local function makeCard(p198, p199) -- Line: 1586
             Frame3.Parent = Frame;
             Frame3.BackgroundTransparency = 0.5;
             Frame3.BackgroundColor3 = Color3_fromRGB_ret2;
-            Frame3.Position = UDim2.new(0, math_floor_ret16, 0, v216);
-            Frame3.Size = UDim2.new(0, v201, 0, math_max_ret12);
+            Frame3.Position = UDim2.new(0, math_floor_ret17, 0, v219);
+            Frame3.Size = UDim2.new(0, v205, 0, math_max_ret13);
             local UICorner3 = Instance.new("UICorner");
-            UICorner3.CornerRadius = UDim.new(0, math_floor_ret29);
+            UICorner3.CornerRadius = UDim.new(0, math_floor_ret30);
             UICorner3.Parent = Frame3;
-            local LineColors, v222 = HiveComboText.GetLineColors(v);
+            local LineColors, v225 = HiveComboText.GetLineColors(v);
             local WordColor = v.WordColor;
             local WordOutline = v.WordOutline;
 
@@ -1499,16 +1502,16 @@ local function makeCard(p198, p199) -- Line: 1586
                 LineColors = v.Color or Color3_fromRGB_ret;
             end;
 
-            if v204 then
-                LineColors = LineColors:Lerp(v217, 0.5);
-                v222 = v222:Lerp(v217, 0.5);
+            if v208 then
+                LineColors = LineColors:Lerp(v220, 0.5);
+                v225 = v225:Lerp(v220, 0.5);
 
                 if WordColor then
-                    WordColor = WordColor:Lerp(v217, 0.5);
+                    WordColor = WordColor:Lerp(v220, 0.5);
                 end;
 
                 if WordOutline then
-                    WordOutline = WordOutline:Lerp(v217, 0.5);
+                    WordOutline = WordOutline:Lerp(v220, 0.5);
                 end;
             end;
 
@@ -1516,105 +1519,105 @@ local function makeCard(p198, p199) -- Line: 1586
             TextLabel2.Name = "Text";
             TextLabel2.BackgroundTransparency = 1;
             TextLabel2.BorderSizePixel = 0;
-            TextLabel2.Font = v219;
-            TextLabel2.TextSize = v220;
+            TextLabel2.Font = v222;
+            TextLabel2.TextSize = v223;
             TextLabel2.TextColor3 = Color3_fromRGB_ret;
             TextLabel2.Text = "";
             TextLabel2.AutoLocalize = false;
             TextLabel2.Parent = Frame3;
-            TextLabel2.Position = UDim2.new(0, math_floor_ret30, 0, 0);
-            TextLabel2.Size = UDim2.new(1, -math_floor_ret30 * 2, 1, 0);
+            TextLabel2.Position = UDim2.new(0, math_floor_ret31, 0, 0);
+            TextLabel2.Size = UDim2.new(1, -math_floor_ret31 * 2, 1, 0);
             TextLabel2.TextColor3 = LineColors;
-            TextLabel2.TextStrokeColor3 = v222;
+            TextLabel2.TextStrokeColor3 = v225;
             TextLabel2.TextStrokeTransparency = v.Plain and 1 or 0;
             TextLabel2.TextWrapped = true;
-            TextLabel2.Text = v218;
+            TextLabel2.Text = v221;
             giveRowsRoom(TextLabel2);
-            local v223 = WordColor and v.Word and HiveComboInfoBox.ColorWord(v218, v.Word, WordColor, WordOutline);
+            local v226 = WordColor and v.Word and HiveComboInfoBox.ColorWord(v221, v.Word, WordColor, WordOutline);
 
-            if v223 then
+            if v226 then
                 TextLabel2.RichText = true;
-                TextLabel2.Text = v223;
+                TextLabel2.Text = v226;
             end;
 
-            v216 = v216 + math_max_ret12 + math_floor_ret28;
+            v219 = v219 + math_max_ret13 + math_floor_ret29;
         end;
 
-        v214 = v216 - math_floor_ret28;
+        v218 = v219 - math_floor_ret29;
     end;
 
-    local v224 = v214 + math_floor_ret17;
-    Frame.Size = UDim2.new(0, p199, 0, v224);
+    local v227 = v218 + math_floor_ret18;
+    Frame.Size = UDim2.new(0, p203, 0, v227);
 
     return {
         Obj = Frame,
-        Height = v224,
-        Reward = v208
+        Height = v227,
+        Reward = v212
     };
 end;
 
-local u225 = px(16);
-local u226 = px(6);
-local u227 = nil;
-local u228 = nil;
+local u228 = px(16);
+local u229 = px(6);
+local u230 = nil;
+local u231 = nil;
 
-local function mouseIsIn(p229) -- Line: 1785
+local function mouseIsIn(p232) -- Line: 1832
     -- upvalues: UserInputService (copy), GuiService (copy)
     local MouseLocation = UserInputService:GetMouseLocation();
-    local v230 = p229:FindFirstAncestorWhichIsA("ScreenGui");
+    local v233 = p232:FindFirstAncestorWhichIsA("ScreenGui");
 
-    if not (v230 and v230.IgnoreGuiInset) then
+    if not (v233 and v233.IgnoreGuiInset) then
         MouseLocation = MouseLocation - GuiService:GetGuiInset();
     end;
 
-    local AbsolutePosition = p229.AbsolutePosition;
-    local AbsoluteSize = p229.AbsoluteSize;
-    local v231;
+    local AbsolutePosition = p232.AbsolutePosition;
+    local AbsoluteSize = p232.AbsoluteSize;
+    local v234;
 
     if MouseLocation.X >= AbsolutePosition.X and (MouseLocation.X < AbsolutePosition.X + AbsoluteSize.X and MouseLocation.Y >= AbsolutePosition.Y) then
-        v231 = MouseLocation.Y < AbsolutePosition.Y + AbsoluteSize.Y;
+        v234 = MouseLocation.Y < AbsolutePosition.Y + AbsoluteSize.Y;
     else
-        v231 = false;
+        v234 = false;
     end;
 
-    return v231;
+    return v234;
 end;
 
-local function hideHover() -- Line: 1804
-    -- upvalues: u228 (ref)
-    if not u228 then
+local function hideHover() -- Line: 1851
+    -- upvalues: u231 (ref)
+    if not u231 then
         return;
     end;
 
-    local v232 = u228;
-    u228 = nil;
-    v232.Connection:Disconnect();
-    v232.Box:Destroy();
+    local v235 = u231;
+    u231 = nil;
+    v235.Connection:Disconnect();
+    v235.Box:Destroy();
 end;
 
-local function placeHover() -- Line: 1816
-    -- upvalues: UserInputService (copy), u228 (ref), u225 (copy), u226 (copy)
+local function placeHover() -- Line: 1863
+    -- upvalues: UserInputService (copy), u231 (ref), u228 (copy), u229 (copy)
     local workspace_CurrentCamera = workspace.CurrentCamera;
-    local v233 = workspace_CurrentCamera and workspace_CurrentCamera.ViewportSize or Vector2.new(1920, 1080);
+    local v236 = workspace_CurrentCamera and workspace_CurrentCamera.ViewportSize or Vector2.new(1920, 1080);
     local MouseLocation = UserInputService:GetMouseLocation();
-    local Width = u228.Width;
-    local Height = u228.Height;
-    local v234 = MouseLocation.X <= v233.X / 2 and MouseLocation.X + u225 or MouseLocation.X - u225 - Width;
-    local v235 = MouseLocation.Y <= v233.Y / 2 and MouseLocation.Y + u225 or MouseLocation.Y - u225 - Height;
-    local math_max_ret12 = math.max(u226, v233.X - u226 - Width);
-    local math_clamp_ret = math.clamp(v234, u226, math_max_ret12);
-    local math_max_ret13 = math.max(u226, v233.Y - u226 - Height);
-    local math_clamp_ret2 = math.clamp(v235, u226, math_max_ret13);
-    u228.Box.Position = UDim2.new(0, math.floor(math_clamp_ret + 0.5), 0, (math.floor(math_clamp_ret2 + 0.5)));
+    local Width = u231.Width;
+    local Height = u231.Height;
+    local v237 = MouseLocation.X <= v236.X / 2 and MouseLocation.X + u228 or MouseLocation.X - u228 - Width;
+    local v238 = MouseLocation.Y <= v236.Y / 2 and MouseLocation.Y + u228 or MouseLocation.Y - u228 - Height;
+    local math_max_ret13 = math.max(u229, v236.X - u229 - Width);
+    local math_clamp_ret = math.clamp(v237, u229, math_max_ret13);
+    local math_max_ret14 = math.max(u229, v236.Y - u229 - Height);
+    local math_clamp_ret2 = math.clamp(v238, u229, math_max_ret14);
+    u231.Box.Position = UDim2.new(0, math.floor(math_clamp_ret + 0.5), 0, (math.floor(math_clamp_ret2 + 0.5)));
 end;
 
-local function showHover(u236, u237, u238) -- Line: 1836
-    -- upvalues: u228 (ref), UserInputService (copy), u227 (ref), Players (copy), HiveComboInfoBox (copy), Translate (copy), getMutationLine (copy), RunService (copy), mouseIsIn (copy), placeHover (copy)
-    if u228 then
-        local v239 = u228;
-        u228 = nil;
-        v239.Connection:Disconnect();
-        v239.Box:Destroy();
+local function showHover(u239, u240, u241) -- Line: 1883
+    -- upvalues: u231 (ref), UserInputService (copy), u230 (ref), Players (copy), HiveComboInfoBox (copy), Translate (copy), getMutationLine (copy), RunService (copy), mouseIsIn (copy), placeHover (copy)
+    if u231 then
+        local v242 = u231;
+        u231 = nil;
+        v242.Connection:Disconnect();
+        v242.Box:Destroy();
     end;
 
     if not UserInputService.MouseEnabled then
@@ -1625,7 +1628,7 @@ local function showHover(u236, u237, u238) -- Line: 1836
         return;
     end;
 
-    if not (u227 and u227.Parent) then
+    if not (u230 and u230.Parent) then
         local LocalPlayer = Players.LocalPlayer;
 
         if LocalPlayer then
@@ -1636,93 +1639,85 @@ local function showHover(u236, u237, u238) -- Line: 1836
             return;
         end;
 
-        u227 = Instance.new("ScreenGui");
-        u227.Name = "HiveComboMenuBox";
-        u227.ResetOnSpawn = false;
-        u227.IgnoreGuiInset = true;
-        u227.DisplayOrder = 10;
-        u227.Parent = LocalPlayer;
+        u230 = Instance.new("ScreenGui");
+        u230.Name = "HiveComboMenuBox";
+        u230.ResetOnSpawn = false;
+        u230.IgnoreGuiInset = true;
+        u230.DisplayOrder = 10;
+        u230.Parent = LocalPlayer;
     end;
 
-    local v240 = u236.Known and "Full" or (u236.Def.Hidden and "Shadow" or "Shaded");
+    local v243 = u239.Known and "Full" or (u239.Def.Hidden and "Shadow" or "Shaded");
     local Make = HiveComboInfoBox.Make;
-    local Def = u236.Def;
-    local v241 = {
-        Undiscovered = v240 == "Shadow",
-        Shaded = v240 == "Shaded" and 0.5 or nil
+    local Def = u239.Def;
+    local v244 = {
+        Undiscovered = v243 == "Shadow",
+        Shaded = v243 == "Shaded" and 0.5 or nil
     };
-    local Def2 = u236.Def;
-    local v242;
-
-    if v240 == "Shaded" then
-        v242 = Translate("???");
-    else
-        v242 = Translate(Def2.DisplayName or Def2.Name);
-    end;
-
-    v241.Name = v242;
-    v241.Mutation = getMutationLine(u236.Def) or nil;
-    local v243 = Make(Def, v241);
-    v243.Obj.AnchorPoint = Vector2.new(0, 0);
-    v243.Obj.Parent = u227;
-    u228 = {
-        Entry = u236,
-        Box = v243.Obj,
-        Width = v243.Width,
-        Height = v243.Height
+    local Def2 = u239.Def;
+    v244.Name = Translate(Def2.DisplayName or Def2.Name);
+    v244.Mutation = getMutationLine(u239.Def) or nil;
+    local v245 = Make(Def, v244);
+    v245.Obj.AnchorPoint = Vector2.new(0, 0);
+    v245.Obj.Parent = u230;
+    u231 = {
+        Entry = u239,
+        Box = v245.Obj,
+        Width = v245.Width,
+        Height = v245.Height
     };
-    u228.Connection = RunService.RenderStepped:Connect(function() -- Line: 1874
-        -- upvalues: u237 (copy), u236 (copy), mouseIsIn (ref), u238 (copy), u228 (ref), placeHover (ref)
-        if u237.IsOpen and (u236.Tile.Parent and (mouseIsIn(u236.Tile) and mouseIsIn(u238))) then
+    u231.Connection = RunService.RenderStepped:Connect(function() -- Line: 1921
+        -- upvalues: u240 (copy), u239 (copy), mouseIsIn (ref), u241 (copy), u231 (ref), placeHover (ref)
+        if u240.IsOpen and (u239.Tile.Parent and (mouseIsIn(u239.Tile) and mouseIsIn(u241))) then
             placeHover();
 
             return;
         end;
 
-        if u228 and u228.Entry == u236 then
-            if not u228 then
+        if u231 and u231.Entry == u239 then
+            if not u231 then
                 return;
             end;
 
-            local v244 = u228;
-            u228 = nil;
-            v244.Connection:Disconnect();
-            v244.Box:Destroy();
+            local v246 = u231;
+            u231 = nil;
+            v246.Connection:Disconnect();
+            v246.Box:Destroy();
         end;
     end);
     placeHover();
 end;
 
-local function getGridSize(p245) -- Line: 1897
-    -- upvalues: math_floor_ret9 (copy), TileScale (copy)
-    local v246 = p245.RowSize.X.Offset - p245.ScrollBarThickness;
-    local math_floor_ret46 = math.floor((v246 - math_floor_ret9 * 2) / 4);
-    local math_floor_ret47 = math.floor(24 * TileScale + 0.5);
-    local math_max_ret12 = math.max(math_floor_ret46, math_floor_ret47);
-    local v247 = math_max_ret12 * 4;
+local function getGridSize(p247) -- Line: 1944
+    -- upvalues: math_floor_ret10 (copy), TileScale (copy)
+    local v248 = p247.RowSize.X.Offset - p247.ScrollBarThickness;
+    local math_floor_ret47 = math.floor((v248 - math_floor_ret10 * 2) / 4);
+    local math_floor_ret48 = math.floor(24 * TileScale + 0.5);
+    local math_max_ret13 = math.max(math_floor_ret47, math_floor_ret48);
+    local v249 = math_max_ret13 * 4;
 
-    return math_max_ret12, v247, math.floor((v246 - v247) / 2);
+    return math_max_ret13, v249, math.floor((v248 - v249) / 2);
 end;
 
-local function makeGrid(u248, u249) -- Line: 1914
-    -- upvalues: math_floor_ret9 (copy), TileScale (copy), math_max_ret4 (copy), math_floor_ret11 (copy), getKnown (copy), getKnownText (copy), getUnopened (copy), u5 (copy), math_floor_ret10 (copy), u7 (copy), getOrderedDefs (copy), math_floor_ret14 (copy), u6 (copy), TweenService (copy), TweenInfo_new_ret (copy), makeAlert (copy), math_floor_ret33 (copy), math_floor_ret34 (copy), removeAlert (copy), math_floor_ret12 (copy), HiveComboPiece (copy), Color3_fromRGB_ret3 (copy), math_floor_ret15 (copy), math_floor_ret13 (copy), u228 (ref), makeCard (copy), showHover (copy), HiveCombos (copy), ClientStatCache (copy), u138 (copy), u48 (copy), updateButtonAlert (copy), popIcon (copy), flyToEggsTab (copy), Events (copy)
-    local Content = u248.Frame:FindFirstChild("Content");
-    local v250 = u248.RowSize.X.Offset - u248.ScrollBarThickness;
-    local math_floor_ret46 = math.floor((v250 - math_floor_ret9 * 2) / 4);
-    local math_floor_ret47 = math.floor(24 * TileScale + 0.5);
-    local math_max_ret12 = math.max(math_floor_ret46, math_floor_ret47);
-    local u251 = math_max_ret12 * 4;
-    local math_floor_ret48 = math.floor((v250 - u251) / 2);
-    local u252 = math_max_ret4 / 2;
-    local u253 = math_max_ret12 - math_max_ret4 - math_floor_ret11 * 2;
+local function makeGrid(u250, u251) -- Line: 1961
+    -- upvalues: math_floor_ret10 (copy), TileScale (copy), math_max_ret5 (copy), math_floor_ret12 (copy), getKnown (copy), getKnownText (copy), getUnopened (copy), u5 (copy), math_floor_ret11 (copy), u7 (copy), getOrderedDefs (copy), math_floor_ret15 (copy), u6 (copy), TweenService (copy), TweenInfo_new_ret (copy), makeAlert (copy), math_floor_ret34 (copy), math_floor_ret35 (copy), removeAlert (copy), math_floor_ret13 (copy), HiveComboPiece (copy), Color3_fromRGB_ret3 (copy), RunService (copy), math_floor_ret16 (copy), math_floor_ret14 (copy), u231 (ref), makeCard (copy), showHover (copy), HiveCombos (copy), ClientStatCache (copy), u142 (copy), u48 (copy), updateButtonAlert (copy), popIcon (copy), flyToEggsTab (copy), Events (copy)
+    local Content = u250.Frame:FindFirstChild("Content");
+    local v252 = u250.RowSize.X.Offset - u250.ScrollBarThickness;
+    local math_floor_ret47 = math.floor((v252 - math_floor_ret10 * 2) / 4);
+    local math_floor_ret48 = math.floor(24 * TileScale + 0.5);
+    local math_max_ret13 = math.max(math_floor_ret47, math_floor_ret48);
+    local u253 = math_max_ret13 * 4;
+    local math_floor_ret49 = math.floor((v252 - u253) / 2);
+    local u254 = math_max_ret5 / 2;
+    local u255 = math_max_ret13 - math_max_ret5 - math_floor_ret12 * 2;
     local Frame = Instance.new("Frame");
     Frame.Name = "HiveComboGrid";
     Frame.BackgroundTransparency = 1;
     Frame.BorderSizePixel = 0;
     Frame.Parent = nil;
-    local v254 = getKnown();
-    local u255 = getKnownText();
-    local v256 = getUnopened();
+    local v256 = getKnown();
+    local u257 = getKnownText();
+    local v258 = getUnopened();
     local Frame2 = Instance.new("Frame");
     Frame2.Name = "Panel";
     Frame2.BackgroundTransparency = 1;
@@ -1730,9 +1725,9 @@ local function makeGrid(u248, u249) -- Line: 1914
     Frame2.Parent = Frame;
     Frame2.BackgroundTransparency = 0;
     Frame2.BackgroundColor3 = u5;
-    Frame2.Position = UDim2.new(0, math_floor_ret48, 0, 0);
+    Frame2.Position = UDim2.new(0, math_floor_ret49, 0, 0);
     local UICorner = Instance.new("UICorner");
-    UICorner.CornerRadius = UDim.new(0, math_floor_ret10);
+    UICorner.CornerRadius = UDim.new(0, math_floor_ret11);
     UICorner.Parent = Frame2;
 
     for i = 1, 3 do
@@ -1743,14 +1738,14 @@ local function makeGrid(u248, u249) -- Line: 1914
         Frame3.Parent = Frame2;
         Frame3.BackgroundTransparency = 0;
         Frame3.BackgroundColor3 = u7;
-        Frame3.Position = UDim2.new(0, i * math_max_ret12 - u252, 0, 0);
-        Frame3.Size = UDim2.new(0, math_max_ret4, 1, 0);
+        Frame3.Position = UDim2.new(0, i * math_max_ret13 - u254, 0, 0);
+        Frame3.Size = UDim2.new(0, math_max_ret5, 1, 0);
         local _ = i;
     end;
 
-    local v257 = getOrderedDefs();
-    local math_ceil_ret = math.ceil(#v257 / 4);
-    local u258 = {};
+    local v259 = getOrderedDefs();
+    local math_ceil_ret = math.ceil(#v259 / 4);
+    local u260 = {};
 
     for i = 1, math_ceil_ret - 1 do
         local Frame3 = Instance.new("Frame");
@@ -1760,8 +1755,8 @@ local function makeGrid(u248, u249) -- Line: 1914
         Frame3.Parent = Frame2;
         Frame3.BackgroundTransparency = 0;
         Frame3.BackgroundColor3 = u7;
-        Frame3.Size = UDim2.new(1, 0, 0, math_max_ret4);
-        u258[i] = Frame3;
+        Frame3.Size = UDim2.new(1, 0, 0, math_max_ret5);
+        u260[i] = Frame3;
         local _ = i;
     end;
 
@@ -1771,7 +1766,7 @@ local function makeGrid(u248, u249) -- Line: 1914
     Frame3.BorderSizePixel = 0;
     Frame3.Parent = Frame2;
     Frame3.Visible = false;
-    Frame3.Size = UDim2.new(0, math_max_ret12 - math_max_ret4, 0, math_max_ret12 - u252 + math_floor_ret14);
+    Frame3.Size = UDim2.new(0, math_max_ret13 - math_max_ret5, 0, math_max_ret13 - u254 + math_floor_ret15);
     local Frame4 = Instance.new("Frame");
     Frame4.Name = "Top";
     Frame4.BackgroundTransparency = 1;
@@ -1779,9 +1774,9 @@ local function makeGrid(u248, u249) -- Line: 1914
     Frame4.Parent = Frame3;
     Frame4.BackgroundTransparency = 0;
     Frame4.BackgroundColor3 = u6;
-    Frame4.Size = UDim2.new(1, 0, 0, math_floor_ret14 * 3);
+    Frame4.Size = UDim2.new(1, 0, 0, math_floor_ret15 * 3);
     local UICorner2 = Instance.new("UICorner");
-    UICorner2.CornerRadius = UDim.new(0, math_floor_ret14);
+    UICorner2.CornerRadius = UDim.new(0, math_floor_ret15);
     UICorner2.Parent = Frame4;
     local Frame5 = Instance.new("Frame");
     Frame5.Name = "Rest";
@@ -1790,89 +1785,91 @@ local function makeGrid(u248, u249) -- Line: 1914
     Frame5.Parent = Frame3;
     Frame5.BackgroundTransparency = 0;
     Frame5.BackgroundColor3 = u6;
-    Frame5.Position = UDim2.new(0, 0, 0, math_floor_ret14);
-    Frame5.Size = UDim2.new(1, 0, 1, -math_floor_ret14);
-    local u259 = {};
-    local u260 = nil;
+    Frame5.Position = UDim2.new(0, 0, 0, math_floor_ret15);
+    Frame5.Size = UDim2.new(1, 0, 1, -math_floor_ret15);
     local u261 = {};
-    local u262 = {};
-    local u263 = nil;
+    local u262 = nil;
+    local u263 = {};
+    local u264 = {};
+    local u265 = nil;
 
-    local function place(p264, p265, p266, p267) -- Line: 1985
-        -- upvalues: u261 (copy), u262 (copy), u248 (copy), Frame (copy), TweenService (ref), TweenInfo_new_ret (ref)
-        local UDim2_new_ret = UDim2.new(0, p265, 0, p266);
-        local v268 = u261[p264];
+    local function place(p266, p267, p268, p269) -- Line: 2032
+        -- upvalues: u263 (copy), u264 (copy), u250 (copy), Frame (copy), TweenService (ref), TweenInfo_new_ret (ref)
+        local UDim2_new_ret = UDim2.new(0, p267, 0, p268);
+        local v270 = u263[p266];
 
-        if v268 == UDim2_new_ret and not p267 then
+        if v270 == UDim2_new_ret and not p269 then
             return;
         end;
 
-        u261[p264] = UDim2_new_ret;
+        u263[p266] = UDim2_new_ret;
 
-        if u262[p264] then
-            u262[p264]:Cancel();
-            u262[p264] = nil;
+        if u264[p266] then
+            u264[p266]:Cancel();
+            u264[p266] = nil;
         end;
 
-        if p267 or not (v268 and (u248.IsOpen and Frame.Parent)) then
-            p264.Position = UDim2_new_ret;
+        if p269 or not (v270 and (u250.IsOpen and Frame.Parent)) then
+            p266.Position = UDim2_new_ret;
 
             return;
         end;
 
-        local v269 = TweenService:Create(p264, TweenInfo_new_ret, {
+        local v271 = TweenService:Create(p266, TweenInfo_new_ret, {
             Position = UDim2_new_ret
         });
-        u262[p264] = v269;
-        v269:Play();
+        u264[p266] = v271;
+        v271:Play();
     end;
 
-    local function setAlert(p270, p271) -- Line: 2009
-        -- upvalues: makeAlert (ref), math_floor_ret33 (ref), math_floor_ret34 (ref), removeAlert (ref)
-        if p271 == (p270.Alert ~= nil) then
+    local function setAlert(p272, p273) -- Line: 2056
+        -- upvalues: makeAlert (ref), math_floor_ret34 (ref), math_floor_ret35 (ref), removeAlert (ref)
+        if p273 == (p272.Alert ~= nil) then
             return;
         end;
 
-        if p271 then
-            p270.Alert = makeAlert(p270.Tile, math_floor_ret33, UDim2.new(1, -math_floor_ret34, 0, math_floor_ret34));
+        if p273 then
+            p272.Alert = makeAlert(p272.Tile, math_floor_ret34, UDim2.new(1, -math_floor_ret35, 0, math_floor_ret35));
 
             return;
         end;
 
-        removeAlert(p270.Alert, true);
-        p270.Alert = nil;
+        removeAlert(p272.Alert, true);
+        p272.Alert = nil;
     end;
 
-    local function makePiece(p272) -- Line: 2024
-        -- upvalues: u253 (copy), math_floor_ret12 (ref), HiveComboPiece (ref), Color3_fromRGB_ret3 (ref)
-        local v273 = p272.Known and "Full" or (p272.Def.Hidden and "Shadow" or "Shaded");
-        local v274 = HiveComboPiece.Make(p272.Def, {
-            MaxWidth = u253,
-            MaxHeight = u253,
-            MaxCell = math_floor_ret12,
-            Shadow = v273 == "Shadow"
+    local function makePiece(p274) -- Line: 2071
+        -- upvalues: u255 (copy), math_floor_ret13 (ref), HiveComboPiece (ref), Color3_fromRGB_ret3 (ref)
+        local v275 = p274.Known and "Full" or (p274.Def.Hidden and "Shadow" or "Shaded");
+        local v276 = HiveComboPiece.Make(p274.Def, {
+            MaxWidth = u255,
+            MaxHeight = u255,
+            MaxCell = math_floor_ret13,
+            Shadow = v275 == "Shadow"
         });
 
-        if v273 == "Shaded" then
-            v274.Obj.GroupColor3 = Color3_fromRGB_ret3;
-            v274.Obj.GroupTransparency = 0.5;
+        if v275 == "Shaded" then
+            v276.Obj.GroupColor3 = Color3_fromRGB_ret3;
+            v276.Obj.GroupTransparency = 0.5;
         end;
 
-        v274.Obj.AnchorPoint = Vector2.new(0.5, 0.5);
-        v274.Obj.Position = UDim2.new(0.5, 0, 0.5, 0);
-        v274.Obj.Parent = p272.Tile;
-        p272.Piece = v274.Obj;
+        v276.Obj.AnchorPoint = Vector2.new(0.5, 0.5);
+        v276.Obj.Position = UDim2.new(0.5, 0, 0.5, 0);
+        v276.Obj.Parent = p274.Tile;
+        p274.Piece = v276.Obj;
     end;
 
-    local function dropPiece(p275) -- Line: 2039
-        if p275.Piece then
-            p275.Piece:Destroy();
-            p275.Piece = nil;
+    local function dropPiece(p277) -- Line: 2086
+        if p277.Piece then
+            p277.Piece:Destroy();
+            p277.Piece = nil;
         end;
     end;
 
-    local function fillPieces() -- Line: 2046
-        -- upvalues: Frame (copy), Content (copy), u259 (copy), math_max_ret12 (copy), makePiece (copy)
+    local u278 = false;
+
+    local function fillPieces(p279) -- Line: 2095
+        -- upvalues: Frame (copy), Content (copy), u261 (copy), math_max_ret13 (copy), u278 (ref), makePiece (copy), RunService (ref), fillPieces (copy)
         if not Frame.Parent then
             return;
         end;
@@ -1883,271 +1880,302 @@ local function makeGrid(u248, u249) -- Line: 1914
             Y = Content.Size.Y.Offset;
         end;
 
-        local v276 = Content.CanvasPosition.Y - Frame.Position.Y.Offset;
-        local v277 = v276 + Y;
+        local v280 = Content.CanvasPosition.Y - Frame.Position.Y.Offset;
+        local v281 = v280 + Y;
+        local v282 = {};
+        local v283 = {};
 
-        for _, v in ipairs(u259) do
-            local math_max_ret13 = math.max(v276 - (v.Y + math_max_ret12), v.Y - v277);
+        for _, v in ipairs(u261) do
+            local math_max_ret14 = math.max(v280 - (v.Y + math_max_ret13), v.Y - v281);
 
-            if math_max_ret13 < math_max_ret12 * 1 then
+            if math_max_ret14 < math_max_ret13 * 1 then
                 if not v.Piece then
-                    makePiece(v);
+                    if math_max_ret14 < 0 then
+                        table.insert(v282, v);
+                    else
+                        table.insert(v283, v);
+                    end;
                 end;
-            elseif math_max_ret12 * 4 < math_max_ret13 and v.Piece then
+            elseif math_max_ret13 * 4 < math_max_ret14 and v.Piece then
                 v.Piece:Destroy();
                 v.Piece = nil;
             end;
         end;
+
+        for _, v in ipairs(v283) do
+            table.insert(v282, v);
+        end;
+
+        if #v282 == 0 then
+            return;
+        end;
+
+        local v284 = u278 and not p279 and 0 or 8;
+
+        for i = 1, math.min(v284, #v282) do
+            makePiece(v282[i]);
+            local _ = i;
+        end;
+
+        if v284 < #v282 and not u278 then
+            u278 = true;
+            task.spawn(function() -- Line: 2160
+                -- upvalues: RunService (ref), u278 (ref), fillPieces (ref)
+                RunService.RenderStepped:Wait();
+                u278 = false;
+                fillPieces(true);
+            end);
+        end;
     end;
 
-    local function arrange(p278) -- Line: 2080
-        -- upvalues: math_ceil_ret (copy), place (copy), u258 (copy), u252 (copy), u259 (copy), math_max_ret12 (copy), u260 (ref), Frame3 (copy), u261 (copy), u262 (copy), math_floor_ret15 (ref), u251 (copy), u263 (ref), u248 (copy), Frame (copy), Frame2 (copy), TweenService (ref), TweenInfo_new_ret (ref), math_floor_ret13 (ref), Content (copy)
-        local v279 = 0;
+    local function arrange(p285) -- Line: 2169
+        -- upvalues: math_ceil_ret (copy), place (copy), u260 (copy), u254 (copy), u261 (copy), math_max_ret13 (copy), u262 (ref), Frame3 (copy), u263 (copy), u264 (copy), math_floor_ret16 (ref), u253 (copy), u265 (ref), u250 (copy), Frame (copy), Frame2 (copy), TweenService (ref), TweenInfo_new_ret (ref), math_floor_ret14 (ref), Content (copy)
+        local v286 = 0;
 
         for i = 0, math_ceil_ret - 1 do
             if i > 0 then
-                place(u258[i], 0, v279 - u252, p278);
+                place(u260[i], 0, v286 - u254, p285);
             end;
 
-            local v280 = i;
-            local v281 = false;
+            local v287 = i;
+            local v288 = false;
 
             for i2 = 0, 3 do
-                local v282 = u259[v280 * 4 + i2 + 1];
-                local v283;
+                local v289 = u261[v287 * 4 + i2 + 1];
+                local v290;
 
-                if v282 then
-                    local v284 = i2 * math_max_ret12;
-                    v282.Y = v279;
-                    place(v282.Tile, v284, v279, p278);
+                if v289 then
+                    local v291 = i2 * math_max_ret13;
+                    v289.Y = v286;
+                    place(v289.Tile, v291, v286, p285);
 
-                    if v282 == u260 and v282.Card then
-                        v281 = true;
-                        local v285 = Frame3;
-                        local UDim2_new_ret = UDim2.new(0, v284 + u252, 0, v279 + u252);
-                        local _ = u261[v285] == UDim2_new_ret;
-                        u261[v285] = UDim2_new_ret;
+                    if v289 == u262 and v289.Card then
+                        v288 = true;
+                        local v292 = Frame3;
+                        local UDim2_new_ret = UDim2.new(0, v291 + u254, 0, v286 + u254);
+                        local _ = u263[v292] == UDim2_new_ret;
+                        u263[v292] = UDim2_new_ret;
 
-                        if u262[v285] then
-                            u262[v285]:Cancel();
-                            u262[v285] = nil;
+                        if u264[v292] then
+                            u264[v292]:Cancel();
+                            u264[v292] = nil;
                         end;
 
-                        v285.Position = UDim2_new_ret;
-                        v283 = i2;
+                        v292.Position = UDim2_new_ret;
+                        v290 = i2;
                     else
-                        v283 = i2;
+                        v290 = i2;
                     end;
                 else
-                    v283 = i2;
+                    v290 = i2;
                 end;
             end;
 
-            v279 = v279 + math_max_ret12;
+            v286 = v286 + math_max_ret13;
 
-            if v281 then
-                local Obj = u260.Card.Obj;
-                local UDim2_new_ret = UDim2.new(0, u252, 0, v279);
-                local _ = u261[Obj] == UDim2_new_ret;
-                u261[Obj] = UDim2_new_ret;
+            if v288 then
+                local Obj = u262.Card.Obj;
+                local UDim2_new_ret = UDim2.new(0, u254, 0, v286);
+                local _ = u263[Obj] == UDim2_new_ret;
+                u263[Obj] = UDim2_new_ret;
 
-                if u262[Obj] then
-                    u262[Obj]:Cancel();
-                    u262[Obj] = nil;
+                if u264[Obj] then
+                    u264[Obj]:Cancel();
+                    u264[Obj] = nil;
                 end;
 
                 Obj.Position = UDim2_new_ret;
-                v279 = v279 + u260.Card.Height + math_floor_ret15;
+                v286 = v286 + u262.Card.Height + math_floor_ret16;
             end;
         end;
 
-        local UDim2_new_ret = UDim2.new(0, u251, 0, v279);
+        local UDim2_new_ret = UDim2.new(0, u253, 0, v286);
 
-        if u263 then
-            u263:Cancel();
-            u263 = nil;
+        if u265 then
+            u265:Cancel();
+            u265 = nil;
         end;
 
-        if p278 or not (u248.IsOpen and Frame.Parent) then
+        if p285 or not (u250.IsOpen and Frame.Parent) then
             Frame2.Size = UDim2_new_ret;
         else
-            u263 = TweenService:Create(Frame2, TweenInfo_new_ret, {
+            u265 = TweenService:Create(Frame2, TweenInfo_new_ret, {
                 Size = UDim2_new_ret
             });
-            u263:Play();
+            u265:Play();
         end;
 
-        local v286 = v279 + math_floor_ret13;
-        local v287 = u248;
-        Frame.Size = UDim2.new(0, v287.RowSize.X.Offset - v287.ScrollBarThickness, 0, v286);
+        local v293 = v286 + math_floor_ret14;
+        local v294 = u250;
+        Frame.Size = UDim2.new(0, v294.RowSize.X.Offset - v294.ScrollBarThickness, 0, v293);
 
         if Frame.Parent then
-            Content.CanvasSize = UDim2.new(1, 0, 0, (math.max(Frame.Position.Y.Offset + v286 + u248.RowPadY, Content.AbsoluteSize.Y + 1)));
+            Content.CanvasSize = UDim2.new(1, 0, 0, (math.max(Frame.Position.Y.Offset + v293 + u250.RowPadY, Content.AbsoluteSize.Y + 1)));
         end;
     end;
 
-    local function setExpanded(p288, p289) -- Line: 2153
-        -- upvalues: u228 (ref), u260 (ref), u261 (copy), u249 (copy), makeCard (ref), u251 (copy), math_max_ret4 (ref), Frame2 (copy), Frame3 (copy), arrange (copy), Frame (copy), math_floor_ret15 (ref), Content (copy), fillPieces (copy)
-        if u228 and (u228.Entry == p288 and u228) then
-            local v290 = u228;
-            u228 = nil;
-            v290.Connection:Disconnect();
-            v290.Box:Destroy();
+    local function setExpanded(p295, p296) -- Line: 2242
+        -- upvalues: u231 (ref), u262 (ref), u263 (copy), u251 (copy), makeCard (ref), u253 (copy), math_max_ret5 (ref), Frame2 (copy), Frame3 (copy), arrange (copy), Frame (copy), math_floor_ret16 (ref), Content (copy), fillPieces (copy)
+        if u231 and (u231.Entry == p295 and u231) then
+            local v297 = u231;
+            u231 = nil;
+            v297.Connection:Disconnect();
+            v297.Box:Destroy();
         end;
 
-        if u260 and u260.Card then
-            u261[u260.Card.Obj] = nil;
-            u260.Card.Obj:Destroy();
-            u260.Card = nil;
+        if u262 and u262.Card then
+            u263[u262.Card.Obj] = nil;
+            u262.Card.Obj:Destroy();
+            u262.Card = nil;
         end;
 
-        u260 = p288;
-        local v291;
+        u262 = p295;
+        local v298;
 
-        if p288 then
-            v291 = p288.Def.Name or nil;
+        if p295 then
+            v298 = p295.Def.Name or nil;
         else
-            v291 = nil;
+            v298 = nil;
         end;
 
-        u249.OpenName = v291;
+        u251.OpenName = v298;
 
-        if p288 then
-            p288.Card = makeCard(p288, u251 - math_max_ret4);
-            p288.Card.Obj.Parent = Frame2;
+        if p295 then
+            p295.Card = makeCard(p295, u253 - math_max_ret5);
+            p295.Card.Obj.Parent = Frame2;
         end;
 
-        Frame3.Visible = p288 ~= nil;
-        arrange(p289);
+        Frame3.Visible = p295 ~= nil;
+        arrange(p296);
 
-        if p288 and (Frame.Parent and not p289) then
-            local v292 = Frame.Position.Y.Offset + p288.Card.Obj.Position.Y.Offset + p288.Card.Height + math_floor_ret15;
+        if p295 and (Frame.Parent and not p296) then
+            local v299 = Frame.Position.Y.Offset + p295.Card.Obj.Position.Y.Offset + p295.Card.Height + math_floor_ret16;
             local Y = Content.AbsoluteWindowSize.Y;
 
-            if Y > 0 and Content.CanvasPosition.Y + Y < v292 then
-                Content.CanvasPosition = Vector2.new(0, v292 - Y);
+            if Y > 0 and Content.CanvasPosition.Y + Y < v299 then
+                Content.CanvasPosition = Vector2.new(0, v299 - Y);
             end;
         end;
 
         fillPieces();
     end;
 
-    for _, v in ipairs(v257) do
-        local u293 = {
+    for _, v in ipairs(v259) do
+        local u300 = {
             Look = nil,
             Tile = nil,
             Piece = nil,
             Card = nil,
             Y = 0,
             Def = v,
-            Known = v254[v.Name] == true
+            Known = v256[v.Name] == true
         };
-        u293.Look = u293.Known and "Full" or (v.Hidden and "Shadow" or "Shaded");
+        u300.Look = u300.Known and "Full" or (v.Hidden and "Shadow" or "Shaded");
         local TextButton = Instance.new("TextButton");
         TextButton.Name = v.Name;
         TextButton.AutoButtonColor = false;
         TextButton.BackgroundTransparency = 1;
         TextButton.BorderSizePixel = 0;
         TextButton.Text = "";
-        TextButton.Size = UDim2.new(0, math_max_ret12, 0, math_max_ret12);
+        TextButton.Size = UDim2.new(0, math_max_ret13, 0, math_max_ret13);
         TextButton.Parent = Frame2;
-        u293.Tile = TextButton;
-        local v294 = v256[v.Name] == true;
+        u300.Tile = TextButton;
+        local v301 = v258[v.Name] == true;
 
-        if v294 ~= (u293.Alert ~= nil) then
-            if v294 then
-                u293.Alert = makeAlert(u293.Tile, math_floor_ret33, UDim2.new(1, -math_floor_ret34, 0, math_floor_ret34));
+        if v301 ~= (u300.Alert ~= nil) then
+            if v301 then
+                u300.Alert = makeAlert(u300.Tile, math_floor_ret34, UDim2.new(1, -math_floor_ret35, 0, math_floor_ret35));
             else
-                removeAlert(u293.Alert, true);
-                u293.Alert = nil;
+                removeAlert(u300.Alert, true);
+                u300.Alert = nil;
             end;
         end;
 
-        TextButton.MouseButton1Click:Connect(function() -- Line: 2214
-            -- upvalues: u260 (ref), u293 (copy), u228 (ref), u261 (copy), u249 (copy), Frame3 (copy), arrange (copy), fillPieces (copy), showHover (ref), u248 (copy), Content (copy), setExpanded (copy), v (copy), HiveCombos (ref), ClientStatCache (ref), u138 (ref), removeAlert (ref), u48 (ref), updateButtonAlert (ref), popIcon (ref), flyToEggsTab (ref), Events (ref)
-            if u260 ~= u293 then
-                setExpanded(u293, false);
-                local v295 = v;
-                local v296;
+        TextButton.MouseButton1Click:Connect(function() -- Line: 2303
+            -- upvalues: u262 (ref), u300 (copy), u231 (ref), u263 (copy), u251 (copy), Frame3 (copy), arrange (copy), fillPieces (copy), showHover (ref), u250 (copy), Content (copy), setExpanded (copy), v (copy), HiveCombos (ref), ClientStatCache (ref), u142 (ref), removeAlert (ref), u48 (ref), updateButtonAlert (ref), popIcon (ref), flyToEggsTab (ref), Events (ref)
+            if u262 ~= u300 then
+                setExpanded(u300, false);
+                local v302 = v;
+                local v303;
 
-                if HiveCombos.DiscoveryRewardsEnabled and (type(v295.DiscoveryReward) == "table" and HiveCombos.RewardCanBeGivenNow(v295.DiscoveryReward)) then
-                    local Name = v295.Name;
-                    local v297 = ClientStatCache:Get();
+                if HiveCombos.DiscoveryRewardsEnabled and (type(v302.DiscoveryReward) == "table" and HiveCombos.RewardCanBeGivenNow(v302.DiscoveryReward)) then
+                    local Name = v302.Name;
+                    local v304 = ClientStatCache:Get();
 
-                    if v297 then
-                        v297 = v297.HiveCombos;
+                    if v304 then
+                        v304 = v304.HiveCombos;
                     end;
 
-                    local v298;
+                    local v305;
 
-                    if type(v297) == "table" then
-                        v298 = v297.Discovered;
+                    if type(v304) == "table" then
+                        v305 = v304.Discovered;
                     else
-                        v298 = false;
+                        v305 = false;
                     end;
 
-                    if type(v298) == "table" then
-                        v296 = table.find(v298, Name) ~= nil;
+                    if type(v305) == "table" then
+                        v303 = table.find(v305, Name) ~= nil;
                     else
-                        v296 = false;
+                        v303 = false;
                     end;
 
-                    if v296 then
-                        local Name2 = v295.Name;
-                        local v299 = ClientStatCache:Get();
+                    if v303 then
+                        local Name2 = v302.Name;
+                        local v306 = ClientStatCache:Get();
 
-                        if v299 then
-                            v299 = v299.HiveCombos;
+                        if v306 then
+                            v306 = v306.HiveCombos;
                         end;
 
-                        local v300;
+                        local v307;
 
-                        if type(v299) == "table" then
-                            v300 = v299.Rewarded;
+                        if type(v306) == "table" then
+                            v307 = v306.Rewarded;
                         else
-                            v300 = false;
+                            v307 = false;
                         end;
 
-                        local v301;
+                        local v308;
 
-                        if type(v300) == "table" then
-                            v301 = table.find(v300, Name2) ~= nil;
+                        if type(v307) == "table" then
+                            v308 = table.find(v307, Name2) ~= nil;
                         else
-                            v301 = false;
+                            v308 = false;
                         end;
 
-                        v296 = not v301;
+                        v303 = not v308;
                     end;
                 else
-                    v296 = false;
+                    v303 = false;
                 end;
 
-                if v296 then
-                    v296 = not u138[v.Name];
+                if v303 then
+                    v303 = not u142[v.Name];
                 end;
 
-                if u293.Alert or v296 then
-                    if u293.Alert then
-                        local v302 = u293;
+                if u300.Alert or v303 then
+                    if u300.Alert then
+                        local v309 = u300;
 
-                        if v302.Alert ~= nil ~= false then
-                            removeAlert(v302.Alert, true);
-                            v302.Alert = nil;
+                        if v309.Alert ~= nil ~= false then
+                            removeAlert(v309.Alert, true);
+                            v309.Alert = nil;
                         end;
 
                         u48[v.Name] = true;
                         updateButtonAlert();
                     end;
 
-                    if v296 and (u293.Card and u293.Card.Reward) then
+                    if v303 and (u300.Card and u300.Card.Reward) then
                         local Name = v.Name;
-                        local Reward = u293.Card.Reward;
+                        local Reward = u300.Card.Reward;
 
-                        if not u138[Name] then
-                            u138[Name] = true;
-                            task.spawn(function() -- Line: 1545
-                                -- upvalues: Reward (copy), popIcon (ref), Name (copy), ClientStatCache (ref), flyToEggsTab (ref), u138 (ref)
-                                local success, result = pcall(function() -- Line: 1547
+                        if not u142[Name] then
+                            u142[Name] = true;
+                            task.spawn(function() -- Line: 1592
+                                -- upvalues: Reward (copy), popIcon (ref), Name (copy), ClientStatCache (ref), flyToEggsTab (ref), u142 (ref)
+                                local success, result = pcall(function() -- Line: 1594
                                     -- upvalues: Reward (ref), popIcon (ref), Name (ref), ClientStatCache (ref), flyToEggsTab (ref)
                                     task.wait(0.2);
 
@@ -2156,57 +2184,57 @@ local function makeGrid(u248, u249) -- Line: 1914
                                     end;
 
                                     popIcon(Reward.Icon);
-                                    local v303 = 0;
+                                    local v310 = 0;
 
                                     while true do
-                                        local v304 = Name;
-                                        local v305 = ClientStatCache:Get();
+                                        local v311 = Name;
+                                        local v312 = ClientStatCache:Get();
 
-                                        if v305 then
-                                            v305 = v305.HiveCombos;
+                                        if v312 then
+                                            v312 = v312.HiveCombos;
                                         end;
 
-                                        local v306;
+                                        local v313;
 
-                                        if type(v305) == "table" then
-                                            v306 = v305.Rewarded;
+                                        if type(v312) == "table" then
+                                            v313 = v312.Rewarded;
                                         else
-                                            v306 = false;
+                                            v313 = false;
                                         end;
 
-                                        local v307;
+                                        local v314;
 
-                                        if type(v306) == "table" then
-                                            v307 = table.find(v306, v304) ~= nil;
+                                        if type(v313) == "table" then
+                                            v314 = table.find(v313, v311) ~= nil;
                                         else
-                                            v307 = false;
+                                            v314 = false;
                                         end;
 
-                                        if v307 or v303 >= 3 then
-                                            local v308 = Name;
-                                            local v309 = ClientStatCache:Get();
+                                        if v314 or v310 >= 3 then
+                                            local v315 = Name;
+                                            local v316 = ClientStatCache:Get();
 
-                                            if v309 then
-                                                v309 = v309.HiveCombos;
+                                            if v316 then
+                                                v316 = v316.HiveCombos;
                                             end;
 
-                                            local v310;
+                                            local v317;
 
-                                            if type(v309) == "table" then
-                                                v310 = v309.Rewarded;
+                                            if type(v316) == "table" then
+                                                v317 = v316.Rewarded;
                                             else
-                                                v310 = false;
+                                                v317 = false;
                                             end;
 
-                                            local v311;
+                                            local v318;
 
-                                            if type(v310) == "table" then
-                                                v311 = table.find(v310, v308) ~= nil;
+                                            if type(v317) == "table" then
+                                                v318 = table.find(v317, v315) ~= nil;
                                             else
-                                                v311 = false;
+                                                v318 = false;
                                             end;
 
-                                            if not v311 then
+                                            if not v318 then
                                                 return;
                                             end;
 
@@ -2220,10 +2248,10 @@ local function makeGrid(u248, u249) -- Line: 1914
                                             return;
                                         end;
 
-                                        v303 = v303 + task.wait(0.05);
+                                        v310 = v310 + task.wait(0.05);
                                     end;
                                 end);
-                                u138[Name] = nil;
+                                u142[Name] = nil;
 
                                 if not success then
                                     warn("HiveComboMenu: the giving of a Discovery Reward wasn\'t shown: " .. tostring(result));
@@ -2232,7 +2260,7 @@ local function makeGrid(u248, u249) -- Line: 1914
                         end;
                     end;
 
-                    task.spawn(function() -- Line: 2244
+                    task.spawn(function() -- Line: 2333
                         -- upvalues: Events (ref), v (ref)
                         local success, result = pcall(Events.ClientCall, "HiveComboOpened", v.Name);
 
@@ -2245,83 +2273,83 @@ local function makeGrid(u248, u249) -- Line: 1914
                 return;
             end;
 
-            if u228 and (u228.Entry == nil and u228) then
-                local v312 = u228;
-                u228 = nil;
-                v312.Connection:Disconnect();
-                v312.Box:Destroy();
+            if u231 and (u231.Entry == nil and u231) then
+                local v319 = u231;
+                u231 = nil;
+                v319.Connection:Disconnect();
+                v319.Box:Destroy();
             end;
 
-            if u260 and u260.Card then
-                u261[u260.Card.Obj] = nil;
-                u260.Card.Obj:Destroy();
-                u260.Card = nil;
+            if u262 and u262.Card then
+                u263[u262.Card.Obj] = nil;
+                u262.Card.Obj:Destroy();
+                u262.Card = nil;
             end;
 
-            u260 = nil;
-            u249.OpenName = nil;
+            u262 = nil;
+            u251.OpenName = nil;
             Frame3.Visible = false;
             arrange(false);
             fillPieces();
-            showHover(u293, u248, Content);
+            showHover(u300, u250, Content);
         end);
-        TextButton.MouseEnter:Connect(function() -- Line: 2256
-            -- upvalues: u260 (ref), u293 (copy), showHover (ref), u248 (copy), Content (copy)
-            if u260 ~= u293 then
-                showHover(u293, u248, Content);
+        TextButton.MouseEnter:Connect(function() -- Line: 2345
+            -- upvalues: u262 (ref), u300 (copy), showHover (ref), u250 (copy), Content (copy)
+            if u262 ~= u300 then
+                showHover(u300, u250, Content);
             end;
         end);
-        TextButton.MouseLeave:Connect(function() -- Line: 2262
-            -- upvalues: u228 (ref), u293 (copy)
-            if u228 and u228.Entry == u293 then
-                if not u228 then
+        TextButton.MouseLeave:Connect(function() -- Line: 2351
+            -- upvalues: u231 (ref), u300 (copy)
+            if u231 and u231.Entry == u300 then
+                if not u231 then
                     return;
                 end;
 
-                local v313 = u228;
-                u228 = nil;
-                v313.Connection:Disconnect();
-                v313.Box:Destroy();
+                local v320 = u231;
+                u231 = nil;
+                v320.Connection:Disconnect();
+                v320.Box:Destroy();
             end;
         end);
-        table.insert(u259, u293);
+        table.insert(u261, u300);
     end;
 
-    local v314 = nil;
+    local v321 = nil;
 
-    for _, v in ipairs(u259) do
-        if v.Def.Name == u249.OpenName then
-            v314 = v;
+    for _, v in ipairs(u261) do
+        if v.Def.Name == u251.OpenName then
+            v321 = v;
         end;
     end;
 
-    setExpanded(v314, true);
+    setExpanded(v321, true);
 
-    function u249.OpenCard(p315) -- Line: 2284
-        -- upvalues: u259 (copy), setExpanded (copy), u228 (ref), u260 (ref), u261 (copy), u249 (copy), Frame3 (copy), arrange (copy), fillPieces (copy)
-        for _, v in ipairs(u259) do
-            if v.Def.Name == p315 then
+    function u251.OpenCard(p322) -- Line: 2373
+        -- upvalues: u261 (copy), setExpanded (copy), u231 (ref), u262 (ref), u263 (copy), u251 (copy), Frame3 (copy), arrange (copy), fillPieces (copy)
+        for _, v in ipairs(u261) do
+            if v.Def.Name == p322 then
                 setExpanded(v, false);
 
                 return true;
             end;
         end;
 
-        if u228 and (u228.Entry == nil and u228) then
-            local v316 = u228;
-            u228 = nil;
-            v316.Connection:Disconnect();
-            v316.Box:Destroy();
+        if u231 and (u231.Entry == nil and u231) then
+            local v323 = u231;
+            u231 = nil;
+            v323.Connection:Disconnect();
+            v323.Box:Destroy();
         end;
 
-        if u260 and u260.Card then
-            u261[u260.Card.Obj] = nil;
-            u260.Card.Obj:Destroy();
-            u260.Card = nil;
+        if u262 and u262.Card then
+            u263[u262.Card.Obj] = nil;
+            u262.Card.Obj:Destroy();
+            u262.Card = nil;
         end;
 
-        u260 = nil;
-        u249.OpenName = nil;
+        u262 = nil;
+        u251.OpenName = nil;
         Frame3.Visible = false;
         arrange(false);
         fillPieces();
@@ -2329,59 +2357,59 @@ local function makeGrid(u248, u249) -- Line: 1914
         return false;
     end;
 
-    u249.Content = Content;
+    u251.Content = Content;
 
-    function u249.Refresh() -- Line: 2297
-        -- upvalues: Frame (copy), u260 (ref), u138 (ref), ClientStatCache (ref), getKnownText (ref), u255 (ref), getKnown (ref), getUnopened (ref), u259 (copy), setExpanded (copy), u228 (ref), makeAlert (ref), math_floor_ret33 (ref), math_floor_ret34 (ref), removeAlert (ref), u249 (copy), fillPieces (copy)
+    function u251.Refresh() -- Line: 2386
+        -- upvalues: Frame (copy), u262 (ref), u142 (ref), ClientStatCache (ref), getKnownText (ref), u257 (ref), getKnown (ref), getUnopened (ref), u261 (copy), setExpanded (copy), u231 (ref), makeAlert (ref), math_floor_ret34 (ref), math_floor_ret35 (ref), removeAlert (ref), u251 (copy), fillPieces (copy)
         if not Frame.Parent then
             return;
         end;
 
-        if u260 and (u260.Card and (u260.Card.Reward and not u138[u260.Def.Name])) then
-            local SetChecked = u260.Card.Reward.SetChecked;
-            local Name = u260.Def.Name;
-            local v317 = ClientStatCache:Get();
+        if u262 and (u262.Card and (u262.Card.Reward and not u142[u262.Def.Name])) then
+            local SetChecked = u262.Card.Reward.SetChecked;
+            local Name = u262.Def.Name;
+            local v324 = ClientStatCache:Get();
 
-            if v317 then
-                v317 = v317.HiveCombos;
+            if v324 then
+                v324 = v324.HiveCombos;
             end;
 
-            local v318;
+            local v325;
 
-            if type(v317) == "table" then
-                v318 = v317.Rewarded;
+            if type(v324) == "table" then
+                v325 = v324.Rewarded;
             else
-                v318 = false;
+                v325 = false;
             end;
 
-            local v319;
+            local v326;
 
-            if type(v318) == "table" then
-                v319 = table.find(v318, Name) ~= nil;
+            if type(v325) == "table" then
+                v326 = table.find(v325, Name) ~= nil;
             else
-                v319 = false;
+                v326 = false;
             end;
 
-            SetChecked(v319, true);
+            SetChecked(v326, true);
         end;
 
-        local v320 = getKnownText();
+        local v327 = getKnownText();
 
-        if v320 == u255 then
+        if v327 == u257 then
             return;
         end;
 
-        u255 = v320;
-        local v321, v322 = getKnown();
-        local v323 = getUnopened();
+        u257 = v327;
+        local v328, v329 = getKnown();
+        local v330 = getUnopened();
 
-        for _, v in ipairs(u259) do
-            local v324 = v321[v.Def.Name] == true;
-            local v325 = v324 and "Full" or (v.Def.Hidden and "Shadow" or "Shaded");
+        for _, v in ipairs(u261) do
+            local v331 = v328[v.Def.Name] == true;
+            local v332 = v331 and "Full" or (v.Def.Hidden and "Shadow" or "Shaded");
 
-            if v324 ~= v.Known or v325 ~= v.Look then
-                v.Known = v324;
-                v.Look = v325;
+            if v331 ~= v.Known or v332 ~= v.Look then
+                v.Known = v331;
+                v.Look = v332;
 
                 if v.Piece then
                     v.Piece:Destroy();
@@ -2392,23 +2420,23 @@ local function makeGrid(u248, u249) -- Line: 1914
                     v.Tile.Name = v.Def.Name;
                 end;
 
-                if v == u260 then
+                if v == u262 then
                     setExpanded(v, true);
                 end;
 
-                if u228 and (u228.Entry == v and u228) then
-                    local v326 = u228;
-                    u228 = nil;
-                    v326.Connection:Disconnect();
-                    v326.Box:Destroy();
+                if u231 and (u231.Entry == v and u231) then
+                    local v333 = u231;
+                    u231 = nil;
+                    v333.Connection:Disconnect();
+                    v333.Box:Destroy();
                 end;
             end;
 
-            local v327 = v323[v.Def.Name] == true;
+            local v334 = v330[v.Def.Name] == true;
 
-            if v327 ~= (v.Alert ~= nil) then
-                if v327 then
-                    v.Alert = makeAlert(v.Tile, math_floor_ret33, UDim2.new(1, -math_floor_ret34, 0, math_floor_ret34));
+            if v334 ~= (v.Alert ~= nil) then
+                if v334 then
+                    v.Alert = makeAlert(v.Tile, math_floor_ret34, UDim2.new(1, -math_floor_ret35, 0, math_floor_ret35));
                 else
                     removeAlert(v.Alert, true);
                     v.Alert = nil;
@@ -2416,101 +2444,101 @@ local function makeGrid(u248, u249) -- Line: 1914
             end;
         end;
 
-        if u249.SetCount then
-            u249.SetCount(v322);
+        if u251.SetCount then
+            u251.SetCount(v329);
         end;
 
         fillPieces();
     end;
 
     local Y = Content.CanvasPosition.Y;
-    local u328 = 0;
-    local u330 = Content:GetPropertyChangedSignal("CanvasPosition"):Connect(function() -- Line: 2354
-        -- upvalues: u328 (ref), Content (copy), Y (ref), math_max_ret12 (copy), fillPieces (copy)
-        u328 = u328 + 1;
-        local u329 = u328;
+    local u335 = 0;
+    local u337 = Content:GetPropertyChangedSignal("CanvasPosition"):Connect(function() -- Line: 2443
+        -- upvalues: u335 (ref), Content (copy), Y (ref), math_max_ret13 (copy), fillPieces (copy)
+        u335 = u335 + 1;
+        local u336 = u335;
         local Y2 = Content.CanvasPosition.Y;
         local math_abs_ret = math.abs(Y2 - Y);
         Y = Y2;
 
-        if math_abs_ret <= math_max_ret12 * 1.5 then
+        if math_abs_ret <= math_max_ret13 * 1.5 then
             fillPieces();
 
             return;
         end;
 
-        task.delay(0.1, function() -- Line: 2366
-            -- upvalues: u329 (copy), u328 (ref), fillPieces (ref)
-            if u329 == u328 then
+        task.delay(0.1, function() -- Line: 2455
+            -- upvalues: u336 (copy), u335 (ref), fillPieces (ref)
+            if u336 == u335 then
                 fillPieces();
             end;
         end);
     end);
-    Frame.Destroying:Connect(function() -- Line: 2375
-        -- upvalues: u330 (copy), u228 (ref)
-        u330:Disconnect();
+    Frame.Destroying:Connect(function() -- Line: 2464
+        -- upvalues: u337 (copy), u231 (ref)
+        u337:Disconnect();
 
-        if not u228 then
+        if not u231 then
             return;
         end;
 
-        local v331 = u228;
-        u228 = nil;
-        v331.Connection:Disconnect();
-        v331.Box:Destroy();
+        local v338 = u231;
+        u231 = nil;
+        v338.Connection:Disconnect();
+        v338.Box:Destroy();
     end);
     task.defer(fillPieces);
 
     return Frame;
 end;
 
-local u332 = 0;
-local u333 = nil;
-local u334 = nil;
+local u339 = 0;
+local u340 = nil;
+local u341 = nil;
 
-function v1.GetMenu() -- Line: 2396
-    -- upvalues: u333 (ref)
-    return u333;
+function v1.GetMenu() -- Line: 2485
+    -- upvalues: u340 (ref)
+    return u340;
 end;
 
-function v1.ShowCard(p335) -- Line: 2401
-    -- upvalues: u333 (ref), u334 (ref)
-    if not (u333 and (u333.IsOpen and (u334 and u334.OpenCard))) then
+function v1.ShowCard(p342) -- Line: 2490
+    -- upvalues: u340 (ref), u341 (ref)
+    if not (u340 and (u340.IsOpen and (u341 and u341.OpenCard))) then
         return nil;
     end;
 
-    u334.OpenCard(p335);
+    u341.OpenCard(p342);
 
-    return u334.Content;
+    return u341.Content;
 end;
 
-function v1.GetScroller() -- Line: 2409
-    -- upvalues: u333 (ref), u334 (ref)
-    if u333 and (u333.IsOpen and u334) then
-        return u334.Content;
+function v1.GetScroller() -- Line: 2498
+    -- upvalues: u340 (ref), u341 (ref)
+    if u340 and (u340.IsOpen and u341) then
+        return u341.Content;
     end;
 
     return nil;
 end;
 
-function v1.AddTo(u336) -- Line: 2416
-    -- upvalues: HiveCombos (copy), Menus (copy), u6 (copy), u7 (copy), Translate (copy), math_floor_ret9 (copy), TileScale (copy), makeDescriptionRow (copy), makeCountRow (copy), makeGrid (copy), u333 (ref), u334 (ref), u332 (ref), updateButtonAlert (copy), makeOpenRow (copy)
+function v1.AddTo(u343) -- Line: 2505
+    -- upvalues: HiveCombos (copy), Menus (copy), u6 (copy), u7 (copy), Translate (copy), math_floor_ret10 (copy), TileScale (copy), makeDescriptionRow (copy), math_max_ret3 (copy), makeCountRow (copy), makeGrid (copy), u340 (ref), u341 (ref), u339 (ref), updateButtonAlert (copy), makeOpenRow (copy)
     if not HiveCombos.Enabled then
         return;
     end;
 
-    local u337 = Menus.Make("Hive Combos", u6);
-    u337.HasTab = false;
-    u337.BackgroundTransparency = 0;
-    u337.ContentColor = u7;
-    u337.BlockMouse = true;
-    u337.ForceVerticalScrollBarVisible = true;
-    local u338 = {
+    local u344 = Menus.Make("Hive Combos", u6);
+    u344.HasTab = false;
+    u344.BackgroundTransparency = 0;
+    u344.ContentColor = u7;
+    u344.BlockMouse = true;
+    u344.ForceVerticalScrollBarVisible = true;
+    local u345 = {
         OpenName = nil,
         SetCount = nil,
         Refresh = nil
     };
-    u337.AddRow(function() -- Line: 2444
+    u344.AddRow(function() -- Line: 2533
         -- upvalues: u6 (ref), Translate (ref)
         return {
             TitleBar = {
@@ -2519,94 +2547,104 @@ function v1.AddTo(u336) -- Line: 2416
             }
         };
     end);
-    u337.AddRow(function() -- Line: 2448
-        -- upvalues: u337 (copy), math_floor_ret9 (ref), TileScale (ref), makeDescriptionRow (ref)
-        local v339 = u337;
-        local v340 = v339.RowSize.X.Offset - v339.ScrollBarThickness;
-        local math_floor_ret46 = math.floor((v340 - math_floor_ret9 * 2) / 4);
-        local math_floor_ret47 = math.floor(24 * TileScale + 0.5);
-        local v341 = math.max(math_floor_ret46, math_floor_ret47) * 4;
+    u344.AddRow(function() -- Line: 2537
+        -- upvalues: u344 (copy), math_floor_ret10 (ref), TileScale (ref), makeDescriptionRow (ref)
+        local v346 = u344;
+        local v347 = v346.RowSize.X.Offset - v346.ScrollBarThickness;
+        local math_floor_ret47 = math.floor((v347 - math_floor_ret10 * 2) / 4);
+        local math_floor_ret48 = math.floor(24 * TileScale + 0.5);
+        local v348 = math.max(math_floor_ret47, math_floor_ret48) * 4;
 
-        return makeDescriptionRow(u337, v341, (math.floor((v340 - v341) / 2)));
+        return makeDescriptionRow(u344, v348, (math.floor((v347 - v348) / 2)));
     end);
-    u337.AddRow(function() -- Line: 2453
-        -- upvalues: u337 (copy), math_floor_ret9 (ref), TileScale (ref), makeCountRow (ref), u338 (copy)
-        local v342 = u337;
-        local v343 = v342.RowSize.X.Offset - v342.ScrollBarThickness;
-        local math_floor_ret46 = math.floor((v343 - math_floor_ret9 * 2) / 4);
-        local math_floor_ret47 = math.floor(24 * TileScale + 0.5);
-        local v344 = math.max(math_floor_ret46, math_floor_ret47) * 4;
+    u344.AddRow(function() -- Line: 2543
+        -- upvalues: u344 (copy), math_floor_ret10 (ref), TileScale (ref), makeDescriptionRow (ref), math_max_ret3 (ref)
+        local v349 = u344;
+        local v350 = v349.RowSize.X.Offset - v349.ScrollBarThickness;
+        local math_floor_ret47 = math.floor((v350 - math_floor_ret10 * 2) / 4);
+        local math_floor_ret48 = math.floor(24 * TileScale + 0.5);
+        local v351 = math.max(math_floor_ret47, math_floor_ret48) * 4;
 
-        return makeCountRow(u337, u338, v344, (math.floor((v343 - v344) / 2)));
+        return makeDescriptionRow(u344, v351, math.floor((v350 - v351) / 2), "(Note: Combos may be changed and rebalanced in updates)", "HiveCombosUpdatesNote", math_max_ret3);
     end);
-    u337.AddRow(function() -- Line: 2458
-        -- upvalues: makeGrid (ref), u337 (copy), u338 (copy)
-        return makeGrid(u337, u338);
+    u344.AddRow(function() -- Line: 2549
+        -- upvalues: u344 (copy), math_floor_ret10 (ref), TileScale (ref), makeCountRow (ref), u345 (copy)
+        local v352 = u344;
+        local v353 = v352.RowSize.X.Offset - v352.ScrollBarThickness;
+        local math_floor_ret47 = math.floor((v353 - math_floor_ret10 * 2) / 4);
+        local math_floor_ret48 = math.floor(24 * TileScale + 0.5);
+        local v354 = math.max(math_floor_ret47, math_floor_ret48) * 4;
+
+        return makeCountRow(u344, u345, v354, (math.floor((v353 - v354) / 2)));
     end);
-    local u345 = 0;
-    u337.DoOnOpen(function() -- Line: 2465
-        -- upvalues: u345 (ref), u337 (copy), u338 (copy)
-        u345 = u345 + 1;
-        local u346 = u345;
-        task.spawn(function() -- Line: 2470
-            -- upvalues: u346 (copy), u345 (ref), u337 (ref), u338 (ref)
+    u344.AddRow(function() -- Line: 2554
+        -- upvalues: makeGrid (ref), u344 (copy), u345 (copy)
+        return makeGrid(u344, u345);
+    end);
+    local u355 = 0;
+    u344.DoOnOpen(function() -- Line: 2561
+        -- upvalues: u355 (ref), u344 (copy), u345 (copy)
+        u355 = u355 + 1;
+        local u356 = u355;
+        task.spawn(function() -- Line: 2566
+            -- upvalues: u356 (copy), u355 (ref), u344 (ref), u345 (ref)
             while true do
                 task.wait(0.5);
 
-                if u346 ~= u345 or not u337.IsOpen then
+                if u356 ~= u355 or not u344.IsOpen then
                     break;
                 end;
 
-                if u338.Refresh then
-                    u338.Refresh();
+                if u345.Refresh then
+                    u345.Refresh();
                 end;
             end;
         end);
     end);
-    u337.DoOnClose(function() -- Line: 2485
-        -- upvalues: u345 (ref), u338 (copy)
-        u345 = u345 + 1;
-        u338.OpenName = nil;
+    u344.DoOnClose(function() -- Line: 2581
+        -- upvalues: u355 (ref), u345 (copy)
+        u355 = u355 + 1;
+        u345.OpenName = nil;
     end);
-    u336.AddChild(u337);
-    u333 = u337;
-    u334 = u338;
-    u332 = u332 + 1;
-    local u347 = u332;
-    task.spawn(function() -- Line: 2501
-        -- upvalues: u347 (copy), u332 (ref), updateButtonAlert (ref), u336 (copy)
-        local v348 = 0;
-        local v349 = 0;
+    u343.AddChild(u344);
+    u340 = u344;
+    u341 = u345;
+    u339 = u339 + 1;
+    local u357 = u339;
+    task.spawn(function() -- Line: 2597
+        -- upvalues: u357 (copy), u339 (ref), updateButtonAlert (ref), u343 (copy)
+        local v358 = 0;
+        local v359 = 0;
 
         while true do
             task.wait(1);
 
-            if u347 ~= u332 then
+            if u357 ~= u339 then
                 break;
             end;
 
             local success, result = pcall(updateButtonAlert);
-            local v350 = success and tonumber(result) or 0;
-            v348 = v348 + 1;
+            local v360 = success and tonumber(result) or 0;
+            v358 = v358 + 1;
 
-            if v350 > 0 and (v349 < v350 or v348 >= 5) then
-                pcall(function() -- Line: 2522
-                    -- upvalues: u336 (ref)
-                    if not (u336.AlertOn or u336.IsOpen) then
-                        u336.Alert();
+            if v360 > 0 and (v359 < v360 or v358 >= 5) then
+                pcall(function() -- Line: 2618
+                    -- upvalues: u343 (ref)
+                    if not (u343.AlertOn or u343.IsOpen) then
+                        u343.Alert();
                     end;
                 end);
-                v348 = 0;
+                v358 = 0;
             end;
 
-            v349 = v350;
+            v359 = v360;
         end;
     end);
-    u336.AddRow(function() -- Line: 2536
-        -- upvalues: makeOpenRow (ref), u337 (copy)
-        return makeOpenRow(function() -- Line: 2537
-            -- upvalues: u337 (ref)
-            u337.Open();
+    u343.AddRow(function() -- Line: 2632
+        -- upvalues: makeOpenRow (ref), u344 (copy)
+        return makeOpenRow(function() -- Line: 2633
+            -- upvalues: u344 (ref)
+            u344.Open();
         end);
     end, {
         Center = true

@@ -106,7 +106,7 @@ end;
 
 local u14 = {};
 
-function u4.TeleportPlayer(u15, p16, p17) -- Line: 151
+function u4.TeleportPlayer(u15, u16, p17) -- Line: 151
     -- upvalues: u14 (copy), u4 (copy), TeleportService (copy)
     local PlayerTools = require(game.ServerStorage.PlayerTools);
     local Stats = PlayerTools.GetStats(u15);
@@ -123,8 +123,13 @@ function u4.TeleportPlayer(u15, p16, p17) -- Line: 151
         return;
     end;
 
-    local u18 = p17 or u4.GetExperiencePlaceMap()[p16];
-    require(game.ReplicatedStorage.Events).ServerCall("TeleportingToPlace", u15, p16, u18);
+    local u18 = p17 or u4.GetExperiencePlaceMap()[u16];
+    require(game.ReplicatedStorage.Events).ServerCall("TeleportingToPlace", u15, u16, u18);
+    local u19 = nil;
+    pcall(function() -- Line: 178
+        -- upvalues: u19 (ref), u15 (copy), u16 (copy)
+        u19 = require(game.ServerStorage.HiveHubHop).RecentServers(u15, u16);
+    end);
     local _ = Stats.LiveSession;
 
     if not require(game.ServerStorage.PlayerSessionManager).RemovePlayer(u15, true) then
@@ -135,20 +140,40 @@ function u4.TeleportPlayer(u15, p16, p17) -- Line: 151
 
     print("trying to teleport player");
     u14[u15] = true;
-    task.spawn(function() -- Line: 210
-        -- upvalues: u15 (copy), TeleportService (ref), u18 (ref), u14 (ref)
-        task.wait(3);
-        local v19 = 20;
+    task.spawn(function() -- Line: 220
+        -- upvalues: u19 (ref), u15 (copy), u18 (ref), TeleportService (ref), u14 (ref)
+        local u20 = nil;
 
-        while v19 > 0 do
+        if u19 then
+            task.spawn(function() -- Line: 226
+                -- upvalues: u20 (ref), u19 (ref)
+                pcall(function() -- Line: 227
+                    -- upvalues: u20 (ref), u19 (ref)
+                    u20 = require(game.ServerStorage.HiveHubHop).FindServer(u19);
+                end);
+            end);
+        end;
+
+        task.wait(3);
+        local v21 = 20;
+
+        while v21 > 0 do
             if not u15:IsDescendantOf(game) then
                 warn("player is no longer descendant of the game");
                 break;
             end;
 
-            local success, result = pcall(function() -- Line: 221
-                -- upvalues: TeleportService (ref), u18 (ref), u15 (ref)
-                TeleportService:Teleport(u18, u15);
+            local success, result = pcall(function() -- Line: 243
+                -- upvalues: u20 (ref), u15 (ref), u18 (ref), TeleportService (ref)
+                if not u20 then
+                    TeleportService:Teleport(u18, u15);
+
+                    return;
+                end;
+
+                local v22 = u20;
+                u20 = nil;
+                require(game.ServerStorage.HiveHubHop).TeleportToServer(u15, u18, v22);
             end);
 
             if success then
@@ -158,7 +183,7 @@ function u4.TeleportPlayer(u15, p16, p17) -- Line: 151
 
             warn(result);
             task.wait(1);
-            v19 = v19 - 1;
+            v21 = v21 - 1;
         end;
 
         u14[u15] = nil;

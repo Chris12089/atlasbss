@@ -58,7 +58,8 @@ local v11 = {
     ["Shimmering Honey"] = "<stroke color=\"#1b2a35\" joins=\"round\" thickness=\"1.5\" transparency=\"0\"><font color=\"#f5e264\">[ Passive: Shimmering Honey ]</font></stroke>\nWhen converting at the hive, this bee grants 25% bonus honey (+2.5% per lvl). This bonus is doubled if Gifted.",
     Sniper = "<stroke color=\"#1b2a35\" joins=\"round\" thickness=\"1.5\" transparency=\"0\"><font color=\"#f5e264\">[ Passive: Sniper ]</font></stroke>\nIn battle, this bee uses slow long ranged shots that are more accurate and deal x2 damage. The accuracy is calculated as if the bee was 1 level higher (2 if Gifted), and it can never be below 5%. If the shot is a Critical Hit, the reload time after shots is reduced by half. If it\'s a Super-Crit, it\'s reduced by 75%.",
     ["Nectar Lover"] = "<stroke color=\"#1b2a35\" joins=\"round\" thickness=\"1.5\" transparency=\"0\"><font color=\"#f5e264\">[ Passive: Nectar Lover ]</font></stroke>\nThis bee is twice as likely to sip Nectar from Planters. When it does, it gathers twice as much Nectar.",
-    ["Drive Expansion"] = "<stroke color=\"#1b2a35\" joins=\"round\" thickness=\"1.5\" transparency=\"0\"><font color=\"#f5e264\">[ Passive: Drive Expansion ]</font></stroke>\nUsing a Drive <stroke color=\"#1b2a35\" joins=\"round\" thickness=\"1.5\" transparency=\"0\"><font color=\"#f5e264\"> while this bee is active in Robo Bear\'s Challenge </font></stroke> permanently enhances the bee, increasing the Corruption of its abilities and granting it stats. Additionally, it Corrupts the field you\'re standing in by an amount proportional to the number of flowers that match the Drive\'s color (Glitched Drives corrupt all fields equally). The stats gained per Drive are:\n\n- Red Drive: +0.03 Attack\n- Blue Drive: +2 Convert Amount\n- White Drive: +0.25 Gather Amount\n- Glitched Drive: +0.05% Ability Rate\n\n• Every 10 Glitched Drive Enhancements also grants a Hive Bonus of 0.03% Ability Duplication Chance.\n\n• Digital Bee can be enhanced with up to 500 of each type of Drive. You can view the number of enhancements by clicking on Digital Bee\'s hive slot.\n\n• Upon maxing out with all 2000 Drives, Digital Bee gains +10 movespeed, and its Ability Duplication Chance Hive Bonus is increased by 0.5%."
+    ["Drive Expansion"] = "<stroke color=\"#1b2a35\" joins=\"round\" thickness=\"1.5\" transparency=\"0\"><font color=\"#f5e264\">[ Passive: Drive Expansion ]</font></stroke>\nUsing a Drive <stroke color=\"#1b2a35\" joins=\"round\" thickness=\"1.5\" transparency=\"0\"><font color=\"#f5e264\"> while this bee is active in Robo Bear\'s Challenge </font></stroke> permanently enhances the bee, increasing the Corruption of its abilities and granting it stats. Additionally, it Corrupts the field you\'re standing in by an amount proportional to the number of flowers that match the Drive\'s color (Glitched Drives corrupt all fields equally). The stats gained per Drive are:\n\n- Red Drive: +0.03 Attack\n- Blue Drive: +2 Convert Amount\n- White Drive: +0.25 Gather Amount\n- Glitched Drive: +0.05% Ability Rate\n\n• Every 10 Glitched Drive Enhancements also grants a Hive Bonus of 0.03% Ability Duplication Chance.\n\n• Digital Bee can be enhanced with up to 500 of each type of Drive. You can view the number of enhancements by clicking on Digital Bee\'s hive slot.\n\n• Upon maxing out with all 2000 Drives, Digital Bee gains +10 movespeed, and its Ability Duplication Chance Hive Bonus is increased by 0.5%.",
+    ["Stinger Seeker"] = "<stroke color=\"#1b2a35\" joins=\"round\" thickness=\"1.5\" transparency=\"0\"><font color=\"#f5e264\">[ Passive: Stinger Seeker ]</font></stroke>\nHaving this bee in your hive reduces the Ticket Cost of Stingers by 2 (3 if Gifted). Additionally, it increases the Stingers received from defeating Brambles and from the Rosebud by approximately 50% (100% if Gifted)."
 };
 local v12 = {
     GatherTime = 4,
@@ -1640,7 +1641,7 @@ local u13 = {
         Permanent = true,
         TicketCost = 50000000000000,
         BonusesDesc = "+150% Energy, +25% Movespeed, +8 Attack",
-        GiftedPerkDesc = "-15% Monster Respawn Times, -3 Stinger Ticket Cost",
+        GiftedPerkDesc = "-15% Monster Respawn Times",
         Bonuses = {
             MaxEnergy = {
                 Mul = 2.5
@@ -1652,11 +1653,25 @@ local u13 = {
                 Add = 8
             }
         },
-        GiftedPerks = { {
-                Type = "MonsterCooldownReduction",
-                Value = 0.15,
-                Op = "Add"
+        GiftedPerk = {
+            Type = "MonsterCooldownReduction",
+            Value = 0.15,
+            Op = "Add"
+        },
+        PassivePerks = { {
+                Type = "ShopCost",
+                Value = -2,
+                Op = "Add",
+                Params = {
+                    Item = "Stinger",
+                    Currency = "Ticket"
+                }
             }, {
+                Type = "BrambleStingerChance",
+                Value = 0.5,
+                Op = "Add"
+            } },
+        GiftedPassivePerks = { {
                 Type = "ShopCost",
                 Value = -3,
                 Op = "Add",
@@ -1664,8 +1679,13 @@ local u13 = {
                     Item = "Stinger",
                     Currency = "Ticket"
                 }
+            }, {
+                Type = "BrambleStingerChance",
+                Value = 1,
+                Op = "Add"
             } },
         Abilities = { { "Impale", 1 }, { "Blue Bomb+", 1 } },
+        PassiveAbilityDescriptions = { v11["Stinger Seeker"] },
         Tastes = {
             Fields = {
                 Likes = { "Cactus Field", "Rose Field" },
@@ -2281,7 +2301,7 @@ assembleRarityGroup("Legendary");
 assembleRarityGroup("Mythic");
 assembleRarityGroup("Event");
 
-local function v34(p32, p33) -- Line: 3693
+local function v34(p32, p33) -- Line: 3716
     return p32 < p33;
 end;
 
@@ -2315,47 +2335,47 @@ for _, v in ipairs(u29.Event) do
     table.insert(u35, v);
 end;
 
-function u3.GetSorted(p36) -- Line: 3711
+function u3.GetSorted(p36) -- Line: 3734
     -- upvalues: u35 (copy)
     return u35;
 end;
 
-function u3.GetTypes(p37) -- Line: 3722
+function u3.GetTypes(p37) -- Line: 3745
     -- upvalues: u13 (copy)
     return u13;
 end;
 
-function u3.GetByID(p38, p39) -- Line: 3727
+function u3.GetByID(p38, p39) -- Line: 3750
     -- upvalues: u16 (copy)
     return u16[p39];
 end;
 
-function u3.GetNumberedTypes(p40) -- Line: 3733
+function u3.GetNumberedTypes(p40) -- Line: 3756
     -- upvalues: u15 (copy)
     return u15;
 end;
 
-function u3.GetType(p41, p42) -- Line: 3738
+function u3.GetType(p41, p42) -- Line: 3761
     -- upvalues: u13 (copy)
     return u13[p42];
 end;
 
-function u3.Get(p43, p44) -- Line: 3742
+function u3.Get(p43, p44) -- Line: 3765
     -- upvalues: u13 (copy)
     return u13[p44];
 end;
 
-function u3.GetAllTypes(p45) -- Line: 3746
+function u3.GetAllTypes(p45) -- Line: 3769
     -- upvalues: u13 (copy)
     return u13;
 end;
 
-function u3.GetTypesOfRarity(p46, p47) -- Line: 3750
+function u3.GetTypesOfRarity(p46, p47) -- Line: 3773
     -- upvalues: u29 (copy)
     return u29[p47];
 end;
 
-function u3.GetStat(p48, p49, p50) -- Line: 3755
+function u3.GetStat(p48, p49, p50) -- Line: 3778
     -- upvalues: u13 (copy)
     local v51 = u13[p49];
 
@@ -2366,7 +2386,7 @@ function u3.GetStat(p48, p49, p50) -- Line: 3755
     return nil;
 end;
 
-function u3.GetGiftedStat(p52, p53, p54) -- Line: 3764
+function u3.GetGiftedStat(p52, p53, p54) -- Line: 3787
     -- upvalues: u13 (copy)
     local v55 = u13[p53];
 
@@ -2377,32 +2397,32 @@ function u3.GetGiftedStat(p52, p53, p54) -- Line: 3764
     return nil;
 end;
 
-function u3.GetRarityNames() -- Line: 3773
+function u3.GetRarityNames() -- Line: 3796
     -- upvalues: u1 (copy)
     return u1;
 end;
 
-function u3.GetRarityColors(p56) -- Line: 3778
+function u3.GetRarityColors(p56) -- Line: 3801
     -- upvalues: u2 (copy)
     return u2;
 end;
 
-function u3.RarityColor(p57) -- Line: 3783
+function u3.RarityColor(p57) -- Line: 3806
     -- upvalues: u2 (copy)
     return u2[p57];
 end;
 
-function u3.ColorNameToColor3(p58) -- Line: 3787
+function u3.ColorNameToColor3(p58) -- Line: 3810
     -- upvalues: u4 (copy)
     return u4[p58];
 end;
 
-function u3.GetColorNames() -- Line: 3791
+function u3.GetColorNames() -- Line: 3814
     -- upvalues: u5 (copy)
     return u5;
 end;
 
-function u3.GetAbilityNames(p59) -- Line: 3796
+function u3.GetAbilityNames(p59) -- Line: 3819
     -- upvalues: u3 (copy)
     local v60 = u3:Get(p59);
 
@@ -2423,7 +2443,7 @@ function u3.GetAbilityNames(p59) -- Line: 3796
     return v61;
 end;
 
-function u3.GetTasteFor(p62, p63, p64) -- Line: 3812
+function u3.GetTasteFor(p62, p63, p64) -- Line: 3835
     -- upvalues: u13 (copy)
     local v65 = u13[p62];
 
@@ -2452,7 +2472,7 @@ function u3.GetTasteFor(p62, p63, p64) -- Line: 3812
     return nil;
 end;
 
-function u3.GetLvlStats(p67, p68) -- Line: 3835
+function u3.GetLvlStats(p67, p68) -- Line: 3858
     -- upvalues: u13 (copy)
     local v69 = u13[p67];
 
@@ -2473,7 +2493,7 @@ end;
 
 u3.GetLvlStats("Basic", 5);
 
-function u3.GetLvlSummary(p71, p72, p73) -- Line: 3874
+function u3.GetLvlSummary(p71, p72, p73) -- Line: 3897
     -- upvalues: u3 (copy), u13 (copy)
     local LvlStats = u3.GetLvlStats(p71, p72);
 
@@ -2501,7 +2521,7 @@ function u3.GetLvlSummary(p71, p72, p73) -- Line: 3874
     return v74;
 end;
 
-function u3.GetTags(p76) -- Line: 3919
+function u3.GetTags(p76) -- Line: 3942
     -- upvalues: u3 (copy)
     local v77 = u3:Get(p76);
 

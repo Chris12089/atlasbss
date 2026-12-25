@@ -887,10 +887,11 @@ end;
 local u197 = {
     Duration = 1,
     PadY = 5,
-    StrideY = 1.5,
+    StrideY = 1,
     MaxOffset = 8,
-    MinSize = 1.75,
-    MaxSize = 6,
+    MinSize = 1,
+    MaxSize = 1.75,
+    Abbreviate = true,
     MinValue = 1,
     MaxValue = 30,
     ValuePrefix = "+",
@@ -901,7 +902,7 @@ local u197 = {
     NilColor = Color3.fromRGB(200, 200, 200)
 };
 
-function u1.MakeHealText(p198, p199, p200) -- Line: 1684
+function u1.MakeHealText(p198, p199, p200) -- Line: 1691
     -- upvalues: getTextStack (copy), u197 (copy)
     if not (p199 and p199:IsA("BasePart")) then
         return;
@@ -910,7 +911,7 @@ function u1.MakeHealText(p198, p199, p200) -- Line: 1684
     getTextStack(p199, u197).PushValue(p200);
 end;
 
-function u1.MakeWarningDisk(p201, p202, p203, p204) -- Line: 1698
+function u1.MakeWarningDisk(p201, p202, p203, p204) -- Line: 1705
     -- upvalues: Particles (copy), Debris (copy)
     local v205 = p202 or 10;
     local v206 = p203 or 2;
@@ -934,7 +935,7 @@ function u1.MakeWarningDisk(p201, p202, p203, p204) -- Line: 1698
     return v207;
 end;
 
-function u1.MakeCrosshairDisk(p209, p210, p211, p212) -- Line: 1729
+function u1.MakeCrosshairDisk(p209, p210, p211, p212) -- Line: 1736
     -- upvalues: Particles (copy)
     local v213 = p210 or 10;
     local u214 = p211 or 2;
@@ -967,7 +968,7 @@ function u1.MakeCrosshairDisk(p209, p210, p211, p212) -- Line: 1729
     v219:Play();
     v219.Parent = u215;
     u217.RotationTween = v219;
-    v218.Completed:Connect(function() -- Line: 1776
+    v218.Completed:Connect(function() -- Line: 1783
         -- upvalues: u214 (ref), u215 (copy), u217 (copy), u216 (copy), TweenService (copy), TweenInfo_new_ret2 (copy)
         task.wait(u214 - 0.25);
         local LocalFX = require(game.ReplicatedStorage.LocalFX);
@@ -1007,7 +1008,7 @@ function u1.MakeCrosshairDisk(p209, p210, p211, p212) -- Line: 1729
         });
         v220.Parent = u215;
         v220:Play();
-        v220.Completed:Connect(function() -- Line: 1821
+        v220.Completed:Connect(function() -- Line: 1828
             -- upvalues: u215 (ref)
             u215:Destroy();
         end);

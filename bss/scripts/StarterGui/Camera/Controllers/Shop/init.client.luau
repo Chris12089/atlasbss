@@ -24,8 +24,8 @@ local ActivateButton = ScreenGui:WaitForChild("ActivateButton");
 local IngredientIcons = Shop:WaitForChild("ItemIngredients"):WaitForChild("IngredientIcons");
 local AbsoluteSize = IngredientIcons.AbsoluteSize;
 local AbsoluteSize2 = IngredientIcons:WaitForChild("Icon1").AbsoluteSize;
-local u1 = nil;
-local u2 = false;
+local u1 = false;
+local u2 = nil;
 local u3 = nil;
 local u4 = 1;
 local u5 = 1;
@@ -535,8 +535,8 @@ local function updateMenuToItem(p49) -- Line: 406
 
     if p49:FindFirstChild("HideCost") then
         ItemIngredients.Visible = false;
-        v62 = "???";
         v82 = true;
+        v62 = "???";
     else
         v82 = false;
     end;
@@ -692,14 +692,14 @@ local u91 = false;
 local u92 = false;
 
 local function buyButtonPress(p93) -- Line: 845
-    -- upvalues: u92 (ref), u91 (ref), u30 (ref), u1 (ref), u3 (ref), u4 (ref), itemToPack (copy), u27 (ref), Events (copy), ItemPackages (copy), ClientStatCache (copy), Shop (copy), u33 (copy), updateMenuToItem (copy)
+    -- upvalues: u92 (ref), u91 (ref), u30 (ref), u2 (ref), u3 (ref), u4 (ref), itemToPack (copy), u27 (ref), Events (copy), ItemPackages (copy), ClientStatCache (copy), Shop (copy), u33 (copy), updateMenuToItem (copy)
     if u92 or u91 then
         return;
     end;
 
     u30:StopHold();
 
-    if u1 == nil or u3 == nil then
+    if u2 == nil or u3 == nil then
         u91 = true;
         task.wait(0.08);
         u91 = false;
@@ -755,17 +755,17 @@ end;
 Shop.Scroller.BuyButton.MouseButton1Click:Connect(buyButtonPress);
 
 script:WaitForChild("Init").OnInvoke = function(p97, p98) -- Line: 946, Name: OnInvoke
-    -- upvalues: LocalPlayer (ref), u1 (ref), Shop (copy), u2 (ref), u3 (ref), CFrameValue (copy), CameraTools (copy), u4 (ref), u5 (ref), u31 (ref), updateMenuToItem (copy), ActivateButton (copy), ScreenGui (copy), LeftButton (copy), Position (copy), RightButton (copy), Position2 (copy), buyButtonPress (copy), u7 (ref)
+    -- upvalues: LocalPlayer (ref), u2 (ref), Shop (copy), u1 (ref), u3 (ref), CFrameValue (copy), CameraTools (copy), u4 (ref), u5 (ref), u31 (ref), updateMenuToItem (copy), ActivateButton (copy), ScreenGui (copy), LeftButton (copy), Position (copy), RightButton (copy), Position2 (copy), buyButtonPress (copy), u7 (ref)
     LocalPlayer = p97;
-    u1 = script.ActiveShop.Value;
+    u2 = script.ActiveShop.Value;
 
-    if u1 == nil then
+    if u2 == nil then
         return "Default";
     end;
 
     Shop.Visible = true;
-    u2 = false;
-    local Children = u1.Items:GetChildren();
+    u1 = false;
+    local Children = u2.Items:GetChildren();
     local v99 = #Children;
     u3 = {};
 
@@ -853,7 +853,7 @@ script:WaitForChild("Init").OnInvoke = function(p97, p98) -- Line: 946, Name: On
             end;
         end, false, Enum.KeyCode.ButtonA);
         ContextActionService:BindAction("ShopGamepadExitButton", function(p112, p113, p114) -- Line: 1068
-            -- upvalues: Shop (ref), u2 (ref)
+            -- upvalues: Shop (ref), u1 (ref)
             if not Shop.Visible then
                 return Enum.ContextActionResult.Pass;
             end;
@@ -862,7 +862,7 @@ script:WaitForChild("Init").OnInvoke = function(p97, p98) -- Line: 946, Name: On
                 return Enum.ContextActionResult.Pass;
             end;
 
-            u2 = true;
+            u1 = true;
         end, false, Enum.KeyCode.ButtonB);
         local os_clock_ret = os.clock();
         local u115 = 0;
@@ -932,8 +932,8 @@ end;
 local u119 = nil;
 
 script:WaitForChild("Update").OnInvoke = function(p120, p121) -- Line: 1152, Name: OnInvoke
-    -- upvalues: u2 (ref), u3 (ref), LocalPlayer (ref), u5 (ref), u4 (ref), u119 (ref), TweenService (copy), CFrameValue (copy), TweenInfo_new_ret (copy), updateMenuToItem (copy), CameraTools (copy)
-    if u2 or not u3 then
+    -- upvalues: u1 (ref), u3 (ref), LocalPlayer (ref), u5 (ref), u4 (ref), u119 (ref), TweenService (copy), CFrameValue (copy), TweenInfo_new_ret (copy), updateMenuToItem (copy), CameraTools (copy)
+    if u1 or not u3 then
         script.ActiveShop.Value = nil;
 
         return "Default";

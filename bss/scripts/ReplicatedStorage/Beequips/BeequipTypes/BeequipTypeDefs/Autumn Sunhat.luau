@@ -84,7 +84,7 @@ return {
             Max = 10,
             Chance = 0.33,
             Value = {
-                Resolution = 1,
+                Resolution = 0.01,
                 Value = { 0.02, 0.04 },
                 Bias = { 2, 1 }
             }
@@ -94,7 +94,7 @@ return {
             Max = 10,
             Chance = 0.33,
             Value = {
-                Resolution = 1,
+                Resolution = 0.01,
                 Value = { 0.03, 0.05 },
                 Bias = { 2, 1 }
             }

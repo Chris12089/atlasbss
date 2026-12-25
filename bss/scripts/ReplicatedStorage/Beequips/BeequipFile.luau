@@ -397,8 +397,8 @@ function u1.GenerateModifiers(p60) -- Line: 403
                 end;
 
                 if v75 > 0 then
-                    local v76 = {};
-                    local u77 = {};
+                    local u76 = {};
+                    local v77 = {};
                     local u78 = {};
                     local v79 = {};
                     local u80 = {};
@@ -413,44 +413,44 @@ function u1.GenerateModifiers(p60) -- Line: 403
                             print(v);
                         end;
 
-                        v76[v] = v83;
-                        u82[v83] = v;
-                        u77[v83] = 0;
-                        u78[v83] = 0;
-                        table.insert(v79, v83);
+                        v79[v] = v83;
+                        u80[v83] = v;
+                        u81[v83] = 0;
+                        u82[v83] = 0;
+                        table.insert(v77, v83);
                         local v84 = RQValue.Resolve(v.Chance, u64, u63, OldRNG) or 0;
 
                         if not v.CausticOnly then
-                            table.insert(u80, { v83, v84 });
+                            table.insert(u76, { v83, v84 });
                         end;
 
-                        table.insert(u81, { v83, v84 });
+                        table.insert(u78, { v83, v84 });
                     end;
 
                     local function rollUpgrade(p85) -- Line: 638
-                        -- upvalues: u81 (copy), u80 (copy), RandomPools (copy), u63 (copy), u82 (copy), RQValue (ref), u64 (copy), OldRNG (copy), u78 (copy), u77 (copy)
+                        -- upvalues: u78 (copy), u76 (copy), RandomPools (copy), u63 (copy), u80 (copy), RQValue (ref), u64 (copy), OldRNG (copy), u82 (copy), u81 (copy)
                         local v86;
 
                         if p85 == "Caustic" or p85 == "Debug" then
-                            v86 = u81;
+                            v86 = u78;
                         else
-                            v86 = u80;
+                            v86 = u76;
                         end;
 
                         local v87 = RandomPools.SelectFromOrderedList(v86, u63);
 
                         if v87 then
-                            local v88 = u82[v87];
+                            local v88 = u80[v87];
                             local v89 = RQValue.Resolve(v88.Value, u64, u63, OldRNG);
-                            local v90 = u78;
+                            local v90 = u82;
                             v90[v87] = v90[v87] + v89;
-                            local v91 = (u77[v87] or 0) + 1;
-                            u77[v87] = v91;
+                            local v91 = (u81[v87] or 0) + 1;
+                            u81[v87] = v91;
 
                             if v88.Max <= v91 then
                                 local v92 = nil;
 
-                                for i, v in ipairs(u80) do
+                                for i, v in ipairs(u76) do
                                     if v[1] == v87 then
                                         v92 = i;
                                         break;
@@ -458,12 +458,12 @@ function u1.GenerateModifiers(p60) -- Line: 403
                                 end;
 
                                 if v92 then
-                                    table.remove(u80, v92);
+                                    table.remove(u76, v92);
                                 end;
 
                                 local v93 = nil;
 
-                                for i, v in ipairs(u81) do
+                                for i, v in ipairs(u78) do
                                     if v[1] == v87 then
                                         v93 = i;
                                         break;
@@ -471,7 +471,7 @@ function u1.GenerateModifiers(p60) -- Line: 403
                                 end;
 
                                 if v93 then
-                                    table.remove(u81, v93);
+                                    table.remove(u78, v93);
                                 end;
                             end;
                         end;
@@ -546,8 +546,8 @@ function u1.GenerateModifiers(p60) -- Line: 403
                         end;
                     end;
 
-                    for _, v in ipairs(v79) do
-                        local v104 = u78[v] or 0;
+                    for _, v in ipairs(v77) do
+                        local v104 = u82[v] or 0;
 
                         if v104 > 0 then
                             local v105 = v99[v];
@@ -557,7 +557,7 @@ function u1.GenerateModifiers(p60) -- Line: 403
                                 v105.Value = v105.Value + v104;
                                 v105.FromUpgrade = v104;
                             else
-                                local v106 = u82[v];
+                                local v106 = u80[v];
 
                                 if v106.BeeStat then
                                     local v107;

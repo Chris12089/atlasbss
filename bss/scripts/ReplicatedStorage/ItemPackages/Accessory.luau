@@ -5,7 +5,7 @@ local Accessories = require(game.ReplicatedStorage.Accessories);
 local Events = require(game.ReplicatedStorage.Events);
 local AlertBoxes = require(game.ReplicatedStorage.AlertBoxes);
 
-local function getSlots(p2) -- Line: 11
+local function getSlots(p2) -- Line: 18
     local EquippedAccessories = p2.EquippedAccessories;
 
     if not EquippedAccessories then
@@ -16,7 +16,7 @@ local function getSlots(p2) -- Line: 11
     return EquippedAccessories;
 end;
 
-local function getOwned(p3) -- Line: 20
+local function getOwned(p3) -- Line: 27
     local Accessories2 = p3.Accessories;
 
     if not Accessories2 then
@@ -27,7 +27,7 @@ local function getOwned(p3) -- Line: 20
     return Accessories2;
 end;
 
-function u1.Exists(p4) -- Line: 30
+function u1.Exists(p4) -- Line: 37
     -- upvalues: Accessories (copy)
     local Type = p4.Type;
 
@@ -38,7 +38,7 @@ function u1.Exists(p4) -- Line: 30
     return Accessories.Exists(Type);
 end;
 
-function u1.CanPurchase(p5) -- Line: 37
+function u1.CanPurchase(p5) -- Line: 44
     -- upvalues: u1 (copy), Accessories (copy)
     if u1.Exists(p5) then
         return not Accessories.Get(p5.Type).Restricted;
@@ -47,7 +47,7 @@ function u1.CanPurchase(p5) -- Line: 37
     return false;
 end;
 
-function u1.PlayerHas(p6, p7) -- Line: 43
+function u1.PlayerHas(p6, p7) -- Line: 50
     -- upvalues: u1 (copy)
     if not p7 then
         return false;
@@ -77,7 +77,7 @@ function u1.PlayerHas(p6, p7) -- Line: 43
     return false;
 end;
 
-function u1.Title(p8) -- Line: 59
+function u1.Title(p8) -- Line: 66
     -- upvalues: u1 (copy)
     if u1.Exists(p8) then
         return p8.Type;
@@ -86,7 +86,7 @@ function u1.Title(p8) -- Line: 59
     return nil;
 end;
 
-function u1.Description(p9) -- Line: 64
+function u1.Description(p9) -- Line: 71
     -- upvalues: u1 (copy), Accessories (copy)
     if u1.Exists(p9) then
         return Accessories.GetStat(p9.Type, "Description");
@@ -95,7 +95,7 @@ function u1.Description(p9) -- Line: 64
     return nil;
 end;
 
-function u1.CanGive(p10, p11) -- Line: 69
+function u1.CanGive(p10, p11) -- Line: 76
     -- upvalues: u1 (copy)
     if u1.Exists(p10) then
         return not u1.PlayerHas(p10, p11);
@@ -104,7 +104,7 @@ function u1.CanGive(p10, p11) -- Line: 69
     return false;
 end;
 
-function u1.GetCost(p12, p13) -- Line: 74
+function u1.GetCost(p12, p13) -- Line: 81
     -- upvalues: u1 (copy), Accessories (copy)
     if not u1.Exists(p12) then
         return nil;
@@ -147,7 +147,7 @@ function u1.GetCost(p12, p13) -- Line: 74
     return v15;
 end;
 
-function u1.Give(p16, p17, p18) -- Line: 127
+function u1.Give(p16, p17, p18) -- Line: 134
     -- upvalues: u1 (copy), Events (copy), AlertBoxes (copy)
     if not p17 then
         return false;
@@ -181,7 +181,7 @@ function u1.Give(p16, p17, p18) -- Line: 127
     return true;
 end;
 
-function u1.Take(p19, p20) -- Line: 147
+function u1.Take(p19, p20) -- Line: 154
     -- upvalues: u1 (copy)
     if not p20 then
         return false;
@@ -209,7 +209,7 @@ function u1.Take(p19, p20) -- Line: 147
     return false;
 end;
 
-local function unequipModel(p21, p22) -- Line: 162
+local function unequipModel(p21, p22) -- Line: 169
     -- upvalues: Accessories (copy)
     if p22 == nil then
         return true;
@@ -244,7 +244,7 @@ local function unequipModel(p21, p22) -- Line: 162
     return true;
 end;
 
-local function equipModel(p26, p27) -- Line: 186
+local function equipModel(p26, p27) -- Line: 193
     -- upvalues: unequipModel (copy), Accessories (copy)
     unequipModel(p26, p27);
 
@@ -277,12 +277,12 @@ local function equipModel(p26, p27) -- Line: 186
     v28:AddAccessory(v29);
 end;
 
-function u1.Equippable(p31) -- Line: 215
+function u1.Equippable(p31) -- Line: 222
     -- upvalues: u1 (copy)
     return u1.Exists(p31) and true or false;
 end;
 
-function u1.PlayerHasEquipped(p32, p33) -- Line: 221
+function u1.PlayerHasEquipped(p32, p33) -- Line: 228
     -- upvalues: u1 (copy), Accessories (copy)
     if not (p33 and u1.Exists(p32)) then
         return false;
@@ -299,7 +299,7 @@ function u1.PlayerHasEquipped(p32, p33) -- Line: 221
     return EquippedAccessories[Accessories.Get(p32.Type).Slot] == p32.Type;
 end;
 
-function u1.PurchaseEffect(p34, p35, p36) -- Line: 244
+function u1.PurchaseEffect(p34, p35, p36) -- Line: 251
     -- upvalues: u1 (copy), Accessories (copy)
     if not u1.Exists(p34) then
         return nil;
@@ -314,7 +314,7 @@ function u1.PurchaseEffect(p34, p35, p36) -- Line: 244
     return u1.Equip(p34, p35, p36);
 end;
 
-function u1.Unequip(p38, p39, p40) -- Line: 257
+function u1.Unequip(p38, p39, p40) -- Line: 264
     -- upvalues: u1 (copy), Accessories (copy), unequipModel (copy)
     if not p39 then
         return false;
@@ -351,8 +351,8 @@ function u1.Unequip(p38, p39, p40) -- Line: 257
     return true;
 end;
 
-function u1.Equip(p42, p43, p44) -- Line: 301
-    -- upvalues: u1 (copy), Accessories (copy), equipModel (copy)
+function u1.Equip(p42, p43, p44) -- Line: 308
+    -- upvalues: u1 (copy), Accessories (copy), equipModel (copy), Events (copy)
     if not p43 then
         return false;
     end;
@@ -392,6 +392,13 @@ function u1.Equip(p42, p43, p44) -- Line: 301
 
         equipModel(Type, p44);
         require(game.ServerStorage.StickerUtils.WalkingStickerManager).InitPrizeDefs(p44);
+
+        if v46 ~= Type then
+            Events.ServerCall("ServerItemPackEvent", p44, "Equip", {
+                Category = "Accessory",
+                Type = Type
+            });
+        end;
     else
         EquippedAccessories[v45.Slot] = Type;
         require(game.ReplicatedStorage.GateManager).UpdateGateColors();

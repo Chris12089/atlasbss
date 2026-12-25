@@ -113,7 +113,7 @@ local function trigger(u5, p6, u7, p8, p9, p10) -- Line: 51
     end;
 
     if p10 then
-        table.insert(v25, "Lob Ability");
+        table.insert(v25, "Lob");
     end;
 
     CollectorActions.CollectWithParams({

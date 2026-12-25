@@ -1580,9 +1580,61 @@ u3.Reboot = {
             Op = "Add"
         } }
 };
+u3.Autocomplete = {
+    Rarity = "Epic",
+    PoolOdds = 1,
+    Description = "One Bee option always continues a Hive Combo.",
+    ForcedDesc = "One Bee option always continues a Hive Combo.",
+    Icon = nil,
+    MaxStacks = 1,
+    BuffMods = { {
+            Type = "RBCAutocomplete",
+            Value = 1,
+            Op = "Add"
+        } }
+};
+u3["Multi-Core"] = {
+    Rarity = "Legendary",
+    PoolOdds = 1,
+    Description = "Grants x1.04 Pollen and Capacity per active Hive Combo.",
+    ForcedDesc = "Grants x1.04 Pollen and Capacity per active Hive Combo.",
+    Icon = nil,
+    MaxStacks = 1,
+    BuffMods = { {
+            Type = "RBCMultiCore",
+            Value = 1,
+            Op = "Add"
+        } }
+};
+u3.Monetize = {
+    Rarity = "Rare",
+    PoolOdds = 1,
+    Description = "+1 Cog per round per active Hive Combo.",
+    ForcedDesc = "+1 Cog per round per active Hive Combo.",
+    Icon = nil,
+    MaxStacks = 1,
+    BuffMods = { {
+            Type = "RBCMonetize",
+            Value = 1,
+            Op = "Add"
+        } }
+};
+u3.DDoS = {
+    Rarity = "Epic",
+    PoolOdds = 1,
+    Description = "Bees with Bomb Abilities have a 10% chance to lob their Bomb when attacking and gathering.",
+    ForcedDesc = "Bees with Bomb Abilities have a 10% chance to lob their Bomb when attacking and gathering.",
+    Icon = nil,
+    MaxStacks = 1,
+    BuffMods = { {
+            Type = "RBCDDoS",
+            Value = 1,
+            Op = "Add"
+        } }
+};
 local u6 = nil;
 
-function u1.Init() -- Line: 1347
+function u1.Init() -- Line: 1430
     -- upvalues: u6 (ref), u5 (ref), u2 (copy), u4 (copy), u3 (copy)
     if u6 then
         return;
@@ -1686,6 +1738,39 @@ function u1.Init() -- Line: 1347
                 Params = {
                     Color = "Blue"
                 }
+            } }
+    };
+    u6["Multi-Core: Combos"] = {
+        Stack = "Combo",
+        Transient = true,
+        NoSparkles = true,
+        Hidden = true,
+        MaxCombo = 100,
+        Color = Color3.fromRGB(116, 211, 82),
+        Mods = { {
+                Type = "PollenBonus",
+                MinValue = 1.04,
+                MaxValue = 5,
+                Op = "Mul"
+            }, {
+                Type = "ContainerSpaceMultiplier",
+                MinValue = 1.04,
+                MaxValue = 5,
+                Op = "Mul"
+            } }
+    };
+    u6["Monetize: Combos"] = {
+        Stack = "Combo",
+        Transient = true,
+        NoSparkles = true,
+        Hidden = true,
+        MaxCombo = 100,
+        Color = Color3.fromRGB(116, 211, 82),
+        Mods = { {
+                Type = "CogsPerRound",
+                MinValue = 1,
+                MaxValue = 100,
+                Op = "Add"
             } }
     };
     u6["Robo Bear Challenge Loading"] = {
@@ -1851,24 +1936,24 @@ function u1.Init() -- Line: 1347
     end;
 end;
 
-function u1.GetBuffDefs() -- Line: 1552
+function u1.GetBuffDefs() -- Line: 1672
     -- upvalues: u1 (copy), u6 (ref)
     u1.Init();
 
     return u6;
 end;
 
-function u1.GetAbilityDefs() -- Line: 1557
+function u1.GetAbilityDefs() -- Line: 1677
     -- upvalues: u1 (copy)
     u1.Init();
 
     return nil;
 end;
 
-function u1.SelectBuffs() -- Line: 1563
+function u1.SelectBuffs() -- Line: 1683
 end;
 
-function u1.GetUpgrades() -- Line: 1567
+function u1.GetUpgrades() -- Line: 1687
     -- upvalues: u3 (copy), u5 (ref)
     return u3, u5;
 end;

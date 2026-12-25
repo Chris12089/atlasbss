@@ -259,6 +259,22 @@ function u1.UpdateTradables(p43, p44, p45) -- Line: 359
                 v.InventoryTile.AddButton.Visible = true;
             end;
 
+            if p43.TradableGridType == "TheirOffer" then
+                pcall(function() -- Line: 435
+                    -- upvalues: v (copy)
+                    local ItemInspector = require(game.ReplicatedStorage.Gui.TradeGui).GetItemInspector();
+
+                    if ItemInspector and ItemInspector.Tile == v then
+                        ItemInspector.Tile = nil;
+                        ItemInspector.Tradable = nil;
+                        ItemInspector:Clear();
+                        local TitleBar = script.Parent.TradeAnchorFrame.ItemInspector.TitleBar;
+                        ItemInspector.Obj.TitleBar.TitleLabel.Text = TitleBar.TitleLabel.Text;
+                        ItemInspector.Obj.TitleBar.TitleShadow.Text = TitleBar.TitleShadow.Text;
+                    end;
+                end);
+            end;
+
             v:Destroy();
             v50 = true;
         end;
@@ -278,7 +294,7 @@ function u1.UpdateTradables(p43, p44, p45) -- Line: 359
         if p43.IsMyOffer then
             local u54 = p45[v.IDString];
             u53.InventoryTile = u54;
-            u54:DoOnDestroy(function() -- Line: 459
+            u54:DoOnDestroy(function() -- Line: 483
                 -- upvalues: u53 (copy), u54 (copy)
                 if u53.InventoryTile == u54 then
                     u53.InventoryTile = nil;

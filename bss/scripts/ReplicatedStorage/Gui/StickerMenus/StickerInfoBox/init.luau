@@ -44,6 +44,13 @@ function u1.UpdateToType(p10, p11, p12) -- Line: 46
     BoxGenInfo.BoxTags.ProtoTagBeesmas.Visible = p11.Beesmas;
     BoxGenInfo.BoxTags.ProtoTagLimited.Visible = p11.Limited;
 
+    if p11.Limited then
+        pcall(function() -- Line: 71
+            -- upvalues: BoxGenInfo (copy)
+            require(game.ReplicatedStorage.Gui.LimitedTag).Gleam(BoxGenInfo.BoxTags.ProtoTagLimited);
+        end);
+    end;
+
     if p10.ShowFlavor then
         Obj.TextFlavor.TextScaled = false;
         Obj.TextFlavor.Text = "\"" .. p11.Description .. "\"";
@@ -121,43 +128,43 @@ function u1.UpdateToType(p10, p11, p12) -- Line: 46
     return Obj;
 end;
 
-function u1.HideSources(p19) -- Line: 188
+function u1.HideSources(p19) -- Line: 197
     p19.Obj.BoxSources.Visible = false;
     p19:ResizeToContent();
 end;
 
-function u1.ShowSources(p20) -- Line: 193
+function u1.ShowSources(p20) -- Line: 202
     p20.Obj.BoxSources.Visible = true;
     p20:ResizeToContent();
 end;
 
-function u1.ChangeHeight(p21, p22) -- Line: 198
+function u1.ChangeHeight(p21, p22) -- Line: 207
     local Obj = p21.Obj;
     Obj.Size = UDim2.new(0, Obj.Size.X.Offset, 0, Obj.Size.Y.Offset + p22);
 end;
 
-function u1.ResizeToContent(p23) -- Line: 209
+function u1.ResizeToContent(p23) -- Line: 218
     local Obj = p23.Obj;
     local AbsoluteContentSize = Obj.UIListLayout.AbsoluteContentSize;
     Obj.Size = UDim2.new(0, AbsoluteContentSize.X, 0, AbsoluteContentSize.Y + Obj.UIListLayout.Padding.Offset);
 end;
 
-function u1.ShowOptionsButtons(p24) -- Line: 216
+function u1.ShowOptionsButtons(p24) -- Line: 225
     p24.Obj.BoxButtons.Visible = true;
     p24:ResizeToContent();
 end;
 
-function u1.HideOptionsButtons(p25) -- Line: 223
+function u1.HideOptionsButtons(p25) -- Line: 232
     p25.Obj.BoxButtons.Visible = false;
     p25:ResizeToContent();
 end;
 
-function u1.Test(u26) -- Line: 231
+function u1.Test(u26) -- Line: 240
     -- upvalues: u1 (copy)
     local u27 = u1.new();
     u27:UpdateToType();
     u27.Obj.Position = UDim2.new(0.5, 0, 0.25, 0);
-    task.spawn(function() -- Line: 241
+    task.spawn(function() -- Line: 250
         -- upvalues: u27 (copy), u26 (copy)
         while task.wait(1) do
             if u27.Obj.BoxSources.Visible then

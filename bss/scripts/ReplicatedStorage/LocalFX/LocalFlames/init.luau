@@ -36,10 +36,12 @@ local u6 = {
         Speed = 3
     }
 };
-local u7 = u5;
-local u8 = u6;
+local u7 = u6;
+local u8 = u5;
 local u9 = {};
-local u10 = {
+local u10 = true;
+local u11 = -1;
+local u12 = {
     Flame = {
         Rate = 6,
         Speed = 21,
@@ -50,10 +52,8 @@ local u10 = {
         Speed = 8
     }
 };
-local u11 = true;
-local u12 = nil;
-local u13 = {};
-local u14 = -1;
+local u13 = nil;
+local u14 = {};
 local u15 = {
     Flame = {
         Rate = 4.5,
@@ -74,41 +74,41 @@ end;
 local u16 = -1;
 
 function u1.UpdateQualityLevel(p17) -- Line: 130
-    -- upvalues: u16 (ref), u6 (ref), u15 (copy), u8 (copy), u7 (ref), u10 (copy), u5 (copy), u12 (ref), u9 (copy), u13 (copy)
+    -- upvalues: u16 (ref), u6 (ref), u15 (copy), u7 (copy), u5 (ref), u12 (copy), u8 (copy), u13 (ref), u9 (copy), u14 (copy)
     u16 = p17;
     local math_clamp_ret = math.clamp(p17 / 10, 0, 1);
     local math_pow_ret = math.pow(math_clamp_ret, 1.5);
     u6 = {
         Flame = {
-            Rate = math.floor(0.5 + (u15.Flame.Rate + (u8.Flame.Rate - u15.Flame.Rate) * math_pow_ret)),
-            Speed = math.floor(0.5 + (u15.Flame.Speed + (u8.Flame.Speed - u15.Flame.Speed) * math_pow_ret)),
-            Size = u15.Flame.Size + (u8.Flame.Size - u15.Flame.Size) * math_pow_ret
+            Rate = math.floor(0.5 + (u15.Flame.Rate + (u7.Flame.Rate - u15.Flame.Rate) * math_pow_ret)),
+            Speed = math.floor(0.5 + (u15.Flame.Speed + (u7.Flame.Speed - u15.Flame.Speed) * math_pow_ret)),
+            Size = u15.Flame.Size + (u7.Flame.Size - u15.Flame.Size) * math_pow_ret
         }
     };
-    u7 = {
+    u5 = {
         Flame = {
-            Rate = math.floor(0.5 + (u10.Flame.Rate + (u5.Flame.Rate - u10.Flame.Rate) * math_pow_ret)),
-            Speed = math.floor(0.5 + (u10.Flame.Speed + (u5.Flame.Speed - u10.Flame.Speed) * math_pow_ret)),
-            Size = u10.Flame.Size + (u5.Flame.Size - u10.Flame.Size) * math_pow_ret
+            Rate = math.floor(0.5 + (u12.Flame.Rate + (u8.Flame.Rate - u12.Flame.Rate) * math_pow_ret)),
+            Speed = math.floor(0.5 + (u12.Flame.Speed + (u8.Flame.Speed - u12.Flame.Speed) * math_pow_ret)),
+            Size = u12.Flame.Size + (u8.Flame.Size - u12.Flame.Size) * math_pow_ret
         }
     };
-    u12 = {
+    u13 = {
         Flame = {
-            Rate = u7.Flame.Rate - u6.Flame.Rate,
-            Speed = u7.Flame.Speed - u6.Flame.Speed,
-            Size = u7.Flame.Size - u6.Flame.Size
+            Rate = u5.Flame.Rate - u6.Flame.Rate,
+            Speed = u5.Flame.Speed - u6.Flame.Speed,
+            Size = u5.Flame.Size - u6.Flame.Size
         }
     };
 
     for i = 1, 6 do
         local v18 = (i - 1) / 5;
-        local math_floor_ret = math.floor(u6.Flame.Speed + u12.Flame.Speed * v18 + 0.5);
+        local math_floor_ret = math.floor(u6.Flame.Speed + u13.Flame.Speed * v18 + 0.5);
         local math_min_ret = math.min(10, math_floor_ret);
-        u13[i] = {
+        u14[i] = {
             Flame = {
-                Rate = u6.Flame.Rate + u12.Flame.Rate * v18,
+                Rate = u6.Flame.Rate + u13.Flame.Rate * v18,
                 Speed = u9[math_min_ret],
-                Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, u6.Flame.Size + u12.Flame.Size * v18), NumberSequenceKeypoint.new(1, 0) })
+                Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, u6.Flame.Size + u13.Flame.Size * v18), NumberSequenceKeypoint.new(1, 0) })
             }
         };
         local _ = i;
@@ -139,7 +139,7 @@ end);
 local u21 = {};
 
 function u1.IncrementTicks() -- Line: 216
-    -- upvalues: u1 (copy), u3 (copy), u21 (ref), u4 (copy), u11 (ref), u16 (ref), resolveQLNext (copy), u19 (ref), u13 (copy)
+    -- upvalues: u1 (copy), u3 (copy), u21 (ref), u4 (copy), u10 (ref), u16 (ref), resolveQLNext (copy), u19 (ref), u14 (copy)
     local ActiveFlames = u1.ActiveFlames;
     local v22 = {};
     local v23 = false;
@@ -183,15 +183,15 @@ function u1.IncrementTicks() -- Line: 216
     u21 = v25;
     u1.ActiveFlames = v22;
 
-    if u11 then
-        u11 = false;
+    if u10 then
+        u10 = false;
         u16 = -1;
         resolveQLNext();
         u1.UpdateQualityLevel(u19);
     end;
 
     for i, v in ipairs(v22) do
-        local Size = u13[math.min(i, 6)].Flame.Size;
+        local Size = u14[math.min(i, 6)].Flame.Size;
 
         for _, v3 in ipairs(v) do
             if v3.A and v3.F:FindFirstChild("PF") then
@@ -206,13 +206,13 @@ end;
 local u26 = false;
 
 function u1.RunUpdateLoop() -- Line: 288
-    -- upvalues: u26 (ref), resolveQLNext (copy), u19 (ref), u16 (ref), u1 (copy), u3 (copy), u13 (copy), u11 (ref)
+    -- upvalues: u26 (ref), resolveQLNext (copy), u19 (ref), u16 (ref), u1 (copy), u3 (copy), u14 (copy), u10 (ref)
     u26 = true;
     resolveQLNext();
     local u27 = 0;
     local u28 = true;
     task.spawn(function() -- Line: 298
-        -- upvalues: u19 (ref), u16 (ref), u1 (ref), u27 (ref), u26 (ref), u28 (ref), u3 (ref), u13 (ref), u11 (ref)
+        -- upvalues: u19 (ref), u16 (ref), u1 (ref), u27 (ref), u26 (ref), u28 (ref), u3 (ref), u14 (ref), u10 (ref)
         while true do
             task.wait(0.125);
             local v29 = u19;
@@ -249,7 +249,7 @@ function u1.RunUpdateLoop() -- Line: 288
                     end;
 
                     local v32 = v30 - v31;
-                    local v33 = u13[math.min(i, 6)];
+                    local v33 = u14[math.min(i, 6)];
 
                     if v33 then
                         local math_floor_ret = math.floor(v32 * v33.Flame.Rate);
@@ -281,7 +281,7 @@ function u1.RunUpdateLoop() -- Line: 288
                             end;
                         end;
                     else
-                        u11 = true;
+                        u10 = true;
                     end;
                 end;
             end;
@@ -290,15 +290,15 @@ function u1.RunUpdateLoop() -- Line: 288
 end;
 
 function u1.AddFlame(p35, p36, p37, p38, p39) -- Line: 417
-    -- upvalues: u14 (ref), PlayerFlames (copy), u1 (copy), u4 (copy), u11 (ref), u16 (ref), resolveQLNext (copy), u19 (ref), u13 (copy), u26 (ref)
-    if u14 < 0 then
+    -- upvalues: u11 (ref), PlayerFlames (copy), u1 (copy), u4 (copy), u10 (ref), u16 (ref), resolveQLNext (copy), u19 (ref), u14 (copy), u26 (ref)
+    if u11 < 0 then
         local LocalPlayer = game:GetService("Players").LocalPlayer;
 
         if not LocalPlayer then
             return;
         end;
 
-        u14 = LocalPlayer.UserId;
+        u11 = LocalPlayer.UserId;
     end;
 
     local v40 = script.FlamesTest:Clone();
@@ -312,7 +312,7 @@ function u1.AddFlame(p35, p36, p37, p38, p39) -- Line: 417
     end;
 
     game:GetService("Debris"):AddItem(v40, 14);
-    local v41 = u14 == p38;
+    local v41 = u11 == p38;
 
     if not v41 then
         if p39 then
@@ -333,14 +333,14 @@ function u1.AddFlame(p35, p36, p37, p38, p39) -- Line: 417
     table.insert(u1.ActiveFlames[math_min_ret], v42);
     u4[p37] = v42;
 
-    if u11 then
-        u11 = false;
+    if u10 then
+        u10 = false;
         u16 = -1;
         resolveQLNext();
         u1.UpdateQualityLevel(u19);
     end;
 
-    v40.PF.Size = u13[math.min(math_min_ret, 6)].Flame.Size;
+    v40.PF.Size = u14[math.min(math_min_ret, 6)].Flame.Size;
 
     if not u26 then
         u1.RunUpdateLoop();

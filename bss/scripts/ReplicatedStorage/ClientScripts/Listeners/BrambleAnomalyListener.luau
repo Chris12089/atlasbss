@@ -56,7 +56,7 @@ local u5 = {
 local Color3_fromRGB_ret3 = Color3.fromRGB(255, 70, 110);
 local Color3_fromRGB_ret4 = Color3.fromRGB(255, 80, 120);
 local Color3_fromRGB_ret5 = Color3.fromRGB(255, 150, 180);
-local _ = Players.LocalPlayer;
+local LocalPlayer = Players.LocalPlayer;
 local u6 = nil;
 
 local function effectsFolder() -- Line: 167
@@ -1893,6 +1893,19 @@ local function massStep() -- Line: 1609
         else
             local v222 = math.clamp(v220 / v.Appear, 0, 1) * math.clamp((v.Dist - v221) / (v.Speed * v.Fade), 0, 1);
             drawMass(v, v.From + v.Dir * v221, math.max(0, v220), v222);
+
+            if v.Emitter then
+                v.Emitter.CFrame = CFrame.new(v.From + v.Dir * v221);
+                local math_clamp_ret = math.clamp((v.Dist - v221) / (v.Speed * v.Fade), 0, 1);
+
+                if v.Sound then
+                    v.Sound.Volume = v.SoundVolume * math_clamp_ret;
+                end;
+
+                if v.Sound2 then
+                    v.Sound2.Volume = v.Sound2Volume * math_clamp_ret;
+                end;
+            end;
         end;
     end;
 
@@ -1930,14 +1943,14 @@ local function massStep() -- Line: 1609
     end;
 end;
 
-local function startMasses() -- Line: 1650
+local function startMasses() -- Line: 1658
     -- upvalues: u207 (ref), RunService (copy), massStep (copy)
     if u207 then
         return;
     end;
 
     local u227 = false;
-    u207 = RunService.RenderStepped:Connect(function() -- Line: 1653
+    u207 = RunService.RenderStepped:Connect(function() -- Line: 1661
         -- upvalues: massStep (ref), u227 (ref)
         local success, result = pcall(massStep);
 
@@ -1948,7 +1961,7 @@ local function startMasses() -- Line: 1650
     end);
 end;
 
-local function copyPiece(p228, p229, p230) -- Line: 1663
+local function copyPiece(p228, p229, p230) -- Line: 1671
     local v231 = p228:Clone();
     v231.Anchored = true;
     v231.CanCollide = false;
@@ -1963,7 +1976,7 @@ local function copyPiece(p228, p229, p230) -- Line: 1663
     return v231;
 end;
 
-local function number(p232, p233, p234) -- Line: 1677
+local function number(p232, p233, p234) -- Line: 1685
     if type(p232) ~= "number" then
         p232 = p233;
     end;
@@ -1975,200 +1988,587 @@ local function number(p232, p233, p234) -- Line: 1677
     return p232;
 end;
 
-local function onWave(u235) -- Line: 1683
+local u235 = {
+    StepId = "rbxassetid://109524864572900",
+    StepVolume = 0.8,
+    StepSpeed = 1,
+    StepSpread = 0.06,
+    StepEvery = 0.15,
+    StepForEveryone = false,
+    BreakId = "rbxassetid://131962433464026",
+    BreakVolume = 1,
+    BreakSpeed = 1,
+    BreakSpread = 0.06,
+    BreakStart = 0.04,
+    BreakEvery = 0.05,
+    GrowId = "rbxassetid://126886649024036",
+    GrowVolume = 0.65,
+    GrowSpeed = 1,
+    GrowStart = 0.35,
+    GrowEvery = 0.05,
+    Full = 20,
+    Reach = 150,
+    AtOnce = 4,
+    WaveId2 = "rbxassetid://136776016312042"
+};
+local u236 = nil;
+
+local function stopSounds() -- Line: 1736
+    -- upvalues: u236 (ref), Debris (copy)
+    if u236 then
+        local u237 = u236;
+        u236 = nil;
+        pcall(function() -- Line: 1740
+            -- upvalues: Debris (ref), u237 (copy)
+            Debris:AddItem(u237.Holder, 3);
+        end);
+    end;
+end;
+
+local function unseenPart(p238, p239) -- Line: 1745
+    local Part = Instance.new("Part");
+    Part.Name = p238;
+    Part.Size = Vector3.new(0.2, 0.2, 0.2);
+    Part.Transparency = 1;
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanTouch = false;
+    Part.CanQuery = false;
+    Part.CastShadow = false;
+    Part.CFrame = CFrame.new(p239);
+
+    return Part;
+end;
+
+local function readySounds(p240) -- Line: 1761
+    -- upvalues: u236 (ref), Debris (copy), u235 (copy), u6 (ref)
+    if u236 then
+        local u241 = u236;
+        u236 = nil;
+        pcall(function() -- Line: 1740
+            -- upvalues: Debris (ref), u241 (copy)
+            Debris:AddItem(u241.Holder, 3);
+        end);
+    end;
+
+    local u242 = {};
+
+    for i, v in pairs(u235) do
+        local v243;
+
+        if type(p240) == "table" then
+            v243 = p240[i];
+        else
+            v243 = nil;
+        end;
+
+        if typeof(v243) ~= typeof(v) then
+            v243 = v;
+        end;
+
+        u242[i] = v243;
+    end;
+
+    local Folder = Instance.new("Folder");
+    Folder.Name = "BrambleSounds";
+    local v244 = {
+        Holder = Folder,
+        Set = u242,
+        Voices = {},
+        Next = {},
+        Last = {},
+        LastVoice = {}
+    };
+    local u245 = u6 and u6.Centre or Vector3.new(0, 0, 0);
+
+    local function sound(p246, p247, p248) -- Line: 1773
+        local Sound = Instance.new("Sound");
+        Sound.Name = p246;
+        Sound.SoundId = p247;
+        Sound.Volume = 0;
+        Sound.Parent = p248;
+
+        return Sound;
+    end;
+
+    local function wanted(p249) -- Line: 1781
+        -- upvalues: u242 (copy)
+        local v250;
+
+        if u242[p249 .. "Id"] == "" or u242[p249 .. "Volume"] <= 0 then
+            v250 = false;
+        else
+            v250 = u242[p249 .. "Speed"] > 0;
+        end;
+
+        return v250;
+    end;
+
+    local function voices(p251) -- Line: 1785
+        -- upvalues: u242 (copy), u245 (copy), Folder (copy)
+        local math_floor_ret = math.floor(u242.AtOnce);
+        local v252 = {};
+
+        for i = 1, math.clamp(math_floor_ret, 1, 8) do
+            local Part = Instance.new("Part");
+            Part.Name = p251 .. i;
+            Part.Size = Vector3.new(0.2, 0.2, 0.2);
+            Part.Transparency = 1;
+            Part.Anchored = true;
+            Part.CanCollide = false;
+            Part.CanTouch = false;
+            Part.CanQuery = false;
+            Part.CastShadow = false;
+            Part.CFrame = CFrame.new(u245);
+            local v253 = u242[p251 .. "Id"];
+            local Sound = Instance.new("Sound");
+            Sound.Name = "Bramble" .. p251 .. "Sound";
+            Sound.SoundId = v253;
+            Sound.Volume = 0;
+            Sound.Parent = Part;
+            Sound.RollOffMode = Enum.RollOffMode.Linear;
+            Sound.RollOffMinDistance = math.max(0, u242.Full);
+            Sound.RollOffMaxDistance = math.max(u242.Full + 1, u242.Reach);
+            Part.Parent = Folder;
+            table.insert(v252, {
+                Part = Part,
+                Sound = Sound
+            });
+            local _ = i;
+        end;
+
+        return v252;
+    end;
+
+    local v254;
+
+    if u242.StepId == "" or u242.StepVolume <= 0 then
+        v254 = false;
+    else
+        v254 = u242.StepSpeed > 0;
+    end;
+
+    if v254 then
+        local StepId = u242.StepId;
+        local Sound = Instance.new("Sound");
+        Sound.Name = "BrambleStepSound";
+        Sound.SoundId = StepId;
+        Sound.Volume = 0;
+        Sound.Parent = Folder;
+        v244.Step = Sound;
+
+        if u242.StepForEveryone then
+            v244.Voices.Step = voices("Step");
+        end;
+    end;
+
+    local v255;
+
+    if u242.BreakId == "" or u242.BreakVolume <= 0 then
+        v255 = false;
+    else
+        v255 = u242.BreakSpeed > 0;
+    end;
+
+    if v255 then
+        v244.Voices.Break = voices("Break");
+    end;
+
+    local v256;
+
+    if u242.GrowId == "" or u242.GrowVolume <= 0 then
+        v256 = false;
+    else
+        v256 = u242.GrowSpeed > 0;
+    end;
+
+    if v256 then
+        v244.Voices.Grow = voices("Grow");
+    end;
+
+    if u242.WaveId2 ~= "" then
+        local WaveId2 = u242.WaveId2;
+        local Sound = Instance.new("Sound");
+        Sound.Name = "BrambleWaveSound2Kept";
+        Sound.SoundId = WaveId2;
+        Sound.Volume = 0;
+        Sound.Parent = Folder;
+    end;
+
+    Folder.Parent = workspace:FindFirstChild("Particles") or workspace;
+    u236 = v244;
+end;
+
+local function playSound(p257, p258) -- Line: 1817
+    -- upvalues: u236 (ref)
+    local v259 = u236;
+
+    if not v259 then
+        return;
+    end;
+
+    local Set = v259.Set;
+    local v260;
+
+    if p258 then
+        v260 = p257 .. "Placed";
+    else
+        v260 = p257;
+    end;
+
+    local os_clock_ret = os.clock();
+
+    if os_clock_ret - (v259.Last[v260] or -1000) < math.max(0, Set[p257 .. "Every"] or 0) then
+        local v261;
+
+        if p258 then
+            v261 = v259.LastVoice[v260];
+        else
+            v261 = p258;
+        end;
+
+        local workspace_CurrentCamera = workspace.CurrentCamera;
+
+        if v261 and workspace_CurrentCamera then
+            local Position = workspace_CurrentCamera.CFrame.Position;
+
+            if (p258 - Position).Magnitude < (v261.Part.Position - Position).Magnitude then
+                v261.Part.CFrame = CFrame.new(p258);
+            end;
+        end;
+
+        return;
+    end;
+
+    local v262;
+
+    if p258 then
+        local v263 = v259.Voices[p257];
+
+        if not v263 then
+            return;
+        end;
+
+        local v264 = (v259.Next[p257] or 0) % #v263 + 1;
+        v259.Next[p257] = v264;
+        v263[v264].Part.CFrame = CFrame.new(p258);
+        v262 = v263[v264].Sound;
+        v259.LastVoice[v260] = v263[v264];
+    else
+        v262 = v259[p257];
+    end;
+
+    if not v262 then
+        return;
+    end;
+
+    v259.Last[v260] = os_clock_ret;
+    local math_clamp_ret = math.clamp(Set[p257 .. "Spread"] or 0, 0, 0.5);
+    v262.Volume = math.clamp(Set[p257 .. "Volume"], 0, 10);
+    local v265 = Set[p257 .. "Speed"] * (1 + (math.random() * 2 - 1) * math_clamp_ret);
+    v262.PlaybackSpeed = math.clamp(v265, 0.1, 4);
+    local v266 = Set[p257 .. "Start"];
+
+    if v266 and v266 > 0.02 then
+        v262.PlaybackRegion = NumberRange.new(v266, v266 + 600);
+        v262.PlaybackRegionsEnabled = true;
+    end;
+
+    v262:Play();
+end;
+
+local function onSound(p267) -- Line: 1861
+    -- upvalues: LocalPlayer (copy), playSound (copy)
+    local Kind = p267.Kind;
+
+    if Kind == "Step" then
+        if p267.UserId == nil or p267.UserId == LocalPlayer.UserId then
+            playSound("Step", nil);
+
+            return;
+        end;
+
+        if typeof(p267.Pos) == "Vector3" then
+            playSound("Step", p267.Pos);
+        end;
+    elseif (Kind == "Break" or Kind == "Grow") and typeof(p267.Pos) == "Vector3" then
+        playSound(Kind, p267.Pos);
+    end;
+end;
+
+local function onWave(u268) -- Line: 1881
     -- upvalues: u69 (copy), u205 (copy), Color3_fromRGB_ret6 (copy), u207 (ref), RunService (copy), massStep (copy)
-    if typeof(u235.From) ~= "Vector3" or (typeof(u235.Dir) ~= "Vector3" or type(u235.ID) ~= "number") then
+    if typeof(u268.From) ~= "Vector3" or (typeof(u268.Dir) ~= "Vector3" or type(u268.ID) ~= "number") then
         return;
     end;
 
-    if type(u235.Dist) ~= "number" or (type(u235.Speed) ~= "number" or type(u235.Start) ~= "number") then
+    if type(u268.Dist) ~= "number" or (type(u268.Speed) ~= "number" or type(u268.Start) ~= "number") then
         return;
     end;
 
-    local Vector3_new_ret = Vector3.new(u235.Dir.X, 0, u235.Dir.Z);
+    local Vector3_new_ret = Vector3.new(u268.Dir.X, 0, u268.Dir.Z);
 
     if Vector3_new_ret.Magnitude < 0.01 then
         return;
     end;
 
     local Unit = Vector3_new_ret.Unit;
-    local v236 = nil;
-    local v237 = nil;
+    local v269 = nil;
+    local v270 = nil;
 
     for i, v in pairs(u69) do
-        if i.Parent and (#v.Parts > 0 and i:GetAttribute("BrambleID") == u235.Bramble) then
-            v237 = u235.From;
-            v236 = v;
+        if i.Parent and (#v.Parts > 0 and i:GetAttribute("BrambleID") == u268.Bramble) then
+            v270 = u268.From;
+            v269 = v;
             break;
         end;
     end;
 
-    if not v236 then
+    if not v269 then
         for i, v in pairs(u69) do
             if i.Parent and #v.Parts > 0 then
-                v236 = v;
-                local v238 = v236;
-                local v239 = v236;
-                v236 = v238;
-                v239 = v238;
-                local v240 = Vector3.new(0, 0, 0);
+                v269 = v;
+                local v271 = v269;
+                local v272 = v269;
+                v269 = v271;
+                v272 = v271;
+                local v273 = Vector3.new(0, 0, 0);
 
                 for _, v2 in ipairs(v.Parts) do
-                    v240 = v240 + v2.CFrame.Position;
+                    v273 = v273 + v2.CFrame.Position;
                 end;
 
-                local v241 = v240 / #v238.Parts;
-                v237 = Vector3.new(v241.X, u235.From.Y, v241.Z);
+                local v274 = v273 / #v271.Parts;
+                v270 = Vector3.new(v274.X, u268.From.Y, v274.Z);
                 break;
             end;
         end;
     end;
 
-    if not v236 then
+    if not v269 then
         return;
     end;
 
-    if u205[u235.ID] then
-        pcall(function() -- Line: 1715
-            -- upvalues: u205 (ref), u235 (copy)
-            u205[u235.ID].Holder:Destroy();
+    if u205[u268.ID] then
+        pcall(function() -- Line: 1913
+            -- upvalues: u205 (ref), u268 (copy)
+            u205[u268.ID].Holder:Destroy();
         end);
     end;
 
     local Folder = Instance.new("Folder");
     Folder.Name = "BrambleWave";
     local Vector3_new_ret2 = Vector3.new(-Unit.Z, 0, Unit.X);
-    local v242 = {
+    local v275 = {
         Holder = Folder,
-        Start = u235.Start,
-        From = u235.From,
+        Start = u268.Start,
+        From = u268.From,
         Dir = Unit,
         Across = Vector3_new_ret2,
-        Dist = math.max(1, u235.Dist),
-        Speed = math.max(1, u235.Speed)
+        Dist = math.max(1, u268.Dist),
+        Speed = math.max(1, u268.Speed)
     };
-    local v243;
+    local v276;
 
-    if typeof(u235.Color) == "Color3" then
-        v243 = u235.Color;
+    if typeof(u268.Color) == "Color3" then
+        v276 = u268.Color;
     else
-        v243 = Color3_fromRGB_ret6;
+        v276 = Color3_fromRGB_ret6;
     end;
 
-    v242.Color = v243;
-    local Tint = u235.Tint;
-    v242.Tint = type(Tint) ~= "number" and 0.45 or Tint;
-    local TintPulse = u235.TintPulse;
-    v242.TintPulse = type(TintPulse) ~= "number" and 0.45 or TintPulse;
-    local PulseSeconds = u235.PulseSeconds;
-    local v244 = type(PulseSeconds) ~= "number" and 0.35 or PulseSeconds;
-    v242.PulseSeconds = math.max(0.05, v244);
-    local Sway = u235.Sway;
-    local v245 = type(Sway) ~= "number" and 0.7 or Sway;
-    v242.Sway = math.max(0, v245);
-    local SwaySeconds = u235.SwaySeconds;
-    local v246 = type(SwaySeconds) ~= "number" and 0.45 or SwaySeconds;
-    v242.SwaySeconds = math.max(0.05, v246);
-    local Appear = u235.Appear;
-    local v247 = type(Appear) ~= "number" and 0.2 or Appear;
-    v242.Appear = math.max(0.01, v247);
-    local Fade = u235.Fade;
-    local v248 = type(Fade) ~= "number" and 0.3 or Fade;
-    v242.Fade = math.max(0.01, v248);
-    v242.Parts = {};
+    v275.Color = v276;
+    local Tint = u268.Tint;
+    v275.Tint = type(Tint) ~= "number" and 0.45 or Tint;
+    local TintPulse = u268.TintPulse;
+    v275.TintPulse = type(TintPulse) ~= "number" and 0.45 or TintPulse;
+    local PulseSeconds = u268.PulseSeconds;
+    local v277 = type(PulseSeconds) ~= "number" and 0.35 or PulseSeconds;
+    v275.PulseSeconds = math.max(0.05, v277);
+    local Sway = u268.Sway;
+    local v278 = type(Sway) ~= "number" and 0.7 or Sway;
+    v275.Sway = math.max(0, v278);
+    local SwaySeconds = u268.SwaySeconds;
+    local v279 = type(SwaySeconds) ~= "number" and 0.45 or SwaySeconds;
+    v275.SwaySeconds = math.max(0.05, v279);
+    local Appear = u268.Appear;
+    local v280 = type(Appear) ~= "number" and 0.2 or Appear;
+    v275.Appear = math.max(0.01, v280);
+    local Fade = u268.Fade;
+    local v281 = type(Fade) ~= "number" and 0.3 or Fade;
+    v275.Fade = math.max(0.01, v281);
+    v275.Parts = {};
 
-    for _, v in ipairs(v236.Parts) do
+    for _, v in ipairs(v269.Parts) do
         if v.Part.Parent then
-            local v249 = v.CFrame.Position - v237;
+            local v282 = v.CFrame.Position - v270;
             local Size = v.Size;
-            local v250 = v.Part:Clone();
-            v250.Anchored = true;
-            v250.CanCollide = false;
-            v250.CanTouch = false;
-            v250.CanQuery = false;
-            v250.CastShadow = false;
-            v250.Size = Size;
-            v250.LocalTransparencyModifier = 0;
-            v250.Transparency = 1;
-            v250.Parent = Folder;
-            v250.Color = v.Color;
-            v250.Material = v.Material;
-            local Parts = v242.Parts;
-            local v251 = {
-                Part = v250,
-                Rel = v249,
+            local v283 = v.Part:Clone();
+            v283.Anchored = true;
+            v283.CanCollide = false;
+            v283.CanTouch = false;
+            v283.CanQuery = false;
+            v283.CastShadow = false;
+            v283.Size = Size;
+            v283.LocalTransparencyModifier = 0;
+            v283.Transparency = 1;
+            v283.Parent = Folder;
+            v283.Color = v.Color;
+            v283.Material = v.Material;
+            local Parts = v275.Parts;
+            local v284 = {
+                Part = v283,
+                Rel = v282,
                 Rot = v.CFrame.Rotation,
                 Color = v.Color,
                 Material = v.Material,
                 Solid = 1 - v.Part.Transparency,
-                Phase = v249:Dot(Unit) * 0.45 + v249:Dot(Vector3_new_ret2) * 0.3
+                Phase = v282:Dot(Unit) * 0.45 + v282:Dot(Vector3_new_ret2) * 0.3
             };
-            table.insert(Parts, v251);
+            table.insert(Parts, v284);
+        end;
+    end;
+
+    if type(u268.Sound) == "string" and u268.Sound ~= "" then
+        local Part = Instance.new("Part");
+        Part.Name = "Emitter";
+        Part.Size = Vector3.new(0.2, 0.2, 0.2);
+        Part.Transparency = 1;
+        Part.Anchored = true;
+        Part.CanCollide = false;
+        Part.CanTouch = false;
+        Part.CanQuery = false;
+        Part.CastShadow = false;
+        Part.CFrame = CFrame.new(v275.From);
+        Part.Parent = Folder;
+        local Sound = Instance.new("Sound");
+        Sound.Name = "BrambleWaveSound";
+        Sound.SoundId = u268.Sound;
+        local SoundVolume = u268.SoundVolume;
+        local v285 = type(SoundVolume) ~= "number" and 0.4 or SoundVolume;
+        local math_max_ret = math.max(0, v285);
+        Sound.Volume = math.clamp(math_max_ret, 0, 10);
+        Sound.RollOffMode = Enum.RollOffMode.Linear;
+        local SoundFull = u268.SoundFull;
+        local v286 = type(SoundFull) ~= "number" and 20 or SoundFull;
+        Sound.RollOffMinDistance = math.max(0, v286);
+        local SoundReach = u268.SoundReach;
+        local v287 = type(SoundReach) ~= "number" and 150 or SoundReach;
+        Sound.RollOffMaxDistance = math.max(1, v287);
+        Sound.Parent = Part;
+        v275.Emitter = Part;
+        v275.Sound = Sound;
+        v275.SoundVolume = Sound.Volume;
+    end;
+
+    if type(u268.Sound2) == "string" and u268.Sound2 ~= "" then
+        local Sound2Volume = u268.Sound2Volume;
+        local v288 = type(Sound2Volume) ~= "number" and 0.37 or Sound2Volume;
+
+        if math.max(0, v288) > 0 then
+            if not v275.Emitter then
+                local From = v275.From;
+                local Part = Instance.new("Part");
+                Part.Name = "Emitter";
+                Part.Size = Vector3.new(0.2, 0.2, 0.2);
+                Part.Transparency = 1;
+                Part.Anchored = true;
+                Part.CanCollide = false;
+                Part.CanTouch = false;
+                Part.CanQuery = false;
+                Part.CastShadow = false;
+                Part.CFrame = CFrame.new(From);
+                v275.Emitter = Part;
+                v275.Emitter.Parent = Folder;
+            end;
+
+            local Sound = Instance.new("Sound");
+            Sound.Name = "BrambleWaveSound2";
+            Sound.SoundId = u268.Sound2;
+            local Sound2Volume2 = u268.Sound2Volume;
+            local v289 = type(Sound2Volume2) ~= "number" and 0.37 or Sound2Volume2;
+            local math_max_ret = math.max(0, v289);
+            Sound.Volume = math.clamp(math_max_ret, 0, 10);
+            Sound.RollOffMode = Enum.RollOffMode.Linear;
+            local SoundFull = u268.SoundFull;
+            local v290 = type(SoundFull) ~= "number" and 20 or SoundFull;
+            Sound.RollOffMinDistance = math.max(0, v290);
+            local SoundReach = u268.SoundReach;
+            local v291 = type(SoundReach) ~= "number" and 150 or SoundReach;
+            Sound.RollOffMaxDistance = math.max(1, v291);
+            Sound.Parent = v275.Emitter;
+            v275.Sound2 = Sound;
+            v275.Sound2Volume = Sound.Volume;
         end;
     end;
 
     Folder.Parent = workspace:FindFirstChild("Particles") or workspace;
-    u205[u235.ID] = v242;
+    u205[u268.ID] = v275;
 
-    if u207 then
-        return;
+    if not u207 then
+        local u292 = false;
+        u207 = RunService.RenderStepped:Connect(function() -- Line: 1661
+            -- upvalues: massStep (ref), u292 (ref)
+            local success, result = pcall(massStep);
+
+            if not (success or u292) then
+                u292 = true;
+                warn("[BrambleAnomaly] wave: " .. tostring(result));
+            end;
+        end);
     end;
 
-    local u252 = false;
-    u207 = RunService.RenderStepped:Connect(function() -- Line: 1653
-        -- upvalues: massStep (ref), u252 (ref)
-        local success, result = pcall(massStep);
+    if v275.Sound then
+        v275.Sound:Play();
+    end;
 
-        if not (success or u252) then
-            u252 = true;
-            warn("[BrambleAnomaly] wave: " .. tostring(result));
-        end;
-    end);
+    if v275.Sound2 then
+        v275.Sound2:Play();
+    end;
 end;
 
-local u253 = 0;
-local u254 = false;
+local u293 = 0;
+local u294 = false;
 
-local function stunStep() -- Line: 1777
-    -- upvalues: u253 (ref), u254 (ref), RunService (copy), Players (copy)
-    if u253 <= os.clock() then
-        u254 = false;
+local function stunStep() -- Line: 2033
+    -- upvalues: u293 (ref), u294 (ref), RunService (copy), Players (copy)
+    if u293 <= os.clock() then
+        u294 = false;
         RunService:UnbindFromRenderStep("BrambleWaveStun");
 
         return;
     end;
 
-    local LocalPlayer = Players.LocalPlayer;
+    local LocalPlayer2 = Players.LocalPlayer;
 
-    if LocalPlayer then
-        LocalPlayer = LocalPlayer.Character;
+    if LocalPlayer2 then
+        LocalPlayer2 = LocalPlayer2.Character;
     end;
 
-    if LocalPlayer then
-        LocalPlayer = LocalPlayer:FindFirstChildOfClass("Humanoid");
+    if LocalPlayer2 then
+        LocalPlayer2 = LocalPlayer2:FindFirstChildOfClass("Humanoid");
     end;
 
-    if LocalPlayer then
-        LocalPlayer:Move(Vector3.new(0, 0, 0), false);
-        LocalPlayer.Jump = false;
+    if LocalPlayer2 then
+        LocalPlayer2:Move(Vector3.new(0, 0, 0), false);
+        LocalPlayer2.Jump = false;
     end;
 end;
 
-local function stun(p255) -- Line: 1792
-    -- upvalues: u253 (ref), u254 (ref), RunService (copy), stunStep (copy)
-    local v256 = os.clock() + p255;
-    u253 = math.max(u253, v256);
+local function stun(p295) -- Line: 2048
+    -- upvalues: u293 (ref), u294 (ref), RunService (copy), stunStep (copy)
+    local v296 = os.clock() + p295;
+    u293 = math.max(u293, v296);
 
-    if u254 then
+    if u294 then
         return;
     end;
 
-    u254 = true;
-    RunService:BindToRenderStep("BrambleWaveStun", Enum.RenderPriority.Input.Value + 1, function() -- Line: 1797
-        -- upvalues: stunStep (ref), u254 (ref), RunService (ref)
+    u294 = true;
+    RunService:BindToRenderStep("BrambleWaveStun", Enum.RenderPriority.Input.Value + 1, function() -- Line: 2053
+        -- upvalues: stunStep (ref), u294 (ref), RunService (ref)
         if not pcall(stunStep) then
-            u254 = false;
-            pcall(function() -- Line: 1801
+            u294 = false;
+            pcall(function() -- Line: 2057
                 -- upvalues: RunService (ref)
                 RunService:UnbindFromRenderStep("BrambleWaveStun");
             end);
@@ -2176,67 +2576,67 @@ local function stun(p255) -- Line: 1792
     end);
 end;
 
-local function onWaveHit(p257) -- Line: 1807
+local function onWaveHit(p297) -- Line: 2063
     -- upvalues: Players (copy), stun (copy), u205 (copy), u206 (copy), u207 (ref), RunService (copy), massStep (copy)
-    local Seconds = p257.Seconds;
-    local v258 = type(Seconds) ~= "number" and 1 or Seconds;
-    local math_clamp_ret = math.clamp(v258, 0, 10);
-    local v259;
+    local Seconds = p297.Seconds;
+    local v298 = type(Seconds) ~= "number" and 1 or Seconds;
+    local math_clamp_ret = math.clamp(v298, 0, 10);
+    local v299;
 
-    if type(p257.UserId) == "number" then
-        v259 = Players:GetPlayerByUserId(p257.UserId);
+    if type(p297.UserId) == "number" then
+        v299 = Players:GetPlayerByUserId(p297.UserId);
     else
-        v259 = false;
+        v299 = false;
     end;
 
-    if not v259 or math_clamp_ret <= 0 then
+    if not v299 or math_clamp_ret <= 0 then
         return;
     end;
 
-    if v259 == Players.LocalPlayer then
+    if v299 == Players.LocalPlayer then
         stun(math_clamp_ret);
     end;
 
-    local v260 = u205[p257.Wave];
+    local v300 = u205[p297.Wave];
 
-    if not v260 or typeof(p257.At) ~= "Vector3" then
+    if not v300 or typeof(p297.At) ~= "Vector3" then
         return;
     end;
 
     local Folder = Instance.new("Folder");
     Folder.Name = "BrambleClump";
-    local v261 = {
+    local v301 = {
         Holder = Folder,
-        Player = v259,
-        At = p257.At,
+        Player = v299,
+        At = p297.At,
         Born = os.clock(),
         Seconds = math_clamp_ret,
-        Fade = v260.Fade,
-        Across = v260.Across,
-        Color = v260.Color,
-        Tint = v260.Tint,
-        TintPulse = v260.TintPulse,
-        PulseSeconds = v260.PulseSeconds,
-        Sway = v260.Sway * 0.45,
-        SwaySeconds = v260.SwaySeconds,
+        Fade = v300.Fade,
+        Across = v300.Across,
+        Color = v300.Color,
+        Tint = v300.Tint,
+        TintPulse = v300.TintPulse,
+        PulseSeconds = v300.PulseSeconds,
+        Sway = v300.Sway * 0.45,
+        SwaySeconds = v300.SwaySeconds,
         Parts = {}
     };
 
-    for _, v in ipairs(v260.Parts) do
-        local v262 = v.Part.Size * 0.65;
-        local v263 = v.Part:Clone();
-        v263.Anchored = true;
-        v263.CanCollide = false;
-        v263.CanTouch = false;
-        v263.CanQuery = false;
-        v263.CastShadow = false;
-        v263.Size = v262;
-        v263.LocalTransparencyModifier = 0;
-        v263.Transparency = 1;
-        v263.Parent = Folder;
-        local Parts = v261.Parts;
-        local v264 = {
-            Part = v263,
+    for _, v in ipairs(v300.Parts) do
+        local v302 = v.Part.Size * 0.65;
+        local v303 = v.Part:Clone();
+        v303.Anchored = true;
+        v303.CanCollide = false;
+        v303.CanTouch = false;
+        v303.CanQuery = false;
+        v303.CastShadow = false;
+        v303.Size = v302;
+        v303.LocalTransparencyModifier = 0;
+        v303.Transparency = 1;
+        v303.Parent = Folder;
+        local Parts = v301.Parts;
+        local v304 = {
+            Part = v303,
             Rel = Vector3.new(v.Rel.X * 0.45, v.Rel.Y * 0.65, v.Rel.Z * 0.45),
             Rot = v.Rot,
             Color = v.Color,
@@ -2244,90 +2644,99 @@ local function onWaveHit(p257) -- Line: 1807
             Solid = v.Solid,
             Phase = v.Phase
         };
-        table.insert(Parts, v264);
+        table.insert(Parts, v304);
     end;
 
     Folder.Parent = workspace:FindFirstChild("Particles") or workspace;
-    table.insert(u206, v261);
+    table.insert(u206, v301);
 
     if u207 then
         return;
     end;
 
-    local u265 = false;
-    u207 = RunService.RenderStepped:Connect(function() -- Line: 1653
-        -- upvalues: massStep (ref), u265 (ref)
+    local u305 = false;
+    u207 = RunService.RenderStepped:Connect(function() -- Line: 1661
+        -- upvalues: massStep (ref), u305 (ref)
         local success, result = pcall(massStep);
 
-        if not (success or u265) then
-            u265 = true;
+        if not (success or u305) then
+            u305 = true;
             warn("[BrambleAnomaly] wave: " .. tostring(result));
         end;
     end);
 end;
 
-local function stop(p266) -- Line: 1858
-    -- upvalues: clearMasses (copy), u6 (ref), popBubble (copy), TweenService (copy), Debris (copy)
+local function stop(p306) -- Line: 2114
+    -- upvalues: clearMasses (copy), u236 (ref), Debris (copy), u6 (ref), popBubble (copy), TweenService (copy)
     clearMasses();
+
+    if u236 then
+        local u307 = u236;
+        u236 = nil;
+        pcall(function() -- Line: 1740
+            -- upvalues: Debris (ref), u307 (copy)
+            Debris:AddItem(u307.Holder, 3);
+        end);
+    end;
 
     if not u6 then
         return;
     end;
 
-    local u267 = u6;
+    local u308 = u6;
     u6 = nil;
 
-    if u267.Conn then
-        u267.Conn:Disconnect();
+    if u308.Conn then
+        u308.Conn:Disconnect();
     end;
 
-    for _, v in pairs(u267.Bars) do
-        pcall(function() -- Line: 1870
+    for _, v in pairs(u308.Bars) do
+        pcall(function() -- Line: 2128
             -- upvalues: v (copy)
             v.Gui:Destroy();
         end);
     end;
 
-    if u267.Label then
-        u267.Label.Anchor:Destroy();
+    if u308.Label then
+        u308.Label.Anchor:Destroy();
     end;
 
-    if u267.Bubble then
-        if p266 then
-            pcall(popBubble, u267);
+    if u308.Bubble then
+        if p306 then
+            pcall(popBubble, u308);
         end;
 
-        u267.Bubble:Destroy();
+        u308.Bubble:Destroy();
     end;
 
-    if u267.Glow and u267.Glow.Part then
-        u267.Glow.Part:Destroy();
+    if u308.Glow and u308.Glow.Part then
+        u308.Glow.Part:Destroy();
     end;
 
-    if u267.Rose then
-        if p266 then
-            pcall(function() -- Line: 1892
-                -- upvalues: u267 (copy), TweenService (ref)
-                for _, child in ipairs(u267.Rose:GetChildren()) do
+    if u308.Rose then
+        if p306 then
+            pcall(function() -- Line: 2150
+                -- upvalues: u308 (copy), TweenService (ref)
+                for _, child in ipairs(u308.Rose:GetChildren()) do
                     if child:IsA("ParticleEmitter") then
                         child.Enabled = false;
                     end;
                 end;
 
-                TweenService:Create(u267.Rose, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-                    Size = u267.Rose.Size * 0.05
+                TweenService:Create(u308.Rose, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                    Size = u308.Rose.Size * 0.05
                 }):Play();
             end);
-            Debris:AddItem(u267.Rose, 0.3);
+            Debris:AddItem(u308.Rose, 0.3);
 
             return;
         end;
 
-        u267.Rose:Destroy();
+        u308.Rose:Destroy();
     end;
 end;
 
-local function step() -- Line: 1906
+local function step() -- Line: 2164
     -- upvalues: drawRose (copy), syncBrambles (copy), u6 (ref), stop (copy)
     drawRose((os.clock()));
     syncBrambles();
@@ -2348,93 +2757,93 @@ local function step() -- Line: 1906
     end;
 end;
 
-local function start(p268) -- Line: 1922
-    -- upvalues: u6 (ref), stop (copy), u4 (copy), u73 (ref), u74 (ref), u70 (ref), RunService (copy), vineStep (copy), makeBubble (copy), makeLabel (copy), step (copy)
+local function start(p309) -- Line: 2180
+    -- upvalues: u6 (ref), stop (copy), u4 (copy), u73 (ref), u74 (ref), u70 (ref), RunService (copy), vineStep (copy), makeBubble (copy), readySounds (copy), makeLabel (copy), step (copy)
     if u6 then
         stop(false);
     end;
 
-    if typeof(p268.Centre) ~= "Vector3" or type(p268.TimeLeft) ~= "number" then
+    if typeof(p309.Centre) ~= "Vector3" or type(p309.TimeLeft) ~= "number" then
         return;
     end;
 
-    local v269 = {};
+    local v310 = {};
 
     for i, v in pairs(u4) do
-        local v270;
+        local v311;
 
-        if type(p268[i]) == "number" then
-            v270 = p268[i];
+        if type(p309[i]) == "number" then
+            v311 = p309[i];
         else
-            v270 = v;
+            v311 = v;
         end;
 
-        v269[i] = v270;
+        v310[i] = v311;
     end;
 
-    local v271 = {
+    local v312 = {
         Bubble = nil,
         Rose = nil,
         RoseSize = Vector3.new(1, 1, 1),
         RoseLength = 1,
         Label = nil,
         FolderSeen = false,
-        Set = v269,
-        Centre = p268.Centre
+        Set = v310,
+        Centre = p309.Centre
     };
-    local v272;
+    local v313;
 
-    if type(p268.EndTime) == "number" then
-        v272 = p268.EndTime;
+    if type(p309.EndTime) == "number" then
+        v313 = p309.EndTime;
     else
-        v272 = workspace:GetServerTimeNow() + p268.TimeLeft;
+        v313 = workspace:GetServerTimeNow() + p309.TimeLeft;
     end;
 
-    v271.EndTime = v272;
-    local v273;
+    v312.EndTime = v313;
+    local v314;
 
-    if type(p268.Duration) == "number" then
-        v273 = p268.Duration;
+    if type(p309.Duration) == "number" then
+        v314 = p309.Duration;
     else
-        v273 = p268.TimeLeft;
+        v314 = p309.TimeLeft;
     end;
 
-    v271.Duration = math.max(1, v273);
-    v271.Name = type(p268.Name) ~= "string" and "Rosebud" or p268.Name;
-    local v274;
+    v312.Duration = math.max(1, v314);
+    v312.Name = type(p309.Name) ~= "string" and "Rosebud" or p309.Name;
+    local v315;
 
-    if typeof(p268.BubbleColor) == "Color3" then
-        v274 = p268.BubbleColor;
+    if typeof(p309.BubbleColor) == "Color3" then
+        v315 = p309.BubbleColor;
     else
-        v274 = nil;
+        v315 = nil;
     end;
 
-    v271.BubbleColor = v274;
-    local v275;
+    v312.BubbleColor = v315;
+    local v316;
 
-    if type(p268.BubbleReflectance) == "number" then
-        v275 = p268.BubbleReflectance;
+    if type(p309.BubbleReflectance) == "number" then
+        v316 = p309.BubbleReflectance;
     else
-        v275 = nil;
+        v316 = nil;
     end;
 
-    v271.BubbleReflectance = v275;
-    v271.BrambleName = type(p268.BrambleName) ~= "string" and "Bramble" or p268.BrambleName;
-    v271.Born = os.clock();
-    v271.Bars = {};
-    v271.RoseUp = CFrame.new();
-    u6 = v271;
+    v312.BubbleReflectance = v316;
+    v312.BrambleName = type(p309.BrambleName) ~= "string" and "Bramble" or p309.BrambleName;
+    v312.Born = os.clock();
+    v312.Bars = {};
+    v312.RoseUp = CFrame.new();
+    u6 = v312;
     u73 = false;
     u74 = os.clock();
 
     if not u70 then
-        local u276 = false;
+        local u317 = false;
         u70 = RunService.RenderStepped:Connect(function() -- Line: 1326
-            -- upvalues: vineStep (ref), u276 (ref)
+            -- upvalues: vineStep (ref), u317 (ref)
             local success, result = pcall(vineStep);
 
-            if not (success or u276) then
-                u276 = true;
+            if not (success or u317) then
+                u317 = true;
                 warn("[BrambleAnomaly] vines: " .. tostring(result));
             end;
         end);
@@ -2442,83 +2851,95 @@ local function start(p268) -- Line: 1922
 
     u6.Bubble = makeBubble();
     u6.Bubble.Parent = workspace:FindFirstChild("Particles") or workspace;
-    local success, result = pcall(makeLabel);
+    local success, result = pcall(readySounds, p309.Sounds);
 
-    if success then
-        u6.Label = result;
-    else
-        warn("[BrambleAnomaly] label: " .. tostring(result));
+    if not success then
+        warn("[BrambleAnomaly] sounds: " .. tostring(result));
     end;
 
-    local u277 = u6;
-    u6.Conn = RunService.Heartbeat:Connect(function() -- Line: 1969
-        -- upvalues: u6 (ref), u277 (copy), step (ref)
-        if u6 ~= u277 then
+    local success2, result2 = pcall(makeLabel);
+
+    if success2 then
+        u6.Label = result2;
+    else
+        warn("[BrambleAnomaly] label: " .. tostring(result2));
+    end;
+
+    local u318 = u6;
+    u6.Conn = RunService.Heartbeat:Connect(function() -- Line: 2233
+        -- upvalues: u6 (ref), u318 (copy), step (ref)
+        if u6 ~= u318 then
             return;
         end;
 
-        local success2, result2 = pcall(step);
+        local success3, result3 = pcall(step);
 
-        if not (success2 or u277.Warned) then
-            u277.Warned = true;
-            warn("[BrambleAnomaly] " .. tostring(result2));
+        if not (success3 or u318.Warned) then
+            u318.Warned = true;
+            warn("[BrambleAnomaly] " .. tostring(result3));
         end;
     end);
 end;
 
-local function onMessage(p278) -- Line: 1980
-    -- upvalues: start (copy), clearMasses (copy), onEndShow (copy), onWave (copy), onWaveHit (copy), onThornPulse (copy), onRecover (copy), stop (copy)
-    if type(p278) ~= "table" then
+local function onMessage(p319) -- Line: 2244
+    -- upvalues: start (copy), clearMasses (copy), onEndShow (copy), onWave (copy), onWaveHit (copy), onThornPulse (copy), onRecover (copy), onSound (copy), stop (copy)
+    if type(p319) ~= "table" then
         return;
     end;
 
-    if p278.Action == "Start" then
-        start(p278);
+    if p319.Action == "Start" then
+        start(p319);
 
         return;
     end;
 
-    if p278.Action == "EndShow" then
+    if p319.Action == "EndShow" then
         clearMasses();
-        onEndShow(p278);
+        onEndShow(p319);
 
         return;
     end;
 
-    if p278.Action == "Wave" then
-        onWave(p278);
+    if p319.Action == "Wave" then
+        onWave(p319);
 
         return;
     end;
 
-    if p278.Action == "WaveHit" then
-        onWaveHit(p278);
+    if p319.Action == "WaveHit" then
+        onWaveHit(p319);
 
         return;
     end;
 
-    if p278.Action == "ThornPulse" then
-        onThornPulse(p278);
+    if p319.Action == "ThornPulse" then
+        onThornPulse(p319);
 
         return;
     end;
 
-    if p278.Action == "Recover" then
-        onRecover(p278);
+    if p319.Action == "Recover" then
+        onRecover(p319);
 
         return;
     end;
 
-    if p278.Action == "End" then
+    if p319.Action == "Sound" then
+        onSound(p319);
+
+        return;
+    end;
+
+    if p319.Action == "End" then
         stop(true);
     end;
 end;
 
-pcall(function() -- Line: 2010
+pcall(function() -- Line: 2277
     -- upvalues: Events (copy), onMessage (copy)
-    Events.ClientListen("BrambleAnomalyEvent", function(p279) -- Line: 2014
+    Events.ClientListen("BrambleAnomalyEvent", function(p320) -- Line: 2281
         -- upvalues: onMessage (ref)
-        local success, result = pcall(onMessage, p279);
+        local success, result = pcall(onMessage, p320);
 
         if not success then
             warn("[BrambleAnomaly] " .. tostring(result));

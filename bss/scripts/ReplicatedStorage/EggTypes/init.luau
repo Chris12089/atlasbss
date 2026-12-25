@@ -14,7 +14,7 @@ local v4 = {
     Mythic = 0.000041666666666666665
 };
 
-local function getNilRarityRates() -- Line: 69
+local function getNilRarityRates() -- Line: 72
     return {
         Common = 0,
         Rare = 0,
@@ -24,7 +24,7 @@ local function getNilRarityRates() -- Line: 69
     };
 end;
 
-local function useBuffItem(p5, p6) -- Line: 101
+local function useBuffItem(p5, p6) -- Line: 104
     local v7, v8 = require(game.ServerStorage.GameEffectsServer).Run({
         Type = "ItemBuff",
         Player = p5,
@@ -36,7 +36,7 @@ end;
 
 local u9 = {};
 
-local function pushType(u10, p11, p12) -- Line: 118
+local function pushType(u10, p11, p12) -- Line: 121
     -- upvalues: useBuffItem (copy), BeeTypes (copy), u3 (copy), u2 (copy), PlaceInfo (copy), u9 (copy), pushType (copy)
     local v13;
 
@@ -52,7 +52,7 @@ local function pushType(u10, p11, p12) -- Line: 118
     if u10.Buff then
         local Buff = u10.Buff;
 
-        function u10.UseEffect(p15) -- Line: 143
+        function u10.UseEffect(p15) -- Line: 146
             -- upvalues: useBuffItem (ref), Buff (copy)
             return useBuffItem(p15, Buff);
         end;
@@ -170,7 +170,7 @@ local function pushType(u10, p11, p12) -- Line: 118
     if u10.RBCDisable and u10.UseEffect then
         local UseEffect = u10.UseEffect;
 
-        function u10.UseEffect(p20) -- Line: 290
+        function u10.UseEffect(p20) -- Line: 293
             -- upvalues: UseEffect (copy)
             if require(game.ServerStorage.PlayerTools).CheckIfRoboBearChallengeRoundIsRunning(p20) then
                 return false, "Can\'t be used during a Robo Bear Challenge Round";
@@ -196,14 +196,14 @@ local function pushType(u10, p11, p12) -- Line: 118
         u10.UseCooldown = 1;
         u10.FreeUse = true;
 
-        function u10.UseEffect(p21) -- Line: 322
+        function u10.UseEffect(p21) -- Line: 325
             -- upvalues: u10 (ref)
             require(game.ServerStorage.ClassicToolManager).PlayerEquip(p21, u10.ClassicTool);
 
             return true, nil, true;
         end;
 
-        function u10.UseAction() -- Line: 328
+        function u10.UseAction() -- Line: 331
             -- upvalues: u10 (ref)
             local Cache = require(game.ReplicatedStorage.ClientStatTools).GetCache();
 
@@ -218,7 +218,7 @@ local function pushType(u10, p11, p12) -- Line: 118
             return "Equip " .. u10.DisplayName .. "?";
         end;
 
-        function u10.OnGive(p22, p23, p24) -- Line: 344
+        function u10.OnGive(p22, p23, p24) -- Line: 347
             -- upvalues: u10 (ref)
             if not p24 then
                 return;
@@ -250,7 +250,7 @@ pushType("Brick", {
     CollectSound = "rbxassetid://12222054",
     RetroChallenge = true,
 
-    OnGive = function(p25, p26, p27) -- Line: 438, Name: OnGive
+    OnGive = function(p25, p26, p27) -- Line: 441, Name: OnGive
         if p27 then
             return;
         end;
@@ -258,7 +258,7 @@ pushType("Brick", {
         require(game.ReplicatedStorage.Gui.RetroChallengeGui).UpdateBrickDisplay(p25.Eggs.Brick or 0);
     end,
 
-    OnTake = function(p28, p29, p30) -- Line: 445, Name: OnTake
+    OnTake = function(p28, p29, p30) -- Line: 448, Name: OnTake
         if p30 then
             return;
         end;
@@ -340,7 +340,7 @@ pushType("Cog", {
     Currency = true,
     DonatableToWindShrine = false,
 
-    OnGive = function(p31, p32, p33) -- Line: 524, Name: OnGive
+    OnGive = function(p31, p32, p33) -- Line: 527, Name: OnGive
         local ActiveRoboBearChallenge = require(game.ReplicatedStorage.StatTools).GetActiveRoboBearChallenge(p31);
 
         if not ActiveRoboBearChallenge then
@@ -377,7 +377,7 @@ pushType("SprinklerBuilder", {
         ["Hive Hub"] = true
     },
 
-    UseEffect = function(p34) -- Line: 572, Name: UseEffect
+    UseEffect = function(p34) -- Line: 575, Name: UseEffect
         require(game.ServerStorage.SprinklerManager).Rig(p34);
 
         return true, nil, true;
@@ -397,11 +397,11 @@ pushType("BeequipCase", {
     Usable = false,
     Pressable = true,
 
-    PressEffect = function() -- Line: 614, Name: PressEffect
+    PressEffect = function() -- Line: 617, Name: PressEffect
         require(game.ReplicatedStorage.Gui.BeequipMenus.BeequipMenuManager).GetByName("Beequip Case"):Open();
     end,
 
-    OnGive = function(p35) -- Line: 622, Name: OnGive
+    OnGive = function(p35) -- Line: 625, Name: OnGive
         local Beequips = p35.Beequips;
         Beequips.CaseSize = Beequips.CaseSize + 5;
     end
@@ -414,7 +414,7 @@ pushType("BeequipCaseSlot", {
     DonatableToWindShrine = false,
     Usable = false,
 
-    OnGive = function(p36, p37) -- Line: 643, Name: OnGive
+    OnGive = function(p36, p37) -- Line: 646, Name: OnGive
         local Beequips = require(game.ReplicatedStorage.Beequips);
         p36.Beequips.CaseSize = math.min(p36.Beequips.CaseSize + p37, Beequips.STORAGE_SIZE_MAX);
     end
@@ -427,7 +427,7 @@ pushType("BeequipStorageSlot", {
     DonatableToWindShrine = false,
     Usable = false,
 
-    OnGive = function(p38, p39) -- Line: 668, Name: OnGive
+    OnGive = function(p38, p39) -- Line: 671, Name: OnGive
         local Beequips = p38.Beequips;
         Beequips.StorageSize = Beequips.StorageSize + p39;
     end
@@ -454,7 +454,7 @@ pushType("Gumdrops", {
     HideCooldown = true,
     DonatableToWindShrine = true,
 
-    UseEffect = function(p40, p41) -- Line: 707, Name: UseEffect
+    UseEffect = function(p40, p41) -- Line: 710, Name: UseEffect
         local Character = p40.Character;
 
         if not Character then
@@ -466,7 +466,7 @@ pushType("Gumdrops", {
         local Stats = PlayerTools.GetStats(p40);
 
         if not (Stats and (Stats.Transient.GummyBeeTouchTime and tick() - Stats.Transient.GummyBeeTouchTime < 2)) then
-            task.spawn(function() -- Line: 771
+            task.spawn(function() -- Line: 774
                 -- upvalues: p (copy)
                 task.wait();
                 require(game.ServerStorage.FlowerGoo).GummyStorm(p, 5, 5, 16);
@@ -511,7 +511,7 @@ pushType("Coconut", {
     UseCooldown = 10,
     CanAutoPress = true,
 
-    UseEffect = function(p45) -- Line: 822, Name: UseEffect
+    UseEffect = function(p45) -- Line: 825, Name: UseEffect
         local v46, v47 = require(game.ServerStorage.GameEffectsServer).Run({
             Type = "FallingCoconut",
             Player = p45
@@ -552,7 +552,7 @@ pushType("Snowflake", {
         ["Hive Hub"] = true
     },
 
-    UseEffect = function(p48) -- Line: 899, Name: UseEffect
+    UseEffect = function(p48) -- Line: 902, Name: UseEffect
         if game.ReplicatedFirst.IsBeesmas.Value then
             return require(game.ReplicatedStorage.GameEffects).Run({
                 Type = "SnowflakeBreeze",
@@ -576,7 +576,7 @@ pushType("Micro-Converter", {
     Capacity = 15,
     DonatableToWindShrine = true,
 
-    UseEffect = function(u49) -- Line: 933, Name: UseEffect
+    UseEffect = function(u49) -- Line: 936, Name: UseEffect
         -- upvalues: PlaceInfo (copy)
         local PlayerTools = require(game.ServerStorage.PlayerTools);
         local Stats = PlayerTools.GetStats(u49);
@@ -590,7 +590,7 @@ pushType("Micro-Converter", {
         if StatReqs.Check(Stats, {
             Type = "Have Pollen"
         }) then
-            task.spawn(function() -- Line: 947
+            task.spawn(function() -- Line: 950
                 -- upvalues: u49 (copy), PlayerTools (copy), StatReqs (copy), PlaceInfo (ref)
                 task.wait();
 
@@ -629,7 +629,7 @@ pushType("Micro-Converter", {
                 end;
 
                 if PlaceInfo.IsHiveHub then
-                    pcall(function() -- Line: 983
+                    pcall(function() -- Line: 986
                         -- upvalues: u49 (ref)
                         local GameEffectsServer = require(game.ServerStorage.GameEffectsServer);
                         GameEffectsServer.Run({
@@ -680,7 +680,7 @@ pushType("Honeysuckle", {
     Draggable = false,
     Pressable = true,
 
-    PressEffect = function(p50) -- Line: 1052, Name: PressEffect
+    PressEffect = function(p50) -- Line: 1055, Name: PressEffect
         local ClientStatTools = require(game.ReplicatedStorage.ClientStatTools);
         local v51 = not ClientStatTools.GetSetting("HoneysuckleOn", true);
         ClientStatTools.SetSetting("HoneysuckleOn", v51);
@@ -706,7 +706,7 @@ pushType("Whirligig", {
         ["Hive Hub"] = true
     },
 
-    UseEffect = function(p52) -- Line: 1105, Name: UseEffect
+    UseEffect = function(p52) -- Line: 1108, Name: UseEffect
         return require(game.ServerStorage.GameEffectsServer).Run({
             Type = "Whirligig",
             Player = p52
@@ -728,7 +728,7 @@ pushType("FieldDice", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p53) -- Line: 1143, Name: UseEffect
+    UseEffect = function(p53) -- Line: 1146, Name: UseEffect
         return require(game.ReplicatedStorage.GameEffects).Run({
             Type = "FieldDice",
             DiceType = "Normal",
@@ -751,7 +751,7 @@ pushType("SmoothDice", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p54) -- Line: 1175, Name: UseEffect
+    UseEffect = function(p54) -- Line: 1178, Name: UseEffect
         return require(game.ReplicatedStorage.GameEffects).Run({
             Type = "FieldDice",
             DiceType = "Smooth",
@@ -775,7 +775,7 @@ pushType("LoadedDice", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p55) -- Line: 1210, Name: UseEffect
+    UseEffect = function(p55) -- Line: 1213, Name: UseEffect
         return require(game.ReplicatedStorage.GameEffects).Run({
             Type = "FieldDice",
             DiceType = "Loaded",
@@ -793,7 +793,7 @@ pushType("JellyBeans", {
     UseCooldown = 30,
     DonatableToWindShrine = true,
 
-    UseEffect = function(p56) -- Line: 1242, Name: UseEffect
+    UseEffect = function(p56) -- Line: 1245, Name: UseEffect
         require(game.ReplicatedStorage.GameEffects).Run({
             Type = "JellyBeans",
             Player = p56
@@ -834,7 +834,7 @@ pushType("Glitter", {
     UseCooldown = 905,
     DonatableToWindShrine = true,
 
-    UseEffect = function(u57) -- Line: 1311, Name: UseEffect
+    UseEffect = function(u57) -- Line: 1314, Name: UseEffect
         local v58, v59 = require(game.ServerStorage.FlowerTools).ApplyBuffToPlayerField(u57, 1, true);
 
         if v58 == false then
@@ -843,7 +843,7 @@ pushType("Glitter", {
             return false;
         end;
 
-        task.spawn(function() -- Line: 1330
+        task.spawn(function() -- Line: 1333
             -- upvalues: u57 (copy)
             task.wait();
             local Sound = Instance.new("Sound");
@@ -941,11 +941,11 @@ pushType("NectarTester", {
     Usable = true,
     UseCooldown = 10,
 
-    UseEffect = function(u60) -- Line: 1502, Name: UseEffect
+    UseEffect = function(u60) -- Line: 1505, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
         PlayerTools.GetPosition(u60);
         local NectarTypes = require(game.ReplicatedStorage.NectarTypes);
-        task.spawn(function() -- Line: 1512
+        task.spawn(function() -- Line: 1515
             -- upvalues: NectarTypes (copy), PlayerTools (copy), u60 (copy)
             task.wait();
 
@@ -990,7 +990,7 @@ pushType("MagicBean", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p62) -- Line: 1584, Name: UseEffect
+    UseEffect = function(p62) -- Line: 1587, Name: UseEffect
         return require(game.ServerStorage.Happenings.SproutManager).UseMagicBean(p62);
     end
 });
@@ -1008,7 +1008,7 @@ pushType("FestiveBean", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p63) -- Line: 1608, Name: UseEffect
+    UseEffect = function(p63) -- Line: 1611, Name: UseEffect
         return require(game.ServerStorage.Happenings.SproutManager).UseMagicBean(p63, "Festive");
     end
 });
@@ -1025,7 +1025,7 @@ pushType("CloudVial", {
         ["Hive Hub"] = true
     },
 
-    UseEffect = function(p64) -- Line: 1632, Name: UseEffect
+    UseEffect = function(p64) -- Line: 1635, Name: UseEffect
         return require(game.ServerStorage.CloudManager).UseCloudVial(p64);
     end
 });
@@ -1038,7 +1038,7 @@ pushType("BloomShaker", {
     UseCooldown = 180,
     DonatableToWindShrine = false,
 
-    UseEffect = function(p65) -- Line: 1652, Name: UseEffect
+    UseEffect = function(p65) -- Line: 1655, Name: UseEffect
         local Attribute = p65:GetAttribute("CurrentZone");
         local PlayerTools = require(game.ServerStorage.PlayerTools);
 
@@ -1057,6 +1057,24 @@ pushType("BloomShaker", {
         return false;
     end
 });
+pushType("RuneShards", {
+    DisplayName = "Rune Shards",
+    PluralDisplayName = "Rune Shards",
+    Description = "Activates an Anomaly on the field. Can only be used on certain fields.",
+    Unhatchable = true,
+    Usable = true,
+    UseCooldown = 240,
+    DonatableToWindShrine = false,
+    AsksOwnQuestion = true,
+    RBCDisable = true,
+    BannedPlaceTypes = {
+        ["Classic Minigame"] = true
+    },
+
+    UseEffect = function(p66) -- Line: 1710, Name: UseEffect
+        return require(game.ServerStorage.RuneShards).Use(p66);
+    end
+});
 pushType("Amber", {
     DisplayName = "Amber",
     Description = "A rare shard of fossilized resin. It has a brilliant, honey-colored shine.",
@@ -1065,7 +1083,7 @@ pushType("Amber", {
     Hidden = true,
     DonatableToWindShrine = false,
 
-    UseEffect = function(p66) -- Line: 1695, Name: UseEffect
+    UseEffect = function(p67) -- Line: 1729, Name: UseEffect
     end
 });
 pushType("NightBell", {
@@ -1084,10 +1102,10 @@ pushType("NightBell", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p67) -- Line: 1727, Name: UseEffect
+    UseEffect = function(p68) -- Line: 1761, Name: UseEffect
         return require(game.ServerStorage.GameEffectsServer).Run({
             Type = "NightBell",
-            Player = p67
+            Player = p68
         });
     end
 });
@@ -1102,25 +1120,25 @@ pushType("Box-O-Frogs", {
     RBCDisable = true,
     DonatableToWindShrine = true,
 
-    UseEffect = function(u68) -- Line: 1765, Name: UseEffect
+    UseEffect = function(u69) -- Line: 1799, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
-        task.spawn(function() -- Line: 1770
-            -- upvalues: PlayerTools (copy), u68 (copy)
+        task.spawn(function() -- Line: 1804
+            -- upvalues: PlayerTools (copy), u69 (copy)
             task.wait();
             local GameEffects = require(game.ReplicatedStorage.GameEffects);
 
             for i = 1, 3 do
-                local Position = PlayerTools.GetPosition(u68);
+                local Position = PlayerTools.GetPosition(u69);
 
                 if Position then
-                    local v69 = Position.X + (6 - math.random() * 12);
-                    local v70 = Position.Y + 8;
-                    local v71 = Position.Z + (6 - math.random() * 12);
-                    local Vector3_new_ret = Vector3.new(v69, v70, v71);
+                    local v70 = Position.X + (6 - math.random() * 12);
+                    local v71 = Position.Y + 8;
+                    local v72 = Position.Z + (6 - math.random() * 12);
+                    local Vector3_new_ret = Vector3.new(v70, v71, v72);
                     GameEffects.Run({
                         Type = "SpawnFrog",
                         Gifted = true,
-                        Owner = u68,
+                        Owner = u69,
                         Lifespan = 180 + math.random() * 4,
                         Pos = Vector3_new_ret
                     });
@@ -1358,14 +1376,14 @@ pushType("WhiteDrive", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p72) -- Line: 2126, Name: UseEffect
-        local v73, v74 = require(game.ServerStorage.GameEffectsServer).Run({
+    UseEffect = function(p73) -- Line: 2160, Name: UseEffect
+        local v74, v75 = require(game.ServerStorage.GameEffectsServer).Run({
             Type = "UseDriveItem",
             Color = "White",
-            Player = p72
+            Player = p73
         });
 
-        return v73, v74;
+        return v74, v75;
     end
 });
 pushType("RedDrive", {
@@ -1382,14 +1400,14 @@ pushType("RedDrive", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p75) -- Line: 2155, Name: UseEffect
-        local v76, v77 = require(game.ServerStorage.GameEffectsServer).Run({
+    UseEffect = function(p76) -- Line: 2189, Name: UseEffect
+        local v77, v78 = require(game.ServerStorage.GameEffectsServer).Run({
             Type = "UseDriveItem",
             Color = "Red",
-            Player = p75
+            Player = p76
         });
 
-        return v76, v77;
+        return v77, v78;
     end
 });
 pushType("BlueDrive", {
@@ -1406,14 +1424,14 @@ pushType("BlueDrive", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p78) -- Line: 2181, Name: UseEffect
-        local v79, v80 = require(game.ServerStorage.GameEffectsServer).Run({
+    UseEffect = function(p79) -- Line: 2215, Name: UseEffect
+        local v80, v81 = require(game.ServerStorage.GameEffectsServer).Run({
             Type = "UseDriveItem",
             Color = "Blue",
-            Player = p78
+            Player = p79
         });
 
-        return v79, v80;
+        return v80, v81;
     end
 });
 pushType("GlitchedDrive", {
@@ -1430,14 +1448,14 @@ pushType("GlitchedDrive", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p81) -- Line: 2208, Name: UseEffect
-        local v82, v83 = require(game.ServerStorage.GameEffectsServer).Run({
+    UseEffect = function(p82) -- Line: 2242, Name: UseEffect
+        local v83, v84 = require(game.ServerStorage.GameEffectsServer).Run({
             Type = "UseDriveItem",
             Color = "Glitched",
-            Player = p81
+            Player = p82
         });
 
-        return v82, v83;
+        return v83, v84;
     end
 });
 pushType("ComfortingVial", {
@@ -1448,18 +1466,18 @@ pushType("ComfortingVial", {
     Usable = true,
     UseCooldown = 1,
 
-    UseEffect = function(p84) -- Line: 2227, Name: UseEffect
+    UseEffect = function(p85) -- Line: 2261, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
 
-        if not PlayerTools.IsActive(p84) then
+        if not PlayerTools.IsActive(p85) then
             return false;
         end;
 
-        local v85 = PlayerTools.GetPosition(p84) or Vector3.new(0, 0, 0);
-        PlayerTools.GiveNectar(p84, "Comforting", 14400, v85);
+        local v86 = PlayerTools.GetPosition(p85) or Vector3.new(0, 0, 0);
+        PlayerTools.GiveNectar(p85, "Comforting", 14400, v86);
         require(game.ServerStorage.GameEffectsServer).Run({
             Type = "ItemBuff",
-            Player = p84
+            Player = p85
         });
 
         return true;
@@ -1473,18 +1491,18 @@ pushType("InvigoratingVial", {
     Usable = true,
     UseCooldown = 1,
 
-    UseEffect = function(p86) -- Line: 2254, Name: UseEffect
+    UseEffect = function(p87) -- Line: 2288, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
 
-        if not PlayerTools.IsActive(p86) then
+        if not PlayerTools.IsActive(p87) then
             return false;
         end;
 
-        local v87 = PlayerTools.GetPosition(p86) or Vector3.new(0, 0, 0);
-        PlayerTools.GiveNectar(p86, "Invigorating", 14400, v87);
+        local v88 = PlayerTools.GetPosition(p87) or Vector3.new(0, 0, 0);
+        PlayerTools.GiveNectar(p87, "Invigorating", 14400, v88);
         require(game.ServerStorage.GameEffectsServer).Run({
             Type = "ItemBuff",
-            Player = p86
+            Player = p87
         });
 
         return true;
@@ -1498,18 +1516,18 @@ pushType("MotivatingVial", {
     Usable = true,
     UseCooldown = 1,
 
-    UseEffect = function(p88) -- Line: 2279, Name: UseEffect
+    UseEffect = function(p89) -- Line: 2313, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
 
-        if not PlayerTools.IsActive(p88) then
+        if not PlayerTools.IsActive(p89) then
             return false;
         end;
 
-        local v89 = PlayerTools.GetPosition(p88) or Vector3.new(0, 0, 0);
-        PlayerTools.GiveNectar(p88, "Motivating", 14400, v89);
+        local v90 = PlayerTools.GetPosition(p89) or Vector3.new(0, 0, 0);
+        PlayerTools.GiveNectar(p89, "Motivating", 14400, v90);
         require(game.ServerStorage.GameEffectsServer).Run({
             Type = "ItemBuff",
-            Player = p88
+            Player = p89
         });
 
         return true;
@@ -1523,18 +1541,18 @@ pushType("RefreshingVial", {
     Usable = true,
     UseCooldown = 1,
 
-    UseEffect = function(p90) -- Line: 2305, Name: UseEffect
+    UseEffect = function(p91) -- Line: 2339, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
 
-        if not PlayerTools.IsActive(p90) then
+        if not PlayerTools.IsActive(p91) then
             return false;
         end;
 
-        local v91 = PlayerTools.GetPosition(p90) or Vector3.new(0, 0, 0);
-        PlayerTools.GiveNectar(p90, "Refreshing", 14400, v91);
+        local v92 = PlayerTools.GetPosition(p91) or Vector3.new(0, 0, 0);
+        PlayerTools.GiveNectar(p91, "Refreshing", 14400, v92);
         require(game.ServerStorage.GameEffectsServer).Run({
             Type = "ItemBuff",
-            Player = p90
+            Player = p91
         });
 
         return true;
@@ -1548,18 +1566,18 @@ pushType("SatisfyingVial", {
     Usable = true,
     UseCooldown = 1,
 
-    UseEffect = function(p92) -- Line: 2330, Name: UseEffect
+    UseEffect = function(p93) -- Line: 2364, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
 
-        if not PlayerTools.IsActive(p92) then
+        if not PlayerTools.IsActive(p93) then
             return false;
         end;
 
-        local v93 = PlayerTools.GetPosition(p92) or Vector3.new(0, 0, 0);
-        PlayerTools.GiveNectar(p92, "Satisfying", 14400, v93);
+        local v94 = PlayerTools.GetPosition(p93) or Vector3.new(0, 0, 0);
+        PlayerTools.GiveNectar(p93, "Satisfying", 14400, v94);
         require(game.ServerStorage.GameEffectsServer).Run({
             Type = "ItemBuff",
-            Player = p92
+            Player = p93
         });
 
         return true;
@@ -1573,23 +1591,36 @@ pushType("NectarShowerVial", {
     Usable = true,
     UseCooldown = 5,
 
-    UseEffect = function(p94) -- Line: 2356, Name: UseEffect
+    UseEffect = function(p95) -- Line: 2390, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
 
-        if not PlayerTools.IsActive(p94) then
+        if not PlayerTools.IsActive(p95) then
             return false;
         end;
 
         require(game.ServerStorage.GameEffectsServer).Run({
             Type = "ItemBuff",
-            Player = p94
+            Player = p95
         });
-        PlayerTools.AlertAll(p94.Name .. " popped open a Nectar Shower Vial!", "Rainbow");
+        local Character = p95.Character;
+        local VialPop = game.ServerStorage.CloudManager:FindFirstChild("VialPop");
+
+        if Character and (Character.PrimaryPart and VialPop) then
+            local u96 = VialPop:Clone();
+            u96.Parent = Character.PrimaryPart;
+            u96.Ended:Connect(function() -- Line: 2408
+                -- upvalues: u96 (copy)
+                u96:Destroy();
+            end);
+            u96:Play();
+        end;
+
+        PlayerTools.AlertAll(p95.Name .. " popped open a Nectar Shower Vial!", "Rainbow");
         local Types = require(game.ReplicatedStorage.NectarTypes).GetTypes();
         local Players = PlayerTools.GetPlayers();
 
         for _, v in pairs(Players) do
-            task.spawn(function() -- Line: 2379
+            task.spawn(function() -- Line: 2423
                 -- upvalues: Types (copy), PlayerTools (copy), v (copy)
                 task.wait();
 
@@ -1598,8 +1629,8 @@ pushType("NectarShowerVial", {
                         break;
                     end;
 
-                    local v95 = PlayerTools.GetPosition(v) or Vector3.new(0, 0, 0);
-                    PlayerTools.GiveNectar(v, i, 14400, v95, nil, "Nectar Shower Vial");
+                    local v97 = PlayerTools.GetPosition(v) or Vector3.new(0, 0, 0);
+                    PlayerTools.GiveNectar(v, i, 14400, v97, nil, "Nectar Shower Vial");
                     task.wait(1.25);
                 end;
             end);
@@ -1622,11 +1653,11 @@ pushType("PinkBalloon", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p96) -- Line: 2423, Name: UseEffect
+    UseEffect = function(p98) -- Line: 2467, Name: UseEffect
         return require(game.ReplicatedStorage.GameEffects).Run({
             Type = "BalloonItem",
             BalloonType = "Pink",
-            Player = p96
+            Player = p98
         });
     end
 });
@@ -1644,11 +1675,11 @@ pushType("RedBalloon", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p97) -- Line: 2452, Name: UseEffect
+    UseEffect = function(p99) -- Line: 2496, Name: UseEffect
         return require(game.ReplicatedStorage.GameEffects).Run({
             Type = "BalloonItem",
             BalloonType = "Red",
-            Player = p97
+            Player = p99
         });
     end
 });
@@ -1666,11 +1697,11 @@ pushType("WhiteBalloon", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p98) -- Line: 2482, Name: UseEffect
+    UseEffect = function(p100) -- Line: 2526, Name: UseEffect
         return require(game.ReplicatedStorage.GameEffects).Run({
             Type = "BalloonItem",
             BalloonType = "White",
-            Player = p98
+            Player = p100
         });
     end
 });
@@ -1688,11 +1719,11 @@ pushType("BlackBalloon", {
         ["Classic Minigame"] = true
     },
 
-    UseEffect = function(p99) -- Line: 2512, Name: UseEffect
+    UseEffect = function(p101) -- Line: 2556, Name: UseEffect
         return require(game.ReplicatedStorage.GameEffects).Run({
             Type = "BalloonItem",
             BalloonType = "Black",
-            Player = p99
+            Player = p101
         });
     end
 });
@@ -1702,10 +1733,10 @@ pushType("SoftWax", {
     Description = "A squishy hunk of beeswax. Has a 100% chance to slightly improve a bee\'s Beequip.",
     DonatableToWindShrine = true,
 
-    WaxEffect = function(p100, p101) -- Line: 2527, Name: WaxEffect
-        local v102 = require(game.ReplicatedStorage.WaxTypes).Get("Soft");
+    WaxEffect = function(p102, p103) -- Line: 2571, Name: WaxEffect
+        local v104 = require(game.ReplicatedStorage.WaxTypes).Get("Soft");
 
-        return require(game.ServerStorage.BeequipManager).UpgradeWaxEffect(p100, p101, v102.ID, v102.Upgrades, v102.SuccessRate, v102.DestroyOnFail);
+        return require(game.ServerStorage.BeequipManager).UpgradeWaxEffect(p102, p103, v104.ID, v104.Upgrades, v104.SuccessRate, v104.DestroyOnFail);
     end
 });
 pushType("HardWax", {
@@ -1714,10 +1745,10 @@ pushType("HardWax", {
     Description = "A firm hunk of beeswax. Has a 60% chance to improve a bee\'s Beequip.",
     DonatableToWindShrine = true,
 
-    WaxEffect = function(p103, p104) -- Line: 2542, Name: WaxEffect
-        local v105 = require(game.ReplicatedStorage.WaxTypes).Get("Hard");
+    WaxEffect = function(p105, p106) -- Line: 2586, Name: WaxEffect
+        local v107 = require(game.ReplicatedStorage.WaxTypes).Get("Hard");
 
-        return require(game.ServerStorage.BeequipManager).UpgradeWaxEffect(p103, p104, v105.ID, v105.Upgrades, v105.SuccessRate, v105.DestroyOnFail);
+        return require(game.ServerStorage.BeequipManager).UpgradeWaxEffect(p105, p106, v107.ID, v107.Upgrades, v107.SuccessRate, v107.DestroyOnFail);
     end
 });
 pushType("CausticWax", {
@@ -1726,10 +1757,10 @@ pushType("CausticWax", {
     Description = "A glowing hunk of beeswax. Has a 25% chance to greatly improve a Beequip - but a 75% chance to DESTROY it!",
     DonatableToWindShrine = true,
 
-    WaxEffect = function(p106, p107) -- Line: 2557, Name: WaxEffect
-        local v108 = require(game.ReplicatedStorage.WaxTypes).Get("Caustic");
+    WaxEffect = function(p108, p109) -- Line: 2601, Name: WaxEffect
+        local v110 = require(game.ReplicatedStorage.WaxTypes).Get("Caustic");
 
-        return require(game.ServerStorage.BeequipManager).UpgradeWaxEffect(p106, p107, v108.ID, v108.Upgrades, v108.SuccessRate, v108.DestroyOnFail);
+        return require(game.ServerStorage.BeequipManager).UpgradeWaxEffect(p108, p109, v110.ID, v110.Upgrades, v110.SuccessRate, v110.DestroyOnFail);
     end
 });
 pushType("DebugWax", {
@@ -1738,10 +1769,10 @@ pushType("DebugWax", {
     Description = "100% chance to greatly improve a Beequip.",
     DonatableToWindShrine = true,
 
-    WaxEffect = function(p109, p110) -- Line: 2573, Name: WaxEffect
-        local v111 = require(game.ReplicatedStorage.WaxTypes).Get("Debug");
+    WaxEffect = function(p111, p112) -- Line: 2617, Name: WaxEffect
+        local v113 = require(game.ReplicatedStorage.WaxTypes).Get("Debug");
 
-        return require(game.ServerStorage.BeequipManager).UpgradeWaxEffect(p109, p110, v111.ID, v111.Upgrades, v111.SuccessRate, v111.DestroyOnFail);
+        return require(game.ServerStorage.BeequipManager).UpgradeWaxEffect(p111, p112, v113.ID, v113.Upgrades, v113.SuccessRate, v113.DestroyOnFail);
     end
 });
 pushType("SwirledWax", {
@@ -1750,8 +1781,8 @@ pushType("SwirledWax", {
     Description = "A spiraled hunk of beeswax. Used to redetermine the stats of a bee\'s Beequip.",
     DonatableToWindShrine = true,
 
-    WaxEffect = function(p112, p113) -- Line: 2590, Name: WaxEffect
-        return require(game.ServerStorage.BeequipManager).SwirledWaxEffect(p112, p113);
+    WaxEffect = function(p114, p115) -- Line: 2634, Name: WaxEffect
+        return require(game.ServerStorage.BeequipManager).SwirledWaxEffect(p114, p115);
     end
 });
 pushType("Turpentine", {
@@ -1760,14 +1791,53 @@ pushType("Turpentine", {
     DonatableToWindShrine = true,
     Capacity = 25,
 
-    WaxEffect = function(p114, p115) -- Line: 2601, Name: WaxEffect
-        return require(game.ServerStorage.BeequipManager).RemoveWaxes(p114, p115);
+    WaxEffect = function(p116, p117) -- Line: 2645, Name: WaxEffect
+        return require(game.ServerStorage.BeequipManager).RemoveWaxes(p116, p117);
+    end
+});
+pushType("Slot-Swapper", {
+    DisplayName = "Slot Swapper",
+    Description = "Swaps the positions of two bees in the hive.",
+    Unhatchable = true,
+    Usable = true,
+    QuickbarDisable = true,
+    SlotSwapper = true,
+    UseCooldown = 1,
+    HideCooldown = true,
+    DonatableToWindShrine = true,
+    HiveHubDisable = true,
+    BannedPlaceTypes = {
+        ["Hive Hub"] = true,
+        ["Classic Minigame"] = true
+    },
+
+    ClientUseEffect = function() -- Line: 2695, Name: ClientUseEffect
+        -- upvalues: u1 (copy)
+        local v118 = u1.Get("Slot-Swapper");
+
+        if not v118 or v118.QuickbarDisable then
+            return;
+        end;
+
+        task.spawn(function() -- Line: 2698
+            local success, result = pcall(function() -- Line: 2699
+                require(game.ReplicatedStorage.Gui.SlotSwapperGui).Begin();
+            end);
+
+            if not success then
+                warn("Slot-Swapper: " .. tostring(result));
+            end;
+        end);
+    end,
+
+    UseEffect = function(p119) -- Line: 2709, Name: UseEffect
+        return false;
     end
 });
 local PlanterTypes = require(game.ReplicatedStorage.PlanterTypes);
 
 for _, v in pairs(PlanterTypes.INVENTORY_ORDER) do
-    local v116 = PlanterTypes.Get(v);
+    local v120 = PlanterTypes.Get(v);
     pushType(v .. "Planter", {
         HiveHubDisable = true,
         Unhatchable = true,
@@ -1776,23 +1846,23 @@ for _, v in pairs(PlanterTypes.INVENTORY_ORDER) do
         UseAction = "Place",
         UseCooldown = 3,
         DonatableToWindShrine = false,
-        DisplayName = v116.DisplayName,
-        Title = v116.DisplayName,
-        PlanterTypeDef = v116,
-        PurchaseLimit = v116.PurchaseLimit or 0,
-        PurchaseRequirements = v116.PurchaseRequirements,
-        Ingredients = v116.Cost,
+        DisplayName = v120.DisplayName,
+        Title = v120.DisplayName,
+        PlanterTypeDef = v120,
+        PurchaseLimit = v120.PurchaseLimit or 0,
+        PurchaseRequirements = v120.PurchaseRequirements,
+        Ingredients = v120.Cost,
         BannedPlaceTypes = {
             ["Hive Hub"] = true,
             ["Classic Minigame"] = true
         },
-        Description = v116.Description or "Planter test.",
-        PromoDescription = v116.PromoDescription or (v116.Description or "Planter test"),
-        Capacity = v116.Reusable and 1 or (v116.InventoryCapacity or 10),
+        Description = v120.Description or "Planter test.",
+        PromoDescription = v120.PromoDescription or (v120.Description or "Planter test"),
+        Capacity = v120.Reusable and 1 or (v120.InventoryCapacity or 10),
 
-        UseEffect = function(p117) -- Line: 2650, Name: UseEffect
+        UseEffect = function(p121) -- Line: 2758, Name: UseEffect
             -- upvalues: v (copy)
-            return require(game.ServerStorage.Planters.PlanterManager).PlayerUsePlanterType(p117, v);
+            return require(game.ServerStorage.Planters.PlanterManager).PlayerUsePlanterType(p121, v);
         end
     });
 end;
@@ -2071,29 +2141,29 @@ pushType("StarJelly", {
         Gifted = 1
     },
 
-    OnUse = function(u118, u119) -- Line: 3068, Name: OnUse
-        pcall(function() -- Line: 3069
-            -- upvalues: u119 (copy), u118 (copy)
-            local v120 = 0.001;
+    OnUse = function(u122, u123) -- Line: 3176, Name: OnUse
+        pcall(function() -- Line: 3177
+            -- upvalues: u123 (copy), u122 (copy)
+            local v124 = 0.001;
             local Value = game.ReplicatedStorage.StickerChanceMultiplier.Value;
 
             if Value > 1 then
-                v120 = 1 - math.pow(1 - v120, Value);
+                v124 = 1 - math.pow(1 - v124, Value);
             end;
 
-            local v121 = require(game.ReplicatedStorage.Utils.RepeatedChance).CountSuccesses(u119, v120);
+            local v125 = require(game.ReplicatedStorage.Utils.RepeatedChance).CountSuccesses(u123, v124);
 
-            if v121 > 0 then
-                local v122 = require(game.ReplicatedStorage.Utils.DateToStarSign)();
+            if v125 > 0 then
+                local v126 = require(game.ReplicatedStorage.Utils.DateToStarSign)();
                 local PlayerTools = require(game.ServerStorage.PlayerTools);
-                local v123 = v121 <= 1 and "Oh! Something was in that Star Jelly." or "Oh! Something was in " .. require(game.ReplicatedStorage.NumberCommas)(v121) .. " of those Star Jellies.";
-                PlayerTools.Alert(u118, v123, "Gold");
-                PlayerTools.GiveItem(u118, {
+                local v127 = v125 <= 1 and "Oh! Something was in that Star Jelly." or "Oh! Something was in " .. require(game.ReplicatedStorage.NumberCommas)(v125) .. " of those Star Jellies.";
+                PlayerTools.Alert(u122, v127, "Gold");
+                PlayerTools.GiveItem(u122, {
                     Category = "Sticker",
                     Source = "Star Jelly",
                     VisibleSource = "Star Jelly",
-                    Type = v122 .. " Star Sign",
-                    Amount = v121
+                    Type = v126 .. " Star Sign",
+                    Amount = v125
                 });
             end;
         end);
@@ -2123,57 +2193,18 @@ pushType(
         }
     }
 );
-pushType("Slot-Swapper", {
-    DisplayName = "Slot Swapper",
-    Description = "Swaps the positions of two bees in the hive.",
-    Unhatchable = true,
-    Usable = true,
-    QuickbarDisable = true,
-    SlotSwapper = true,
-    UseCooldown = 1,
-    HideCooldown = true,
-    DonatableToWindShrine = false,
-    HiveHubDisable = true,
-    BannedPlaceTypes = {
-        ["Hive Hub"] = true,
-        ["Classic Minigame"] = true
-    },
-
-    ClientUseEffect = function() -- Line: 3175, Name: ClientUseEffect
-        -- upvalues: u1 (copy)
-        local v124 = u1.Get("Slot-Swapper");
-
-        if not v124 or v124.QuickbarDisable then
-            return;
-        end;
-
-        task.spawn(function() -- Line: 3178
-            local success, result = pcall(function() -- Line: 3179
-                require(game.ReplicatedStorage.Gui.SlotSwapperGui).Begin();
-            end);
-
-            if not success then
-                warn("Slot-Swapper: " .. tostring(result));
-            end;
-        end);
-    end,
-
-    UseEffect = function(p125) -- Line: 3189, Name: UseEffect
-        return false;
-    end
-});
 local Sorted = BeeTypes:GetSorted();
 
 for _, v in ipairs(Sorted) do
-    local v126 = {
+    local v128 = {
         BeeType = v
     };
 
     if v == "Honey" then
-        v126.DonatableToWindShrine = true;
+        v128.DonatableToWindShrine = true;
     end;
 
-    pushType(v126);
+    pushType(v128);
 end;
 
 pushType("BBMApology", {
@@ -2183,11 +2214,11 @@ pushType("BBMApology", {
     Usable = true,
     CarefulUsage = true,
 
-    UseEffect = function(u127) -- Line: 3228, Name: UseEffect
+    UseEffect = function(u129) -- Line: 3277, Name: UseEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
-        PlayerTools.ApplyBuff(u127, "Honeyday Event", 1);
-        PlayerTools.ApplyBuff(u127, "Unlimited Gumdrops", 240);
-        PlayerTools.GiveItems(u127, { {
+        PlayerTools.ApplyBuff(u129, "Honeyday Event", 1);
+        PlayerTools.ApplyBuff(u129, "Unlimited Gumdrops", 240);
+        PlayerTools.GiveItems(u129, { {
                 Category = "Eggs",
                 Type = "Stinger",
                 Amount = 455,
@@ -2217,23 +2248,23 @@ pushType("BBMApology", {
                 VisibleSource = "BBM\'s Apology",
                 IgnoreCap = true
             } });
-        local v128 = PlayerTools.GetPosition(u127) or Vector3.new(0, 0, 0);
+        local v130 = PlayerTools.GetPosition(u129) or Vector3.new(0, 0, 0);
         local SoundTools = require(game.ReplicatedStorage.SoundTools);
         local Sound = Instance.new("Sound");
         Sound.SoundId = "rbxassetid://139128219805000";
-        SoundTools.Play(Sound, v128, 5);
+        SoundTools.Play(Sound, v130, 5);
         local NectarTypes = require(game.ReplicatedStorage.NectarTypes);
-        task.spawn(function() -- Line: 3256
-            -- upvalues: NectarTypes (copy), PlayerTools (copy), u127 (copy)
+        task.spawn(function() -- Line: 3305
+            -- upvalues: NectarTypes (copy), PlayerTools (copy), u129 (copy)
             task.wait();
 
             for i, _ in pairs(NectarTypes.GetTypes()) do
-                if not PlayerTools.IsActive(u127) then
+                if not PlayerTools.IsActive(u129) then
                     break;
                 end;
 
-                local v129 = PlayerTools.GetPosition(u127) or Vector3.new(0, 0, 0);
-                PlayerTools.GiveNectar(u127, i, 172800, v129);
+                local v131 = PlayerTools.GetPosition(u129) or Vector3.new(0, 0, 0);
+                PlayerTools.GiveNectar(u129, i, 172800, v131);
                 task.wait(1.5);
             end;
         end);
@@ -2448,25 +2479,25 @@ pushType("GamesEventSilver", {
     System = true,
     Unhatchable = true,
 
-    OnGive = function(p130, p131, u132) -- Line: 3545, Name: OnGive
-        if not u132 then
+    OnGive = function(p132, p133, u134) -- Line: 3594, Name: OnGive
+        if not u134 then
             return;
         end;
 
-        require(game.ServerStorage.PlayerTools).Alert(u132, "⛳ You\'ve earned a ROBLOX \"The Games\" Silver! 🏆");
-        local u133 = { 2405942858278797, 2319866042256962, 1542941371970028 };
-        local u134 = p130.Eggs.GamesEventSilver or 0;
+        require(game.ServerStorage.PlayerTools).Alert(u134, "⛳ You\'ve earned a ROBLOX \"The Games\" Silver! 🏆");
+        local u135 = { 2405942858278797, 2319866042256962, 1542941371970028 };
+        local u136 = p132.Eggs.GamesEventSilver or 0;
 
-        if u134 < 1 or #u133 < u134 then
+        if u136 < 1 or #u135 < u136 then
             return;
         end;
 
         local BadgeService = game:GetService("BadgeService");
-        local _, _ = pcall(function() -- Line: 3564
-            -- upvalues: BadgeService (copy), u132 (copy), u133 (copy), u134 (copy)
-            BadgeService:AwardBadge(u132.userId, u133[u134]);
+        local _, _ = pcall(function() -- Line: 3613
+            -- upvalues: BadgeService (copy), u134 (copy), u135 (copy), u136 (copy)
+            BadgeService:AwardBadge(u134.userId, u135[u136]);
         end);
-        warn("should award badge", u133[u134]);
+        warn("should award badge", u135[u136]);
     end
 });
 pushType("GamesEventShine", {
@@ -2476,24 +2507,24 @@ pushType("GamesEventShine", {
     Unhatchable = true,
     TokenColor = Color3.fromRGB(138, 138, 138),
 
-    OnGive = function(p135, p136, u137) -- Line: 3581, Name: OnGive
-        if not u137 then
+    OnGive = function(p137, p138, u139) -- Line: 3630, Name: OnGive
+        if not u139 then
             return;
         end;
 
-        local u138 = { 3192957900724803, 832007155053848, 818810142005219, 734800433228557, 1781056303372269 };
-        local u139 = p135.Eggs.GamesEventShine or 0;
+        local u140 = { 3192957900724803, 832007155053848, 818810142005219, 734800433228557, 1781056303372269 };
+        local u141 = p137.Eggs.GamesEventShine or 0;
 
-        if u139 < 1 or #u138 < u139 then
+        if u141 < 1 or #u140 < u141 then
             return;
         end;
 
         local BadgeService = game:GetService("BadgeService");
-        local _, _ = pcall(function() -- Line: 3602
-            -- upvalues: BadgeService (copy), u137 (copy), u138 (copy), u139 (copy)
-            BadgeService:AwardBadge(u137.userId, u138[u139]);
+        local _, _ = pcall(function() -- Line: 3651
+            -- upvalues: BadgeService (copy), u139 (copy), u140 (copy), u141 (copy)
+            BadgeService:AwardBadge(u139.userId, u140[u141]);
         end);
-        print("should award badge", u138[u139]);
+        print("should award badge", u140[u141]);
     end
 });
 pushType("HolidayEventToken", {
@@ -2503,19 +2534,19 @@ pushType("HolidayEventToken", {
     Unhatchable = true,
     TokenColor = Color3.fromRGB(138, 138, 138),
 
-    OnGive = function(p140, p141, u142) -- Line: 3619, Name: OnGive
-        task.spawn(function() -- Line: 3621
-            -- upvalues: u142 (copy)
+    OnGive = function(p142, p143, u144) -- Line: 3668, Name: OnGive
+        task.spawn(function() -- Line: 3670
+            -- upvalues: u144 (copy)
             task.wait();
 
-            if not u142 then
+            if not u144 then
                 return;
             end;
 
             local BadgeService = game:GetService("BadgeService");
-            local _, _ = pcall(function() -- Line: 3630
-                -- upvalues: BadgeService (copy), u142 (ref)
-                BadgeService:AwardBadge(u142.userId, 1059976926838216);
+            local _, _ = pcall(function() -- Line: 3679
+                -- upvalues: BadgeService (copy), u144 (ref)
+                BadgeService:AwardBadge(u144.userId, 1059976926838216);
             end);
         end);
     end
@@ -2523,21 +2554,21 @@ pushType("HolidayEventToken", {
 
 for i, v in pairs(u2) do
     v.Name = i;
-    local v143 = script:FindFirstChild(i .. "Icon");
+    local v145 = script:FindFirstChild(i .. "Icon");
 
-    if v143 then
-        v.Icon = v143.Texture;
+    if v145 then
+        v.Icon = v145.Texture;
     elseif v.Transform then
         v.Icon = "rbxassetid://1471882621";
     else
         v.Icon = "rbxassetid://1471846464";
     end;
 
-    local v144 = script:FindFirstChild(i .. "IconSquare");
+    local v146 = script:FindFirstChild(i .. "IconSquare");
 
-    if v144 then
+    if v146 then
         v.ProportionateIcon = v.Icon;
-        v.Icon = v144.Texture;
+        v.Icon = v146.Texture;
     else
         v.ProportionateIcon = v.Icon;
     end;
@@ -2548,18 +2579,18 @@ local RunService = game:GetService("RunService");
 
 for i, v in pairs(u2) do
     if v.Usable then
-        local v149 = v.UseEffect and RunService:IsServer() and function(p145) -- Line: 3684
+        local v151 = v.UseEffect and RunService:IsServer() and function(p147) -- Line: 3733
             -- upvalues: i (copy)
-            local v146, v147, v148 = require(game.ServerStorage.ItemUseUtil).PlayerUse(p145, i);
+            local v148, v149, v150 = require(game.ServerStorage.ItemUseUtil).PlayerUse(p147, i);
 
-            return v146, v147, v148;
+            return v148, v149, v150;
         end or nil;
-        local v150;
+        local v152;
 
         if v.FreeUse then
-            v150 = nil;
+            v152 = nil;
         else
-            v150 = not v.UseCost and {
+            v152 = not v.UseCost and {
                 Category = "Eggs",
                 Amount = 1,
                 Alert = false,
@@ -2568,12 +2599,12 @@ for i, v in pairs(u2) do
             } or v.UseCost;
         end;
 
-        local v151 = PlayerActives.new({
+        local v153 = PlayerActives.new({
             Name = v.DisplayName,
             Cooldown = v.UseCooldown,
             CanAutoPress = v.CanAutoPress,
-            Action = v149,
-            Cost = v150,
+            Action = v151,
+            Cost = v152,
             SaveOnUse = v.SaveOnUse,
             HiveHubDisable = v.HiveHubDisable,
             BannedPlaceTypes = v.BannedPlaceTypes,
@@ -2581,59 +2612,59 @@ for i, v in pairs(u2) do
         });
 
         if v.ClientUseEffect then
-            v151.ClientEffect = v.ClientUseEffect;
+            v153.ClientEffect = v.ClientUseEffect;
         end;
 
-        v.PlayerActive = v151;
+        v.PlayerActive = v153;
     end;
 end;
 
-function u1.GetOrderedNames(p152) -- Line: 3744
+function u1.GetOrderedNames(p154) -- Line: 3793
     -- upvalues: u3 (copy)
     return u3;
 end;
 
-function u1.PickRandomCellType(p153, p154, p155, p156) -- Line: 3748
+function u1.PickRandomCellType(p155, p156, p157, p158) -- Line: 3797
     -- upvalues: u2 (copy), HCCellTypes (copy)
-    local v157 = u2[p154];
+    local v159 = u2[p156];
 
-    if not v157 then
+    if not v159 then
         return nil;
     end;
 
-    if v157.CellType then
-        return v157.CellType;
+    if v159.CellType then
+        return v159.CellType;
     end;
 
-    if not p156 then
-        local RarityRates = v157.RarityRates;
+    if not p158 then
+        local RarityRates = v159.RarityRates;
         local math_random_ret = math.random();
-        p156 = "Legendary";
+        p158 = "Legendary";
 
         for i, v in pairs(RarityRates) do
             if v > 0 then
                 math_random_ret = math_random_ret - v;
 
                 if math_random_ret <= 0 then
-                    p156 = i;
+                    p158 = i;
                     break;
                 end;
             end;
         end;
     end;
 
-    local RarityPool = HCCellTypes:GetRarityPool(p156);
+    local RarityPool = HCCellTypes:GetRarityPool(p158);
 
     return RarityPool[math.random(1, #RarityPool)];
 end;
 
-local function mockRarityTest() -- Line: 3821
-    local u158 = {};
+local function mockRarityTest() -- Line: 3870
+    local u160 = {};
 
-    local function rarityTest() -- Line: 3825
-        -- upvalues: u158 (copy)
+    local function rarityTest() -- Line: 3874
+        -- upvalues: u160 (copy)
         local math_random_ret = math.random();
-        local v159 = "Legendary";
+        local v161 = "Legendary";
 
         for i, v in pairs({
             Common = 0,
@@ -2647,13 +2678,13 @@ local function mockRarityTest() -- Line: 3821
                 math_random_ret = math_random_ret - v;
 
                 if math_random_ret <= 0 then
-                    v159 = i;
+                    v161 = i;
                     break;
                 end;
             end;
         end;
 
-        u158[v159] = (u158[v159] or 0) + 1;
+        u160[v161] = (u160[v161] or 0) + 1;
     end;
 
     for i = 1, 10000000 do
@@ -2661,29 +2692,29 @@ local function mockRarityTest() -- Line: 3821
         local _ = i;
     end;
 
-    for i, v in pairs(u158) do
+    for i, v in pairs(u160) do
         print(i .. ": 1 in " .. tostring(1 / (v / 10000000)));
     end;
 end;
 
-function u1.GetTypes(p160) -- Line: 3893
+function u1.GetTypes(p162) -- Line: 3942
     -- upvalues: u2 (copy)
     return u2;
 end;
 
-function u1.GetType(p161, p162) -- Line: 3895
+function u1.GetType(p163, p164) -- Line: 3944
     -- upvalues: u2 (copy)
-    return u2[p162];
+    return u2[p164];
 end;
 
-function u1.Get(p163) -- Line: 3897
+function u1.Get(p165) -- Line: 3946
     -- upvalues: u2 (copy)
-    return u2[p163];
+    return u2[p165];
 end;
 
-function u1.Exists(p164) -- Line: 3899
+function u1.Exists(p166) -- Line: 3948
     -- upvalues: u2 (copy)
-    return u2[p164] ~= nil;
+    return u2[p166] ~= nil;
 end;
 
 return u1;

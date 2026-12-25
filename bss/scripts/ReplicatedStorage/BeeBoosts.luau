@@ -1,7 +1,7 @@
 -- Decompiled with Potassium's decompiler.
 
 local u1 = {};
-require(game.ReplicatedStorage.BeeStats);
+local BeeStats = require(game.ReplicatedStorage.BeeStats);
 local BeeTypes = require(game.ReplicatedStorage.BeeTypes);
 
 local function addMod(p2, p3, p4) -- Line: 15
@@ -55,16 +55,16 @@ local function addMod(p2, p3, p4) -- Line: 15
     table.insert(p2, v8);
 end;
 
-function u1.GetModifiers(p9, p10) -- Line: 79
-    -- upvalues: BeeTypes (copy), addMod (copy)
+function u1.GetModifiers(p9, u10) -- Line: 79
+    -- upvalues: BeeTypes (copy), addMod (copy), BeeStats (copy)
     local Honeycomb = p9.Honeycomb;
 
     if not Honeycomb then
         return {};
     end;
 
-    local GiftedMap = require(game.ReplicatedStorage.HoneycombFileTools).GetGiftedMap(Honeycomb, p10);
-    local v11 = {};
+    local GiftedMap = require(game.ReplicatedStorage.HoneycombFileTools).GetGiftedMap(Honeycomb, u10);
+    local u11 = {};
 
     for i, _ in pairs(GiftedMap) do
         local Stat = BeeTypes:GetStat(i, "GiftedPerk");
@@ -74,7 +74,7 @@ function u1.GetModifiers(p9, p10) -- Line: 79
                 print("bee " .. i .. " has a faulty gifted bonus");
             end;
 
-            addMod(v11, Stat, "Bees");
+            addMod(u11, Stat, "Bees");
         else
             local Stat2 = BeeTypes:GetStat(i, "GiftedPerks");
 
@@ -86,41 +86,88 @@ function u1.GetModifiers(p9, p10) -- Line: 79
                         print("bee " .. v12 .. " has a faulty gifted bonus");
                     end;
 
-                    addMod(v11, v, "Bees");
+                    addMod(u11, v, "Bees");
                 end;
             end;
         end;
     end;
 
+    local success, result = pcall(function() -- Line: 148
+        -- upvalues: Honeycomb (copy), BeeTypes (ref), u10 (copy), BeeStats (ref), addMod (ref), u11 (copy)
+        local v13 = {};
+
+        for _, v in pairs(Honeycomb) do
+            for _, v2 in pairs(v) do
+                local Type = v2.Type;
+
+                if Type and (BeeTypes:GetStat(Type, "PassivePerks") or BeeTypes:GetStat(Type, "GiftedPassivePerks")) then
+                    local v14 = true;
+
+                    if u10 then
+                        local v15 = require(game.ServerStorage.BeeManager):BeeByFile(v2);
+
+                        if not v15 or v15.DisableCounter > 0 then
+                            v14 = false;
+                        end;
+                    end;
+
+                    if v14 then
+                        if BeeStats.HasTrait(v2, "Gifted") then
+                            v13[Type] = true;
+                        elseif v13[Type] == nil then
+                            v13[Type] = false;
+                        end;
+                    end;
+                end;
+            end;
+        end;
+
+        for i, v in pairs(v13) do
+            local v16 = v and BeeTypes:GetStat(i, "GiftedPassivePerks") or BeeTypes:GetStat(i, "PassivePerks");
+
+            if v16 then
+                for _, v2 in ipairs(v16) do
+                    if v2 and v2.Type then
+                        addMod(u11, v2, "Bees");
+                    end;
+                end;
+            end;
+        end;
+    end);
+
+    if not success then
+        warn("BeeBoosts: the bees\' passive perks could not be read: " .. tostring(result));
+    end;
+
     local GlitchedDriveEnhancementHiveBonus = require(game.ServerStorage.DigitalBeeUtils).GetGlitchedDriveEnhancementHiveBonus(p9);
 
     if GlitchedDriveEnhancementHiveBonus then
-        addMod(v11, GlitchedDriveEnhancementHiveBonus, "Bees");
+        addMod(u11, GlitchedDriveEnhancementHiveBonus, "Bees");
     end;
 
-    return v11;
+    return u11;
 end;
 
-function u1.Update(u13, p14) -- Line: 152
+function u1.Update(u17, p18) -- Line: 208
     -- upvalues: u1 (copy)
-    local Stats = require(game.ServerStorage.PlayerStatManager).GetStats(u13);
+    local Stats = require(game.ServerStorage.PlayerStatManager).GetStats(u17);
 
     if not Stats then
         return;
     end;
 
     local StatModManager = require(game.ServerStorage.StatModManager);
-    StatModManager.FlagForRemovalBySource(u13, "Bees");
-    StatModManager.UpdatePlayer(u13);
-    local Modifiers = u1.GetModifiers(Stats, p14);
+    StatModManager.FlagForRemovalBySource(u17, "Bees");
+    StatModManager.UpdatePlayer(u17);
+    local Modifiers = u1.GetModifiers(Stats, p18);
 
     for _, v in ipairs(Modifiers) do
-        StatModManager.Apply(u13, v);
+        StatModManager.Apply(u17, v);
     end;
 
-    local success, result = pcall(function() -- Line: 189
-        -- upvalues: u13 (copy)
-        require(game.ServerStorage.HiveComboManager).Update(u13);
+    local success, result = pcall(function() -- Line: 245
+        -- upvalues: u17 (copy)
+        require(game.ServerStorage.HiveComboManager).Update(u17);
     end);
 
     if not success then

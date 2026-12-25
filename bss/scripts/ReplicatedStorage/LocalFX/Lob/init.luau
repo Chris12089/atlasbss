@@ -14,23 +14,23 @@ local CFrame_Angles_ret = CFrame.Angles(0, 0, 1.5707963267948966);
 local u3 = {};
 local u4 = nil;
 
-local function easeOutQuad(p5) -- Line: 118
+local function easeOutQuad(p5) -- Line: 124
     return 1 - (1 - p5) * (1 - p5);
 end;
 
-local function easeOutElastic(p6) -- Line: 122
+local function easeOutElastic(p6) -- Line: 128
     return p6 == 0 and 0 or (p6 == 1 and 1 or math.pow(2, -10 * p6) * math.sin((p6 * 10 - 0.75) * 2.0943951023931953) + 1);
 end;
 
-local function easeInBack(p7) -- Line: 127
+local function easeInBack(p7) -- Line: 133
     return 2.70158 * p7 * p7 * p7 - 1.70158 * p7 * p7;
 end;
 
-local function easeInQuad(p8) -- Line: 134
+local function easeInQuad(p8) -- Line: 140
     return p8 * p8;
 end;
 
-local function playSound(p9, p10) -- Line: 140
+local function playSound(p9, p10) -- Line: 146
     -- upvalues: Debris (copy)
     local v11 = script:FindFirstChild(p9);
 
@@ -44,7 +44,7 @@ local function playSound(p9, p10) -- Line: 140
     Debris:AddItem(v12, 8);
 end;
 
-local function destroyShadow(p13) -- Line: 150
+local function destroyShadow(p13) -- Line: 156
     if not p13.Shadow then
         return;
     end;
@@ -56,7 +56,7 @@ local function destroyShadow(p13) -- Line: 150
     p13.Shadow = nil;
 end;
 
-local function stopSparkles(p14) -- Line: 159
+local function stopSparkles(p14) -- Line: 165
     -- upvalues: Debris (copy)
     local SparkleHolder = p14.SparkleHolder;
 
@@ -77,7 +77,7 @@ local function stopSparkles(p14) -- Line: 159
     Debris:AddItem(SparkleHolder, v15);
 end;
 
-local function destroyLob(p16) -- Line: 181
+local function destroyLob(p16) -- Line: 187
     -- upvalues: Debris (copy)
     local SparkleHolder = p16.SparkleHolder;
 
@@ -109,7 +109,7 @@ local function destroyLob(p16) -- Line: 181
     end;
 end;
 
-local function setFade(p18, p19) -- Line: 191
+local function setFade(p18, p19) -- Line: 197
     p18.Ball.Transparency = p19;
 
     for _, v in ipairs(p18.Decals) do
@@ -121,7 +121,7 @@ local function setFade(p18, p19) -- Line: 191
     end;
 end;
 
-local function drawShadow(p20, p21, p22) -- Line: 204
+local function drawShadow(p20, p21, p22) -- Line: 210
     -- upvalues: u2 (copy), CFrame_Angles_ret (copy)
     local Shadow = p20.Shadow;
 
@@ -155,7 +155,7 @@ local function drawShadow(p20, p21, p22) -- Line: 204
     end;
 end;
 
-local function drawLob(p29, p30) -- Line: 242
+local function drawLob(p29, p30) -- Line: 248
     -- upvalues: LobPath (copy), drawShadow (copy)
     local Flight = p29.Flight;
     local Ball = p29.Ball;
@@ -216,7 +216,7 @@ local function drawLob(p29, p30) -- Line: 242
     drawShadow(p29, v31, p30);
 end;
 
-local function turn(p36, p37) -- Line: 288
+local function turn(p36, p37) -- Line: 294
     -- upvalues: LobPath (copy)
     for i = 1, LobPath.MAX_TURNS_A_STEP do
         local Flight = p36.Flight;
@@ -234,6 +234,14 @@ local function turn(p36, p37) -- Line: 288
             p36.GroundBounces = p36.GroundBounces - 1;
         else
             v40, v41 = LobPath.Reflect(Flight, v39, p36.Walls, p36.Radius);
+
+            if p36.WallBounces then
+                p36.WallBounces = p36.WallBounces - 1;
+
+                if p36.WallBounces <= 0 then
+                    p36.Walls = nil;
+                end;
+            end;
         end;
 
         p36.SpinOffset = p36.SpinOffset + v39 * p36.SpinSpeed;
@@ -244,7 +252,7 @@ local function turn(p36, p37) -- Line: 288
     end;
 end;
 
-local function step() -- Line: 322
+local function step() -- Line: 335
     -- upvalues: Workspace (copy), u3 (copy), turn (copy), Debris (copy), drawLob (copy), u4 (ref)
     local ServerTimeNow = Workspace:GetServerTimeNow();
 
@@ -303,7 +311,7 @@ local function step() -- Line: 322
     end;
 end;
 
-local function playCaught(u45, u46) -- Line: 353
+local function playCaught(u45, u46) -- Line: 366
     -- upvalues: Players (copy), Debris (copy), RunService (copy)
     local LocalPlayer = Players.LocalPlayer;
 
@@ -342,7 +350,7 @@ local function playCaught(u45, u46) -- Line: 353
 
     local Rotation = u45.CFrame.Rotation;
     local u50 = nil;
-    u50 = RunService.RenderStepped:Connect(function() -- Line: 379
+    u50 = RunService.RenderStepped:Connect(function() -- Line: 392
         -- upvalues: os_clock_ret (copy), u45 (copy), LocalPlayer (copy), u50 (ref), Size (copy), u48 (copy), Position (ref), Rotation (copy), u46 (copy)
         local v51 = (os.clock() - os_clock_ret) / 0.5;
 
@@ -385,7 +393,7 @@ local function playCaught(u45, u46) -- Line: 353
     end);
 end;
 
-local function playTaken(p54) -- Line: 418
+local function playTaken(p54) -- Line: 431
     -- upvalues: TweenService (copy), TweenInfo_new_ret (copy)
     local Ball = p54.Ball;
     local v55 = TweenService:Create(Ball, TweenInfo_new_ret, {
@@ -397,14 +405,14 @@ local function playTaken(p54) -- Line: 418
         v.Transparency = 1;
     end;
 
-    v55.Completed:Connect(function() -- Line: 430
+    v55.Completed:Connect(function() -- Line: 443
         -- upvalues: Ball (copy)
         Ball:Destroy();
     end);
     v55:Play();
 end;
 
-local function onCaught(p56, p57) -- Line: 438
+local function onCaught(p56, p57) -- Line: 451
     -- upvalues: u3 (copy), Debris (copy), Players (copy), playCaught (copy), playTaken (copy)
     local v58 = u3[p56];
 
@@ -453,7 +461,7 @@ local function onCaught(p56, p57) -- Line: 438
     playTaken(v58);
 end;
 
-local function onBounce(p60) -- Line: 460
+local function onBounce(p60) -- Line: 473
     -- upvalues: u3 (copy), Workspace (copy), LobPath (copy)
     local v61 = u3[p60.Bounce];
 
@@ -478,6 +486,14 @@ local function onBounce(p60) -- Line: 460
         v61.GroundBounces = math.floor(p60.GroundBounces);
     end;
 
+    if type(p60.WallBounces) == "number" then
+        v61.WallBounces = math.floor(p60.WallBounces);
+
+        if v61.WallBounces <= 0 then
+            v61.Walls = nil;
+        end;
+    end;
+
     if not v61.Grown then
         v61.Grown = true;
 
@@ -487,7 +503,7 @@ local function onBounce(p60) -- Line: 460
     end;
 end;
 
-local function wallsFrom(p65) -- Line: 496
+local function wallsFrom(p65) -- Line: 518
     if type(p65) ~= "table" then
         return nil;
     end;
@@ -501,7 +517,7 @@ local function wallsFrom(p65) -- Line: 496
     return p65;
 end;
 
-function v1.Run(p66) -- Line: 510
+function v1.Run(p66) -- Line: 532
     -- upvalues: RunService (copy), onCaught (copy), onBounce (copy), LobPath (copy), Workspace (copy), u3 (copy), Debris (copy), BALL_DIAMETER (copy), wallsFrom (copy), u4 (ref), step (copy)
     if type(p66) ~= "table" then
         return;
@@ -637,7 +653,7 @@ function v1.Run(p66) -- Line: 510
     end;
 
     if p66.Rainbow then
-        pcall(function() -- Line: 596
+        pcall(function() -- Line: 618
             -- upvalues: u74 (copy)
             require(game.ReplicatedStorage.RainbowPartAnimator).AddPart(u74);
         end);
@@ -685,7 +701,8 @@ function v1.Run(p66) -- Line: 510
         v80 = nil;
     end;
 
-    u3[p66.ID] = {
+    local ID = p66.ID;
+    local v84 = {
         Grown = false,
         FlownBefore = 0,
         ID = p66.ID,
@@ -703,9 +720,19 @@ function v1.Run(p66) -- Line: 510
         SpinSpeed = 6.283185307179586 * (type(p66.SpinSpeed) == "number" and p66.SpinSpeed >= 0 and p66.SpinSpeed or LobPath.SPIN_SPEED),
         IsItem = p66.Item and true or false,
         GroundBounces = v69,
-        Walls = wallsFrom(p66.Walls),
-        MayBounce = p66.MayBounce and true or false
+        Walls = wallsFrom(p66.Walls)
     };
+    local v85;
+
+    if type(p66.WallBounces) == "number" and p66.WallBounces >= 1 then
+        v85 = math.floor(p66.WallBounces) or nil;
+    else
+        v85 = nil;
+    end;
+
+    v84.WallBounces = v85;
+    v84.MayBounce = p66.MayBounce and true or false;
+    u3[ID] = v84;
 
     if not u4 then
         u4 = RunService.RenderStepped:Connect(step);

@@ -20,7 +20,7 @@ local Color3_fromRGB_ret = Color3.fromRGB(255, 255, 255);
 local u11 = { { 2, 0 }, { 1, 1 }, { -1, 1 }, { -2, 0 }, { -1, -1 }, { 1, -1 } };
 local u12 = { { 1, 1 }, { 0, 2 }, { -1, 1 }, { -1, -1 }, { 0, -2 }, { 1, -1 } };
 
-local function newPart() -- Line: 111
+local function newPart() -- Line: 138
     local Part = Instance.new("Part");
     Part.Anchored = true;
     Part.CanCollide = false;
@@ -40,7 +40,7 @@ local u13 = {};
 local u14 = nil;
 local u15 = 0;
 
-local function paint(p16, p17) -- Line: 139
+local function paint(p16, p17) -- Line: 166
     -- upvalues: u7 (ref), u6 (ref), Color3_new_ret (copy), u8 (ref), u9 (ref)
     local Colors = p16.Colors;
     local Shades = p16.Shades;
@@ -69,7 +69,7 @@ local function paint(p16, p17) -- Line: 139
     end;
 end;
 
-local function colorBorders(p22) -- Line: 178
+local function colorBorders(p22) -- Line: 205
     -- upvalues: u15 (ref), u13 (copy), u14 (ref), paint (copy)
     u15 = u15 + p22;
 
@@ -93,7 +93,7 @@ local function colorBorders(p22) -- Line: 178
     end;
 
     local os_clock_ret = os.clock();
-    local success, result = pcall(function() -- Line: 196
+    local success, result = pcall(function() -- Line: 223
         -- upvalues: u13 (ref), workspace_CurrentCamera (copy), paint (ref), os_clock_ret (copy)
         for _, v in pairs(u13) do
             for _, v2 in ipairs(v) do
@@ -110,77 +110,103 @@ local function colorBorders(p22) -- Line: 178
     end;
 end;
 
-local function startWaves() -- Line: 215
+local function startWaves() -- Line: 242
     -- upvalues: u14 (ref), RunService (copy), colorBorders (copy)
     if not u14 then
         u14 = RunService.Heartbeat:Connect(colorBorders);
     end;
 end;
 
-local function signGap(p23, p24, p25, p26) -- Line: 222
+local function signGap(p23, p24, p25, p26, p27) -- Line: 249
     -- upvalues: u5 (ref)
+    local v28 = p27 or p25;
+
     if not u5 then
         return nil;
     end;
 
-    local v27 = {};
-    local v28 = false;
+    local v29 = {};
+    local v30 = false;
 
     for i = 0, 16 do
-        local v29 = i / 16;
-        local v30 = p23:Lerp(p24, v29);
-        local v31 = 0;
+        local v31 = i / 16;
+        local v32 = p23:Lerp(p24, v31);
+        local v33 = 0;
 
         for _, v in ipairs(p26) do
-            local v32 = math.abs(v30.X - v.X) - v.HalfWidth;
-            local v33 = math.abs(v30.Y - v.Y) - v.HalfHeight;
-            local v34 = 1 - math.max(v32, v33) / 0.15;
-            local math_clamp_ret = math.clamp(v34, 0, 1);
-            v31 = math.max(v31, math_clamp_ret);
+            local v34 = math.abs(v32.X - v.X) - v.HalfWidth;
+            local v35 = math.abs(v32.Y - v.Y) - v.HalfHeight;
+            local v36 = 1 - math.max(v34, v35) / 0.15;
+            local math_clamp_ret = math.clamp(v36, 0, 1);
+            v33 = math.max(v33, math_clamp_ret);
         end;
 
-        v28 = v31 > 0 and true or v28;
-        v27[i + 1] = NumberSequenceKeypoint.new(v29, p25 + (1 - p25) * v31);
+        v30 = v33 > 0 and true or v30;
+        local v37 = p25 + (v28 - p25) * v31;
+        v29[i + 1] = NumberSequenceKeypoint.new(v31, v37 + (1 - v37) * v33);
     end;
 
-    if v28 then
-        return NumberSequence.new(v27);
+    if v30 then
+        return NumberSequence.new(v29);
     end;
 
     return nil;
 end;
 
-function u1.Build(p35, p36, u37, p38, p39, p40) -- Line: 261
-    -- upvalues: u2 (ref), u3 (ref), HiveCombos (copy), u11 (copy), u12 (copy), u4 (ref), signGap (copy), u10 (ref), Color3_new_ret (copy), paint (copy), u13 (copy), u14 (ref), RunService (copy), colorBorders (copy)
-    local v41 = p39 or {
+function u1.Build(p38, p39, u40, p41, p42, p43, p44) -- Line: 293
+    -- upvalues: u2 (ref), u3 (ref), HiveCombos (copy), u11 (copy), u12 (copy), u4 (ref), Color3_new_ret (copy), signGap (copy), u10 (ref), paint (copy), u13 (copy), u14 (ref), RunService (copy), colorBorders (copy)
+    local v45 = p42 or {
         ColumnStep = 3.74,
         HalfRow = 1.76,
         CellFront = 1.185
     };
-    local u42 = v41.ColumnStep / 3;
-    local HalfRow = v41.HalfRow;
-    local v43 = v41.CellFront + 0.15 + u2;
+    local u46 = v45.ColumnStep / 3;
+    local HalfRow = v45.HalfRow;
+    local v47 = v45.CellFront + 0.15 + u2;
     local math_clamp_ret = math.clamp(1 - 0.48 / HalfRow, 0.3, 0.95);
-    local u44 = u3 + 0.26;
+    local u48 = u3 + 0.26;
     local SlotHeight = HiveCombos.GetSlotHeight(1, 1);
-    local v45 = {};
-    local v46 = {};
+    local u49 = nil;
 
-    for i, v in ipairs(p36) do
+    if p44 and not p41 then
+        for i = 1, #p39 do
+            if not p44[i] then
+                u49 = p44;
+                break;
+            end;
+
+            local _ = i;
+        end;
+    end;
+
+    local function seeThroughAt(p50) -- Line: 334
+        -- upvalues: u49 (ref)
+        return u49[p50] and 0.3 or 0.6;
+    end;
+
+    local function brightnessAt(p51) -- Line: 339
+        -- upvalues: u49 (ref)
+        return u49[p51] and 1 or 0.8;
+    end;
+
+    local v52 = {};
+    local v53 = {};
+
+    for i, v in ipairs(p39) do
         local SlotHeight2 = HiveCombos.GetSlotHeight(v[1], v[2]);
-        local Vector2_new_ret = Vector2.new(3 * (v[1] - 1) * u42, (SlotHeight2 - SlotHeight) * HalfRow);
-        local v47 = {
+        local Vector2_new_ret = Vector2.new(3 * (v[1] - 1) * u46, (SlotHeight2 - SlotHeight) * HalfRow);
+        local v54 = {
             Column = v[1],
             Height = SlotHeight2,
             Middle = Vector2_new_ret,
             Signs = {}
         };
-        local v48 = p40 and p40[i] or (p40 and {} or ({
+        local v55 = p43 and p43[i] or (p43 and {} or ({
             Level = true
         } or {}));
 
-        if v48.Level then
-            table.insert(v47.Signs, {
+        if v55.Level then
+            table.insert(v54.Signs, {
                 HalfWidth = 0.85,
                 HalfHeight = 0.6,
                 X = Vector2_new_ret.X + -1.5,
@@ -188,8 +214,8 @@ function u1.Build(p35, p36, u37, p38, p39, p40) -- Line: 261
             });
         end;
 
-        if v48.Status then
-            table.insert(v47.Signs, {
+        if v55.Status then
+            table.insert(v54.Signs, {
                 HalfWidth = 0.8,
                 HalfHeight = 0.8,
                 X = Vector2_new_ret.X + 1.3,
@@ -197,133 +223,136 @@ function u1.Build(p35, p36, u37, p38, p39, p40) -- Line: 261
             });
         end;
 
-        v45[i] = v47;
-        v46[v[1] * 1000 + SlotHeight2] = i;
+        v53[i] = v54;
+        v52[v[1] * 1000 + SlotHeight2] = i;
     end;
 
-    local function cornerOf(p49, p50) -- Line: 311
-        -- upvalues: u11 (ref), u42 (copy), HalfRow (copy), math_clamp_ret (copy)
-        local v51 = u11[p50];
+    local function cornerOf(p56, p57) -- Line: 368
+        -- upvalues: u11 (ref), u46 (copy), HalfRow (copy), math_clamp_ret (copy)
+        local v58 = u11[p57];
 
-        return p49.Middle + Vector2.new(v51[1] * u42, v51[2] * HalfRow) * math_clamp_ret;
+        return p56.Middle + Vector2.new(v58[1] * u46, v58[2] * HalfRow) * math_clamp_ret;
     end;
 
-    local v52 = {};
-    local v53 = {};
+    local v59 = {};
+    local v60 = {};
 
-    for i, v in ipairs(v45) do
-        local v54 = i;
-        local v55 = v;
+    for i, v in ipairs(v53) do
+        local v61 = v;
+        local v62 = i;
 
         for i2 = 1, 6 do
-            local v56 = u12[i2];
-            local v57 = v46[(v55.Column + v56[1]) * 1000 + v55.Height + v56[2]];
-            local v58 = {};
-            local v59 = u11[i2];
-            v58.From = v55.Middle + Vector2.new(v59[1] * u42, v59[2] * HalfRow) * math_clamp_ret;
-            local v60 = { v55 };
-
-            if v57 then
-                local v61 = (i2 + 3) % 6 + 1;
-                local v62 = u11[v61];
-                v58.To = v45[v57].Middle + Vector2.new(v62[1] * u42, v62[2] * HalfRow) * math_clamp_ret;
-                v58.End = v57 * 10 + v61;
-                v58.Wall = true;
-                v60[2] = v45[v57];
-            else
-                local v63 = i2 % 6 + 1;
-                local v64 = u11[v63];
-                v58.To = v55.Middle + Vector2.new(v64[1] * u42, v64[2] * HalfRow) * math_clamp_ret;
-                v58.End = v54 * 10 + v63;
-            end;
-
-            local Unit = (v58.To - v58.From).Unit;
-            v58.Direction = Unit;
-            v58.Inward = Vector2.new(-Unit.Y, Unit.X);
+            local v63 = u12[i2];
+            local v64 = v52[(v61.Column + v63[1]) * 1000 + v61.Height + v63[2]];
             local v65 = {};
+            local v66 = u11[i2];
+            v65.From = v61.Middle + Vector2.new(v66[1] * u46, v66[2] * HalfRow) * math_clamp_ret;
+            v65.FromSlot = v62;
+            v65.ToSlot = v62;
+            local v67 = { v61 };
 
-            for _, v2 in ipairs(v60) do
+            if v64 then
+                local v68 = (i2 + 3) % 6 + 1;
+                local v69 = u11[v68];
+                v65.To = v53[v64].Middle + Vector2.new(v69[1] * u46, v69[2] * HalfRow) * math_clamp_ret;
+                v65.End = v64 * 10 + v68;
+                v65.Wall = true;
+                v65.ToSlot = v64;
+                v67[2] = v53[v64];
+            else
+                local v70 = i2 % 6 + 1;
+                local v71 = u11[v70];
+                v65.To = v61.Middle + Vector2.new(v71[1] * u46, v71[2] * HalfRow) * math_clamp_ret;
+                v65.End = v62 * 10 + v70;
+            end;
+
+            local Unit = (v65.To - v65.From).Unit;
+            v65.Direction = Unit;
+            v65.Inward = Vector2.new(-Unit.Y, Unit.X);
+            local v72 = {};
+
+            for _, v2 in ipairs(v67) do
                 for _, v3 in ipairs(v2.Signs) do
-                    table.insert(v65, v3);
+                    table.insert(v72, v3);
                 end;
             end;
 
-            if #v65 > 0 then
-                v58.Signs = v65;
+            if #v72 > 0 then
+                v65.Signs = v72;
             end;
 
-            table.insert(v53, v58);
-            v52[v54 * 10 + i2] = v58;
+            table.insert(v60, v65);
+            v59[v62 * 10 + i2] = v65;
         end;
     end;
 
-    for _, v in ipairs(v53) do
-        local v66 = v52[v.End];
-        v.Next = v66;
+    for _, v in ipairs(v60) do
+        local v73 = v59[v.End];
+        v.Next = v73;
 
-        if v66 then
-            v66.Previous = v;
+        if v73 then
+            v73.Previous = v;
         end;
     end;
 
-    local function corner(p67, p68, p69, p70) -- Line: 374
-        if not (p67 and p68) then
-            return p69 + (p67 or p68).Inward * p70;
+    local function corner(p74, p75, p76, p77) -- Line: 432
+        if not (p74 and p75) then
+            return p76 + (p74 or p75).Inward * p77;
         end;
 
-        local v71 = 1 + p67.Inward:Dot(p68.Inward);
+        local v78 = 1 + p74.Inward:Dot(p75.Inward);
 
-        if v71 < 0.05 then
-            return p69 + p67.Inward * p70;
+        if v78 < 0.05 then
+            return p76 + p74.Inward * p77;
         end;
 
-        return p69 + (p67.Inward + p68.Inward) * (p70 / v71);
+        return p76 + (p74.Inward + p75.Inward) * (p77 / v78);
     end;
 
-    local v72 = {};
+    local v79 = {};
 
-    local function reach(p73, p74) -- Line: 391
-        if not (p73 and p74) then
+    local function reach(p80, p81) -- Line: 449
+        if not (p80 and p81) then
             return 0;
         end;
 
-        local v75 = 1 + p73.Direction:Dot(p74.Direction);
+        local v82 = 1 + p80.Direction:Dot(p81.Direction);
 
-        if v75 < 0.05 then
+        if v82 < 0.05 then
             return 0;
         end;
 
-        local v76 = math.abs(p73.Direction.X * p74.Direction.Y - p73.Direction.Y * p74.Direction.X) / v75;
+        local v83 = math.abs(p80.Direction.X * p81.Direction.Y - p80.Direction.Y * p81.Direction.X) / v82;
 
-        return math.min(v76, 1.5) / 2;
+        return math.min(v83, 1.5) / 2;
     end;
 
-    for _, v in ipairs(v53) do
+    for _, v in ipairs(v60) do
         if not v.Looped then
-            local v77 = v;
-            local v78 = true;
-            local v79 = {};
+            local v84 = v;
+            local v85 = true;
+            local v86 = {};
 
-            while v77 and not v77.Looped do
-                v77.Looped = true;
-                table.insert(v79, v77);
+            while v84 and not v84.Looped do
+                v84.Looped = true;
+                table.insert(v86, v84);
 
-                if not v77.Wall then
-                    v78 = false;
+                if not v84.Wall then
+                    v85 = false;
                 end;
 
-                v77 = v77.Next;
+                v84 = v84.Next;
             end;
 
-            if not v78 then
-                table.insert(v72, v79);
+            if not v85 then
+                table.insert(v79, v86);
             end;
         end;
     end;
 
     local Model = Instance.new("Model");
     Model.Name = "HiveComboBorder";
-    local v80 = p38 and v41.CellFront + 0.15 or v43 + 0.02;
+    local v87 = p41 and v45.CellFront + 0.15 or v47 + 0.02;
     local Part = Instance.new("Part");
     Part.Anchored = true;
     Part.CanCollide = false;
@@ -335,17 +364,28 @@ function u1.Build(p35, p36, u37, p38, p39, p40) -- Line: 261
     Part.Transparency = 1;
     Part.Size = Vector3.new(0.2, 0.2, 0.2);
     Part.Name = "Holder";
-    Part.CFrame = p35 * CFrame.new(0, 0, v80);
+    Part.CFrame = p38 * CFrame.new(0, 0, v87);
     Part.Parent = Model;
 
-    local function body(p81, p82, p83) -- Line: 448
-        -- upvalues: reach (copy), u44 (copy), u2 (ref), Part (copy), Model (copy)
-        for _, v in ipairs(p81) do
+    local function body(p88, p89, p90) -- Line: 506
+        -- upvalues: reach (copy), u48 (copy), u49 (ref), u2 (ref), Part (copy), Model (copy)
+        for _, v in ipairs(p88) do
             local Direction = v.Direction;
             local Inward = v.Inward;
-            local v84 = v.From - Direction * (reach(v.Previous, v) * u44);
-            local v85 = v.To + Direction * (reach(v, v.Next) * u44);
-            local v86 = (v84 + v85) / 2;
+            local v91 = v.From - Direction * (reach(v.Previous, v) * u48);
+            local v92 = v.To + Direction * (reach(v, v.Next) * u48);
+            local v93 = (v91 + v92) / 2;
+            local v94, v95;
+
+            if u49 then
+                local math_min_ret = math.min(u49[v.FromSlot] and 1 or 0.8, u49[v.ToSlot] and 1 or 0.8, 1);
+                v94 = Color3.new(p89.R * math_min_ret, p89.G * math_min_ret, p89.B * math_min_ret);
+                v95 = math.max(u49[v.FromSlot] and 0.3 or 0.6, u49[v.ToSlot] and 0.3 or 0.6);
+            else
+                v95 = p90;
+                v94 = p89;
+            end;
+
             local Part2 = Instance.new("Part");
             Part2.Anchored = true;
             Part2.CanCollide = false;
@@ -357,228 +397,259 @@ function u1.Build(p35, p36, u37, p38, p39, p40) -- Line: 261
             Part2.Transparency = 1;
             Part2.Size = Vector3.new(0.2, 0.2, 0.2);
             Part2.Name = "Body";
-            Part2.Color = p82;
-            Part2.Transparency = p83;
-            Part2.Size = Vector3.new((v85 - v84).Magnitude, u44, u2);
-            Part2.CFrame = Part.CFrame * CFrame.fromMatrix(Vector3.new(v86.X, v86.Y, -0.02 - u2 / 2), Vector3.new(Direction.X, Direction.Y, 0), (Vector3.new(Inward.X, Inward.Y, 0)));
+            Part2.Color = v94;
+            Part2.Transparency = v95;
+            Part2.Size = Vector3.new((v92 - v91).Magnitude, u48, u2);
+            Part2.CFrame = Part.CFrame * CFrame.fromMatrix(Vector3.new(v93.X, v93.Y, -0.02 - u2 / 2), Vector3.new(Direction.X, Direction.Y, 0), (Vector3.new(Inward.X, Inward.Y, 0)));
             Part2.Parent = Model;
         end;
     end;
 
-    local function line(p87, p88, p89, p90) -- Line: 478
-        -- upvalues: Part (copy), reach (copy), u4 (ref), u37 (copy), signGap (ref)
-        local v91 = {};
-        local v92 = {};
+    local function line(p96, p97, p98, p99, u100) -- Line: 546
+        -- upvalues: Part (copy), reach (copy), u4 (ref), u40 (copy), u49 (ref), Color3_new_ret (ref), signGap (ref)
+        local v101 = {};
+        local v102 = {};
 
-        for i, v in ipairs(p87) do
+        for i, v in ipairs(p96) do
             local Previous = v.Previous;
             local From = v.From;
-            local v93;
+            local v103;
 
             if Previous and v then
-                local v94 = 1 + Previous.Inward:Dot(v.Inward);
+                local v104 = 1 + Previous.Inward:Dot(v.Inward);
 
-                if v94 < 0.05 then
-                    v93 = From + Previous.Inward * p88;
+                if v104 < 0.05 then
+                    v103 = From + Previous.Inward * p97;
                 else
-                    v93 = From + (Previous.Inward + v.Inward) * (p88 / v94);
+                    v103 = From + (Previous.Inward + v.Inward) * (p97 / v104);
                 end;
             else
-                v93 = From + (Previous or v).Inward * p88;
+                v103 = From + (Previous or v).Inward * p97;
             end;
 
             local Next = v.Next;
             local To = v.To;
-            local v95;
+            local v105;
 
             if v and Next then
-                local v96 = 1 + v.Inward:Dot(Next.Inward);
+                local v106 = 1 + v.Inward:Dot(Next.Inward);
 
-                if v96 < 0.05 then
-                    v95 = To + v.Inward * p88;
+                if v106 < 0.05 then
+                    v105 = To + v.Inward * p97;
                 else
-                    v95 = To + (v.Inward + Next.Inward) * (p88 / v96);
+                    v105 = To + (v.Inward + Next.Inward) * (p97 / v106);
                 end;
             else
-                v95 = To + (v or Next).Inward * p88;
+                v105 = To + (v or Next).Inward * p97;
             end;
 
-            v92[i] = v93;
-            v92[i + 1] = v95;
+            v102[i] = v103;
+            v102[i + 1] = v105;
             local Direction = v.Direction;
             local Inward = v.Inward;
 
-            local function attach(p97) -- Line: 497
+            local function attach(p107) -- Line: 567
                 -- upvalues: Direction (copy), Inward (copy), Part (ref)
                 local Attachment = Instance.new("Attachment");
-                Attachment.CFrame = CFrame.fromMatrix(Vector3.new(p97.X, p97.Y, 0), Vector3.new(Direction.X, Direction.Y, 0), (Vector3.new(Inward.X, Inward.Y, 0)));
+                Attachment.CFrame = CFrame.fromMatrix(Vector3.new(p107.X, p107.Y, 0), Vector3.new(Direction.X, Direction.Y, 0), (Vector3.new(Inward.X, Inward.Y, 0)));
                 Attachment.Parent = Part;
 
                 return Attachment;
             end;
 
-            local v98 = v93 - Direction * (reach(v.Previous, v) * p89);
-            local v99 = v95 + Direction * (reach(v, v.Next) * p89);
+            local v108 = v103 - Direction * (reach(v.Previous, v) * p98);
+            local v109 = v105 + Direction * (reach(v, v.Next) * p98);
             local Beam = Instance.new("Beam");
             Beam.Name = "Line";
             local Attachment = Instance.new("Attachment");
-            Attachment.CFrame = CFrame.fromMatrix(Vector3.new(v98.X, v98.Y, 0), Vector3.new(Direction.X, Direction.Y, 0), (Vector3.new(Inward.X, Inward.Y, 0)));
+            Attachment.CFrame = CFrame.fromMatrix(Vector3.new(v108.X, v108.Y, 0), Vector3.new(Direction.X, Direction.Y, 0), (Vector3.new(Inward.X, Inward.Y, 0)));
             Attachment.Parent = Part;
             Beam.Attachment0 = Attachment;
             local Attachment2 = Instance.new("Attachment");
-            Attachment2.CFrame = CFrame.fromMatrix(Vector3.new(v99.X, v99.Y, 0), Vector3.new(Direction.X, Direction.Y, 0), (Vector3.new(Inward.X, Inward.Y, 0)));
+            Attachment2.CFrame = CFrame.fromMatrix(Vector3.new(v109.X, v109.Y, 0), Vector3.new(Direction.X, Direction.Y, 0), (Vector3.new(Inward.X, Inward.Y, 0)));
             Attachment2.Parent = Part;
             Beam.Attachment1 = Attachment2;
-            Beam.Width0 = p89;
-            Beam.Width1 = p89;
+            Beam.Width0 = p98;
+            Beam.Width1 = p98;
             Beam.FaceCamera = false;
             Beam.Segments = 1;
             Beam.LightEmission = 0;
             Beam.LightInfluence = 0;
             Beam.Brightness = u4;
-            Beam.Transparency = NumberSequence.new(p90);
-            Beam.Color = ColorSequence.new(u37);
-            local v100 = v.Signs and signGap(v98, v99, p90, v.Signs);
+            Beam.Transparency = NumberSequence.new(p99);
+            Beam.Color = ColorSequence.new(u40);
+            local v110;
 
-            if v100 then
-                Beam.Transparency = v100;
+            if u49 then
+                local u111 = u40:Lerp(Color3_new_ret, 0.1);
+
+                local function colorAt(p112) -- Line: 604
+                    -- upvalues: u49 (ref), u100 (copy), u111 (copy)
+                    local v113 = math.min(u49[p112] and 1 or 0.8, 1) * (u100 or 1);
+
+                    return Color3.new(u111.R * v113, u111.G * v113, u111.B * v113);
+                end;
+
+                p99 = u49[v.FromSlot] and 0.3 or 0.6;
+                v110 = u49[v.ToSlot] and 0.3 or 0.6;
+                local math_min_ret = math.min(u49[v.FromSlot] and 1 or 0.8, u49[v.ToSlot] and 1 or 0.8);
+                Beam.Brightness = math.max(1, math_min_ret);
+                Beam.Transparency = NumberSequence.new(p99, v110);
+                local ColorSequence_new = ColorSequence.new;
+                local v114 = math.min(u49[v.FromSlot] and 1 or 0.8, 1) * (u100 or 1);
+                Beam.Color = ColorSequence_new(Color3.new(u111.R * v114, u111.G * v114, u111.B * v114), colorAt(v.ToSlot));
+            else
+                v110 = p99;
+            end;
+
+            local v115 = v.Signs and signGap(v108, v109, p99, v.Signs, v110);
+
+            if v115 then
+                Beam.Transparency = v115;
                 Beam.Segments = 16;
             end;
 
             Beam.Parent = Part;
-            v91[i] = Beam;
+            v101[i] = Beam;
         end;
 
-        return v91, v92;
+        return v101, v102;
     end;
 
-    if not p38 then
-        local v101 = (u3 + 0.13 - 0.015) / 2;
-        local v102 = u37:Lerp(Color3_new_ret, 0.1);
-        local Color3_new_ret2 = Color3.new(v102.R * 0.7, v102.G * 0.7, v102.B * 0.7);
-        local v103 = {};
+    if p41 then
+        for _, v in ipairs(v79) do
+            line(v, 0, u3, u10);
+        end;
 
-        for i, v in ipairs(v72) do
+        local Vector2_new_ret = Vector2.new(0, 0);
+
+        for _, v in ipairs(v53) do
+            Vector2_new_ret = Vector2_new_ret + v.Middle;
+        end;
+
+        local v116 = Vector2_new_ret / math.max(#v53, 1);
+        local Part2 = Instance.new("Part");
+        Part2.Anchored = true;
+        Part2.CanCollide = false;
+        Part2.CanQuery = false;
+        Part2.CanTouch = false;
+        Part2.CastShadow = false;
+        Part2.Locked = true;
+        Part2.Material = Enum.Material.SmoothPlastic;
+        Part2.Transparency = 1;
+        Part2.Size = Vector3.new(0.2, 0.2, 0.2);
+        Part2.Name = "Lock";
+        Part2.Size = Vector3.new(1.8, 1.8, 0.05);
+        Part2.CFrame = p38 * CFrame.new(v116.X, v116.Y, v87);
+        Part2.Parent = Model;
+        local SurfaceGui = Instance.new("SurfaceGui");
+        SurfaceGui.Face = Enum.NormalId.Back;
+        SurfaceGui.LightInfluence = 0;
+        SurfaceGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud;
+        SurfaceGui.PixelsPerStud = 60;
+        SurfaceGui.Parent = Part2;
+        local TextLabel = Instance.new("TextLabel");
+        TextLabel.BackgroundTransparency = 1;
+        TextLabel.Size = UDim2.fromScale(1, 1);
+        TextLabel.Text = "🔒";
+        TextLabel.TextScaled = true;
+        TextLabel.Parent = SurfaceGui;
+    else
+        local v117 = (u3 + 0.13 - 0.015) / 2;
+        local v118 = u40:Lerp(Color3_new_ret, 0.1);
+        local Color3_new_ret2 = Color3.new(v118.R * 0.7, v118.G * 0.7, v118.B * 0.7);
+        local v119 = {};
+
+        for i, v in ipairs(v79) do
             body(v, Color3_new_ret2, 0);
-            local v104, v105 = line(v, 0, u3, 0);
-            local v106 = {
-                Color = u37,
-                Count = #v,
-                Along = {},
-                Bright = v104,
-                Colors = {},
-                Shades = {},
-                Phase = (p36[1][1] * 0.371 + p36[1][2] * 0.613 + i * 0.29) % 1,
-                Outer = line(v, -v101, 0.14500000000000002, 0),
-                Inner = line(v, v101, 0.14500000000000002, 0)
-            };
-            local Vector2_new_ret = Vector2.new(0, 0);
-            local v107 = {};
-            local v108 = 0;
 
-            for i2 = 1, v106.Count do
-                v107[i2] = (v105[i2 + 1] - v105[i2]).Magnitude;
-                v108 = v108 + v107[i2];
-                Vector2_new_ret = Vector2_new_ret + v105[i2];
-                local _ = i2;
+            if u49 then
+                line(v, 0, u3, 0, 1);
+                line(v, -v117, 0.14500000000000002, 0, 0.4);
+                line(v, v117, 0.14500000000000002, 0, 0.4);
+            else
+                local v120, v121 = line(v, 0, u3, 0);
+                local v122 = {
+                    Color = u40,
+                    Count = #v,
+                    Along = {},
+                    Bright = v120,
+                    Colors = {},
+                    Shades = {},
+                    Phase = (p39[1][1] * 0.371 + p39[1][2] * 0.613 + i * 0.29) % 1,
+                    Outer = line(v, -v117, 0.14500000000000002, 0),
+                    Inner = line(v, v117, 0.14500000000000002, 0)
+                };
+                local Vector2_new_ret = Vector2.new(0, 0);
+                local v123 = {};
+                local v124 = 0;
+
+                for i2 = 1, v122.Count do
+                    v123[i2] = (v121[i2 + 1] - v121[i2]).Magnitude;
+                    v124 = v124 + v123[i2];
+                    Vector2_new_ret = Vector2_new_ret + v121[i2];
+                    local _ = i2;
+                end;
+
+                local v125 = 0;
+
+                for i2 = 1, v122.Count do
+                    v122.Along[i2] = v125 / math.max(v124, 0.001);
+                    v125 = v125 + v123[i2];
+                    local _ = i2;
+                end;
+
+                v122.Along[v122.Count + 1] = 1;
+                local v126 = Vector2_new_ret / v122.Count;
+                v122.Middle = (p38 * CFrame.new(v126.X, v126.Y, v47)).Position;
+                local math_floor_ret = math.floor(v124 / 18 + 0.5);
+                v122.Rainbows = math.max(1, math_floor_ret);
+                local math_floor_ret2 = math.floor(v124 / 9 + 0.5);
+                v122.Pulses = math.max(1, math_floor_ret2);
+                paint(v122, os.clock());
+                table.insert(v119, v122);
             end;
-
-            local v109 = 0;
-
-            for i2 = 1, v106.Count do
-                v106.Along[i2] = v109 / math.max(v108, 0.001);
-                v109 = v109 + v107[i2];
-                local _ = i2;
-            end;
-
-            v106.Along[v106.Count + 1] = 1;
-            local v110 = Vector2_new_ret / v106.Count;
-            v106.Middle = (p35 * CFrame.new(v110.X, v110.Y, v43)).Position;
-            local math_floor_ret = math.floor(v108 / 18 + 0.5);
-            v106.Rainbows = math.max(1, math_floor_ret);
-            local math_floor_ret2 = math.floor(v108 / 9 + 0.5);
-            v106.Pulses = math.max(1, math_floor_ret2);
-            paint(v106, os.clock());
-            table.insert(v103, v106);
         end;
 
-        u13[Model] = v103;
+        if #v119 > 0 then
+            u13[Model] = v119;
 
-        if not u14 then
-            u14 = RunService.Heartbeat:Connect(colorBorders);
+            if not u14 then
+                u14 = RunService.Heartbeat:Connect(colorBorders);
+            end;
+
+            Model.Destroying:Connect(function() -- Line: 748
+                -- upvalues: u13 (ref), Model (copy)
+                u13[Model] = nil;
+            end);
         end;
-
-        Model.Destroying:Connect(function() -- Line: 642
-            -- upvalues: u13 (ref), Model (copy)
-            u13[Model] = nil;
-        end);
-
-        return Model;
     end;
-
-    for _, v in ipairs(v72) do
-        line(v, 0, u3, u10);
-    end;
-
-    local Vector2_new_ret = Vector2.new(0, 0);
-
-    for _, v in ipairs(v45) do
-        Vector2_new_ret = Vector2_new_ret + v.Middle;
-    end;
-
-    local v111 = Vector2_new_ret / math.max(#v45, 1);
-    local Part2 = Instance.new("Part");
-    Part2.Anchored = true;
-    Part2.CanCollide = false;
-    Part2.CanQuery = false;
-    Part2.CanTouch = false;
-    Part2.CastShadow = false;
-    Part2.Locked = true;
-    Part2.Material = Enum.Material.SmoothPlastic;
-    Part2.Transparency = 1;
-    Part2.Size = Vector3.new(0.2, 0.2, 0.2);
-    Part2.Name = "Lock";
-    Part2.Size = Vector3.new(1.8, 1.8, 0.05);
-    Part2.CFrame = p35 * CFrame.new(v111.X, v111.Y, v80);
-    Part2.Parent = Model;
-    local SurfaceGui = Instance.new("SurfaceGui");
-    SurfaceGui.Face = Enum.NormalId.Back;
-    SurfaceGui.LightInfluence = 0;
-    SurfaceGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud;
-    SurfaceGui.PixelsPerStud = 60;
-    SurfaceGui.Parent = Part2;
-    local TextLabel = Instance.new("TextLabel");
-    TextLabel.BackgroundTransparency = 1;
-    TextLabel.Size = UDim2.fromScale(1, 1);
-    TextLabel.Text = "🔒";
-    TextLabel.TextScaled = true;
-    TextLabel.Parent = SurfaceGui;
 
     return Model;
 end;
 
-local u112 = nil;
-local u113 = {};
-local u114 = {};
-local u115 = {};
-local u116 = HiveComboTuning.Get("BoxSize") / 0.6;
-local u117 = HiveComboTuning.Get("BoxGrowTime");
+local u127 = nil;
+local u128 = {};
+local u129 = {};
+local u130 = {};
+local u131 = HiveComboTuning.Get("BoxSize") / 0.6;
+local u132 = HiveComboTuning.Get("BoxGrowTime");
 local Color3_fromRGB_ret2 = Color3.fromRGB(52, 62, 72);
 local HiveComboInfoBox = require(game.ReplicatedStorage.HiveComboInfoBox);
 local ScreenInfo = require(game.ReplicatedStorage.ScreenInfo);
-local u118 = nil;
-local u119 = nil;
-local u120 = nil;
-local u121 = nil;
-local u122 = nil;
-local u123 = 0;
-local u124 = nil;
-local u125 = nil;
-local u126 = nil;
-local u127 = nil;
+local u133 = nil;
+local u134 = nil;
+local u135 = nil;
+local u136 = nil;
+local u137 = nil;
+local u138 = 0;
+local u139 = nil;
+local u140 = nil;
+local u141 = nil;
+local u142 = nil;
 
-local function readTuning() -- Line: 735
-    -- upvalues: u2 (ref), HiveComboTuning (copy), u3 (ref), u4 (ref), u5 (ref), u6 (ref), u7 (ref), u8 (ref), u9 (ref), u10 (ref), u116 (ref), u117 (ref)
+local function readTuning() -- Line: 843
+    -- upvalues: u2 (ref), HiveComboTuning (copy), u3 (ref), u4 (ref), u5 (ref), u6 (ref), u7 (ref), u8 (ref), u9 (ref), u10 (ref), u131 (ref), u132 (ref)
     u2 = HiveComboTuning.Get("BorderStandOut");
     u3 = HiveComboTuning.Get("BorderWidth");
     u4 = HiveComboTuning.Get("BorderGlow");
@@ -588,25 +659,25 @@ local function readTuning() -- Line: 735
     u8 = HiveComboTuning.Get("PulseStrength");
     u9 = HiveComboTuning.Get("PulseSpeed");
     u10 = HiveComboTuning.Get("LockedSeeThrough");
-    u116 = HiveComboTuning.Get("BoxSize") / 0.6;
-    u117 = HiveComboTuning.Get("BoxGrowTime");
+    u131 = HiveComboTuning.Get("BoxSize") / 0.6;
+    u132 = HiveComboTuning.Get("BoxGrowTime");
 end;
 
 local RaycastParams_new_ret = RaycastParams.new();
 RaycastParams_new_ret.FilterType = Enum.RaycastFilterType.Exclude;
 
-local function px(p128) -- Line: 758
+local function px(p143) -- Line: 866
     -- upvalues: ScreenInfo (copy)
-    local v129 = p128 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret = math.floor(v129);
+    local v144 = p143 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret = math.floor(v144);
 
     return math.max(1, math_floor_ret);
 end;
 
-local function getGui() -- Line: 763
-    -- upvalues: u118 (ref), Players (copy)
-    if u118 and u118.Parent then
-        return u118;
+local function getGui() -- Line: 871
+    -- upvalues: u133 (ref), Players (copy)
+    if u133 and u133.Parent then
+        return u133;
     end;
 
     local LocalPlayer = Players.LocalPlayer;
@@ -623,68 +694,68 @@ local function getGui() -- Line: 763
     ScreenGui.Name = "HiveComboBox";
     ScreenGui.ResetOnSpawn = false;
     ScreenGui.IgnoreGuiInset = true;
-    pcall(function() -- Line: 775
+    pcall(function() -- Line: 883
         -- upvalues: ScreenGui (copy)
         ScreenGui.ScreenInsets = Enum.ScreenInsets.None;
     end);
     ScreenGui.DisplayOrder = 5;
     ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling;
     ScreenGui.Parent = LocalPlayer;
-    u118 = ScreenGui;
+    u133 = ScreenGui;
 
     return ScreenGui;
 end;
 
-local function destroyBox() -- Line: 789
-    -- upvalues: u119 (ref)
-    if not u119 then
+local function destroyBox() -- Line: 897
+    -- upvalues: u134 (ref)
+    if not u134 then
         return;
     end;
 
-    u119.Panel:Destroy();
-    u119.Line:Destroy();
+    u134.Panel:Destroy();
+    u134.Line:Destroy();
 
-    if u119.Dot then
-        u119.Dot:Destroy();
+    if u134.Dot then
+        u134.Dot:Destroy();
     end;
 
-    u119 = nil;
+    u134 = nil;
 end;
 
-local function project(p130) -- Line: 804
+local function project(p145) -- Line: 912
     local workspace_CurrentCamera = workspace.CurrentCamera;
-    local v131 = {};
+    local v146 = {};
 
-    for _, v in ipairs(p130) do
-        local v132 = workspace_CurrentCamera:WorldToViewportPoint(v);
+    for _, v in ipairs(p145) do
+        local v147 = workspace_CurrentCamera:WorldToViewportPoint(v);
 
-        if v132.Z > 0 then
-            table.insert(v131, Vector2.new(v132.X, v132.Y));
+        if v147.Z > 0 then
+            table.insert(v146, Vector2.new(v147.X, v147.Y));
         end;
     end;
 
-    return v131;
+    return v146;
 end;
 
-local function isCovered(u133) -- Line: 823
+local function isCovered(u148) -- Line: 931
     -- upvalues: getGui (copy), GuiService (copy), ScreenInfo (copy)
-    local v134 = getGui();
-    local u135;
+    local v149 = getGui();
+    local u150;
 
-    if v134 then
-        u135 = v134.Parent;
+    if v149 then
+        u150 = v149.Parent;
     else
-        u135 = v134;
+        u150 = v149;
     end;
 
-    if not u135 then
+    if not u150 then
         return false;
     end;
 
     local GuiInset = GuiService:GetGuiInset();
-    local success, result = pcall(function() -- Line: 834
-        -- upvalues: u135 (copy), u133 (copy), GuiInset (copy)
-        return u135:GetGuiObjectsAtPosition(u133.X - GuiInset.X, u133.Y - GuiInset.Y);
+    local success, result = pcall(function() -- Line: 942
+        -- upvalues: u150 (copy), u148 (copy), GuiInset (copy)
+        return u150:GetGuiObjectsAtPosition(u148.X - GuiInset.X, u148.Y - GuiInset.Y);
     end);
 
     if not success then
@@ -692,29 +763,29 @@ local function isCovered(u133) -- Line: 823
     end;
 
     for _, v in ipairs(result) do
-        if v.Visible and not v:IsDescendantOf(v134) then
+        if v.Visible and not v:IsDescendantOf(v149) then
             local AbsoluteSize = v.AbsoluteSize;
             local X = AbsoluteSize.X;
-            local v136 = 150 * ScreenInfo.GetTileScale() + 0.5;
-            local math_floor_ret = math.floor(v136);
+            local v151 = 150 * ScreenInfo.GetTileScale() + 0.5;
+            local math_floor_ret = math.floor(v151);
 
             if math.max(1, math_floor_ret) <= X then
                 local Y = AbsoluteSize.Y;
-                local v137 = 150 * ScreenInfo.GetTileScale() + 0.5;
-                local math_floor_ret2 = math.floor(v137);
+                local v152 = 150 * ScreenInfo.GetTileScale() + 0.5;
+                local math_floor_ret2 = math.floor(v152);
 
                 if math.max(1, math_floor_ret2) <= Y then
-                    local v138 = v.BackgroundTransparency < 0.5;
+                    local v153 = v.BackgroundTransparency < 0.5;
 
-                    if not v138 and (v:IsA("ImageLabel") or v:IsA("ImageButton")) then
+                    if not v153 and (v:IsA("ImageLabel") or v:IsA("ImageButton")) then
                         if v.Image == "" then
-                            v138 = false;
+                            v153 = false;
                         else
-                            v138 = v.ImageTransparency < 0.5;
+                            v153 = v.ImageTransparency < 0.5;
                         end;
                     end;
 
-                    if v138 then
+                    if v153 then
                         return true;
                     end;
                 end;
@@ -725,13 +796,13 @@ local function isCovered(u133) -- Line: 823
     return false;
 end;
 
-local function getBeeBox() -- Line: 857
-    -- upvalues: u127 (ref), Players (copy)
-    if u127 and u127.Parent then
-        return u127;
+local function getBeeBox() -- Line: 965
+    -- upvalues: u142 (ref), Players (copy)
+    if u142 and u142.Parent then
+        return u142;
     end;
 
-    u127 = nil;
+    u142 = nil;
     local LocalPlayer = Players.LocalPlayer;
 
     if LocalPlayer then
@@ -747,71 +818,71 @@ local function getBeeBox() -- Line: 857
             local BeeStats = child:FindFirstChild("BeeStats");
 
             if BeeStats and BeeStats:IsA("GuiObject") then
-                u127 = BeeStats;
+                u142 = BeeStats;
                 break;
             end;
         end;
     end;
 
-    return u127;
+    return u142;
 end;
 
-local function getKeepOut() -- Line: 885
+local function getKeepOut() -- Line: 993
     -- upvalues: getBeeBox (copy), GuiService (copy), ScreenInfo (copy)
-    local u139 = {};
-    local v140 = getBeeBox();
+    local u154 = {};
+    local v155 = getBeeBox();
 
-    if not (v140 and (v140.Visible and v140.AbsoluteSize.X >= 2)) then
-        return u139;
+    if not (v155 and (v155.Visible and v155.AbsoluteSize.X >= 2)) then
+        return u154;
     end;
 
-    local v141 = v140:FindFirstAncestorOfClass("ScreenGui");
+    local v156 = v155:FindFirstAncestorOfClass("ScreenGui");
 
-    if not (v141 and v141.Enabled) then
-        return u139;
+    if not (v156 and v156.Enabled) then
+        return u154;
     end;
 
     local Vector2_zero = Vector2.zero;
 
-    if not v141.IgnoreGuiInset then
+    if not v156.IgnoreGuiInset then
         Vector2_zero = GuiService:GetGuiInset();
     end;
 
-    local v142 = 6 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret = math.floor(v142);
+    local v157 = 6 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret = math.floor(v157);
     local math_max_ret = math.max(1, math_floor_ret);
 
-    local function add(p143) -- Line: 907
-        -- upvalues: Vector2_zero (ref), u139 (copy), math_max_ret (copy)
-        local v144 = p143.AbsolutePosition + Vector2_zero;
-        local AbsoluteSize = p143.AbsoluteSize;
-        table.insert(u139, {
-            MinX = v144.X - math_max_ret,
-            MinY = v144.Y - math_max_ret,
-            MaxX = v144.X + AbsoluteSize.X + math_max_ret,
-            MaxY = v144.Y + AbsoluteSize.Y + math_max_ret
+    local function add(p158) -- Line: 1015
+        -- upvalues: Vector2_zero (ref), u154 (copy), math_max_ret (copy)
+        local v159 = p158.AbsolutePosition + Vector2_zero;
+        local AbsoluteSize = p158.AbsoluteSize;
+        table.insert(u154, {
+            MinX = v159.X - math_max_ret,
+            MinY = v159.Y - math_max_ret,
+            MaxX = v159.X + AbsoluteSize.X + math_max_ret,
+            MaxY = v159.Y + AbsoluteSize.Y + math_max_ret
         });
     end;
 
-    add(v140);
+    add(v155);
 
-    for _, child in ipairs(v140:GetChildren()) do
+    for _, child in ipairs(v155:GetChildren()) do
         if child:IsA("GuiObject") and child.Visible then
             add(child);
         end;
     end;
 
-    return u139;
+    return u154;
 end;
 
-local function rectIsClear(p145, p146, p147, p148) -- Line: 926
-    local v149 = p145.X - p146 / 2;
-    local v150 = p145.X + p146 / 2;
-    local v151 = p145.Y - p147 / 2;
-    local v152 = p145.Y + p147 / 2;
+local function rectIsClear(p160, p161, p162, p163) -- Line: 1034
+    local v164 = p160.X - p161 / 2;
+    local v165 = p160.X + p161 / 2;
+    local v166 = p160.Y - p162 / 2;
+    local v167 = p160.Y + p162 / 2;
 
-    for _, v in ipairs(p148) do
-        if v149 < v.MaxX and (v.MinX < v150 and (v151 < v.MaxY and v.MinY < v152)) then
+    for _, v in ipairs(p163) do
+        if v164 < v.MaxX and (v.MinX < v165 and (v166 < v.MaxY and v.MinY < v167)) then
             return false;
         end;
     end;
@@ -819,187 +890,187 @@ local function rectIsClear(p145, p146, p147, p148) -- Line: 926
     return true;
 end;
 
-local function cut(p153, p154, p155, p156) -- Line: 944
-    if p153 == 0 then
-        if p154 < 0 then
+local function cut(p168, p169, p170, p171) -- Line: 1052
+    if p168 == 0 then
+        if p169 < 0 then
             return nil;
         end;
 
-        return p155, p156;
+        return p170, p171;
     end;
 
-    local v157 = p154 / p153;
+    local v172 = p169 / p168;
 
-    if p153 < 0 then
-        if p156 < v157 then
+    if p168 < 0 then
+        if p171 < v172 then
             return nil;
         end;
 
-        if p155 < v157 then
-            return v157, p156;
+        if p170 < v172 then
+            return v172, p171;
         end;
     else
-        if v157 < p155 then
+        if v172 < p170 then
             return nil;
         end;
 
-        if v157 < p156 then
-            p156 = v157;
+        if v172 < p171 then
+            p171 = v172;
         end;
     end;
 
-    return p155, p156;
+    return p170, p171;
 end;
 
-local function lineIsClear(p158, p159, p160) -- Line: 970
-    local v161 = p159.X - p158.X;
-    local v162 = p159.Y - p158.Y;
+local function lineIsClear(p173, p174, p175) -- Line: 1078
+    local v176 = p174.X - p173.X;
+    local v177 = p174.Y - p173.Y;
 
-    for _, v in ipairs(p160) do
-        local v163 = -v161;
-        local v164 = p158.X - v.MinX;
-        local v165 = 0;
-        local v166 = 1;
-        local v167;
+    for _, v in ipairs(p175) do
+        local v178 = -v176;
+        local v179 = p173.X - v.MinX;
+        local v180 = 0;
+        local v181 = 1;
+        local v182;
 
-        if v163 == 0 then
-            if v164 < 0 then
-                v167 = nil;
-                v166 = nil;
+        if v178 == 0 then
+            if v179 < 0 then
+                v182 = nil;
+                v181 = nil;
             else
-                v167 = v165;
+                v182 = v180;
             end;
         else
-            v167 = v164 / v163;
+            v182 = v179 / v178;
 
-            if v163 < 0 then
-                if v166 < v167 then
-                    v167 = nil;
-                    v166 = nil;
-                elseif v165 >= v167 then
-                    v167 = v165;
+            if v178 < 0 then
+                if v181 < v182 then
+                    v182 = nil;
+                    v181 = nil;
+                elseif v180 >= v182 then
+                    v182 = v180;
                 end;
-            elseif v167 < v165 then
-                v167 = nil;
-                v166 = nil;
-            elseif v167 < v166 then
-                v166 = v167;
-                v167 = v165;
+            elseif v182 < v180 then
+                v182 = nil;
+                v181 = nil;
+            elseif v182 < v181 then
+                v181 = v182;
+                v182 = v180;
             else
-                v167 = v165;
+                v182 = v180;
             end;
         end;
 
-        local v168;
+        local v183;
 
-        if v167 then
-            local v169 = v.MaxX - p158.X;
+        if v182 then
+            local v184 = v.MaxX - p173.X;
 
-            if v161 == 0 then
-                if v169 < 0 then
-                    v168 = nil;
-                    v166 = nil;
+            if v176 == 0 then
+                if v184 < 0 then
+                    v183 = nil;
+                    v181 = nil;
                 else
-                    v168 = v167;
+                    v183 = v182;
                 end;
             else
-                v168 = v169 / v161;
+                v183 = v184 / v176;
 
-                if v161 < 0 then
-                    if v166 < v168 then
-                        v168 = nil;
-                        v166 = nil;
-                    elseif v167 >= v168 then
-                        v168 = v167;
+                if v176 < 0 then
+                    if v181 < v183 then
+                        v183 = nil;
+                        v181 = nil;
+                    elseif v182 >= v183 then
+                        v183 = v182;
                     end;
-                elseif v168 < v167 then
-                    v168 = nil;
-                    v166 = nil;
-                elseif v168 < v166 then
-                    v166 = v168;
-                    v168 = v167;
+                elseif v183 < v182 then
+                    v183 = nil;
+                    v181 = nil;
+                elseif v183 < v181 then
+                    v181 = v183;
+                    v183 = v182;
                 else
-                    v168 = v167;
+                    v183 = v182;
                 end;
             end;
         else
-            v168 = v167;
+            v183 = v182;
         end;
 
-        local v170;
+        local v185;
 
-        if v168 then
-            local v171 = -v162;
-            local v172 = p158.Y - v.MinY;
+        if v183 then
+            local v186 = -v177;
+            local v187 = p173.Y - v.MinY;
 
-            if v171 == 0 then
-                if v172 < 0 then
-                    v170 = nil;
-                    v166 = nil;
+            if v186 == 0 then
+                if v187 < 0 then
+                    v185 = nil;
+                    v181 = nil;
                 else
-                    v170 = v168;
+                    v185 = v183;
                 end;
             else
-                v170 = v172 / v171;
+                v185 = v187 / v186;
 
-                if v171 < 0 then
-                    if v166 < v170 then
-                        v170 = nil;
-                        v166 = nil;
-                    elseif v168 >= v170 then
-                        v170 = v168;
+                if v186 < 0 then
+                    if v181 < v185 then
+                        v185 = nil;
+                        v181 = nil;
+                    elseif v183 >= v185 then
+                        v185 = v183;
                     end;
-                elseif v170 < v168 then
-                    v170 = nil;
-                    v166 = nil;
-                elseif v170 < v166 then
-                    v166 = v170;
-                    v170 = v168;
+                elseif v185 < v183 then
+                    v185 = nil;
+                    v181 = nil;
+                elseif v185 < v181 then
+                    v181 = v185;
+                    v185 = v183;
                 else
-                    v170 = v168;
+                    v185 = v183;
                 end;
             end;
         else
-            v170 = v168;
+            v185 = v183;
         end;
 
-        local v173;
+        local v188;
 
-        if v170 then
-            local v174 = v.MaxY - p158.Y;
+        if v185 then
+            local v189 = v.MaxY - p173.Y;
 
-            if v162 == 0 then
-                if v174 < 0 then
-                    v173 = nil;
-                    v166 = nil;
+            if v177 == 0 then
+                if v189 < 0 then
+                    v188 = nil;
+                    v181 = nil;
                 else
-                    v173 = v170;
+                    v188 = v185;
                 end;
             else
-                v173 = v174 / v162;
+                v188 = v189 / v177;
 
-                if v162 < 0 then
-                    if v166 < v173 then
-                        v173 = nil;
-                        v166 = nil;
-                    elseif v170 >= v173 then
-                        v173 = v170;
+                if v177 < 0 then
+                    if v181 < v188 then
+                        v188 = nil;
+                        v181 = nil;
+                    elseif v185 >= v188 then
+                        v188 = v185;
                     end;
-                elseif v173 < v170 then
-                    v173 = nil;
-                    v166 = nil;
-                elseif v173 < v166 then
-                    v166 = v173;
-                    v173 = v170;
+                elseif v188 < v185 then
+                    v188 = nil;
+                    v181 = nil;
+                elseif v188 < v181 then
+                    v181 = v188;
+                    v188 = v185;
                 else
-                    v173 = v170;
+                    v188 = v185;
                 end;
             end;
         else
-            v173 = v170;
+            v188 = v185;
         end;
 
-        if v173 then
+        if v188 then
             return false;
         end;
     end;
@@ -1007,175 +1078,79 @@ local function lineIsClear(p158, p159, p160) -- Line: 970
     return true;
 end;
 
-local function findPlace(p175) -- Line: 992
-    -- upvalues: u119 (ref), u122 (ref), project (copy), ScreenInfo (copy), u126 (ref), getKeepOut (copy), rectIsClear (copy), lineIsClear (copy), isCovered (copy)
+local function findPlace(p190) -- Line: 1100
+    -- upvalues: u134 (ref), u137 (ref), project (copy), ScreenInfo (copy), u141 (ref), getKeepOut (copy), rectIsClear (copy), lineIsClear (copy), isCovered (copy)
     local workspace_CurrentCamera = workspace.CurrentCamera;
 
-    if not (workspace_CurrentCamera and (u119 and u122)) then
+    if not (workspace_CurrentCamera and (u134 and u137)) then
         return nil;
     end;
 
     local ViewportSize = workspace_CurrentCamera.ViewportSize;
-    local v176 = project(u122.Slots);
-    local v177 = project(u122.Edges);
-    local u178 = project(u122.Corners);
+    local v191 = project(u137.Slots);
+    local v192 = project(u137.Edges);
+    local u193 = project(u137.Corners);
 
-    if #v176 == 0 or (#v177 == 0 or #u178 == 0) then
+    if #v191 == 0 or (#v192 == 0 or #u193 == 0) then
         return nil;
     end;
 
-    local u179 = (1 / 0);
-    local u180 = (-1 / 0);
+    local u194 = (1 / 0);
+    local u195 = (-1 / 0);
 
-    for _, v in ipairs(v177) do
-        u179 = math.min(u179, v.X);
-        u180 = math.max(u180, v.X);
+    for _, v in ipairs(v192) do
+        u194 = math.min(u194, v.X);
+        u195 = math.max(u195, v.X);
     end;
 
     local Vector2_zero = Vector2.zero;
 
-    for _, v in ipairs(v176) do
+    for _, v in ipairs(v191) do
         Vector2_zero = Vector2_zero + v;
     end;
 
-    local v181 = Vector2_zero / #v176;
-    local Width = u119.Width;
-    local Height = u119.Height;
-    local v182 = 18 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret = math.floor(v182);
+    local v196 = Vector2_zero / #v191;
+    local Width = u134.Width;
+    local Height = u134.Height;
+    local v197 = 18 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret = math.floor(v197);
     local math_max_ret = math.max(1, math_floor_ret);
-    local v183 = 8 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret2 = math.floor(v183);
+    local v198 = 8 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret2 = math.floor(v198);
     local math_max_ret2 = math.max(1, math_floor_ret2);
-    local u184 = u126;
-    local v185 = 6 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret3 = math.floor(v185);
+    local u199 = u141;
+    local v200 = 6 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret3 = math.floor(v200);
     local math_max_ret3 = math.max(1, math_floor_ret3);
-    local v186 = ViewportSize.Y * 0.1 + (u184 and (u184.Height + math_max_ret3 or 0) or 0) + Height / 2;
-    local math_max_ret4 = math.max(v186, ViewportSize.Y - math_max_ret2 - Height / 2);
-    local math_clamp_ret = math.clamp(v181.Y, v186, math_max_ret4);
+    local v201 = ViewportSize.Y * 0.1 + (u199 and (u199.Height + math_max_ret3 or 0) or 0) + Height / 2;
+    local math_max_ret4 = math.max(v201, ViewportSize.Y - math_max_ret2 - Height / 2);
+    local math_clamp_ret = math.clamp(v196.Y, v201, math_max_ret4);
 
-    local function xFor(p187, p188) -- Line: 1042
-        -- upvalues: u179 (ref), math_max_ret (copy), u180 (ref)
-        if p187 < 0 then
-            return u179 - math_max_ret - p188 / 2;
+    local function xFor(p202, p203) -- Line: 1150
+        -- upvalues: u194 (ref), math_max_ret (copy), u195 (ref)
+        if p202 < 0 then
+            return u194 - math_max_ret - p203 / 2;
         end;
 
-        return u180 + math_max_ret + p188 / 2;
+        return u195 + math_max_ret + p203 / 2;
     end;
 
-    local function onScreenX(p189, p190) -- Line: 1049
+    local function onScreenX(p204, p205) -- Line: 1157
         -- upvalues: math_max_ret2 (copy), ViewportSize (copy)
-        local math_max_ret5 = math.max(math_max_ret2 + p190 / 2, ViewportSize.X - math_max_ret2 - p190 / 2);
+        local math_max_ret5 = math.max(math_max_ret2 + p205 / 2, ViewportSize.X - math_max_ret2 - p205 / 2);
 
-        return math.clamp(p189, math_max_ret2 + p190 / 2, math_max_ret5);
+        return math.clamp(p204, math_max_ret2 + p205 / 2, math_max_ret5);
     end;
 
-    local function fits(p191) -- Line: 1053
-        -- upvalues: Width (copy), u179 (ref), math_max_ret (copy), u180 (ref), math_max_ret2 (copy), ViewportSize (copy)
-        local v192 = Width;
-        local v193;
-
-        if p191 < 0 then
-            v193 = u179 - math_max_ret - v192 / 2;
-        else
-            v193 = u180 + math_max_ret + v192 / 2;
-        end;
-
-        local v194;
-
-        if math_max_ret2 <= v193 - Width / 2 then
-            v194 = v193 + Width / 2 <= ViewportSize.X - math_max_ret2;
-        else
-            v194 = false;
-        end;
-
-        return v194;
-    end;
-
-    local u195 = getKeepOut();
-    local v196 = 8 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret4 = math.floor(v196);
-    local math_max_ret5 = math.max(1, math_floor_ret4);
-    local math_min_ret = math.min(math_max_ret5, Height / 2);
-
-    local function placeOn(p197) -- Line: 1061
-        -- upvalues: Width (copy), u179 (ref), math_max_ret (copy), u180 (ref), math_max_ret2 (copy), ViewportSize (copy), math_clamp_ret (copy), rectIsClear (ref), Height (copy), u195 (copy), u184 (copy), math_max_ret3 (copy), u178 (copy), math_min_ret (copy), lineIsClear (ref)
-        local Vector2_new = Vector2.new;
-        local v198 = Width;
-        local v199;
-
-        if p197 < 0 then
-            v199 = u179 - math_max_ret - v198 / 2;
-        else
-            v199 = u180 + math_max_ret + v198 / 2;
-        end;
-
-        local v200 = Width;
-        local math_max_ret6 = math.max(math_max_ret2 + v200 / 2, ViewportSize.X - math_max_ret2 - v200 / 2);
-        local v201 = Vector2_new(math.clamp(v199, math_max_ret2 + v200 / 2, math_max_ret6), math_clamp_ret);
-
-        if not rectIsClear(v201, Width, Height, u195) then
-            return nil;
-        end;
-
-        local v202;
-
-        if u184 then
-            local Vector2_new2 = Vector2.new;
-            local Width2 = u184.Width;
-            local v203;
-
-            if p197 < 0 then
-                v203 = u179 - math_max_ret - Width2 / 2;
-            else
-                v203 = u180 + math_max_ret + Width2 / 2;
-            end;
-
-            local Width3 = u184.Width;
-            local math_max_ret7 = math.max(math_max_ret2 + Width3 / 2, ViewportSize.X - math_max_ret2 - Width3 / 2);
-            v202 = Vector2_new2(math.clamp(v203, math_max_ret2 + Width3 / 2, math_max_ret7), math_clamp_ret - Height / 2 - math_max_ret3 - u184.Height / 2);
-
-            if not rectIsClear(v202, u184.Width, u184.Height, u195) then
-                return nil;
-            end;
-        else
-            v202 = nil;
-        end;
-
-        local v204 = v201.X - p197 * Width / 2;
-        local v205 = (1 / 0);
-        local v206 = nil;
-        local v207 = nil;
-
-        for _, v in ipairs(u178) do
-            local Vector2_new_ret = Vector2.new(v204, (math.clamp(v.Y, math_clamp_ret - Height / 2 + math_min_ret, math_clamp_ret + Height / 2 - math_min_ret)));
-            local Magnitude = (v - Vector2_new_ret).Magnitude;
-
-            if Magnitude < v205 and lineIsClear(Vector2_new_ret, v, u195) then
-                v207 = Vector2_new_ret;
-                v206 = v;
-                v205 = Magnitude;
-            end;
-        end;
-
-        if v206 then
-            return v201, v206, v207, v202;
-        end;
-
-        return nil;
-    end;
-
-    local Side = u122.Side;
-
-    if p175 or not Side then
-        Side = v181.X <= (u179 + u180) / 2 and -1 or 1;
+    local function fits(p206) -- Line: 1161
+        -- upvalues: Width (copy), u194 (ref), math_max_ret (copy), u195 (ref), math_max_ret2 (copy), ViewportSize (copy)
+        local v207 = Width;
         local v208;
 
-        if -Side < 0 then
-            v208 = u179 - math_max_ret - Width / 2;
+        if p206 < 0 then
+            v208 = u194 - math_max_ret - v207 / 2;
         else
-            v208 = u180 + math_max_ret + Width / 2;
+            v208 = u195 + math_max_ret + v207 / 2;
         end;
 
         local v209;
@@ -1186,290 +1161,386 @@ local function findPlace(p175) -- Line: 992
             v209 = false;
         end;
 
-        if v209 then
-            local v210;
+        return v209;
+    end;
 
-            if Side < 0 then
-                v210 = u179 - math_max_ret - Width / 2;
+    local u210 = getKeepOut();
+    local v211 = 8 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret4 = math.floor(v211);
+    local math_max_ret5 = math.max(1, math_floor_ret4);
+    local math_min_ret = math.min(math_max_ret5, Height / 2);
+
+    local function placeOn(p212) -- Line: 1169
+        -- upvalues: Width (copy), u194 (ref), math_max_ret (copy), u195 (ref), math_max_ret2 (copy), ViewportSize (copy), math_clamp_ret (copy), rectIsClear (ref), Height (copy), u210 (copy), u199 (copy), math_max_ret3 (copy), u193 (copy), math_min_ret (copy), lineIsClear (ref)
+        local Vector2_new = Vector2.new;
+        local v213 = Width;
+        local v214;
+
+        if p212 < 0 then
+            v214 = u194 - math_max_ret - v213 / 2;
+        else
+            v214 = u195 + math_max_ret + v213 / 2;
+        end;
+
+        local v215 = Width;
+        local math_max_ret6 = math.max(math_max_ret2 + v215 / 2, ViewportSize.X - math_max_ret2 - v215 / 2);
+        local v216 = Vector2_new(math.clamp(v214, math_max_ret2 + v215 / 2, math_max_ret6), math_clamp_ret);
+
+        if not rectIsClear(v216, Width, Height, u210) then
+            return nil;
+        end;
+
+        local v217;
+
+        if u199 then
+            local Vector2_new2 = Vector2.new;
+            local Width2 = u199.Width;
+            local v218;
+
+            if p212 < 0 then
+                v218 = u194 - math_max_ret - Width2 / 2;
             else
-                v210 = u180 + math_max_ret + Width / 2;
+                v218 = u195 + math_max_ret + Width2 / 2;
             end;
 
-            if isCovered(Vector2.new(v210, math_clamp_ret)) then
-                local v211;
+            local Width3 = u199.Width;
+            local math_max_ret7 = math.max(math_max_ret2 + Width3 / 2, ViewportSize.X - math_max_ret2 - Width3 / 2);
+            v217 = Vector2_new2(math.clamp(v218, math_max_ret2 + Width3 / 2, math_max_ret7), math_clamp_ret - Height / 2 - math_max_ret3 - u199.Height / 2);
+
+            if not rectIsClear(v217, u199.Width, u199.Height, u210) then
+                return nil;
+            end;
+        else
+            v217 = nil;
+        end;
+
+        local v219 = v216.X - p212 * Width / 2;
+        local v220 = (1 / 0);
+        local v221 = nil;
+        local v222 = nil;
+
+        for _, v in ipairs(u193) do
+            local Vector2_new_ret = Vector2.new(v219, (math.clamp(v.Y, math_clamp_ret - Height / 2 + math_min_ret, math_clamp_ret + Height / 2 - math_min_ret)));
+            local Magnitude = (v - Vector2_new_ret).Magnitude;
+
+            if Magnitude < v220 and lineIsClear(Vector2_new_ret, v, u210) then
+                v222 = Vector2_new_ret;
+                v221 = v;
+                v220 = Magnitude;
+            end;
+        end;
+
+        if v221 then
+            return v216, v221, v222, v217;
+        end;
+
+        return nil;
+    end;
+
+    local Side = u137.Side;
+
+    if p190 or not Side then
+        Side = v196.X <= (u194 + u195) / 2 and -1 or 1;
+        local v223;
+
+        if -Side < 0 then
+            v223 = u194 - math_max_ret - Width / 2;
+        else
+            v223 = u195 + math_max_ret + Width / 2;
+        end;
+
+        local v224;
+
+        if math_max_ret2 <= v223 - Width / 2 then
+            v224 = v223 + Width / 2 <= ViewportSize.X - math_max_ret2;
+        else
+            v224 = false;
+        end;
+
+        if v224 then
+            local v225;
+
+            if Side < 0 then
+                v225 = u194 - math_max_ret - Width / 2;
+            else
+                v225 = u195 + math_max_ret + Width / 2;
+            end;
+
+            if isCovered(Vector2.new(v225, math_clamp_ret)) then
+                local v226;
 
                 if -Side < 0 then
-                    v211 = u179 - math_max_ret - Width / 2;
+                    v226 = u194 - math_max_ret - Width / 2;
                 else
-                    v211 = u180 + math_max_ret + Width / 2;
+                    v226 = u195 + math_max_ret + Width / 2;
                 end;
 
-                if not isCovered(Vector2.new(v211, math_clamp_ret)) then
+                if not isCovered(Vector2.new(v226, math_clamp_ret)) then
                     Side = -Side;
                 end;
             end;
         end;
     end;
 
-    local v212;
+    local v227;
 
     if Side < 0 then
-        v212 = u179 - math_max_ret - Width / 2;
+        v227 = u194 - math_max_ret - Width / 2;
     else
-        v212 = u180 + math_max_ret + Width / 2;
+        v227 = u195 + math_max_ret + Width / 2;
     end;
 
-    local v213;
+    local v228;
 
-    if math_max_ret2 <= v212 - Width / 2 then
-        v213 = v212 + Width / 2 <= ViewportSize.X - math_max_ret2;
+    if math_max_ret2 <= v227 - Width / 2 then
+        v228 = v227 + Width / 2 <= ViewportSize.X - math_max_ret2;
     else
-        v213 = false;
+        v228 = false;
     end;
 
-    if not v213 then
-        local v214;
+    if not v228 then
+        local v229;
 
         if -Side < 0 then
-            v214 = u179 - math_max_ret - Width / 2;
+            v229 = u194 - math_max_ret - Width / 2;
         else
-            v214 = u180 + math_max_ret + Width / 2;
+            v229 = u195 + math_max_ret + Width / 2;
         end;
 
-        local v215;
+        local v230;
 
-        if math_max_ret2 <= v214 - Width / 2 then
-            v215 = v214 + Width / 2 <= ViewportSize.X - math_max_ret2;
+        if math_max_ret2 <= v229 - Width / 2 then
+            v230 = v229 + Width / 2 <= ViewportSize.X - math_max_ret2;
         else
-            v215 = false;
+            v230 = false;
         end;
 
-        if v215 then
+        if v230 then
             Side = -Side;
         else
-            Side = u179 - math_max_ret2 >= ViewportSize.X - math_max_ret2 - u180 and -1 or 1;
+            Side = u194 - math_max_ret2 >= ViewportSize.X - math_max_ret2 - u195 and -1 or 1;
         end;
     end;
 
-    local v216, v217, v218, v219 = placeOn(Side);
+    local v231, v232, v233, v234 = placeOn(Side);
 
-    if not v216 then
-        local v220;
+    if not v231 then
+        local v235;
 
         if -Side < 0 then
-            v220 = u179 - math_max_ret - Width / 2;
+            v235 = u194 - math_max_ret - Width / 2;
         else
-            v220 = u180 + math_max_ret + Width / 2;
+            v235 = u195 + math_max_ret + Width / 2;
         end;
 
-        local v221;
+        local v236;
 
-        if math_max_ret2 <= v220 - Width / 2 then
-            v221 = v220 + Width / 2 <= ViewportSize.X - math_max_ret2;
+        if math_max_ret2 <= v235 - Width / 2 then
+            v236 = v235 + Width / 2 <= ViewportSize.X - math_max_ret2;
         else
-            v221 = false;
+            v236 = false;
         end;
 
-        if v221 then
-            v216, v217, v218, v219 = placeOn(-Side);
+        if v236 then
+            v231, v232, v233, v234 = placeOn(-Side);
 
-            if v216 then
+            if v231 then
                 Side = -Side;
             end;
         end;
     end;
 
-    u122.Side = Side;
+    u137.Side = Side;
 
-    if v216 then
-        return v216, v217, Side, v218, v219;
+    if v231 then
+        return v231, v232, Side, v233, v234;
     end;
 
     return nil;
 end;
 
-local function placeLine(p222, p223) -- Line: 1136
-    -- upvalues: u119 (ref), ScreenInfo (copy)
-    local v224 = p223 - p222;
-    local Magnitude = v224.Magnitude;
-    local Line = u119.Line;
+local function placeLine(p237, p238) -- Line: 1244
+    -- upvalues: u134 (ref), ScreenInfo (copy)
+    local v239 = p238 - p237;
+    local Magnitude = v239.Magnitude;
+    local Line = u134.Line;
     local UDim2_fromOffset = UDim2.fromOffset;
-    local v225 = 3 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret = math.floor(v225);
+    local v240 = 3 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret = math.floor(v240);
     Line.Size = UDim2_fromOffset(Magnitude, (math.max(1, math_floor_ret)));
-    u119.Line.Position = UDim2.fromOffset((p222.X + p223.X) / 2, (p222.Y + p223.Y) / 2);
-    local Line2 = u119.Line;
-    local math_atan2_ret = math.atan2(v224.Y, v224.X);
+    u134.Line.Position = UDim2.fromOffset((p237.X + p238.X) / 2, (p237.Y + p238.Y) / 2);
+    local Line2 = u134.Line;
+    local math_atan2_ret = math.atan2(v239.Y, v239.X);
     Line2.Rotation = math.deg(math_atan2_ret);
-    u119.Line.Visible = Magnitude > 1;
+    u134.Line.Visible = Magnitude > 1;
 
-    if u119.Dot then
-        u119.Dot.Position = UDim2.fromOffset(p223.X, p223.Y);
-        u119.Dot.Visible = true;
+    if u134.Dot then
+        u134.Dot.Position = UDim2.fromOffset(p238.X, p238.Y);
+        u134.Dot.Visible = true;
     end;
 end;
 
-local function stepPlace() -- Line: 1156
-    -- upvalues: u119 (ref), u122 (ref), findPlace (copy), u124 (ref), u117 (ref), placeLine (copy)
-    if not (u119 and u122) then
+local function stepPlace() -- Line: 1264
+    -- upvalues: u134 (ref), u137 (ref), findPlace (copy), u139 (ref), u132 (ref), placeLine (copy)
+    if not (u134 and u137) then
         return;
     end;
 
-    local v226, v227, _, v228 = findPlace(false);
+    local v241, v242, _, v243 = findPlace(false);
 
-    if not v226 then
-        u119.Panel.Visible = false;
-        u119.Line.Visible = false;
+    if not v241 then
+        u134.Panel.Visible = false;
+        u134.Line.Visible = false;
 
-        if u119.Dot then
-            u119.Dot.Visible = false;
+        if u134.Dot then
+            u134.Dot.Visible = false;
         end;
 
         return;
     end;
 
-    local v229;
+    local v244;
 
-    if u124 and u117 > 0 then
-        local v230 = (os.clock() - u124.Start) / u117;
-        v229 = math.clamp(v230, 0, 1);
+    if u139 and u132 > 0 then
+        local v245 = (os.clock() - u139.Start) / u132;
+        v244 = math.clamp(v245, 0, 1);
     else
-        v229 = 1;
+        v244 = 1;
     end;
 
-    local v231 = 1 - (1 - v229) * (1 - v229);
-    u119.Panel.Visible = true;
+    local v246 = 1 - (1 - v244) * (1 - v244);
+    u134.Panel.Visible = true;
 
-    if v229 < 1 then
-        u119.Panel.Scale.Scale = v231 * 0.9 + 0.1;
-        local v232 = u124.From:Lerp(v226, v231);
-        u119.Panel.Position = UDim2.fromOffset(v232.X, v232.Y);
-        u119.Line.Visible = false;
+    if v244 < 1 then
+        u134.Panel.Scale.Scale = v246 * 0.9 + 0.1;
+        local v247 = u139.From:Lerp(v241, v246);
+        u134.Panel.Position = UDim2.fromOffset(v247.X, v247.Y);
+        u134.Line.Visible = false;
 
-        if u119.Dot then
-            u119.Dot.Visible = false;
+        if u134.Dot then
+            u134.Dot.Visible = false;
         end;
     else
-        u124 = nil;
-        u119.Panel.Scale.Scale = 1;
-        u119.Panel.Position = UDim2.fromOffset(v226.X, v226.Y);
-        placeLine(v228, v227);
+        u139 = nil;
+        u134.Panel.Scale.Scale = 1;
+        u134.Panel.Position = UDim2.fromOffset(v241.X, v241.Y);
+        placeLine(v243, v242);
     end;
 end;
 
-function u1.HideBox() -- Line: 1199
-    -- upvalues: u120 (ref), u121 (ref), u122 (ref), u124 (ref), u125 (ref), u119 (ref)
-    u120 = nil;
-    u121 = nil;
-    u122 = nil;
-    u124 = nil;
+function u1.HideBox() -- Line: 1307
+    -- upvalues: u135 (ref), u136 (ref), u137 (ref), u139 (ref), u140 (ref), u134 (ref)
+    u135 = nil;
+    u136 = nil;
+    u137 = nil;
+    u139 = nil;
 
-    if u125 then
-        u125:Disconnect();
-        u125 = nil;
+    if u140 then
+        u140:Disconnect();
+        u140 = nil;
     end;
 
-    if not u119 then
+    if not u134 then
         return;
     end;
 
-    u119.Panel:Destroy();
-    u119.Line:Destroy();
+    u134.Panel:Destroy();
+    u134.Line:Destroy();
 
-    if u119.Dot then
-        u119.Dot:Destroy();
+    if u134.Dot then
+        u134.Dot:Destroy();
     end;
 
-    u119 = nil;
+    u134 = nil;
 end;
 
-function u1.GetBoxPlace() -- Line: 1216
-    -- upvalues: u119 (ref), u122 (ref), findPlace (copy)
-    if not (u119 and u122) then
+function u1.GetBoxPlace() -- Line: 1324
+    -- upvalues: u134 (ref), u137 (ref), findPlace (copy)
+    if not (u134 and u137) then
         return nil;
     end;
 
-    local v233, _, v234, _, v235 = findPlace(false);
+    local v248, _, v249, _, v250 = findPlace(false);
 
-    return v233 and {
-        Center = v233,
-        Width = u119.Width,
-        Height = u119.Height,
-        Side = v234,
-        Beside = v235
+    return v248 and {
+        Center = v248,
+        Width = u134.Width,
+        Height = u134.Height,
+        Side = v249,
+        Beside = v250
     } or nil;
 end;
 
-function u1.SetBoxCompanion(p236) -- Line: 1235
-    -- upvalues: u126 (ref)
-    if p236 and (type(p236.Width) == "number" and type(p236.Height) == "number") then
-        u126 = {
-            Width = p236.Width,
-            Height = p236.Height
+function u1.SetBoxCompanion(p251) -- Line: 1343
+    -- upvalues: u141 (ref)
+    if p251 and (type(p251.Width) == "number" and type(p251.Height) == "number") then
+        u141 = {
+            Width = p251.Width,
+            Height = p251.Height
         };
 
         return;
     end;
 
-    u126 = nil;
+    u141 = nil;
 end;
 
-function u1.BoxIsClear(p237, p238, p239) -- Line: 1251
+function u1.BoxIsClear(p252, p253, p254) -- Line: 1359
     -- upvalues: rectIsClear (copy), getKeepOut (copy)
-    return rectIsClear(p237, p238, p239, (getKeepOut()));
+    return rectIsClear(p252, p253, p254, (getKeepOut()));
 end;
 
-function u1.LineIsClear(p240, p241) -- Line: 1261
+function u1.LineIsClear(p255, p256) -- Line: 1369
     -- upvalues: lineIsClear (copy), getKeepOut (copy)
-    return lineIsClear(p240, p241, (getKeepOut()));
+    return lineIsClear(p255, p256, (getKeepOut()));
 end;
 
-function u1.ShowBox(p242, p243, p244, p245) -- Line: 1271
-    -- upvalues: u123 (ref), u115 (copy), HiveCombos (copy), u112 (ref), u1 (copy), u120 (ref), u121 (ref), u119 (ref), getGui (copy), HiveComboInfoBox (copy), u116 (ref), Color3_fromRGB_ret2 (copy), ScreenInfo (copy), u2 (ref), u11 (copy), u122 (ref), findPlace (copy), u124 (ref), u117 (ref), u125 (ref), RunService (copy), stepPlace (copy)
-    if p245 then
-        u123 = os.clock() + p245;
+function u1.ShowBox(p257, p258, p259, p260) -- Line: 1379
+    -- upvalues: u138 (ref), u130 (copy), HiveCombos (copy), u127 (ref), u1 (copy), u135 (ref), u136 (ref), u134 (ref), getGui (copy), HiveComboInfoBox (copy), u131 (ref), Color3_fromRGB_ret2 (copy), ScreenInfo (copy), u2 (ref), u11 (copy), u137 (ref), findPlace (copy), u139 (ref), u132 (ref), u140 (ref), RunService (copy), stepPlace (copy)
+    if p260 then
+        u138 = os.clock() + p260;
     end;
 
-    local v246 = u115[p242];
-    local v247 = p243 and p243.Name and HiveCombos.Get(p243.Name);
+    local v261 = u130[p257];
+    local v262 = p258 and p258.Name and HiveCombos.Get(p258.Name);
 
-    if not (u112 and (v246 and v247)) then
+    if not (u127 and (v261 and v262)) then
         u1.HideBox();
 
         return;
     end;
 
-    if u120 == p243 and (u121 == p242 and u119) then
+    if u135 == p258 and (u136 == p257 and u134) then
         return;
     end;
 
-    local v248 = getGui();
+    local v263 = getGui();
 
-    if not v248 then
+    if not v263 then
         u1.HideBox();
 
         return;
     end;
 
     u1.HideBox();
-    local v249 = HiveComboInfoBox.Make(v247, {
-        Locked = p243.Locked,
-        Scale = u116
+    local v264 = HiveComboInfoBox.Make(v262, {
+        Locked = p258.Locked,
+        Scale = u131
     });
-    v249.Obj.ZIndex = 3;
-    v249.Obj.Visible = false;
-    v249.Obj.Parent = v248;
-    local Color = HiveComboInfoBox.GetColor(v247);
+    v264.Obj.ZIndex = 3;
+    v264.Obj.Visible = false;
+    v264.Obj.Parent = v263;
+    local Color = HiveComboInfoBox.GetColor(v262);
 
-    local function addEdge(p250) -- Line: 1314
+    local function addEdge(p265) -- Line: 1422
         -- upvalues: Color3_fromRGB_ret2 (ref), ScreenInfo (ref)
         local UIStroke = Instance.new("UIStroke");
         UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
         UIStroke.Color = Color3_fromRGB_ret2;
-        local v251 = 1 * ScreenInfo.GetTileScale() + 0.5;
-        local math_floor_ret = math.floor(v251);
+        local v266 = 1 * ScreenInfo.GetTileScale() + 0.5;
+        local math_floor_ret = math.floor(v266);
         UIStroke.Thickness = math.max(1, math_floor_ret);
-        UIStroke.Parent = p250;
+        UIStroke.Parent = p265;
     end;
 
     local Frame = Instance.new("Frame");
@@ -1482,22 +1553,22 @@ function u1.ShowBox(p242, p243, p244, p245) -- Line: 1271
     local UIStroke = Instance.new("UIStroke");
     UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
     UIStroke.Color = Color3_fromRGB_ret2;
-    local v252 = 1 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret = math.floor(v252);
+    local v267 = 1 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret = math.floor(v267);
     UIStroke.Thickness = math.max(1, math_floor_ret);
     UIStroke.Parent = Frame;
-    Frame.Parent = v248;
+    Frame.Parent = v263;
     local Frame2 = Instance.new("Frame");
     Frame2.Name = "Dot";
     Frame2.AnchorPoint = Vector2.new(0.5, 0.5);
     Frame2.BackgroundColor3 = Color;
     Frame2.BorderSizePixel = 0;
     local UDim2_fromOffset = UDim2.fromOffset;
-    local v253 = 9 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret2 = math.floor(v253);
+    local v268 = 9 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret2 = math.floor(v268);
     local math_max_ret = math.max(1, math_floor_ret2);
-    local v254 = 9 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret3 = math.floor(v254);
+    local v269 = 9 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret3 = math.floor(v269);
     Frame2.Size = UDim2_fromOffset(math_max_ret, (math.max(1, math_floor_ret3)));
     Frame2.Visible = false;
     Frame2.ZIndex = 2;
@@ -1507,92 +1578,92 @@ function u1.ShowBox(p242, p243, p244, p245) -- Line: 1271
     local UIStroke2 = Instance.new("UIStroke");
     UIStroke2.ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
     UIStroke2.Color = Color3_fromRGB_ret2;
-    local v255 = 1 * ScreenInfo.GetTileScale() + 0.5;
-    local math_floor_ret4 = math.floor(v255);
+    local v270 = 1 * ScreenInfo.GetTileScale() + 0.5;
+    local math_floor_ret4 = math.floor(v270);
     UIStroke2.Thickness = math.max(1, math_floor_ret4);
     UIStroke2.Parent = Frame2;
-    Frame2.Parent = v248;
-    u119 = {
-        Panel = v249.Obj,
-        Width = v249.Width,
-        Height = v249.Height,
+    Frame2.Parent = v263;
+    u134 = {
+        Panel = v264.Obj,
+        Width = v264.Width,
+        Height = v264.Height,
         Line = Frame,
         Dot = Frame2
     };
-    local Metrics = v246.Metrics;
+    local Metrics = v261.Metrics;
     local SlotHeight = HiveCombos.GetSlotHeight(1, 1);
-    local v256 = Metrics.CellFront + 0.15 + u2;
-    local v257 = {};
+    local v271 = Metrics.CellFront + 0.15 + u2;
+    local v272 = {};
 
-    for _, v in ipairs(p243.Slots) do
-        local v258 = (HiveCombos.GetSlotHeight(v[1], v[2]) - SlotHeight) * Metrics.HalfRow;
-        local Position = (v246.Origin * CFrame.new((v[1] - 1) * Metrics.ColumnStep, v258, v256)).Position;
-        table.insert(v257, Position);
+    for _, v in ipairs(p258.Slots) do
+        local v273 = (HiveCombos.GetSlotHeight(v[1], v[2]) - SlotHeight) * Metrics.HalfRow;
+        local Position = (v261.Origin * CFrame.new((v[1] - 1) * Metrics.ColumnStep, v273, v271)).Position;
+        table.insert(v272, Position);
     end;
 
-    local v259 = {};
-    local v260 = v246.Origin.RightVector * (Metrics.ColumnStep * 0.6666666666666666);
-    local Cells = p242:FindFirstChild("Cells");
+    local v274 = {};
+    local v275 = v261.Origin.RightVector * (Metrics.ColumnStep * 0.6666666666666666);
+    local Cells = p257:FindFirstChild("Cells");
 
     if Cells then
         for _, child in ipairs(Cells:GetChildren()) do
             if child:IsA("PVInstance") then
                 local Position = child:GetPivot().Position;
-                table.insert(v259, Position - v260);
-                table.insert(v259, Position + v260);
+                table.insert(v274, Position - v275);
+                table.insert(v274, Position + v275);
             end;
         end;
     end;
 
-    if #v259 <= 0 then
-        for _, v in ipairs(v257) do
-            table.insert(v259, v - v260);
-            table.insert(v259, v + v260);
+    if #v274 <= 0 then
+        for _, v in ipairs(v272) do
+            table.insert(v274, v - v275);
+            table.insert(v274, v + v275);
         end;
     end;
 
-    local v261 = Metrics.ColumnStep / 3;
+    local v276 = Metrics.ColumnStep / 3;
     local HalfRow = Metrics.HalfRow;
     local math_clamp_ret = math.clamp(1 - 0.48 / HalfRow, 0.3, 0.95);
-    local v262 = {};
+    local v277 = {};
 
-    for _, v in ipairs(p243.Slots) do
-        local v263 = (v[1] - 1) * Metrics.ColumnStep;
-        local v264 = (HiveCombos.GetSlotHeight(v[1], v[2]) - SlotHeight) * Metrics.HalfRow;
+    for _, v in ipairs(p258.Slots) do
+        local v278 = (v[1] - 1) * Metrics.ColumnStep;
+        local v279 = (HiveCombos.GetSlotHeight(v[1], v[2]) - SlotHeight) * Metrics.HalfRow;
 
         for _, v2 in ipairs(u11) do
-            local Position = (v246.Origin * CFrame.new(v263 + v2[1] * v261 * math_clamp_ret, v264 + v2[2] * HalfRow * math_clamp_ret, v256)).Position;
-            table.insert(v262, Position);
+            local Position = (v261.Origin * CFrame.new(v278 + v2[1] * v276 * math_clamp_ret, v279 + v2[2] * HalfRow * math_clamp_ret, v271)).Position;
+            table.insert(v277, Position);
         end;
     end;
 
-    u122 = {
+    u137 = {
         Side = nil,
-        Slots = v257,
-        Edges = v259,
-        Corners = v262
+        Slots = v272,
+        Edges = v274,
+        Corners = v277
     };
-    u120 = p243;
-    u121 = p242;
+    u135 = p258;
+    u136 = p257;
     findPlace(true);
-    u124 = nil;
+    u139 = nil;
 
-    if p244 and u117 > 0 then
+    if p259 and u132 > 0 then
         local workspace_CurrentCamera = workspace.CurrentCamera;
 
         if workspace_CurrentCamera then
-            workspace_CurrentCamera = workspace_CurrentCamera:WorldToViewportPoint(p244);
+            workspace_CurrentCamera = workspace_CurrentCamera:WorldToViewportPoint(p259);
         end;
 
         if workspace_CurrentCamera and workspace_CurrentCamera.Z > 0 then
-            u124 = {
+            u139 = {
                 Start = os.clock(),
                 From = Vector2.new(workspace_CurrentCamera.X, workspace_CurrentCamera.Y)
             };
         end;
     end;
 
-    u125 = RunService.RenderStepped:Connect(function() -- Line: 1414
+    u140 = RunService.RenderStepped:Connect(function() -- Line: 1522
         -- upvalues: stepPlace (ref), u1 (ref)
         local success, result = pcall(stepPlace);
 
@@ -1604,61 +1675,61 @@ function u1.ShowBox(p242, p243, p244, p245) -- Line: 1271
     stepPlace();
 end;
 
-function u1.GetComboAt(p265, p266) -- Line: 1427
-    -- upvalues: Players (copy), RaycastParams_new_ret (copy), u115 (copy), HiveCombos (copy)
+function u1.GetComboAt(p280, p281) -- Line: 1535
+    -- upvalues: Players (copy), RaycastParams_new_ret (copy), u130 (copy), HiveCombos (copy)
     local workspace_CurrentCamera = workspace.CurrentCamera;
 
     if not workspace_CurrentCamera then
         return nil;
     end;
 
-    local v267 = {};
+    local v282 = {};
     local Bees = workspace:FindFirstChild("Bees");
 
     if Bees then
-        table.insert(v267, Bees);
+        table.insert(v282, Bees);
     end;
 
     local LocalPlayer = Players.LocalPlayer;
 
     if LocalPlayer and LocalPlayer.Character then
-        table.insert(v267, LocalPlayer.Character);
+        table.insert(v282, LocalPlayer.Character);
     end;
 
-    RaycastParams_new_ret.FilterDescendantsInstances = v267;
-    local v268 = workspace_CurrentCamera:ViewportPointToRay(p265, p266);
-    local v269 = workspace:Raycast(v268.Origin, v268.Direction * 150, RaycastParams_new_ret);
+    RaycastParams_new_ret.FilterDescendantsInstances = v282;
+    local v283 = workspace_CurrentCamera:ViewportPointToRay(p280, p281);
+    local v284 = workspace:Raycast(v283.Origin, v283.Direction * 150, RaycastParams_new_ret);
 
-    if not v269 then
+    if not v284 then
         return nil;
     end;
 
-    local Parent = v269.Instance.Parent;
-    local v270;
+    local Parent = v284.Instance.Parent;
+    local v285;
 
     if Parent then
-        v270 = Parent.Parent;
+        v285 = Parent.Parent;
     else
-        v270 = Parent;
+        v285 = Parent;
     end;
 
-    local v271;
+    local v286;
 
-    if v270 then
-        v271 = v270.Parent;
+    if v285 then
+        v286 = v285.Parent;
     else
-        v271 = v270;
+        v286 = v285;
     end;
 
-    local v272;
+    local v287;
 
-    if v271 then
-        v272 = u115[v271];
+    if v286 then
+        v287 = u130[v286];
     else
-        v272 = v271;
+        v287 = v286;
     end;
 
-    if not v272 or v270.Name ~= "Cells" then
+    if not v287 or v285.Name ~= "Cells" then
         return nil;
     end;
 
@@ -1669,98 +1740,98 @@ function u1.GetComboAt(p265, p266) -- Line: 1427
         return nil;
     end;
 
-    local v273 = HiveCombos.FindAt(v272.Active, CellX.Value, CellY.Value) or HiveCombos.FindAt(v272.Locked, CellX.Value, CellY.Value);
+    local v288 = HiveCombos.FindAt(v287.Active, CellX.Value, CellY.Value) or HiveCombos.FindAt(v287.Locked, CellX.Value, CellY.Value);
 
-    if v273 then
-        return v271, v273, v269.Position;
+    if v288 then
+        return v286, v288, v284.Position;
     end;
 
     return nil;
 end;
 
-local u274 = false;
-local u275 = nil;
+local u289 = false;
+local u290 = nil;
 
-local function lookUnderMouse() -- Line: 1482
-    -- upvalues: u123 (ref), UserInputService (copy), u115 (copy), u274 (ref), rectIsClear (copy), getKeepOut (copy), u1 (copy), u275 (ref)
-    if os.clock() < u123 then
+local function lookUnderMouse() -- Line: 1590
+    -- upvalues: u138 (ref), UserInputService (copy), u130 (copy), u289 (ref), rectIsClear (copy), getKeepOut (copy), u1 (copy), u290 (ref)
+    if os.clock() < u138 then
         return;
     end;
 
-    local v276 = nil;
-    local v277 = nil;
-    local v278 = nil;
+    local v291 = nil;
+    local v292 = nil;
+    local v293 = nil;
 
-    if UserInputService.MouseEnabled and (next(u115) ~= nil and not (u274 or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1))) then
+    if UserInputService.MouseEnabled and (next(u130) ~= nil and not (u289 or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1))) then
         local MouseLocation = UserInputService:GetMouseLocation();
 
         if rectIsClear(MouseLocation, 0, 0, (getKeepOut())) then
-            v276, v277, v278 = u1.GetComboAt(MouseLocation.X, MouseLocation.Y);
+            v291, v292, v293 = u1.GetComboAt(MouseLocation.X, MouseLocation.Y);
         end;
     end;
 
-    if v277 then
-        if u275 == v277 then
-            u1.ShowBox(v276, v277, v278);
+    if v292 then
+        if u290 == v292 then
+            u1.ShowBox(v291, v292, v293);
         end;
 
-        u275 = v277;
+        u290 = v292;
 
         return;
     end;
 
-    u275 = nil;
+    u290 = nil;
     u1.HideBox();
 end;
 
-local function startBox() -- Line: 1518
-    -- upvalues: RunService (copy), lookUnderMouse (copy), UserInputService (copy), u274 (ref), GuiService (copy), u1 (copy), u123 (ref)
-    local u279 = 0;
-    RunService.Heartbeat:Connect(function(p280) -- Line: 1522
-        -- upvalues: u279 (ref), lookUnderMouse (ref)
-        u279 = u279 + p280;
+local function startBox() -- Line: 1626
+    -- upvalues: RunService (copy), lookUnderMouse (copy), UserInputService (copy), u289 (ref), GuiService (copy), u1 (copy), u138 (ref)
+    local u294 = 0;
+    RunService.Heartbeat:Connect(function(p295) -- Line: 1630
+        -- upvalues: u294 (ref), lookUnderMouse (ref)
+        u294 = u294 + p295;
 
-        if u279 < 0.1 then
+        if u294 < 0.1 then
             return;
         end;
 
-        u279 = 0;
+        u294 = 0;
         local success, result = pcall(lookUnderMouse);
 
         if not success then
             warn("HiveComboBorders could not look under the mouse: " .. tostring(result));
         end;
     end);
-    UserInputService.InputChanged:Connect(function(p281, p282) -- Line: 1535
-        -- upvalues: u274 (ref)
-        if p281.UserInputType == Enum.UserInputType.MouseMovement then
-            u274 = p282;
+    UserInputService.InputChanged:Connect(function(p296, p297) -- Line: 1643
+        -- upvalues: u289 (ref)
+        if p296.UserInputType == Enum.UserInputType.MouseMovement then
+            u289 = p297;
         end;
     end);
-    UserInputService.TouchTapInWorld:Connect(function(u283, p284) -- Line: 1542
-        -- upvalues: GuiService (ref), u1 (ref), u123 (ref), UserInputService (ref)
-        if p284 then
+    UserInputService.TouchTapInWorld:Connect(function(u298, p299) -- Line: 1650
+        -- upvalues: GuiService (ref), u1 (ref), u138 (ref), UserInputService (ref)
+        if p299 then
             return;
         end;
 
-        local success, result = pcall(function() -- Line: 1546
-            -- upvalues: GuiService (ref), u1 (ref), u283 (copy), u123 (ref), UserInputService (ref)
+        local success, result = pcall(function() -- Line: 1654
+            -- upvalues: GuiService (ref), u1 (ref), u298 (copy), u138 (ref), UserInputService (ref)
             local GuiInset = GuiService:GetGuiInset();
-            local ComboAt, v285, v286 = u1.GetComboAt(u283.X + GuiInset.X, u283.Y + GuiInset.Y);
+            local ComboAt, v300, v301 = u1.GetComboAt(u298.X + GuiInset.X, u298.Y + GuiInset.Y);
 
-            if not v285 then
-                u123 = 0;
+            if not v300 then
+                u138 = 0;
                 u1.HideBox();
 
                 return;
             end;
 
-            u1.ShowBox(ComboAt, v285, v286);
-            local u287 = os.clock() + 3;
-            u123 = u287;
-            task.delay(3, function() -- Line: 1563
-                -- upvalues: u123 (ref), u287 (copy), UserInputService (ref), u1 (ref)
-                if u123 == u287 and not UserInputService.MouseEnabled then
+            u1.ShowBox(ComboAt, v300, v301);
+            local u302 = os.clock() + 3;
+            u138 = u302;
+            task.delay(3, function() -- Line: 1671
+                -- upvalues: u138 (ref), u302 (copy), UserInputService (ref), u1 (ref)
+                if u138 == u302 and not UserInputService.MouseEnabled then
                     u1.HideBox();
                 end;
             end);
@@ -1772,226 +1843,249 @@ local function startBox() -- Line: 1518
     end);
 end;
 
-local function measure(p288) -- Line: 1584
-    local Cells = p288:FindFirstChild("Cells");
-    local v289;
+local function measure(p303) -- Line: 1692
+    local Cells = p303:FindFirstChild("Cells");
+    local v304;
 
     if Cells then
-        v289 = Cells:FindFirstChild("C1,1");
+        v304 = Cells:FindFirstChild("C1,1");
     else
-        v289 = Cells;
+        v304 = Cells;
     end;
 
-    if not (v289 and v289:IsA("PVInstance")) then
+    if not (v304 and v304:IsA("PVInstance")) then
         return nil;
     end;
 
-    local Pivot = v289:GetPivot();
-    local v290 = {
+    local Pivot = v304:GetPivot();
+    local v305 = {
         ColumnStep = 3.74,
         HalfRow = 1.76,
         CellFront = 1.185
     };
-    local v291 = Cells:FindFirstChild("C2,1");
+    local v306 = Cells:FindFirstChild("C2,1");
 
-    if v291 and v291:IsA("PVInstance") then
-        local X = Pivot:PointToObjectSpace(v291:GetPivot().Position).X;
+    if v306 and v306:IsA("PVInstance") then
+        local X = Pivot:PointToObjectSpace(v306:GetPivot().Position).X;
 
         if X > 0.5 then
-            v290.ColumnStep = X;
+            v305.ColumnStep = X;
         end;
     end;
 
-    local v292 = Cells:FindFirstChild("C1,2");
+    local v307 = Cells:FindFirstChild("C1,2");
 
-    if v292 and v292:IsA("PVInstance") then
-        local Y = Pivot:PointToObjectSpace(v292:GetPivot().Position).Y;
+    if v307 and v307:IsA("PVInstance") then
+        local Y = Pivot:PointToObjectSpace(v307:GetPivot().Position).Y;
 
         if Y > 0.5 then
-            v290.HalfRow = Y / 2;
+            v305.HalfRow = Y / 2;
         end;
     end;
 
-    if v289:IsA("Model") and v289.PrimaryPart then
-        v290.CellFront = v289.PrimaryPart.Size.Z / 2;
+    if v304:IsA("Model") and v304.PrimaryPart then
+        v305.CellFront = v304.PrimaryPart.Size.Z / 2;
     end;
 
-    return Pivot, v290;
+    return Pivot, v305;
 end;
 
-local u293 = nil;
-local u294 = {};
+local u308 = nil;
+local u309 = {};
 
-local function lowerSigns(p295) -- Line: 1625
-    if p295.Lowered then
+local function lowerSigns(p310) -- Line: 1733
+    if p310.Lowered then
         return;
     end;
 
-    p295.Lowered = true;
+    p310.Lowered = true;
 
-    for _, v in ipairs(p295.Connections) do
+    for _, v in ipairs(p310.Connections) do
         v:Disconnect();
     end;
 
-    for i, v in pairs(p295.Guis) do
+    for i, v in pairs(p310.Guis) do
         if i.Adornee == v then
             i.Adornee = nil;
         end;
     end;
 end;
 
-local function clear(p296) -- Line: 1645
-    -- upvalues: u115 (copy), u121 (ref), u1 (copy), u294 (copy), lowerSigns (copy), u113 (copy)
-    u115[p296] = nil;
+local function clear(p311) -- Line: 1753
+    -- upvalues: u130 (copy), u136 (ref), u1 (copy), u309 (copy), lowerSigns (copy), u128 (copy)
+    u130[p311] = nil;
 
-    if u121 == p296 then
+    if u136 == p311 then
         u1.HideBox();
     end;
 
-    local v297 = u294[p296];
+    local v312 = u309[p311];
 
-    if v297 then
-        u294[p296] = nil;
-        lowerSigns(v297);
+    if v312 then
+        u309[p311] = nil;
+        lowerSigns(v312);
     end;
 
-    local v298 = u113[p296];
+    local v313 = u128[p311];
 
-    if v298 then
-        u113[p296] = nil;
-        v298:Destroy();
+    if v313 then
+        u128[p311] = nil;
+        v313:Destroy();
     end;
 end;
 
-local function namesKey(p299, p300) -- Line: 1668
-    local v301 = {};
+local function namesKey(p314, p315) -- Line: 1776
+    local v316 = {};
 
-    for _, v in ipairs({ p299, p300 }) do
+    for _, v in ipairs({ p314, p315 }) do
         for _, v2 in ipairs(v) do
-            table.insert(v301, v2.Name or "?");
+            table.insert(v316, v2.Name or "?");
         end;
 
-        table.insert(v301, "|");
+        table.insert(v316, "|");
     end;
 
-    return table.concat(v301, ",");
+    return table.concat(v316, ",");
 end;
 
-local function draw(u302) -- Line: 1688
-    -- upvalues: u115 (copy), u121 (ref), u1 (copy), u294 (copy), lowerSigns (copy), u113 (copy), HiveCombos (copy), measure (copy), u2 (ref), u293 (ref), Color3_fromRGB_ret (copy), u112 (ref), namesKey (copy)
-    u115[u302] = nil;
+local function activeSlotsOf(p317, p318) -- Line: 1796
+    local Attribute = p317:GetAttribute("HiveComboActiveSlots");
 
-    if u121 == u302 then
+    if type(Attribute) ~= "string" then
+        return nil;
+    end;
+
+    local string_match_ret, v319 = string.match(Attribute, "^(%-?%d+)|(.*)$");
+
+    if not string_match_ret or tonumber(string_match_ret) ~= p318 then
+        return nil;
+    end;
+
+    local v320 = {};
+
+    for i, v in string.gmatch(v319, "(%d+)%.(%d+)") do
+        v320[i .. "," .. v] = true;
+    end;
+
+    return v320;
+end;
+
+local function draw(u321) -- Line: 1819
+    -- upvalues: u130 (copy), u136 (ref), u1 (copy), u309 (copy), lowerSigns (copy), u128 (copy), HiveCombos (copy), measure (copy), activeSlotsOf (copy), u2 (ref), u308 (ref), Color3_fromRGB_ret (copy), u127 (ref), namesKey (copy)
+    u130[u321] = nil;
+
+    if u136 == u321 then
         u1.HideBox();
     end;
 
-    local v303 = u294[u302];
+    local v322 = u309[u321];
 
-    if v303 then
-        u294[u302] = nil;
-        lowerSigns(v303);
+    if v322 then
+        u309[u321] = nil;
+        lowerSigns(v322);
     end;
 
-    local v304 = u113[u302];
+    local v323 = u128[u321];
 
-    if v304 then
-        u113[u302] = nil;
-        v304:Destroy();
+    if v323 then
+        u128[u321] = nil;
+        v323:Destroy();
     end;
 
     if not HiveCombos.Enabled then
         return;
     end;
 
-    if not u302.Parent then
+    if not u321.Parent then
         return;
     end;
 
-    local v305, u306, u307 = HiveCombos.DecodeShown(u302:GetAttribute("HiveCombos"));
+    local v324, u325, u326 = HiveCombos.DecodeShown(u321:GetAttribute("HiveCombos"));
 
-    if not v305 then
+    if not v324 then
         return;
     end;
 
-    if #u306 + #u307 <= 0 then
+    if #u325 + #u326 <= 0 then
         return;
     end;
 
-    local Owner = u302:FindFirstChild("Owner");
-    local v308 = Owner and Owner:IsA("ObjectValue") and Owner.Value;
+    local Owner = u321:FindFirstChild("Owner");
+    local v327 = Owner and Owner:IsA("ObjectValue") and Owner.Value;
 
-    if not (v308 and (v308:IsA("Player") and v308.UserId == v305)) then
+    if not (v327 and (v327:IsA("Player") and v327.UserId == v324)) then
         return;
     end;
 
-    local u309, u310 = measure(u302);
+    local u328, u329 = measure(u321);
 
-    if not u309 then
+    if not u328 then
         return;
     end;
 
+    local u330 = activeSlotsOf(u321, v324);
     local Model = Instance.new("Model");
-    Model.Name = u302.Name;
-    local Cells = u302:FindFirstChild("Cells");
-    local u311 = {
+    Model.Name = u321.Name;
+    local Cells = u321:FindFirstChild("Cells");
+    local u331 = {
         Guis = {},
         Connections = {}
     };
-    local u312 = {};
-    local u313 = u310.CellFront + 0.15 + u2 + 0.05;
+    local u332 = {};
+    local u333 = u329.CellFront + 0.15 + u2 + 0.05;
 
-    local function signsIn(p314, p315) -- Line: 1719
-        -- upvalues: u312 (copy), Cells (copy), u309 (copy), u293 (ref), u302 (copy), u311 (copy), u313 (copy), Model (copy)
-        local v316 = p314[1] .. "," .. p314[2];
-        local v317 = u312[v316];
+    local function signsIn(p334, p335) -- Line: 1852
+        -- upvalues: u332 (copy), Cells (copy), u328 (copy), u308 (ref), u321 (copy), u331 (copy), u333 (copy), Model (copy)
+        local v336 = p334[1] .. "," .. p334[2];
+        local v337 = u332[v336];
 
-        if not v317 then
-            v317 = {
+        if not v337 then
+            v337 = {
                 Has = {},
                 Signs = {}
             };
-            u312[v316] = v317;
-            local v318 = Cells and Cells:FindFirstChild("C" .. v316);
+            u332[v336] = v337;
+            local v338 = Cells and Cells:FindFirstChild("C" .. v336);
 
-            if v318 and v318:IsA("PVInstance") then
-                local v319 = u309:PointToObjectSpace(v318:GetPivot().Position);
+            if v338 and v338:IsA("PVInstance") then
+                local v339 = u328:PointToObjectSpace(v338:GetPivot().Position);
 
-                for _, child in ipairs(v318:GetChildren()) do
-                    local v320;
+                for _, child in ipairs(v338:GetChildren()) do
+                    local v340;
 
                     if child.Name == "LevelPart" then
-                        v320 = child:IsA("BasePart") and child:FindFirstChildWhichIsA("SurfaceGui");
+                        v340 = child:IsA("BasePart") and child:FindFirstChildWhichIsA("SurfaceGui");
                     else
-                        v320 = false;
+                        v340 = false;
                     end;
 
-                    if v320 then
-                        local v321 = u309:PointToObjectSpace(child.Position);
-                        v317.Has[v321.X < v319.X and "Level" or "Status"] = true;
-                        table.insert(v317.Signs, {
+                    if v340 then
+                        local v341 = u328:PointToObjectSpace(child.Position);
+                        v337.Has[v341.X < v339.X and "Level" or "Status"] = true;
+                        table.insert(v337.Signs, {
                             Part = child,
-                            Gui = v320,
-                            At = v321
+                            Gui = v340,
+                            At = v341
                         });
                     end;
                 end;
 
-                local function changed(p322) -- Line: 1745
-                    -- upvalues: u293 (ref), u302 (ref)
-                    if p322.Name == "LevelPart" then
-                        u293(u302);
+                local function changed(p342) -- Line: 1878
+                    -- upvalues: u308 (ref), u321 (ref)
+                    if p342.Name == "LevelPart" then
+                        u308(u321);
                     end;
                 end;
 
-                table.insert(u311.Connections, v318.ChildAdded:Connect(changed));
-                table.insert(u311.Connections, v318.ChildRemoved:Connect(changed));
+                table.insert(u331.Connections, v338.ChildAdded:Connect(changed));
+                table.insert(u331.Connections, v338.ChildRemoved:Connect(changed));
             end;
         end;
 
-        if p315 and not v317.InFront then
-            v317.InFront = true;
+        if p335 and not v337.InFront then
+            v337.InFront = true;
 
-            for _, v in ipairs(v317.Signs) do
+            for _, v in ipairs(v337.Signs) do
                 local Part = Instance.new("Part");
                 Part.Anchored = true;
                 Part.CanCollide = false;
@@ -2004,185 +2098,201 @@ local function draw(u302) -- Line: 1688
                 Part.Size = Vector3.new(0.2, 0.2, 0.2);
                 Part.Name = "Sign";
                 Part.Size = v.Part.Size;
-                Part.CFrame = v.Part.CFrame + u309:VectorToWorldSpace((Vector3.new(0, 0, u313 - v.At.Z)));
+                Part.CFrame = v.Part.CFrame + u328:VectorToWorldSpace((Vector3.new(0, 0, u333 - v.At.Z)));
                 Part.Parent = Model;
                 v.Gui.Adornee = Part;
-                u311.Guis[v.Gui] = Part;
+                u331.Guis[v.Gui] = Part;
             end;
         end;
 
-        return v317.Has;
+        return v337.Has;
     end;
 
-    local function u329(p323, p324) -- Line: 1781
-        -- upvalues: HiveCombos (ref), signsIn (copy), u1 (ref), u309 (copy), Color3_fromRGB_ret (ref), u310 (copy), Model (copy)
-        for _, v in ipairs(p323) do
-            v.Locked = p324;
-            local v325 = v.Name and HiveCombos.Get(v.Name);
-            local v326 = v;
-            local v327 = {};
+    local function u350(p343, p344) -- Line: 1914
+        -- upvalues: HiveCombos (ref), signsIn (copy), u330 (copy), u1 (ref), u328 (copy), Color3_fromRGB_ret (ref), u329 (copy), Model (copy)
+        for _, v in ipairs(p343) do
+            v.Locked = p344;
+            local v345 = v.Name and HiveCombos.Get(v.Name);
+            local v346 = v;
+            local v347 = {};
 
             for i, v2 in ipairs(v.Slots) do
-                v327[i] = signsIn(v2, not p324);
+                v347[i] = signsIn(v2, not p344);
             end;
 
-            local v328 = u1.Build(u309, v326.Slots, v325 and v325.Color or (v326.Color or Color3_fromRGB_ret), p324, u310, v327);
-            v328.Name = v326.Name or "Combo";
-            v328.Parent = Model;
+            local v348;
+
+            if u330 and not p344 then
+                v348 = {};
+
+                for i, v2 in ipairs(v346.Slots) do
+                    v348[i] = u330[v2[1] .. "," .. v2[2]] == true;
+                end;
+            else
+                v348 = nil;
+            end;
+
+            local v349 = u1.Build(u328, v346.Slots, v345 and v345.Color or (v346.Color or Color3_fromRGB_ret), p344, u329, v347, v348);
+            v349.Name = v346.Name or "Combo";
+            v349.Parent = Model;
         end;
     end;
 
-    local success, result = pcall(function() -- Line: 1802
-        -- upvalues: u329 (copy), u306 (copy), u307 (copy)
-        u329(u306, false);
-        u329(u307, true);
+    local success, result = pcall(function() -- Line: 1945
+        -- upvalues: u350 (copy), u325 (copy), u326 (copy)
+        u350(u325, false);
+        u350(u326, true);
     end);
 
     if not success then
-        lowerSigns(u311);
+        lowerSigns(u331);
         Model:Destroy();
         error(result, 0);
     end;
 
-    Model.Destroying:Connect(function() -- Line: 1815
-        -- upvalues: lowerSigns (ref), u311 (copy)
-        lowerSigns(u311);
+    Model.Destroying:Connect(function() -- Line: 1958
+        -- upvalues: lowerSigns (ref), u331 (copy)
+        lowerSigns(u331);
     end);
-    Model.Parent = u112;
-    u113[u302] = Model;
-    u294[u302] = u311;
-    u115[u302] = {
-        Active = u306,
-        Locked = u307,
-        Origin = u309,
-        Metrics = u310,
-        NamesKey = namesKey(u306, u307)
+    Model.Parent = u127;
+    u128[u321] = Model;
+    u309[u321] = u331;
+    u130[u321] = {
+        Active = u325,
+        Locked = u326,
+        Origin = u328,
+        Metrics = u329,
+        NamesKey = namesKey(u325, u326)
     };
 end;
 
-u293 = function(u330) -- Line: 1827, Name: queue
-    -- upvalues: u114 (copy), draw (copy)
-    if u114[u330] then
+u308 = function(u351) -- Line: 1970, Name: queue
+    -- upvalues: u129 (copy), draw (copy)
+    if u129[u351] then
         return;
     end;
 
-    u114[u330] = true;
-    task.defer(function() -- Line: 1834
-        -- upvalues: u114 (ref), u330 (copy), draw (ref)
-        u114[u330] = nil;
-        local success, result = pcall(draw, u330);
+    u129[u351] = true;
+    task.defer(function() -- Line: 1977
+        -- upvalues: u129 (ref), u351 (copy), draw (ref)
+        u129[u351] = nil;
+        local success, result = pcall(draw, u351);
 
         if not success then
-            warn("HiveComboBorders could not draw " .. tostring(u330) .. ": " .. tostring(result));
+            warn("HiveComboBorders could not draw " .. tostring(u351) .. ": " .. tostring(result));
         end;
     end);
 end;
 
-local function watch(u331) -- Line: 1845
-    -- upvalues: u293 (ref)
-    u331:GetAttributeChangedSignal("HiveCombos"):Connect(function() -- Line: 1847
-        -- upvalues: u293 (ref), u331 (copy)
-        u293(u331);
+local function watch(u352) -- Line: 1988
+    -- upvalues: u308 (ref)
+    u352:GetAttributeChangedSignal("HiveCombos"):Connect(function() -- Line: 1990
+        -- upvalues: u308 (ref), u352 (copy)
+        u308(u352);
+    end);
+    u352:GetAttributeChangedSignal("HiveComboActiveSlots"):Connect(function() -- Line: 1995
+        -- upvalues: u308 (ref), u352 (copy)
+        u308(u352);
     end);
 
-    local function watchOwner(p332) -- Line: 1851
-        -- upvalues: u293 (ref), u331 (copy)
-        if p332.Name == "Owner" and p332:IsA("ObjectValue") then
-            p332:GetPropertyChangedSignal("Value"):Connect(function() -- Line: 1853
-                -- upvalues: u293 (ref), u331 (ref)
-                u293(u331);
+    local function watchOwner(p353) -- Line: 1999
+        -- upvalues: u308 (ref), u352 (copy)
+        if p353.Name == "Owner" and p353:IsA("ObjectValue") then
+            p353:GetPropertyChangedSignal("Value"):Connect(function() -- Line: 2001
+                -- upvalues: u308 (ref), u352 (ref)
+                u308(u352);
             end);
         end;
     end;
 
-    for _, child in ipairs(u331:GetChildren()) do
+    for _, child in ipairs(u352:GetChildren()) do
         watchOwner(child);
     end;
 
-    u331.ChildAdded:Connect(function(p333) -- Line: 1863
-        -- upvalues: watchOwner (copy), u293 (ref), u331 (copy)
-        watchOwner(p333);
-        u293(u331);
+    u352.ChildAdded:Connect(function(p354) -- Line: 2011
+        -- upvalues: watchOwner (copy), u308 (ref), u352 (copy)
+        watchOwner(p354);
+        u308(u352);
     end);
-    u331.DescendantAdded:Connect(function(p334) -- Line: 1869
-        -- upvalues: u293 (ref), u331 (copy)
-        local Name = p334.Name;
+    u352.DescendantAdded:Connect(function(p355) -- Line: 2017
+        -- upvalues: u308 (ref), u352 (copy)
+        local Name = p355.Name;
 
         if Name == "C1,1" or (Name == "C2,1" or Name == "C1,2") then
-            u293(u331);
+            u308(u352);
         end;
     end);
-    u293(u331);
+    u308(u352);
 end;
 
-function u1.Init(p335, p336) -- Line: 1881
-    -- upvalues: u112 (ref), startBox (copy), watch (copy), HiveCombos (copy), u115 (copy), namesKey (copy), u293 (ref), HiveComboTuning (copy), readTuning (copy), u1 (copy), u121 (ref), u294 (copy), lowerSigns (copy), u113 (copy), u114 (copy)
-    if u112 then
+function u1.Init(p356, p357) -- Line: 2029
+    -- upvalues: u127 (ref), startBox (copy), watch (copy), HiveCombos (copy), u130 (copy), namesKey (copy), u308 (ref), HiveComboTuning (copy), readTuning (copy), u1 (copy), u136 (ref), u309 (copy), lowerSigns (copy), u128 (copy), u129 (copy)
+    if u127 then
         return;
     end;
 
-    u112 = Instance.new("Folder");
-    u112.Name = "HiveComboBorders";
-    u112.Parent = p336 or workspace;
-    local u337 = p335 or workspace:WaitForChild("Honeycombs");
+    u127 = Instance.new("Folder");
+    u127.Name = "HiveComboBorders";
+    u127.Parent = p357 or workspace;
+    local u358 = p356 or workspace:WaitForChild("Honeycombs");
     startBox();
 
-    for _, child in ipairs(u337:GetChildren()) do
+    for _, child in ipairs(u358:GetChildren()) do
         watch(child);
     end;
 
-    u337.ChildAdded:Connect(watch);
+    u358.ChildAdded:Connect(watch);
 
     if HiveCombos.Changed then
-        HiveCombos.Changed:Connect(function(p338) -- Line: 1909
-            -- upvalues: u337 (ref), u115 (ref), HiveCombos (ref), namesKey (ref), u293 (ref)
-            if not (p338 and (p338.Names or p338.Defs)) then
+        HiveCombos.Changed:Connect(function(p359) -- Line: 2057
+            -- upvalues: u358 (ref), u130 (ref), HiveCombos (ref), namesKey (ref), u308 (ref)
+            if not (p359 and (p359.Names or p359.Defs)) then
                 return;
             end;
 
-            for _, child in ipairs(u337:GetChildren()) do
-                local v339 = u115[child];
-                local v340, v341, v342 = HiveCombos.DecodeShown(child:GetAttribute("HiveCombos"));
+            for _, child in ipairs(u358:GetChildren()) do
+                local v360 = u130[child];
+                local v361, v362, v363 = HiveCombos.DecodeShown(child:GetAttribute("HiveCombos"));
 
-                if v340 and (v339 and namesKey(v341, v342) ~= v339.NamesKey) then
-                    u293(child);
+                if v361 and (v360 and namesKey(v362, v363) ~= v360.NamesKey) then
+                    u308(child);
                 end;
             end;
         end);
     end;
 
-    HiveComboTuning.Changed:Connect(function() -- Line: 1925
-        -- upvalues: readTuning (ref), u1 (ref), u337 (ref), u293 (ref)
+    HiveComboTuning.Changed:Connect(function() -- Line: 2073
+        -- upvalues: readTuning (ref), u1 (ref), u358 (ref), u308 (ref)
         readTuning();
         u1.HideBox();
 
-        for _, child in ipairs(u337:GetChildren()) do
-            u293(child);
+        for _, child in ipairs(u358:GetChildren()) do
+            u308(child);
         end;
     end);
-    u337.ChildRemoved:Connect(function(p343) -- Line: 1933
-        -- upvalues: u115 (ref), u121 (ref), u1 (ref), u294 (ref), lowerSigns (ref), u113 (ref), u114 (ref)
-        u115[p343] = nil;
+    u358.ChildRemoved:Connect(function(p364) -- Line: 2081
+        -- upvalues: u130 (ref), u136 (ref), u1 (ref), u309 (ref), lowerSigns (ref), u128 (ref), u129 (ref)
+        u130[p364] = nil;
 
-        if u121 == p343 then
+        if u136 == p364 then
             u1.HideBox();
         end;
 
-        local v344 = u294[p343];
+        local v365 = u309[p364];
 
-        if v344 then
-            u294[p343] = nil;
-            lowerSigns(v344);
+        if v365 then
+            u309[p364] = nil;
+            lowerSigns(v365);
         end;
 
-        local v345 = u113[p343];
+        local v366 = u128[p364];
 
-        if v345 then
-            u113[p343] = nil;
-            v345:Destroy();
+        if v366 then
+            u128[p364] = nil;
+            v366:Destroy();
         end;
 
-        u114[p343] = nil;
+        u129[p364] = nil;
     end);
 end;
 

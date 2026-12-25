@@ -5,11 +5,11 @@ local RunService = game:GetService("RunService");
 local Events = require(game.ReplicatedStorage.Events);
 local u1 = nil;
 local u2 = nil;
-pcall(function() -- Line: 82
+pcall(function() -- Line: 92
     -- upvalues: u1 (ref)
     u1 = require(game.ReplicatedStorage.Gui.RadialTimer);
 end);
-pcall(function() -- Line: 83
+pcall(function() -- Line: 93
     -- upvalues: u2 (ref)
     u2 = require(game.ReplicatedStorage.NumberCommas);
 end);
@@ -66,6 +66,7 @@ local u4 = {
     SwapSpotlightFlash = false,
     EnrageFlare = 1.6,
     EnrageFlicker = 9,
+    EnrageGlow = 1.6,
     ShootSeconds = 0.5,
     Grace = 1.5,
     BarHeight = 8,
@@ -73,10 +74,45 @@ local u4 = {
     BarMaxDistance = 250,
     BarShrinkUntil = 0,
     EndFade = 0.5,
-    BuzzSoundId = "rbxassetid://11746153629",
-    BuzzVolume = 0.25,
-    BuzzSpeedGood = 0.7,
-    BuzzSpeedBad = 0.55,
+    BuzzSoundId = "rbxassetid://98023435179875",
+    BuzzSoundIdGood = "rbxassetid://72516190379126",
+    BuzzVolume = 0.6,
+    BuzzVolumeGood = 0.2,
+    BuzzVolumeLaser = 0.6,
+    BuzzSpeedGood = 1,
+    BuzzSpeedBad = 1,
+    BuzzSpeedLaser = 1,
+    SoundMasterVolume = 1,
+    SoundNear = 40,
+    SoundFar = 250,
+    LightOnSoundId = "rbxassetid://136538969893991",
+    LightOnSoundVolume = 1.5,
+    LightOnSoundSpeed = 1,
+    LightOnSoundStart = 0.29,
+    WarningSoundId = "rbxassetid://103344390681066",
+    WarningSoundVolume = 0.3,
+    WarningSoundSpeed = 1,
+    WarningOnRage = true,
+    WarningOnChase = true,
+    WarningChaseOwnOnly = true,
+    ChargeSoundId = "rbxassetid://112893633784116",
+    ChargeSoundVolume = 0.55,
+    ChargeSoundSpeed = 1,
+    ChargeSoundSeconds = 1.109,
+    ShotSoundId = "rbxassetid://128559980539451",
+    ShotSoundVolume = 0.26,
+    ShotSoundSpeed = 1,
+    SmallPulseSoundVolume = 0.4,
+    ImpactSoundId = "rbxassetid://80006032976887",
+    ImpactSoundVolume = 0.4,
+    ImpactSoundSpeed = 1,
+    ImpactSoundStart = 0.17,
+    ImpactSoundSmallPulse = 0.4,
+    BurnSoundId = "rbxassetid://114114496294440",
+    BurnSoundVolume = 0.25,
+    BurnSoundSpeed = 1,
+    BurnSoundSpeedSpread = 0.06,
+    BurnSoundEvery = 0.25,
     BuzzNear = 20,
     BuzzFar = 120,
     ChaseLineWidth = 0.7,
@@ -85,6 +121,42 @@ local u4 = {
     PulseBlinkFrom = 2,
     PulseBlinkTo = 12,
     PulseCoolStrength = 0.35,
+    LaserLineWidth = 0.6,
+    LaserLineColor = Color3.fromRGB(255, 225, 215),
+    LaserFlare = 3,
+    LaserFlicker = 20,
+    LaserLightRange = 14,
+    LaserLightBrightness = 4,
+    LaserSparks = 35,
+    BigCircleStrength = 0.8,
+    BigCircleShape = { { 0, 0.7 }, { 0.8, 0.7 }, { 0.9, 1 }, { 0.95, 1 }, { 1, 0 } },
+    BigShotEnabled = true,
+    BigShotCharge = 0.7,
+    BigShotChargeSize = 7,
+    BigShotTravel = 0.45,
+    BigShotImpact = 1.1,
+    BigShotCoreColor = Color3.fromRGB(255, 232, 220),
+    BigShotMidColor = Color3.fromRGB(240, 30, 38),
+    BigShotOuterColor = Color3.fromRGB(120, 6, 16),
+    BigShotRingReach = 1.45,
+    BigShotDomeHeight = 0.4,
+    BigShotColumnHeight = 0,
+    BigShotShake = true,
+    BigShotShakeAngle = 1.5,
+    BigShotShakeSeconds = 0.6,
+    BigShotShakeReach = 90,
+    RedPulseShot = true,
+    RedPulseBlink = 1,
+    RedPulseCharge = 0.4,
+    RedPulseTravel = 0.3,
+    RedPulseImpact = 0.7,
+    RedPulseShotScale = 0.5,
+    RedPulseColumnHeight = 17,
+    RedPulseShakeAngle = 0.5,
+    RedPulseShakeReach = 45,
+    GoodFleeTrail = true,
+    GoodFleeTrailSeconds = 0.4,
+    GoodFleeTrailStrength = 0.35,
     PulseShotTravel = 0.12,
     PulseDiskThickness = 0.4,
     PulseDiskStart = 0.1,
@@ -108,7 +180,7 @@ local u6 = nil;
 local u7 = nil;
 local u8 = nil;
 
-local function commas(p9) -- Line: 225
+local function commas(p9) -- Line: 320
     -- upvalues: u2 (ref)
     local v10 = (tonumber(p9) or 0) + 0.5;
     local math_floor_ret = math.floor(v10);
@@ -124,14 +196,14 @@ local function commas(p9) -- Line: 225
     return tostring(math_floor_ret);
 end;
 
-local function timeLeft() -- Line: 234
+local function timeLeft() -- Line: 329
     -- upvalues: u5 (ref)
     local v11 = u5.EndTime - workspace:GetServerTimeNow();
 
     return math.max(0, v11);
 end;
 
-local function makeBar(p12, p13) -- Line: 248
+local function makeBar(p12, p13) -- Line: 343
     -- upvalues: u5 (ref), Color3_fromRGB_ret (copy), Color3_fromRGB_ret2 (copy), u1 (ref), u3 (copy)
     local Look = u5.Look;
     local BarScale = Look.BarScale;
@@ -211,7 +283,7 @@ local function makeBar(p12, p13) -- Line: 248
     };
 end;
 
-local function drawBar() -- Line: 334
+local function drawBar() -- Line: 429
     -- upvalues: u5 (ref), u2 (ref)
     local Bar = u5.Bar;
 
@@ -296,17 +368,17 @@ local function drawBar() -- Line: 334
     end;
 end;
 
-local function widthFrame(p28) -- Line: 419
+local function widthFrame(p28) -- Line: 514
     return CFrame.fromMatrix(Vector3.new(0, 0, 0), p28:Cross(Vector3.new(0, 1, 0)).Unit, p28);
 end;
 
-local function lightSequence(u29, u30, u31, u32) -- Line: 433
-    local function one(p33) -- Line: 434
+local function lightSequence(u29, u30, u31, u32) -- Line: 528
+    local function one(p33) -- Line: 529
         -- upvalues: u32 (copy), u31 (copy)
         return (1 - math.clamp(p33, 0, 0.98)) ^ (u32 / math.max(1, u31));
     end;
 
-    local success, result = pcall(function() -- Line: 437
+    local success, result = pcall(function() -- Line: 532
         -- upvalues: u29 (copy), u30 (copy), u32 (copy), u31 (copy)
         local v34 = {};
 
@@ -323,10 +395,10 @@ local function lightSequence(u29, u30, u31, u32) -- Line: 433
     return success and result and result or NumberSequence.new((1 - math.clamp(u30, 0, 0.98)) ^ (u32 / math.max(1, u31)));
 end;
 
-local function lampSize(u37) -- Line: 452
+local function lampSize(u37) -- Line: 547
     local u38 = 1.5;
     local u39 = 7;
-    pcall(function() -- Line: 454
+    pcall(function() -- Line: 549
         -- upvalues: u37 (copy), u38 (ref), u39 (ref)
         local Size = u37.Size;
         local v40 = u37:FindFirstChildWhichIsA("SpecialMesh");
@@ -342,7 +414,7 @@ local function lampSize(u37) -- Line: 452
     return u38, u39;
 end;
 
-local function makeGlow(p41, p42, p43) -- Line: 468
+local function makeGlow(p41, p42, p43) -- Line: 563
     -- upvalues: u5 (ref)
     local Look = u5.Look;
     local math_clamp_ret = math.clamp(Look.LampGlowTransparency, 0, 1);
@@ -364,7 +436,7 @@ local function makeGlow(p41, p42, p43) -- Line: 468
     return ParticleEmitter;
 end;
 
-local function holder(p44) -- Line: 492
+local function holder(p44) -- Line: 587
     local Part = Instance.new("Part");
     Part.Name = p44;
     Part.Anchored = true;
@@ -378,7 +450,89 @@ local function holder(p44) -- Line: 492
     return Part;
 end;
 
-local function smokeProto() -- Line: 516
+local function soundOn(p45, p46, p47, p48, p49) -- Line: 610
+    local v50 = p46:FindFirstChild(p47);
+
+    if v50 then
+        return v50;
+    end;
+
+    local Sound = Instance.new("Sound");
+    Sound.Name = p47;
+    Sound.SoundId = p48;
+    Sound.Volume = 0;
+
+    if not p49 then
+        Sound.RollOffMode = Enum.RollOffMode.InverseTapered;
+        Sound.RollOffMinDistance = math.max(1, p45.SoundNear);
+        Sound.RollOffMaxDistance = math.max(p45.SoundNear + 1, p45.SoundFar);
+    end;
+
+    Sound.Parent = p46;
+
+    return Sound;
+end;
+
+local function playOnce(p51, p52, p53, p54, p55, p56, p57, p58) -- Line: 629
+    -- upvalues: soundOn (copy)
+    if type(p54) ~= "string" or (p54 == "" or not p52) then
+        return nil;
+    end;
+
+    local v59 = math.max(0, p55) * math.max(0, p51.SoundMasterVolume);
+
+    if v59 <= 0 or p56 <= 0 then
+        return nil;
+    end;
+
+    local v60 = soundOn(p51, p52, p53, p54, p58);
+    v60.Volume = math.min(v59, 10);
+    v60.PlaybackSpeed = math.clamp(p56, 0.1, 4);
+
+    if p57 and p57 > 0.02 then
+        v60.PlaybackRegion = NumberRange.new(p57, p57 + 600);
+        v60.PlaybackRegionsEnabled = true;
+    elseif v60.PlaybackRegionsEnabled then
+        v60.PlaybackRegionsEnabled = false;
+    end;
+
+    v60:Play();
+
+    return v60;
+end;
+
+local function readySound(p61, p62, p63, p64, p65, p66) -- Line: 649
+    -- upvalues: soundOn (copy)
+    if type(p64) ~= "string" or (p64 == "" or not p62) then
+        return;
+    end;
+
+    if math.max(0, p65) * math.max(0, p61.SoundMasterVolume) <= 0 then
+        return;
+    end;
+
+    pcall(soundOn, p61, p62, p63, p64, p66);
+end;
+
+local u67 = false;
+
+local function sfx(...) -- Line: 657
+    -- upvalues: playOnce (copy), u67 (ref)
+    local success, result = pcall(playOnce, ...);
+
+    if success then
+        return result;
+    end;
+
+    if not u67 then
+        u67 = true;
+        warn("[SunflowerBeamsAnomalyListener] a sound: " .. tostring(result));
+    end;
+
+    return nil;
+end;
+
+local function smokeProto() -- Line: 678
     local ParticleTools = game.ReplicatedStorage:FindFirstChild("ParticleTools");
 
     if ParticleTools then
@@ -396,7 +550,7 @@ local function smokeProto() -- Line: 516
     return nil;
 end;
 
-local function sizeSmoke(p45, p46) -- Line: 523
+local function sizeSmoke(p68, p69) -- Line: 685
     local ParticleTools = game.ReplicatedStorage:FindFirstChild("ParticleTools");
 
     if ParticleTools then
@@ -415,16 +569,16 @@ local function sizeSmoke(p45, p46) -- Line: 523
         return;
     end;
 
-    local v47 = {};
+    local v70 = {};
 
     for i, v in ipairs(ParticleTools.Size.Keypoints) do
-        v47[i] = NumberSequenceKeypoint.new(v.Time, v.Value * p46, v.Envelope * p46);
+        v70[i] = NumberSequenceKeypoint.new(v.Time, v.Value * p69, v.Envelope * p69);
     end;
 
-    p45.Size = NumberSequence.new(v47);
+    p68.Size = NumberSequence.new(v70);
 end;
 
-local function smokeFor(p48) -- Line: 533
+local function smokeFor(p71) -- Line: 695
     -- upvalues: sizeSmoke (copy)
     local ParticleTools = game.ReplicatedStorage:FindFirstChild("ParticleTools");
 
@@ -444,19 +598,19 @@ local function smokeFor(p48) -- Line: 533
         return nil;
     end;
 
-    local v49 = ParticleTools:Clone();
-    v49.Name = "Smoke";
-    v49.Enabled = false;
-    sizeSmoke(v49, p48);
+    local v72 = ParticleTools:Clone();
+    v72.Name = "Smoke";
+    v72.Enabled = false;
+    sizeSmoke(v72, p71);
 
-    return v49;
+    return v72;
 end;
 
-local function puffSmoke(p50, p51, p52, p53) -- Line: 548
+local function puffSmoke(p73, p74, p75, p76) -- Line: 710
     -- upvalues: sizeSmoke (copy)
-    local math_floor_ret = math.floor(p52);
+    local math_floor_ret = math.floor(p75);
 
-    if math_floor_ret <= 0 or p53 <= 0 then
+    if math_floor_ret <= 0 or p76 <= 0 then
         return;
     end;
 
@@ -474,18 +628,18 @@ local function puffSmoke(p50, p51, p52, p53) -- Line: 548
         ParticleTools = nil;
     end;
 
-    local v54;
+    local v77;
 
     if ParticleTools then
-        v54 = ParticleTools:Clone();
-        v54.Name = "Smoke";
-        v54.Enabled = false;
-        sizeSmoke(v54, p53);
+        v77 = ParticleTools:Clone();
+        v77.Name = "Smoke";
+        v77.Enabled = false;
+        sizeSmoke(v77, p76);
     else
-        v54 = nil;
+        v77 = nil;
     end;
 
-    if not v54 then
+    if not v77 then
         return;
     end;
 
@@ -498,18 +652,18 @@ local function puffSmoke(p50, p51, p52, p53) -- Line: 548
     Part.CastShadow = false;
     Part.Transparency = 1;
     Part.Size = Vector3.new(0.2, 0.2, 0.2);
-    local math_max_ret = math.max(0.2, p51);
-    local math_max_ret2 = math.max(0.2, p51);
+    local math_max_ret = math.max(0.2, p74);
+    local math_max_ret2 = math.max(0.2, p74);
     Part.Size = Vector3.new(math_max_ret, 0.2, math_max_ret2);
-    Part.CFrame = CFrame.new(p50);
-    v54.Shape = Enum.ParticleEmitterShape.Disc;
-    v54.Parent = Part;
+    Part.CFrame = CFrame.new(p73);
+    v77.Shape = Enum.ParticleEmitterShape.Disc;
+    v77.Parent = Part;
     Part.Parent = workspace:FindFirstChild("Particles") or workspace;
-    v54:Emit(math_floor_ret);
+    v77:Emit(math_floor_ret);
     game:GetService("Debris"):AddItem(Part, 4);
 end;
 
-local function firePulseDisk(u55, u56, u57, u58, p59, p60, u61) -- Line: 575
+local function firePulseDisk(u78, u79, u80, u81, p82, p83, u84) -- Line: 737
     -- upvalues: Color3_fromRGB_ret3 (copy)
     local LocalFX = game.ReplicatedStorage:FindFirstChild("LocalFX");
 
@@ -521,83 +675,604 @@ local function firePulseDisk(u55, u56, u57, u58, p59, p60, u61) -- Line: 575
         LocalFX = LocalFX:FindFirstChild("Spotlight");
     end;
 
-    local u62;
+    local u85;
 
     if LocalFX and LocalFX:IsA("Part") then
-        u62 = LocalFX:Clone();
+        u85 = LocalFX:Clone();
     else
-        u62 = Instance.new("Part");
-        u62.Material = Enum.Material.Neon;
+        u85 = Instance.new("Part");
+        u85.Material = Enum.Material.Neon;
     end;
 
-    u62.Name = "SunflowerBeamsPulse";
-    u62.Shape = Enum.PartType.Cylinder;
-    u62.Color = Color3_fromRGB_ret3;
-    u62.Anchored = true;
-    u62.CanCollide = false;
-    u62.CanTouch = false;
-    u62.CanQuery = false;
-    u62.CastShadow = false;
-    local math_max_ret = math.max(0.05, p59);
-    local math_max_ret2 = math.max(0.01, p60);
+    u85.Name = "SunflowerBeamsPulse";
+    u85.Shape = Enum.PartType.Cylinder;
+    u85.Color = Color3_fromRGB_ret3;
+    u85.Anchored = true;
+    u85.CanCollide = false;
+    u85.CanTouch = false;
+    u85.CanQuery = false;
+    u85.CastShadow = false;
+    local math_max_ret = math.max(0.05, p82);
+    local math_max_ret2 = math.max(0.01, p83);
     local CFrame_Angles_ret = CFrame.Angles(0, 0, 1.5707963267948966);
 
-    local function place(p63) -- Line: 599
-        -- upvalues: u57 (copy), u58 (copy), u62 (ref), math_max_ret (ref), u55 (copy), u56 (copy), CFrame_Angles_ret (copy)
-        local v64 = u57 + (u58 - u57) * p63;
-        u62.Size = Vector3.new(math_max_ret, v64 * 2, v64 * 2);
-        u62.CFrame = CFrame.new(u55:Lerp(u56, p63)) * CFrame_Angles_ret;
+    local function place(p86) -- Line: 761
+        -- upvalues: u80 (copy), u81 (copy), u85 (ref), math_max_ret (ref), u78 (copy), u79 (copy), CFrame_Angles_ret (copy)
+        local v87 = u80 + (u81 - u80) * p86;
+        u85.Size = Vector3.new(math_max_ret, v87 * 2, v87 * 2);
+        u85.CFrame = CFrame.new(u78:Lerp(u79, p86)) * CFrame_Angles_ret;
     end;
 
-    local v65 = u57 + (u58 - u57) * 0;
-    u62.Size = Vector3.new(math_max_ret, v65 * 2, v65 * 2);
-    u62.CFrame = CFrame.new(u55:Lerp(u56, 0)) * CFrame_Angles_ret;
-    u62.Parent = workspace:FindFirstChild("Particles") or workspace;
+    local v88 = u80 + (u81 - u80) * 0;
+    u85.Size = Vector3.new(math_max_ret, v88 * 2, v88 * 2);
+    u85.CFrame = CFrame.new(u78:Lerp(u79, 0)) * CFrame_Angles_ret;
+    u85.Parent = workspace:FindFirstChild("Particles") or workspace;
     local os_clock_ret = os.clock();
-    local u66 = nil;
-    u66 = game:GetService("RunService").RenderStepped:Connect(function() -- Line: 609
-        -- upvalues: os_clock_ret (copy), math_max_ret2 (ref), u57 (copy), u58 (copy), u62 (ref), math_max_ret (ref), u55 (copy), u56 (copy), CFrame_Angles_ret (copy), u61 (copy), u66 (ref)
-        local v67 = os.clock() - os_clock_ret;
+    local u89 = nil;
+    u89 = game:GetService("RunService").RenderStepped:Connect(function() -- Line: 771
+        -- upvalues: os_clock_ret (copy), math_max_ret2 (ref), u80 (copy), u81 (copy), u85 (ref), math_max_ret (ref), u78 (copy), u79 (copy), CFrame_Angles_ret (copy), u84 (copy), u89 (ref)
+        local v90 = os.clock() - os_clock_ret;
 
-        if v67 < math_max_ret2 then
-            local v68 = v67 / math_max_ret2;
-            local v69 = u57 + (u58 - u57) * v68;
-            u62.Size = Vector3.new(math_max_ret, v69 * 2, v69 * 2);
-            u62.CFrame = CFrame.new(u55:Lerp(u56, v68)) * CFrame_Angles_ret;
-
-            return;
-        end;
-
-        if u61 <= 0 or v67 >= math_max_ret2 + u61 then
-            u66:Disconnect();
-            u62:Destroy();
+        if v90 < math_max_ret2 then
+            local v91 = v90 / math_max_ret2;
+            local v92 = u80 + (u81 - u80) * v91;
+            u85.Size = Vector3.new(math_max_ret, v92 * 2, v92 * 2);
+            u85.CFrame = CFrame.new(u78:Lerp(u79, v91)) * CFrame_Angles_ret;
 
             return;
         end;
 
-        local v70 = u57 + (u58 - u57) * 1;
-        u62.Size = Vector3.new(math_max_ret, v70 * 2, v70 * 2);
-        u62.CFrame = CFrame.new(u55:Lerp(u56, 1)) * CFrame_Angles_ret;
-        u62.Transparency = math.clamp((v67 - math_max_ret2) / u61, 0, 1);
+        if u84 <= 0 or v90 >= math_max_ret2 + u84 then
+            u89:Disconnect();
+            u85:Destroy();
+
+            return;
+        end;
+
+        local v93 = u80 + (u81 - u80) * 1;
+        u85.Size = Vector3.new(math_max_ret, v93 * 2, v93 * 2);
+        u85.CFrame = CFrame.new(u78:Lerp(u79, 1)) * CFrame_Angles_ret;
+        u85.Transparency = math.clamp((v90 - math_max_ret2) / u84, 0, 1);
     end);
 end;
 
-local function makeBeam(p71, p72) -- Line: 626
-    -- upvalues: u5 (ref), makeGlow (copy), sizeSmoke (copy)
-    local Look = u5.Look;
-    local CircleRadius = Look.CircleRadius;
-    local Centre = p72:FindFirstChild("Centre");
-    local u73;
+local function fleeTrail(u94, u95, u96, u97, u98, u99, p100) -- Line: 801
+    local u101 = workspace:FindFirstChild("Particles") or workspace;
+    local math_max_ret = math.max(0.05, p100.GoodFleeTrailSeconds);
+    local math_clamp_ret = math.clamp(p100.GoodFleeTrailStrength, 0, 1);
+    local CFrame_Angles_ret = CFrame.Angles(0, 0, 1.5707963267948966);
+    local u102 = {};
+    local u103 = nil;
+    local u104 = nil;
 
-    if Centre and Centre:IsA("ObjectValue") then
-        u73 = Centre.Value;
-    else
-        u73 = nil;
+    local function finish() -- Line: 811
+        -- upvalues: u104 (ref), u102 (copy)
+        if u104 then
+            u104:Disconnect();
+        end;
+
+        for _, v in ipairs(u102) do
+            v.Part:Destroy();
+        end;
+
+        table.clear(u102);
     end;
 
-    local v74 = p72:GetAttribute("Pos") or Vector3.new(0, u5.GroundY, 0);
+    local function step() -- Line: 817
+        -- upvalues: u95 (copy), u94 (copy), u98 (copy), u96 (copy), u103 (ref), u97 (copy), u99 (copy), math_clamp_ret (copy), CFrame_Angles_ret (copy), u101 (copy), u102 (copy), math_max_ret (copy), finish (copy)
+        local os_clock_ret = os.clock();
+        local v105 = workspace:GetServerTimeNow() - u95;
+        local v106 = u94.Pos and Vector3.new(u94.Pos.X, u98, u94.Pos.Z);
+
+        if v106 and (v105 >= 0 and (v105 <= u96 and (not u103 or (v106 - u103).Magnitude >= u97 * 0.7))) then
+            u103 = v106;
+            local Part = Instance.new("Part");
+            Part.Name = "SunflowerBeamsFleeTrail";
+            Part.Shape = Enum.PartType.Cylinder;
+            Part.Material = Enum.Material.Neon;
+            Part.Color = u99;
+            Part.Anchored = true;
+            Part.CanCollide = false;
+            Part.CanTouch = false;
+            Part.CanQuery = false;
+            Part.CastShadow = false;
+            Part.Transparency = 1 - math_clamp_ret;
+            Part.Size = Vector3.new(0.15, u97 * 2, u97 * 2);
+            Part.CFrame = CFrame.new(v106) * CFrame_Angles_ret;
+            Part.Parent = u101;
+            table.insert(u102, {
+                Part = Part,
+                Born = os_clock_ret
+            });
+        end;
+
+        for i = #u102, 1, -1 do
+            local v107 = u102[i];
+            local v108 = (os_clock_ret - v107.Born) / math_max_ret;
+            local v109;
+
+            if v108 >= 1 then
+                v107.Part:Destroy();
+                table.remove(u102, i);
+                v109 = i;
+            else
+                v107.Part.Transparency = 1 - math_clamp_ret * (1 - v108);
+                v109 = i;
+            end;
+        end;
+
+        if u96 < v105 and #u102 == 0 then
+            finish();
+        end;
+    end;
+
+    u104 = game:GetService("RunService").RenderStepped:Connect(function() -- Line: 854
+        -- upvalues: step (copy), finish (copy)
+        local success, result = pcall(step);
+
+        if not success then
+            warn("[SunflowerBeamsAnomalyListener] the good light\'s trail: " .. tostring(result));
+            finish();
+        end;
+    end);
+end;
+
+local Color3_fromRGB_ret4 = Color3.fromRGB(46, 6, 10);
+
+local function fireBigShot(u110, u111, u112, u113, u114, u115) -- Line: 885
+    -- upvalues: Color3_fromRGB_ret4 (copy)
+    local u116 = workspace:FindFirstChild("Particles") or workspace;
+    local BigShotCoreColor = u114.BigShotCoreColor;
+    local BigShotMidColor = u114.BigShotMidColor;
+    local BigShotOuterColor = u114.BigShotOuterColor;
+    local math_max_ret = math.max(0, u114.BigShotCharge);
+    local math_max_ret2 = math.max(0.01, u114.BigShotTravel);
+    local math_max_ret3 = math.max(0.1, u114.BigShotImpact);
+    local CFrame_Angles_ret = CFrame.Angles(0, 0, 1.5707963267948966);
+    local u117 = {};
+
+    local function part(p118, p119, p120) -- Line: 896
+        -- upvalues: u111 (copy), u116 (copy), u117 (copy)
+        local Part = Instance.new("Part");
+        Part.Name = "SunflowerBeamsBigShot" .. p118;
+        Part.Shape = p119;
+        Part.Material = Enum.Material.Neon;
+        Part.Color = p120;
+        Part.Anchored = true;
+        Part.CanCollide = false;
+        Part.CanTouch = false;
+        Part.CanQuery = false;
+        Part.CastShadow = false;
+        Part.Transparency = 1;
+        Part.Size = Vector3.new(0.2, 0.2, 0.2);
+        Part.CFrame = CFrame.new(u111);
+        Part.Parent = u116;
+        table.insert(u117, Part);
+
+        return Part;
+    end;
+
+    local function lay(p121, p122, p123, p124, p125) -- Line: 916
+        -- upvalues: CFrame_Angles_ret (copy)
+        local math_max_ret4 = math.max(0.05, p124);
+        local math_max_ret5 = math.max(0.1, p123 * 2);
+        local math_max_ret6 = math.max(0.1, p123 * 2);
+        p121.Size = Vector3.new(math_max_ret4, math_max_ret5, math_max_ret6);
+        p121.CFrame = CFrame.new(p122) * CFrame_Angles_ret;
+        p121.Transparency = math.clamp(p125, 0, 1);
+    end;
+
+    local function outQuint(p126) -- Line: 922
+        return 1 - (1 - math.clamp(p126, 0, 1)) ^ 5;
+    end;
+
+    local function mix(p127, p128, p129) -- Line: 926
+        return p127 + (p128 - p127) * math.clamp(p129, 0, 1);
+    end;
+
+    local u130 = nil;
+    local u131 = nil;
+    local u132 = nil;
+    local Position = u110.Position;
+
+    local function makeBalls() -- Line: 937
+        -- upvalues: part (copy), BigShotCoreColor (copy), BigShotMidColor (copy)
+        return {
+            Core = part("Charge", Enum.PartType.Ball, BigShotCoreColor),
+            Glow = part("ChargeGlow", Enum.PartType.Ball, BigShotMidColor)
+        };
+    end;
+
+    local function makeDisks() -- Line: 948
+        -- upvalues: part (copy), BigShotOuterColor (copy), BigShotMidColor (copy), BigShotCoreColor (copy)
+        return {
+            {
+                Lead = 0.07,
+                Width = 1,
+                Thick = 0.5,
+                See = 0.35,
+                Part = part("Outer", Enum.PartType.Cylinder, BigShotOuterColor)
+            },
+            {
+                Lead = 0.035,
+                Width = 0.74,
+                Thick = 0.7,
+                See = 0.1,
+                Part = part("Mid", Enum.PartType.Cylinder, BigShotMidColor)
+            },
+            {
+                Lead = 0,
+                Width = 0.46,
+                Thick = 0.9,
+                See = 0,
+                Part = part("Core", Enum.PartType.Cylinder, BigShotCoreColor)
+            },
+            {
+                Lead = -0.1,
+                Width = 0.34,
+                Thick = 0.4,
+                See = 0.35,
+                Part = part("Trail1", Enum.PartType.Cylinder, BigShotCoreColor)
+            },
+            {
+                Lead = -0.2,
+                Width = 0.24,
+                Thick = 0.4,
+                See = 0.55,
+                Part = part("Trail2", Enum.PartType.Cylinder, BigShotMidColor)
+            },
+            {
+                Lead = -0.3,
+                Width = 0.15,
+                Thick = 0.4,
+                See = 0.75,
+                Part = part("Trail3", Enum.PartType.Cylinder, BigShotMidColor)
+            }
+        };
+    end;
+
+    local function makeLanding() -- Line: 959
+        -- upvalues: part (copy), BigShotCoreColor (copy), Color3_fromRGB_ret4 (ref), u114 (copy), BigShotMidColor (copy), u111 (copy)
+        local v133 = {
+            RingSaid = nil,
+            Flash = part("Flash", Enum.PartType.Cylinder, BigShotCoreColor),
+            Mark = part("Mark", Enum.PartType.Cylinder, Color3_fromRGB_ret4)
+        };
+        local v134;
+
+        if u114.BigShotColumnHeight > 0 then
+            v134 = part("Column", Enum.PartType.Cylinder, BigShotCoreColor);
+        else
+            v134 = nil;
+        end;
+
+        v133.Column = v134;
+        local v135;
+
+        if u114.BigShotColumnHeight > 0 then
+            v135 = part("ColumnGlow", Enum.PartType.Cylinder, BigShotMidColor);
+        else
+            v135 = nil;
+        end;
+
+        v133.ColumnGlow = v135;
+        v133.Dome = part("Dome", Enum.PartType.Block, BigShotMidColor);
+        v133.Strips = {};
+        local SpecialMesh = Instance.new("SpecialMesh");
+        SpecialMesh.MeshType = Enum.MeshType.Sphere;
+        SpecialMesh.Parent = v133.Dome;
+        v133.Dome.Size = Vector3.new(1, 1, 1);
+        v133.Dome.CFrame = CFrame.new(u111);
+        v133.DomeMesh = SpecialMesh;
+        local v136 = part("Ring", Enum.PartType.Block, BigShotMidColor);
+        v136.Size = Vector3.new(1, 1, 1);
+        v136.CFrame = CFrame.new(u111 + Vector3.new(0, 0.5, 0));
+
+        for i = 1, 28 do
+            local v137 = (i - 0.5) * 2 * 0.1121997376282069;
+            local v138 = -math.sin(v137);
+            local math_cos_ret = math.cos(v137);
+            local Vector3_new_ret = Vector3.new(v138, 0, math_cos_ret);
+            local CFrame_fromMatrix_ret = CFrame.fromMatrix(Vector3.new(0, 0, 0), Vector3_new_ret:Cross(Vector3.new(0, 1, 0)).Unit, Vector3_new_ret);
+            local math_cos_ret2 = math.cos(v137);
+            local math_sin_ret = math.sin(v137);
+            local v139 = Vector3.new(math_cos_ret2, 0, math_sin_ret) * 0.9937122098932426;
+            local Attachment = Instance.new("Attachment");
+            Attachment.CFrame = CFrame_fromMatrix_ret;
+            Attachment.Parent = v136;
+            local Attachment2 = Instance.new("Attachment");
+            Attachment2.CFrame = CFrame_fromMatrix_ret + v139;
+            Attachment2.Parent = v136;
+            local Beam = Instance.new("Beam");
+            Beam.Attachment0 = Attachment;
+            Beam.Attachment1 = Attachment2;
+            Beam.FaceCamera = false;
+            Beam.Segments = 12;
+            Beam.Width0 = 0;
+            Beam.Width1 = 0.2239289522066157;
+            Beam.Color = ColorSequence.new(BigShotCoreColor, BigShotMidColor);
+            Beam.LightEmission = 0.7;
+            Beam.LightInfluence = 0;
+            Beam.Transparency = NumberSequence.new(1);
+            Beam.Parent = v136;
+            table.insert(v133.Strips, {
+                Chord = 0.2239289522066157,
+                Beam = Beam,
+                To = Attachment2,
+                Spot = v139
+            });
+            local _ = i;
+        end;
+
+        return v133;
+    end;
+
+    local u140 = nil;
+
+    local function _() -- Line: 1012
+        -- upvalues: u140 (ref), u117 (copy)
+        if u140 then
+            u140:Disconnect();
+        end;
+
+        for _, v in ipairs(u117) do
+            v:Destroy();
+        end;
+    end;
+
+    local function u161() -- Line: 1017
+        -- upvalues: u113 (copy), u115 (copy), u140 (ref), u117 (copy), math_max_ret (copy), u130 (ref), makeBalls (copy), Position (ref), u110 (copy), u114 (copy), math_max_ret2 (copy), u131 (ref), makeDisks (copy), u112 (copy), u111 (copy), CFrame_Angles_ret (copy), math_max_ret3 (copy), u132 (ref), makeLanding (copy), BigShotCoreColor (copy), BigShotMidColor (copy)
+        local v141 = workspace:GetServerTimeNow() - u113;
+
+        if v141 < 0 then
+            if not u115() then
+                if u140 then
+                    u140:Disconnect();
+                end;
+
+                for _, v in ipairs(u117) do
+                    v:Destroy();
+                end;
+
+                return;
+            end;
+
+            if math_max_ret <= 0 then
+                return;
+            end;
+
+            if not u130 then
+                u130 = makeBalls();
+            end;
+
+            Position = u110.Position;
+            local math_clamp_ret = math.clamp(1 + v141 / math_max_ret, 0, 1);
+            local v142;
+
+            if math_clamp_ret < 0.85 then
+                v142 = 1 - (1 - math.clamp(math_clamp_ret / 0.85, 0, 1)) ^ 5;
+            else
+                v142 = 1 - (math_clamp_ret - 0.85) / 0.15 * 0.25;
+            end;
+
+            local math_max_ret4 = math.max(0.1, u114.BigShotChargeSize * v142);
+            u130.Core.Size = Vector3.new(math_max_ret4, math_max_ret4, math_max_ret4);
+            u130.Core.CFrame = CFrame.new(Position);
+            u130.Core.Transparency = 0;
+            u130.Glow.Size = Vector3.new(math_max_ret4, math_max_ret4, math_max_ret4) * 1.7;
+            u130.Glow.CFrame = CFrame.new(Position);
+            u130.Glow.Transparency = 0.6;
+
+            return;
+        end;
+
+        if u130 then
+            u130.Core:Destroy();
+            u130.Glow:Destroy();
+            u130 = nil;
+        end;
+
+        if v141 < math_max_ret2 then
+            if not u131 then
+                u131 = makeDisks();
+            end;
+
+            local v143 = v141 / math_max_ret2;
+            local v144 = v143 * v143;
+
+            for _, v in ipairs(u131) do
+                local v145 = v144 + v.Lead;
+
+                if v145 <= 0 then
+                    v.Part.Transparency = 1;
+                else
+                    local math_min_ret = math.min(v145, 1);
+                    local v146 = u112 * (u114.PulseDiskStart + (1 - u114.PulseDiskStart) * math_min_ret) * v.Width;
+                    local Part = v.Part;
+                    local v147 = Position:Lerp(u111, math_min_ret);
+                    local See = v.See;
+                    local math_max_ret4 = math.max(0.05, v.Thick);
+                    local math_max_ret5 = math.max(0.1, v146 * 2);
+                    local math_max_ret6 = math.max(0.1, v146 * 2);
+                    Part.Size = Vector3.new(math_max_ret4, math_max_ret5, math_max_ret6);
+                    Part.CFrame = CFrame.new(v147) * CFrame_Angles_ret;
+                    Part.Transparency = math.clamp(See, 0, 1);
+                end;
+            end;
+
+            return;
+        end;
+
+        if u131 then
+            for _, v in ipairs(u131) do
+                v.Part:Destroy();
+            end;
+
+            u131 = nil;
+        end;
+
+        local v148 = (v141 - math_max_ret2) / math_max_ret3;
+
+        if v148 >= 1 then
+            if u140 then
+                u140:Disconnect();
+            end;
+
+            for _, v in ipairs(u117) do
+                v:Destroy();
+            end;
+
+            return;
+        end;
+
+        if not u132 then
+            u132 = makeLanding();
+
+            if u114.BigShotShake and v148 < 0.5 then
+                task.spawn(function() -- Line: 1083
+                    -- upvalues: u111 (ref), u114 (ref)
+                    pcall(function() -- Line: 1084
+                        -- upvalues: u111 (ref), u114 (ref)
+                        require(game.ReplicatedStorage.LocalFX).ClientRun("ScreenShake", {
+                            Strength = 1,
+                            Pos = u111,
+                            Reach = math.max(1, u114.BigShotShakeReach),
+                            MaxAngle = math.max(0, u114.BigShotShakeAngle),
+                            Dur = math.max(0.05, u114.BigShotShakeSeconds)
+                        });
+                    end);
+                end);
+            end;
+        end;
+
+        local v149 = u132;
+        v149.Flash.Color = BigShotCoreColor:Lerp(BigShotMidColor, (math.clamp(v148 / 0.3, 0, 1)));
+        local Flash = v149.Flash;
+        local v150 = u112;
+        local v151 = 0.05 + 0.95 * math.clamp(v148 / 0.35, 0, 1);
+        local math_max_ret4 = math.max(0.1, v150 * 2);
+        local math_max_ret5 = math.max(0.1, v150 * 2);
+        Flash.Size = Vector3.new(0.3, math_max_ret4, math_max_ret5);
+        Flash.CFrame = CFrame.new(u111 + Vector3.new(0, 0.3, 0)) * CFrame_Angles_ret;
+        Flash.Transparency = math.clamp(v151, 0, 1);
+        local Mark = v149.Mark;
+        local v152 = u112;
+        local v153 = 0.3 + 0.7 * math.clamp(v148, 0, 1);
+        local math_max_ret6 = math.max(0.1, v152 * 2);
+        local math_max_ret7 = math.max(0.1, v152 * 2);
+        Mark.Size = Vector3.new(0.15, math_max_ret6, math_max_ret7);
+        Mark.CFrame = CFrame.new(u111 + Vector3.new(0, 0.1, 0)) * CFrame_Angles_ret;
+        Mark.Transparency = math.clamp(v153, 0, 1);
+        local v154 = 1 - (1 - math.clamp(v148 / 0.6, 0, 1)) ^ 5;
+        local v155 = u112 * 2 * (0.5 + 0.55 * v154);
+        local DomeMesh = v149.DomeMesh;
+        local math_max_ret8 = math.max(0.1, u112 * 2 * u114.BigShotDomeHeight * (0.35 + 0.65 * v154));
+        DomeMesh.Scale = Vector3.new(v155, math_max_ret8, v155);
+        v149.Dome.Transparency = 0.45 + 0.55 * math.clamp(v148 / 0.7, 0, 1);
+
+        if v149.Column then
+            local v156 = u114.BigShotColumnHeight * (1 - (1 - math.clamp(v148 / 0.3, 0, 1)) ^ 5);
+            local math_max_ret9 = math.max(0.2, v156);
+            local math_max_ret10 = math.max(0.2, u112 * 0.07);
+            v149.Column.Size = Vector3.new(math_max_ret9, math_max_ret10, math_max_ret10);
+            v149.Column.CFrame = CFrame.new(u111 + Vector3.new(0, math_max_ret9 / 2, 0)) * CFrame_Angles_ret;
+            v149.Column.Transparency = 0.1 + 0.9 * math.clamp(v148 / 0.4, 0, 1);
+            v149.ColumnGlow.Size = Vector3.new(math_max_ret9, math_max_ret10 * 2.8, math_max_ret10 * 2.8);
+            v149.ColumnGlow.CFrame = v149.Column.CFrame;
+            v149.ColumnGlow.Transparency = 0.6 + 0.4 * math.clamp(v148 / 0.4, 0, 1);
+        end;
+
+        local math_max_ret9 = math.max(0.6, u114.BigShotRingReach);
+        local v157 = 1 - (1 - math.clamp(v148 / 0.8, 0, 1)) ^ 5;
+        local v158 = u112 * (0.55 + (math_max_ret9 - 0.55) * math.clamp(v157, 0, 1));
+
+        for _, v in ipairs(v149.Strips) do
+            v.To.Position = v.Spot * v158;
+            v.Beam.Width1 = v.Chord * v158;
+        end;
+
+        local v159 = (0.05 + 0.95 * math.clamp(v148 / 0.8, 0, 1)) * 50 + 0.5;
+        local v160 = math.floor(v159) / 50;
+
+        if v160 ~= v149.RingSaid then
+            v149.RingSaid = v160;
+            local NumberSequence_new_ret = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 1),
+                NumberSequenceKeypoint.new(0.8, 1),
+                NumberSequenceKeypoint.new(0.88, v160),
+                NumberSequenceKeypoint.new(0.96, v160),
+                NumberSequenceKeypoint.new(1, 1)
+            });
+
+            for _, v in ipairs(v149.Strips) do
+                v.Beam.Transparency = NumberSequence_new_ret;
+            end;
+        end;
+    end;
+
+    u140 = game:GetService("RunService").RenderStepped:Connect(function() -- Line: 1143
+        -- upvalues: u161 (copy), u140 (ref), u117 (copy)
+        local success, result = pcall(u161);
+
+        if not success then
+            warn("[SunflowerBeamsAnomalyListener] the big sunflower\'s shot: " .. tostring(result));
+
+            if u140 then
+                u140:Disconnect();
+            end;
+
+            for _, v in ipairs(u117) do
+                v:Destroy();
+            end;
+        end;
+    end);
+end;
+
+local u162 = setmetatable({}, {
+    __mode = "k"
+});
+
+local function smallShotLook(p163) -- Line: 1162
+    -- upvalues: u162 (copy)
+    local v164 = u162[p163];
+
+    if not v164 then
+        local math_clamp_ret = math.clamp(p163.RedPulseShotScale, 0.1, 1);
+        local v165 = {
+            BigShotCharge = p163.RedPulseCharge,
+            BigShotChargeSize = p163.BigShotChargeSize * math_clamp_ret,
+            BigShotTravel = p163.RedPulseTravel,
+            BigShotImpact = p163.RedPulseImpact,
+            BigShotColumnHeight = p163.RedPulseColumnHeight
+        };
+        v165.BigShotShake = p163.BigShotShake and p163.RedPulseShakeAngle > 0;
+        v165.BigShotShakeAngle = p163.RedPulseShakeAngle;
+        v165.BigShotShakeReach = p163.RedPulseShakeReach;
+        v164 = setmetatable(v165, {
+            __index = p163
+        });
+        u162[p163] = v164;
+    end;
+
+    return v164;
+end;
+
+local function makeBeam(p166, p167) -- Line: 1181
+    -- upvalues: u5 (ref), makeGlow (copy), soundOn (copy), sizeSmoke (copy)
+    local Look = u5.Look;
+    local CircleRadius = Look.CircleRadius;
+    local Centre = p167:FindFirstChild("Centre");
+    local u168;
+
+    if Centre and Centre:IsA("ObjectValue") then
+        u168 = Centre.Value;
+    else
+        u168 = nil;
+    end;
+
+    local v169 = p167:GetAttribute("Pos") or Vector3.new(0, u5.GroundY, 0);
     local Part = Instance.new("Part");
-    Part.Name = "Circle" .. p71;
+    Part.Name = "Circle" .. p166;
     Part.Anchored = true;
     Part.CanCollide = false;
     Part.CanTouch = false;
@@ -605,9 +1280,9 @@ local function makeBeam(p71, p72) -- Line: 626
     Part.CastShadow = false;
     Part.Transparency = 1;
     Part.Size = Vector3.new(0.2, 0.2, 0.2);
-    Part.CFrame = CFrame.new(v74.X, u5.GroundY + Look.CircleAbove, v74.Z);
+    Part.CFrame = CFrame.new(v169.X, u5.GroundY + Look.CircleAbove, v169.Z);
     local Part2 = Instance.new("Part");
-    Part2.Name = "Lamp" .. p71;
+    Part2.Name = "Lamp" .. p166;
     Part2.Anchored = true;
     Part2.CanCollide = false;
     Part2.CanTouch = false;
@@ -615,60 +1290,60 @@ local function makeBeam(p71, p72) -- Line: 626
     Part2.CastShadow = false;
     Part2.Transparency = 1;
     Part2.Size = Vector3.new(0.2, 0.2, 0.2);
-    local v75;
+    local v170;
 
-    if u73 then
-        v75 = CFrame.new(u73.Position);
+    if u168 then
+        v170 = CFrame.new(u168.Position);
     else
-        v75 = Part.CFrame;
+        v170 = Part.CFrame;
     end;
 
-    Part2.CFrame = v75;
-    local u76 = 1.5;
-    local u77 = 7;
-    pcall(function() -- Line: 454
-        -- upvalues: u73 (copy), u76 (ref), u77 (ref)
-        local Size = u73.Size;
-        local v78 = u73:FindFirstChildWhichIsA("SpecialMesh");
+    Part2.CFrame = v170;
+    local u171 = 1.5;
+    local u172 = 7;
+    pcall(function() -- Line: 549
+        -- upvalues: u168 (copy), u171 (ref), u172 (ref)
+        local Size = u168.Size;
+        local v173 = u168:FindFirstChildWhichIsA("SpecialMesh");
 
-        if v78 then
-            Size = Size * v78.Scale;
+        if v173 then
+            Size = Size * v173.Scale;
         end;
 
-        u76 = math.min(Size.X, Size.Y, Size.Z) / 2;
-        u77 = math.max(Size.X, Size.Y, Size.Z);
+        u171 = math.min(Size.X, Size.Y, Size.Z) / 2;
+        u172 = math.max(Size.X, Size.Y, Size.Z);
     end);
-    local v79 = u76;
-    local v80 = v79 * Look.BeamStart / math.max(0.01, CircleRadius);
-    local math_clamp_ret = math.clamp(v80, 0.01, 0.9);
-    local u81 = {
+    local v174 = u171;
+    local v175 = v174 * Look.BeamStart / math.max(0.01, CircleRadius);
+    local math_clamp_ret = math.clamp(v175, 0.01, 0.9);
+    local u176 = {
         Circle = {},
         Beam = {},
         Core = {}
     };
 
-    local function ring(p82, p83, p84, p85, p86) -- Line: 652
-        -- upvalues: CircleRadius (copy), Part (copy), math_clamp_ret (copy), Part2 (copy), u81 (copy)
-        local v87 = 3.141592653589793 / p83;
-        local v88 = CircleRadius * math.cos(v87) * p84;
-        local v89 = 2 * CircleRadius * math.sin(v87) * p84;
+    local function ring(p177, p178, p179, p180, p181) -- Line: 1207
+        -- upvalues: CircleRadius (copy), Part (copy), math_clamp_ret (copy), Part2 (copy), u176 (copy)
+        local v182 = 3.141592653589793 / p178;
+        local v183 = CircleRadius * math.cos(v182) * p179;
+        local v184 = 2 * CircleRadius * math.sin(v182) * p179;
 
-        for i = 1, p83 do
-            local v90 = (i - 0.5) * 2 * v87;
-            local v91 = -math.sin(v90);
-            local math_cos_ret = math.cos(v90);
-            local Vector3_new_ret = Vector3.new(v91, 0, math_cos_ret);
+        for i = 1, p178 do
+            local v185 = (i - 0.5) * 2 * v182;
+            local v186 = -math.sin(v185);
+            local math_cos_ret = math.cos(v185);
+            local Vector3_new_ret = Vector3.new(v186, 0, math_cos_ret);
             local CFrame_fromMatrix_ret = CFrame.fromMatrix(Vector3.new(0, 0, 0), Vector3_new_ret:Cross(Vector3.new(0, 1, 0)).Unit, Vector3_new_ret);
-            local math_cos_ret2 = math.cos(v90);
-            local math_sin_ret = math.sin(v90);
-            local v92 = Vector3.new(math_cos_ret2, 0, math_sin_ret) * v88;
+            local math_cos_ret2 = math.cos(v185);
+            local math_sin_ret = math.sin(v185);
+            local v187 = Vector3.new(math_cos_ret2, 0, math_sin_ret) * v183;
             local Attachment = Instance.new("Attachment");
-            Attachment.CFrame = CFrame_fromMatrix_ret + v92;
+            Attachment.CFrame = CFrame_fromMatrix_ret + v187;
             Attachment.Parent = Part;
             local Attachment2 = Instance.new("Attachment");
 
-            if p85 then
-                Attachment2.CFrame = CFrame_fromMatrix_ret + v92 * math_clamp_ret;
+            if p180 then
+                Attachment2.CFrame = CFrame_fromMatrix_ret + v187 * math_clamp_ret;
                 Attachment2.Parent = Part2;
             else
                 Attachment2.CFrame = CFrame_fromMatrix_ret;
@@ -679,18 +1354,18 @@ local function makeBeam(p71, p72) -- Line: 626
             Beam.Attachment0 = Attachment2;
             Beam.Attachment1 = Attachment;
             Beam.FaceCamera = false;
-            Beam.Segments = p86;
-            Beam.Width0 = not p85 and 0 or v89 * math_clamp_ret;
-            Beam.Width1 = v89;
+            Beam.Segments = p181;
+            Beam.Width0 = not p180 and 0 or v184 * math_clamp_ret;
+            Beam.Width1 = v184;
             Beam.LightInfluence = 0;
             Beam.Transparency = NumberSequence.new(1);
             Beam.Enabled = false;
             Beam.Parent = Part;
-            table.insert(u81[p82], {
+            table.insert(u176[p177], {
                 Beam = Beam,
                 To = Attachment,
-                Spot = v92,
-                Chord = v89
+                Spot = v187,
+                Chord = v184
             });
             local _ = i;
         end;
@@ -699,36 +1374,101 @@ local function makeBeam(p71, p72) -- Line: 626
     ring("Circle", Look.BeamSides, 1, false, 20);
 
     for i, v in ipairs(Look.BeamLayers) do
-        local v93;
+        local v188;
 
         if i == 1 then
-            v93 = Look.BeamSides;
+            v188 = Look.BeamSides;
         else
-            v93 = Look.BeamInnerSides;
+            v188 = Look.BeamInnerSides;
         end;
 
-        ring("Beam", v93, v, true, 8);
+        ring("Beam", v188, v, true, 8);
     end;
 
     ring("Core", Look.CoreSides, math.clamp(Look.CoreWidth, 0.01, 1), true, 8);
-    local v94 = makeGlow(Part2, v79, u77);
-    local v95;
+    local v189 = makeGlow(Part2, v174, u172);
 
-    if Look.BuzzVolume > 0 and Look.BuzzSoundId ~= "" then
-        v95 = Instance.new("Sound");
-        v95.Name = "Buzz";
-        v95.SoundId = Look.BuzzSoundId;
-        v95.Looped = true;
-        v95.Volume = 0;
-        v95.RollOffMode = Enum.RollOffMode.InverseTapered;
-        v95.RollOffMinDistance = math.max(1, Look.BuzzNear);
-        v95.RollOffMaxDistance = math.max(Look.BuzzNear + 1, Look.BuzzFar);
-        v95.Parent = Part;
-    else
-        v95 = nil;
+    local function loopSound(p190, p191) -- Line: 1264
+        -- upvalues: Look (copy), Part (copy)
+        if type(p191) ~= "string" or p191 == "" then
+            return nil;
+        end;
+
+        local Sound = Instance.new("Sound");
+        Sound.Name = p190;
+        Sound.SoundId = p191;
+        Sound.Looped = true;
+        Sound.Volume = 0;
+        Sound.RollOffMode = Enum.RollOffMode.InverseTapered;
+        Sound.RollOffMinDistance = math.max(1, Look.BuzzNear);
+        Sound.RollOffMaxDistance = math.max(Look.BuzzNear + 1, Look.BuzzFar);
+        Sound.Parent = Part;
+
+        return {
+            Loud = 0,
+            Said = nil,
+            Speed = nil,
+            On = false,
+            Placed = false,
+            Sound = Sound
+        };
     end;
 
-    local v96;
+    local v192 = loopSound("Buzz", Look.BuzzSoundId);
+    local v193;
+
+    if Look.BuzzSoundIdGood == Look.BuzzSoundId then
+        v193 = nil;
+    else
+        v193 = loopSound("BuzzGood", Look.BuzzSoundIdGood);
+    end;
+
+    local v194 = {};
+
+    if v192 then
+        table.insert(v194, v192);
+    end;
+
+    if v193 then
+        table.insert(v194, v193);
+    end;
+
+    local LightOnSoundId = Look.LightOnSoundId;
+    local LightOnSoundVolume = Look.LightOnSoundVolume;
+
+    if type(LightOnSoundId) == "string" and (LightOnSoundId ~= "" and (Part2 and math.max(0, LightOnSoundVolume) * math.max(0, Look.SoundMasterVolume) > 0)) then
+        pcall(soundOn, Look, Part2, "LightOn", LightOnSoundId, nil);
+    end;
+
+    local ChargeSoundId = Look.ChargeSoundId;
+    local ChargeSoundVolume = Look.ChargeSoundVolume;
+
+    if type(ChargeSoundId) == "string" and (ChargeSoundId ~= "" and (Part2 and math.max(0, ChargeSoundVolume) * math.max(0, Look.SoundMasterVolume) > 0)) then
+        pcall(soundOn, Look, Part2, "Charge", ChargeSoundId, nil);
+    end;
+
+    local ShotSoundId = Look.ShotSoundId;
+    local ShotSoundVolume = Look.ShotSoundVolume;
+
+    if type(ShotSoundId) == "string" and (ShotSoundId ~= "" and (Part2 and math.max(0, ShotSoundVolume) * math.max(0, Look.SoundMasterVolume) > 0)) then
+        pcall(soundOn, Look, Part2, "Shot", ShotSoundId, nil);
+    end;
+
+    local WarningSoundId = Look.WarningSoundId;
+    local WarningSoundVolume = Look.WarningSoundVolume;
+
+    if type(WarningSoundId) == "string" and (WarningSoundId ~= "" and (Part and math.max(0, WarningSoundVolume) * math.max(0, Look.SoundMasterVolume) > 0)) then
+        pcall(soundOn, Look, Part, "Warning", WarningSoundId, nil);
+    end;
+
+    local ImpactSoundId = Look.ImpactSoundId;
+    local ImpactSoundVolume = Look.ImpactSoundVolume;
+
+    if type(ImpactSoundId) == "string" and (ImpactSoundId ~= "" and (Part and math.max(0, ImpactSoundVolume) * math.max(0, Look.SoundMasterVolume) > 0)) then
+        pcall(soundOn, Look, Part, "Impact", ImpactSoundId, nil);
+    end;
+
+    local v195;
 
     if Look.SmokeRate1 > 0 or Look.SmokeRatePerLevel > 0 then
         local SmokeSize1 = Look.SmokeSize1;
@@ -747,28 +1487,27 @@ local function makeBeam(p71, p72) -- Line: 626
         end;
 
         if ParticleTools then
-            v96 = ParticleTools:Clone();
-            v96.Name = "Smoke";
-            v96.Enabled = false;
-            sizeSmoke(v96, SmokeSize1);
+            v195 = ParticleTools:Clone();
+            v195.Name = "Smoke";
+            v195.Enabled = false;
+            sizeSmoke(v195, SmokeSize1);
         else
-            v96 = nil;
+            v195 = nil;
         end;
 
-        if v96 then
-            v96.Rate = 0;
-            v96.Parent = Part;
+        if v195 then
+            v195.Rate = 0;
+            v195.Parent = Part;
         end;
     else
-        v96 = nil;
+        v195 = nil;
     end;
 
     Part.Parent = u5.Container;
     Part2.Parent = u5.Container;
-    local v97 = p72:GetAttribute("On") == true;
-    local v98 = {
+    local v196 = p167:GetAttribute("On") == true;
+    local v197 = {
         Smoking = false,
-        BuzzOn = false,
         Line = nil,
         ServerVel = Vector3.new(0, 0, 0),
         Good = nil,
@@ -777,152 +1516,154 @@ local function makeBeam(p71, p72) -- Line: 626
         Landed = false,
         GlowOn = false,
         GlowColor = nil,
-        Index = p71,
-        Node = p72,
+        Index = p166,
+        Node = p167,
         Ref = Centre,
-        Centre = u73,
+        Centre = u168,
         CirclePart = Part,
         LampPart = Part2,
-        Strips = u81,
+        Strips = u176,
         Small = math_clamp_ret,
-        Glow = v94,
-        Buzz = v95,
-        Smoke = v96,
-        Pos = v74,
-        ServerPos = v74,
+        Glow = v189,
+        BuzzBad = v192,
+        BuzzGood = v193,
+        Buzzes = v194,
+        Smoke = v195,
+        Pos = v169,
+        ServerPos = v169,
         Stamp = os.clock()
     };
-    local v99;
+    local v198;
 
-    if v97 then
-        v99 = os.clock() - 10;
+    if v196 then
+        v198 = os.clock() - 10;
     else
-        v99 = nil;
+        v198 = nil;
     end;
 
-    v98.OnClock = v99;
-    v98.Sheets = {
+    v197.OnClock = v198;
+    v197.Sheets = {
         Circle = 1,
         Core = 2,
         Beam = #Look.BeamLayers * 2
     };
-    v98.Said = {
+    v197.Said = {
         Circle = {},
         Beam = {},
         Core = {}
     };
 
-    return v98;
+    return v197;
 end;
 
-local function paint(p100, p101, p102, p103, p104, p105, p106) -- Line: 771
+local function paint(p199, p200, p201, p202, p203, p204, p205) -- Line: 1346
     -- upvalues: lightSequence (copy)
-    local v107 = p100.Said[p101];
-    local v108 = p100.Strips[p101];
-    local v109 = math.max(0, p104) * 1000 + 0.5;
-    local v110 = math.floor(v109) / 1000;
-    local v111 = math.max(1, p106 or 1) * 100 + 0.5;
-    local v112 = math.floor(v111) / 100;
-    local v113 = v110 > 0;
+    local v206 = p199.Said[p200];
+    local v207 = p199.Strips[p200];
+    local v208 = math.max(0, p203) * 1000 + 0.5;
+    local v209 = math.floor(v208) / 1000;
+    local v210 = math.max(1, p205 or 1) * 100 + 0.5;
+    local v211 = math.floor(v210) / 100;
+    local v212 = v209 > 0;
 
-    if v113 then
-        if v110 ~= v107.Level or v112 ~= v107.Thick then
-            v107.Level = v110;
-            v107.Thick = v112;
-            local v114 = lightSequence(p102, v110, p100.Sheets[p101], v112);
+    if v212 then
+        if v209 ~= v206.Level or v211 ~= v206.Thick then
+            v206.Level = v209;
+            v206.Thick = v211;
+            local v213 = lightSequence(p201, v209, p199.Sheets[p200], v211);
 
-            for _, v in ipairs(v108) do
-                v.Beam.Transparency = v114;
+            for _, v in ipairs(v207) do
+                v.Beam.Transparency = v213;
             end;
         end;
 
-        if p103 ~= v107.Color then
-            v107.Color = p103;
-            local ColorSequence_new_ret = ColorSequence.new(p103);
+        if p202 ~= v206.Color then
+            v206.Color = p202;
+            local ColorSequence_new_ret = ColorSequence.new(p202);
 
-            for _, v in ipairs(v108) do
+            for _, v in ipairs(v207) do
                 v.Beam.Color = ColorSequence_new_ret;
             end;
         end;
 
-        if p105 ~= v107.Glow then
-            v107.Glow = p105;
+        if p204 ~= v206.Glow then
+            v206.Glow = p204;
 
-            for _, v in ipairs(v108) do
-                v.Beam.LightEmission = p105;
+            for _, v in ipairs(v207) do
+                v.Beam.LightEmission = p204;
             end;
         end;
     end;
 
-    if v113 ~= v107.On then
-        v107.On = v113;
+    if v212 ~= v206.On then
+        v206.On = v212;
 
-        for _, v in ipairs(v108) do
-            v.Beam.Enabled = v113;
+        for _, v in ipairs(v207) do
+            v.Beam.Enabled = v212;
         end;
     end;
 end;
 
-local u115 = { "Beam", "Core" };
+local u214 = { "Beam", "Core" };
 
-local function readPath(p116) -- Line: 809
-    local string_split_ret = string.split(p116, ";");
-    local v117 = tonumber(string_split_ret[1]);
+local function readPath(p215) -- Line: 1384
+    local string_split_ret = string.split(p215, ";");
+    local v216 = tonumber(string_split_ret[1]);
 
-    if not v117 then
+    if not v216 then
         return nil;
     end;
 
-    local v118 = {};
+    local v217 = {};
 
     for i = 2, #string_split_ret do
         local string_split_ret2 = string.split(string_split_ret[i], ",");
-        local v119 = tonumber(string_split_ret2[1]);
-        local v120 = tonumber(string_split_ret2[2]);
-        local v121 = tonumber(string_split_ret2[3]);
+        local v218 = tonumber(string_split_ret2[1]);
+        local v219 = tonumber(string_split_ret2[2]);
+        local v220 = tonumber(string_split_ret2[3]);
 
-        if not (v119 and (v120 and v121)) then
+        if not (v218 and (v219 and v220)) then
             return nil;
         end;
 
-        table.insert(v118, { v119, v120, v121 });
+        table.insert(v217, { v218, v219, v220 });
         local _ = i;
     end;
 
-    return #v118 >= 2 and {
-        Start = v117,
-        Points = v118,
-        Last = v118[#v118][3]
+    return #v217 >= 2 and {
+        Start = v216,
+        Points = v217,
+        Last = v217[#v217][3]
     } or nil;
 end;
 
-local function pathSpot(p122, p123, p124) -- Line: 825
-    local Points = p122.Points;
+local function pathSpot(p221, p222, p223) -- Line: 1400
+    local Points = p221.Points;
 
     for i = 2, #Points do
-        local v125 = Points[i - 1];
-        local v126 = Points[i];
+        local v224 = Points[i - 1];
+        local v225 = Points[i];
 
-        if p123 <= v126[3] then
-            local v127 = v126[3] - v125[3];
-            local v128 = v127 <= 0 and 1 or math.clamp((p123 - v125[3]) / v127, 0, 1);
+        if p222 <= v225[3] then
+            local v226 = v225[3] - v224[3];
+            local v227 = v226 <= 0 and 1 or math.clamp((p222 - v224[3]) / v226, 0, 1);
 
-            return Vector3.new(v125[1] + (v126[1] - v125[1]) * v128, p124, v125[2] + (v126[2] - v125[2]) * v128);
+            return Vector3.new(v224[1] + (v225[1] - v224[1]) * v227, p223, v224[2] + (v225[2] - v224[2]) * v227);
         end;
 
         local _ = i;
     end;
 
-    local v129 = Points[#Points];
+    local v228 = Points[#Points];
 
-    return Vector3.new(v129[1], p124, v129[2]);
+    return Vector3.new(v228[1], p223, v228[2]);
 end;
 
-local function makeLine(p130, p131) -- Line: 843
+local function makeLine(p229, p230) -- Line: 1418
     -- upvalues: u5 (ref)
     local Look = u5.Look;
     local Part = Instance.new("Part");
-    Part.Name = "Lock" .. p130;
+    Part.Name = "Lock" .. p229;
     Part.Anchored = true;
     Part.CanCollide = false;
     Part.CanTouch = false;
@@ -930,7 +1671,7 @@ local function makeLine(p130, p131) -- Line: 843
     Part.CastShadow = false;
     Part.Transparency = 1;
     Part.Size = Vector3.new(0.2, 0.2, 0.2);
-    Part.CFrame = CFrame.new(p131);
+    Part.CFrame = CFrame.new(p230);
     local Attachment = Instance.new("Attachment");
     Attachment.Parent = Part;
     local Attachment2 = Instance.new("Attachment");
@@ -960,125 +1701,202 @@ local function makeLine(p130, p131) -- Line: 843
     };
 end;
 
-local function drawBeam(p132, p133, p134, p135) -- Line: 874
-    -- upvalues: u5 (ref), readPath (copy), pathSpot (copy), Color3_new_ret (copy), paint (copy), sizeSmoke (copy), u115 (copy), firePulseDisk (copy), puffSmoke (copy), Players (copy), makeLine (copy)
+local function makeLaser(p231) -- Line: 1455
+    -- upvalues: u5 (ref)
     local Look = u5.Look;
-    local Node = p132.Node;
-    local v136 = Node:GetAttribute("Rage") or 0;
+    local Part = Instance.new("Part");
+    Part.Name = "DeathBeam" .. p231.Index;
+    Part.Shape = Enum.PartType.Cylinder;
+    Part.Material = Enum.Material.Neon;
+    Part.Color = Look.LaserLineColor;
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanTouch = false;
+    Part.CanQuery = false;
+    Part.CastShadow = false;
+    Part.Transparency = 1;
+    Part.Size = Vector3.new(1, 0.2, 0.2);
+    Part.CFrame = p231.CirclePart.CFrame;
+    Part.Parent = u5.Container;
+    local PointLight = Instance.new("PointLight");
+    PointLight.Name = "DeathBeamLight";
+    PointLight.Color = u5.Kinds.Bad.BeamColor;
+    PointLight.Range = math.clamp(Look.LaserLightRange, 0, 60);
+    PointLight.Brightness = math.max(0, Look.LaserLightBrightness);
+    PointLight.Shadows = false;
+    PointLight.Enabled = false;
+    PointLight.Parent = p231.CirclePart;
+    local ParticleEmitter = Instance.new("ParticleEmitter");
+    ParticleEmitter.Name = "DeathBeamSparks";
+    ParticleEmitter.Texture = "rbxassetid://867619398";
+    ParticleEmitter.Color = ColorSequence.new(Look.LaserLineColor, u5.Kinds.Bad.BeamColor);
+    ParticleEmitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) });
+    ParticleEmitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.7, 0.2), NumberSequenceKeypoint.new(1, 1) });
+    ParticleEmitter.Lifetime = NumberRange.new(0.25, 0.6);
+    ParticleEmitter.Speed = NumberRange.new(9, 20);
+    ParticleEmitter.SpreadAngle = Vector2.new(55, 55);
+    ParticleEmitter.EmissionDirection = Enum.NormalId.Top;
+    ParticleEmitter.Acceleration = Vector3.new(0, -40, 0);
+    ParticleEmitter.Drag = 1;
+    ParticleEmitter.Rate = math.clamp(Look.LaserSparks, 0, 200);
+    ParticleEmitter.LightEmission = 1;
+    ParticleEmitter.LightInfluence = 0;
+    ParticleEmitter.Enabled = false;
+    ParticleEmitter.Parent = p231.CirclePart;
+
+    return {
+        On = false,
+        Line = Part,
+        Light = PointLight,
+        Sparks = ParticleEmitter
+    };
+end;
+
+local function drawBeam(p232, p233, p234, p235) -- Line: 1512
+    -- upvalues: u5 (ref), readPath (copy), pathSpot (copy), fleeTrail (copy), Color3_new_ret (copy), paint (copy), sizeSmoke (copy), sfx (copy), u214 (copy), smallShotLook (copy), fireBigShot (copy), firePulseDisk (copy), puffSmoke (copy), makeLaser (copy), Players (copy), makeLine (copy)
+    local Look = u5.Look;
+    local Node = p232.Node;
+    local v236 = Node:GetAttribute("Rage") or 0;
     local Attribute = Node:GetAttribute("Pos");
 
-    if Attribute and Attribute ~= p132.ServerPos then
-        p132.ServerPos = Attribute;
-        p132.Stamp = p134;
+    if Attribute and Attribute ~= p232.ServerPos then
+        p232.ServerPos = Attribute;
+        p232.Stamp = p234;
     end;
 
     local Attribute2 = Node:GetAttribute("Vel");
 
     if Attribute2 then
-        p132.ServerVel = Attribute2;
+        p232.ServerVel = Attribute2;
     end;
 
     local Attribute3 = Node:GetAttribute("At");
-    local v137;
+    local v237;
 
     if type(Attribute3) == "number" then
-        v137 = workspace:GetServerTimeNow() - Attribute3;
+        v237 = workspace:GetServerTimeNow() - Attribute3;
     else
-        v137 = p134 - p132.Stamp;
+        v237 = p234 - p232.Stamp;
     end;
 
-    local v138 = p132.ServerPos + p132.ServerVel * math.clamp(v137, 0, 0.3);
-    local v139;
+    local v238 = p232.ServerPos + p232.ServerVel * math.clamp(v237, 0, 0.3);
+    local v239;
 
-    if v137 < 0.3 then
-        v139 = p132.Pos + p132.ServerVel * p133;
+    if v237 < 0.3 then
+        v239 = p232.Pos + p232.ServerVel * p233;
     else
-        v139 = p132.Pos;
+        v239 = p232.Pos;
     end;
 
     local Attribute4 = Node:GetAttribute("RagePath");
 
-    if Attribute4 ~= p132.PathWords then
-        p132.PathWords = Attribute4;
-        local v140;
+    if Attribute4 ~= p232.PathWords then
+        p232.PathWords = Attribute4;
+        local v240;
 
         if type(Attribute4) == "string" and Attribute4 ~= "" then
-            v140 = readPath(Attribute4);
+            v240 = readPath(Attribute4);
         else
-            v140 = nil;
+            v240 = nil;
         end;
 
-        p132.Path = v140;
+        p232.Path = v240;
     end;
 
-    local v141 = false;
+    local v241 = false;
 
-    if p132.Path then
-        local v142 = workspace:GetServerTimeNow() - p132.Path.Start;
+    if p232.Path then
+        local v242 = workspace:GetServerTimeNow() - p232.Path.Start;
 
-        if v142 >= 0 and (v142 <= p132.Path.Last or v136 == 2) then
-            local v143 = pathSpot(p132.Path, v142, p132.ServerPos.Y);
+        if v242 >= 0 and (v242 <= p232.Path.Last or v236 == 2) then
+            local v243 = pathSpot(p232.Path, v242, p232.ServerPos.Y);
 
-            if not p132.OnPath then
-                p132.PathOff = p132.Pos - v143;
+            if not p232.OnPath then
+                p232.PathOff = p232.Pos - v243;
             end;
 
-            p132.PathOff = p132.PathOff * math.exp(-30 * p133);
-            p132.Pos = v143 + p132.PathOff;
-            v141 = true;
+            p232.PathOff = p232.PathOff * math.exp(-30 * p233);
+            p232.Pos = v243 + p232.PathOff;
+            v241 = true;
         end;
     end;
 
-    p132.OnPath = v141;
+    p232.OnPath = v241;
 
-    if not v141 then
-        p132.Pos = v139:Lerp(v138, 1 - math.exp(-10 * p133));
+    if not v241 then
+        p232.Pos = v239:Lerp(v238, 1 - math.exp(-10 * p233));
     end;
 
-    local v144 = p132.Index == u5.Good;
-    local Attribute5 = Node:GetAttribute("Radius");
-    local v145 = (type(Attribute5) ~= "number" or Look.CircleBase <= 0) and 1 or math.clamp(Attribute5 / Look.CircleBase, 0.1, 4);
+    local v244 = p232.Index == u5.Good;
+    local Attribute5 = Node:GetAttribute("FleeAt");
 
-    if p132.Size then
-        if p132.Size ~= v145 then
-            local Size = p132.Size;
-            local v146 = v145 - p132.Size;
-            local v147 = -math.max(0.1, Look.CircleResize) * p133;
-            p132.Size = Size + v146 * (1 - math.exp(v147));
+    if type(Attribute5) == "number" and Attribute5 ~= p232.FleeSeen then
+        p232.FleeSeen = Attribute5;
 
-            if math.abs(v145 - p132.Size) < 0.002 then
-                p132.Size = v145;
+        if v244 and Attribute5 - workspace:GetServerTimeNow() > -0.5 then
+            p232.FlareClock = p234;
+
+            if Look.GoodFleeTrail then
+                local Attribute6 = Node:GetAttribute("FleeFor");
+                local v245 = type(Attribute6) ~= "number" and 0.5 or Attribute6;
+                local Attribute7 = Node:GetAttribute("Radius");
+
+                if type(Attribute7) ~= "number" then
+                    Attribute7 = Look.CircleRadius;
+                end;
+
+                local success, result = pcall(fleeTrail, p232, Attribute5, v245, Attribute7, u5.GroundY + Look.CircleAbove, u5.Kinds.Good.CircleColor, Look);
+
+                if not success then
+                    warn("[SunflowerBeamsAnomalyListener] the good light\'s trail: " .. tostring(result));
+                end;
+            end;
+        end;
+    end;
+
+    local Attribute6 = Node:GetAttribute("Radius");
+    local v246 = (type(Attribute6) ~= "number" or Look.CircleBase <= 0) and 1 or math.clamp(Attribute6 / Look.CircleBase, 0.1, 4);
+
+    if p232.Size then
+        if p232.Size ~= v246 then
+            local Size = p232.Size;
+            local v247 = v246 - p232.Size;
+            local v248 = -math.max(0.1, Look.CircleResize) * p233;
+            p232.Size = Size + v247 * (1 - math.exp(v248));
+
+            if math.abs(v246 - p232.Size) < 0.002 then
+                p232.Size = v246;
             end;
         end;
     else
-        p132.Size = v145;
+        p232.Size = v246;
     end;
 
-    local Size = p132.Size;
+    local Size = p232.Size;
 
-    if Size ~= p132.SizeSaid then
-        p132.SizeSaid = Size;
+    if Size ~= p232.SizeSaid then
+        p232.SizeSaid = Size;
 
-        for _, v in ipairs(p132.Strips.Circle) do
+        for _, v in ipairs(p232.Strips.Circle) do
             v.To.Position = v.Spot * Size;
             v.Beam.Width1 = v.Chord * Size;
         end;
 
-        p132.Landed = false;
+        p232.Landed = false;
     end;
 
-    if v144 ~= p132.Good then
-        if p132.Good == true and not v144 then
-            p132.BlinkUntil = p134 + Look.Grace;
-        elseif p132.Good == false and v144 then
-            p132.FlareClock = p134;
+    if v244 ~= p232.Good then
+        if p232.Good == true and not v244 then
+            p232.BlinkUntil = p234 + Look.Grace;
+        elseif p232.Good == false and v244 then
+            p232.FlareClock = p234;
 
             if Look.SwapSpotlightFlash then
-                local Vector3_new_ret = Vector3.new(p132.Pos.X, u5.GroundY, p132.Pos.Z);
+                local Vector3_new_ret = Vector3.new(p232.Pos.X, u5.GroundY, p232.Pos.Z);
                 local BeamColor = u5.Kinds.Good.BeamColor;
-                task.spawn(function() -- Line: 970
+                task.spawn(function() -- Line: 1628
                     -- upvalues: Vector3_new_ret (copy), Look (copy), Size (copy), BeamColor (copy)
-                    pcall(function() -- Line: 971
+                    pcall(function() -- Line: 1629
                         -- upvalues: Vector3_new_ret (ref), Look (ref), Size (ref), BeamColor (ref)
                         require(game.ReplicatedStorage.LocalFX).ClientRun("SpotlightBeam", {
                             Height = 14,
@@ -1092,220 +1910,320 @@ local function drawBeam(p132, p133, p134, p135) -- Line: 874
             end;
         end;
 
-        p132.Good = v144;
+        p232.Good = v244;
     end;
 
-    local v148;
+    local v249;
 
-    if v144 then
-        v148 = u5.Kinds.Good;
+    if v244 then
+        v249 = u5.Kinds.Good;
     else
-        v148 = u5.Kinds.Bad;
+        v249 = u5.Kinds.Bad;
     end;
 
-    local CircleColor = v148.CircleColor;
+    local CircleColor = v249.CircleColor;
 
-    if not v144 and (p132.BlinkUntil and (p134 < p132.BlinkUntil and (p132.BlinkUntil - p134) % 0.25 < 0.1)) then
+    if not v244 and (p232.BlinkUntil and (p234 < p232.BlinkUntil and (p232.BlinkUntil - p234) % 0.25 < 0.1)) then
         CircleColor = Color3_new_ret;
     end;
 
-    local v149 = 1;
+    local v250 = 1;
 
-    if p132.FlareClock then
-        local v150 = (p134 - p132.FlareClock) / math.max(0.01, Look.SwapFlareSeconds);
+    if p232.FlareClock then
+        local v251 = (p234 - p232.FlareClock) / math.max(0.01, Look.SwapFlareSeconds);
 
-        if v144 and v150 < 1 then
-            v149 = 1 + (Look.SwapFlare - 1) * (1 - v150) * (1 - v150);
+        if v244 and v251 < 1 then
+            v250 = 1 + (Look.SwapFlare - 1) * (1 - v251) * (1 - v251);
         else
-            p132.FlareClock = nil;
+            p232.FlareClock = nil;
         end;
     end;
 
-    if v136 > 0 and (v136 < 4 and not v144) then
-        local v151 = math.sin(p134 * 3.141592653589793 * 2 * Look.EnrageFlicker) * 0.5 + 0.5;
-        v149 = math.max(v149, 1 + (Look.EnrageFlare - 1) * (v151 * 0.65 + 0.35));
+    if v236 > 0 and (v236 < 4 and not v244) then
+        local v252 = math.sin(p234 * 3.141592653589793 * 2 * Look.EnrageFlicker) * 0.5 + 0.5;
+        v250 = math.max(v250, 1 + (Look.EnrageFlare - 1) * (v252 * 0.65 + 0.35));
     end;
 
-    local Attribute6 = Node:GetAttribute("PulseAt");
+    local v253 = (v236 ~= 2 or v244) and 1 or math.max(1, Look.EnrageGlow);
+    p232.GlowTimes = (p232.GlowTimes or 1) + (v253 - (p232.GlowTimes or 1)) * math.min(1, p233 * 12);
 
-    if type(Attribute6) ~= "number" or (Attribute6 <= 0 or v144) then
-        Attribute6 = nil;
+    if math.abs(p232.GlowTimes - v253) < 0.01 then
+        p232.GlowTimes = v253;
     end;
 
-    local v152 = false;
+    local GlowTimes = p232.GlowTimes;
+    local v254;
 
-    if Attribute6 then
-        local v153 = Attribute6 - workspace:GetServerTimeNow();
-        local math_max_ret = math.max(0.01, Look.PulseBlinkSeconds);
+    if v236 == 8 then
+        v254 = not v244;
+    else
+        v254 = false;
+    end;
 
-        if v153 > 0 and v153 <= math_max_ret then
-            local v154 = math_max_ret - v153;
-            v152 = (Look.PulseBlinkFrom * v154 + (Look.PulseBlinkTo - Look.PulseBlinkFrom) * v154 * v154 / (math_max_ret * 2)) % 1 < 0.5;
+    if v254 then
+        local v255 = math.sin(p234 * 3.141592653589793 * 2 * Look.LaserFlicker) * 0.5 + 0.5;
+        local v256 = (math.max(1, Look.LaserFlare) - 1) * (v255 * 0.4 + 0.6) + 1;
+        v250 = math.max(v250, v256);
+    end;
+
+    local Attribute7 = Node:GetAttribute("PulseAt");
+
+    if type(Attribute7) ~= "number" or (Attribute7 <= 0 or v244) then
+        Attribute7 = nil;
+    end;
+
+    local v257 = false;
+
+    if Attribute7 then
+        local v258 = Attribute7 - workspace:GetServerTimeNow();
+        local v259;
+
+        if Node:GetAttribute("PulseSmall") == true then
+            v259 = Look.RedPulseBlink;
+        else
+            v259 = Look.PulseBlinkSeconds;
+        end;
+
+        local math_max_ret = math.max(0.01, v259);
+
+        if v258 > 0 and v258 <= math_max_ret then
+            local v260 = math_max_ret - v258;
+            v257 = (Look.PulseBlinkFrom * v260 + (Look.PulseBlinkTo - Look.PulseBlinkFrom) * v260 * v260 / (math_max_ret * 2)) % 1 < 0.5;
         end;
     end;
 
-    if p132.PulseFlashFrom then
-        if v144 or p132.PulseFlashFrom + 0.2 <= p134 then
-            p132.PulseFlashFrom = nil;
-        elseif p132.PulseFlashFrom <= p134 then
-            v149 = math.max(v149, Look.EnrageFlare);
+    if p232.PulseFlashFrom then
+        if v244 or p232.PulseFlashFrom + 0.2 <= p234 then
+            p232.PulseFlashFrom = nil;
+        elseif p232.PulseFlashFrom <= p234 then
+            v250 = math.max(v250, Look.EnrageFlare);
         end;
     end;
 
-    local v155 = Node:GetAttribute("Dark") == true;
+    local v261 = Node:GetAttribute("Dark") == true;
 
-    if v155 ~= p132.Dark then
-        if p132.Dark and (not v155 and p132.OnClock) then
-            p132.OnClock = p134;
+    if v261 ~= p232.Dark then
+        if p232.Dark and (not v261 and p232.OnClock) then
+            p232.OnClock = p234;
+            p232.LightOnDue = p234;
         end;
 
-        p132.Dark = v155;
+        p232.Dark = v261;
     end;
 
-    p132.DarkFade = not v155 and 1 or math.max(0, (p132.DarkFade or 1) - p133 / 0.25);
-    local DarkFade = p132.DarkFade;
+    p232.DarkFade = not v261 and 1 or math.max(0, (p232.DarkFade or 1) - p233 / 0.25);
+    local DarkFade = p232.DarkFade;
 
-    if v136 == 6 and not v144 then
+    if v236 == 6 and not v244 then
         DarkFade = DarkFade * math.clamp(Look.PulseCoolStrength, 0, 1);
     end;
 
-    local v156 = v152 and 0 or DarkFade;
+    local v262 = v257 and 0 or DarkFade;
 
-    if not p132.OnClock and Node:GetAttribute("On") == true then
-        p132.OnClock = p134;
+    if not p232.OnClock and Node:GetAttribute("On") == true then
+        p232.OnClock = p234;
+        p232.LightOnDue = p234;
     end;
 
-    local v157;
+    local v263;
 
-    if p132.OnClock then
-        local v158 = (p134 - p132.OnClock) / math.max(0.01, Look.ShootSeconds);
-        v157 = math.clamp(v158, 0, 1);
+    if p232.OnClock then
+        local v264 = (p234 - p232.OnClock) / math.max(0.01, Look.ShootSeconds);
+        v263 = math.clamp(v264, 0, 1);
     else
-        v157 = 0;
+        v263 = 0;
     end;
 
-    local Vector3_new_ret = Vector3.new(p132.Pos.X, u5.GroundY + Look.CircleAbove, p132.Pos.Z);
-    p132.CirclePart.CFrame = CFrame.new(Vector3_new_ret);
-    local v159 = (not p132.OnClock or v157 < 1) and 0 or math.clamp((p134 - p132.OnClock - Look.ShootSeconds) / 0.2, 0, 1) * p135;
-    paint(p132, "Circle", Look.CircleShape, CircleColor, v148.CircleStrength * v159 * v156, v148.CircleGlow, v149);
-    local Buzz = p132.Buzz;
+    local Vector3_new_ret = Vector3.new(p232.Pos.X, u5.GroundY + Look.CircleAbove, p232.Pos.Z);
+    p232.CirclePart.CFrame = CFrame.new(Vector3_new_ret);
+    local v265 = (not p232.OnClock or v263 < 1) and 0 or math.clamp((p234 - p232.OnClock - Look.ShootSeconds) / 0.2, 0, 1) * p235;
+    local v266;
 
-    if Buzz then
-        local v160 = math.max(0, Look.BuzzVolume) * v159 * DarkFade * 100 + 0.5;
-        local v161 = math.floor(v160) / 100;
-
-        if v161 > 0 then
-            local v162;
-
-            if v144 then
-                v162 = Look.BuzzSpeedGood;
-            else
-                v162 = Look.BuzzSpeedBad;
-            end;
-
-            if v162 ~= p132.BuzzSpeed then
-                p132.BuzzSpeed = v162;
-                Buzz.PlaybackSpeed = math.clamp(v162, 0.1, 4);
-            end;
-
-            if v161 ~= p132.BuzzLoud then
-                p132.BuzzLoud = v161;
-                Buzz.Volume = v161;
-            end;
-
-            if not p132.BuzzOn then
-                p132.BuzzOn = true;
-                Buzz:Play();
-            end;
-        elseif p132.BuzzOn then
-            p132.BuzzOn = false;
-            p132.BuzzLoud = nil;
-            Buzz:Stop();
-        end;
-    end;
-
-    local Smoke = p132.Smoke;
-
-    if Smoke then
-        local v163 = not v144;
-
-        if v163 then
-            if v159 >= 1 then
-                v163 = DarkFade >= 1;
-            else
-                v163 = false;
-            end;
-        end;
-
-        if v163 then
-            local v164 = u5.Folder:GetAttribute("Level") or 1;
-
-            if v164 ~= p132.SmokeLevel then
-                p132.SmokeLevel = v164;
-                local v165 = Look.SmokeRate1 + Look.SmokeRatePerLevel * (v164 - 1);
-                local math_max_ret = math.max(0, Look.SmokeRateMax);
-                Smoke.Rate = math.clamp(v165, 0, math_max_ret);
-                local v166 = Look.SmokeSize1 + Look.SmokeSizePerLevel * (v164 - 1);
-                local math_max_ret2 = math.max(0.05, Look.SmokeSizeMax);
-                sizeSmoke(Smoke, (math.clamp(v166, 0.05, math_max_ret2)));
-            end;
-        end;
-
-        if v163 ~= p132.Smoking then
-            p132.Smoking = v163;
-            Smoke.Enabled = v163;
-        end;
-    end;
-
-    if not p132.Centre and p132.Ref then
-        p132.Centre = p132.Ref.Value;
-    end;
-
-    local Centre = p132.Centre;
-    local v167;
-
-    if Centre == nil or (Centre.Parent == nil or v157 <= 0) then
-        v167 = false;
+    if Node:GetAttribute("Big") == true then
+        v266 = not v244;
     else
-        v167 = p135 > 0;
+        v266 = false;
     end;
 
-    if v167 then
-        local Position = Centre.Position;
-        p132.LampPart.CFrame = CFrame.new(Position);
+    local v267;
 
-        if v157 < 1 then
-            p132.Landed = false;
-            local v168 = (Position - Vector3_new_ret) * (1 - v157);
-            local v169 = p132.Small + (Size - p132.Small) * v157;
+    if v266 then
+        v267 = Look.BigCircleShape;
+    else
+        v267 = Look.CircleShape;
+    end;
 
-            for _, v in ipairs(u115) do
-                for _, v2 in ipairs(p132.Strips[v]) do
-                    v2.To.Position = v168 + v2.Spot * v169;
-                    v2.Beam.Width1 = v2.Chord * v169;
+    local v268;
+
+    if v266 then
+        v268 = Look.BigCircleStrength;
+    else
+        v268 = v249.CircleStrength;
+    end;
+
+    paint(p232, "Circle", v267, CircleColor, v268 * v265 * v262 * GlowTimes, v249.CircleGlow, v250);
+    local v269;
+
+    if v244 then
+        v269 = p232.BuzzGood or p232.BuzzBad;
+    else
+        v269 = p232.BuzzBad;
+    end;
+
+    local v270;
+
+    if v244 then
+        v270 = Look.BuzzVolumeGood;
+    elseif v254 then
+        v270 = Look.BuzzVolumeLaser;
+    else
+        v270 = Look.BuzzVolume;
+    end;
+
+    local v271 = math.max(0, v270) * math.max(0, Look.SoundMasterVolume) * v265 * DarkFade;
+    local v272;
+
+    if v244 then
+        v272 = Look.BuzzSpeedGood;
+    elseif v254 then
+        v272 = Look.BuzzSpeedLaser;
+    else
+        v272 = Look.BuzzSpeedBad;
+    end;
+
+    for _, v in ipairs(p232.Buzzes) do
+        local v273 = v ~= v269 and 0 or v271;
+        local v274 = v.Loud + (v273 - v.Loud) * math.min(1, p233 / 0.15);
+
+        if math.abs(v273 - v274) < 0.004 then
+            v274 = v273;
+        end;
+
+        v.Loud = v274;
+        local v275 = math.floor(v274 * 250 + 0.5) / 250;
+
+        if v275 > 0 then
+            if v == v269 and v272 ~= v.Speed then
+                v.Speed = v272;
+                v.Sound.PlaybackSpeed = math.clamp(v272, 0.1, 4);
+            end;
+
+            if v275 ~= v.Said then
+                v.Said = v275;
+                v.Sound.Volume = math.min(v275, 10);
+            end;
+
+            if not v.On then
+                v.On = true;
+                v.Sound:Play();
+            end;
+
+            if not (v.Placed or (not v.Sound.IsLoaded or v.Sound.TimeLength <= 0)) then
+                v.Placed = true;
+                local v276 = (p232.Index - 1) * 0.37 % 1;
+
+                if v276 > 0 then
+                    v.Sound.TimePosition = v.Sound.TimeLength * v276;
                 end;
             end;
-        elseif not p132.Landed then
-            p132.Landed = true;
+        elseif v.On then
+            v.On = false;
+            v.Said = nil;
+            v.Placed = false;
+            v.Sound:Stop();
+        end;
+    end;
 
-            for _, v in ipairs(u115) do
-                for _, v2 in ipairs(p132.Strips[v]) do
+    local Smoke = p232.Smoke;
+
+    if Smoke then
+        local v277 = not v244;
+
+        if v277 then
+            if v265 >= 1 then
+                v277 = DarkFade >= 1;
+            else
+                v277 = false;
+            end;
+        end;
+
+        if v277 then
+            local v278 = u5.Folder:GetAttribute("Level") or 1;
+
+            if v278 ~= p232.SmokeLevel then
+                p232.SmokeLevel = v278;
+                local v279 = Look.SmokeRate1 + Look.SmokeRatePerLevel * (v278 - 1);
+                local math_max_ret = math.max(0, Look.SmokeRateMax);
+                Smoke.Rate = math.clamp(v279, 0, math_max_ret);
+                local v280 = Look.SmokeSize1 + Look.SmokeSizePerLevel * (v278 - 1);
+                local math_max_ret2 = math.max(0.05, Look.SmokeSizeMax);
+                sizeSmoke(Smoke, (math.clamp(v280, 0.05, math_max_ret2)));
+            end;
+        end;
+
+        if v277 ~= p232.Smoking then
+            p232.Smoking = v277;
+            Smoke.Enabled = v277;
+        end;
+    end;
+
+    if not p232.Centre and p232.Ref then
+        p232.Centre = p232.Ref.Value;
+    end;
+
+    local Centre = p232.Centre;
+    local v281;
+
+    if Centre == nil or (Centre.Parent == nil or v263 <= 0) then
+        v281 = false;
+    else
+        v281 = p235 > 0;
+    end;
+
+    if v281 then
+        local Position = Centre.Position;
+        p232.LampPart.CFrame = CFrame.new(Position);
+
+        if p232.LightOnDue then
+            if p234 - p232.LightOnDue < 1 then
+                sfx(Look, p232.LampPart, "LightOn", Look.LightOnSoundId, Look.LightOnSoundVolume, Look.LightOnSoundSpeed, Look.LightOnSoundStart);
+            end;
+
+            p232.LightOnDue = nil;
+        end;
+
+        if v263 < 1 then
+            p232.Landed = false;
+            local v282 = (Position - Vector3_new_ret) * (1 - v263);
+            local v283 = p232.Small + (Size - p232.Small) * v263;
+
+            for _, v in ipairs(u214) do
+                for _, v2 in ipairs(p232.Strips[v]) do
+                    v2.To.Position = v282 + v2.Spot * v283;
+                    v2.Beam.Width1 = v2.Chord * v283;
+                end;
+            end;
+        elseif not p232.Landed then
+            p232.Landed = true;
+
+            for _, v in ipairs(u214) do
+                for _, v2 in ipairs(p232.Strips[v]) do
                     v2.To.Position = v2.Spot * Size;
                     v2.Beam.Width1 = v2.Chord * Size;
                 end;
             end;
         end;
 
-        paint(p132, "Beam", Look.BeamFade, v148.BeamColor, v148.BeamStrength * p135 * v156, v148.BeamGlow, v149);
-        paint(p132, "Core", Look.CoreFade, v148.CoreColor, v148.CoreStrength * p135 * v156, 1, v149);
+        paint(p232, "Beam", Look.BeamFade, v249.BeamColor, v249.BeamStrength * p235 * v262 * GlowTimes, v249.BeamGlow, v250);
+        paint(p232, "Core", Look.CoreFade, v249.CoreColor, v249.CoreStrength * p235 * v262 * GlowTimes, 1, v250);
     else
         local _ = Look.BeamFade;
-        local _ = v148.BeamColor;
-        local _ = v148.BeamGlow;
-        local Beam = p132.Said.Beam;
-        local Beam2 = p132.Strips.Beam;
-        local v170 = math.max(1, nil or 1) * 100 + 0.5;
-        local _ = math.floor(v170) / 100;
+        local _ = v249.BeamColor;
+        local _ = v249.BeamGlow;
+        local Beam = p232.Said.Beam;
+        local Beam2 = p232.Strips.Beam;
+        local v284 = math.max(1, nil or 1) * 100 + 0.5;
+        local _ = math.floor(v284) / 100;
 
         if Beam.On ~= false then
             Beam.On = false;
@@ -1316,11 +2234,11 @@ local function drawBeam(p132, p133, p134, p135) -- Line: 874
         end;
 
         local _ = Look.CoreFade;
-        local _ = v148.CoreColor;
-        local Core = p132.Said.Core;
-        local Core2 = p132.Strips.Core;
-        local v171 = math.max(1, nil or 1) * 100 + 0.5;
-        local _ = math.floor(v171) / 100;
+        local _ = v249.CoreColor;
+        local Core = p232.Said.Core;
+        local Core2 = p232.Strips.Core;
+        local v285 = math.max(1, nil or 1) * 100 + 0.5;
+        local _ = math.floor(v285) / 100;
 
         if Core.On ~= false then
             Core.On = false;
@@ -1331,166 +2249,336 @@ local function drawBeam(p132, p133, p134, p135) -- Line: 874
         end;
     end;
 
-    if Attribute6 and (v167 and Attribute6 ~= p132.PulseFired) then
-        local v172 = workspace:GetServerTimeNow() - Attribute6;
+    local v286;
 
-        if v172 >= 0 then
-            p132.PulseFired = Attribute6;
+    if v266 then
+        v286 = Look.BigShotEnabled;
+    else
+        v286 = v266;
+    end;
 
-            if v172 < 1 then
-                local Position = Centre.Position;
-                local Vector3_new_ret2 = Vector3.new(p132.Pos.X, u5.GroundY + Look.CircleAbove + Look.PulseDiskThickness, p132.Pos.Z);
-                local Attribute7 = Node:GetAttribute("Radius");
+    local v287 = not v266 and Look.RedPulseShot and Node:GetAttribute("PulseSmall") == true;
+    local v288;
 
-                if type(Attribute7) ~= "number" then
-                    Attribute7 = Look.CircleRadius * Size;
+    if v287 then
+        v288 = smallShotLook(Look);
+    else
+        v288 = Look;
+    end;
+
+    if Attribute7 and (v281 and Attribute7 ~= p232.ChargeFor) then
+        local math_clamp_ret = math.clamp(Look.ChargeSoundSpeed, 0.1, 4);
+        local v289 = math.max(0.05, Look.ChargeSoundSeconds) / math_clamp_ret;
+        local v290 = Attribute7 - workspace:GetServerTimeNow();
+
+        if v290 <= v289 then
+            p232.ChargeFor = Attribute7;
+
+            if v290 > 0.2 then
+                p232.ChargeSound = sfx(Look, p232.LampPart, "Charge", Look.ChargeSoundId, Look.ChargeSoundVolume * (not v287 and 1 or Look.SmallPulseSoundVolume), Look.ChargeSoundSpeed, (v289 - v290) * math_clamp_ret);
+            end;
+        end;
+    end;
+
+    if p232.ChargeSound and Attribute7 ~= p232.ChargeFor then
+        local ChargeSound = p232.ChargeSound;
+        p232.ChargeSound = nil;
+        ChargeSound:Stop();
+    end;
+
+    if (v286 or v287) and (Attribute7 and (v281 and Attribute7 ~= p232.BigShotFor)) then
+        local v291 = Attribute7 - workspace:GetServerTimeNow();
+
+        if v291 <= math.max(0, v288.BigShotCharge) and v291 > -1 then
+            p232.BigShotFor = Attribute7;
+            local Attribute8 = Node:GetAttribute("Radius");
+
+            if type(Attribute8) ~= "number" then
+                Attribute8 = Look.CircleRadius * Size;
+            end;
+
+            local Vector3_new_ret2 = Vector3.new(p232.Pos.X, u5.GroundY + Look.CircleAbove + Look.PulseDiskThickness, p232.Pos.Z);
+            local v292 = Attribute8 * math.max(0, Look.PulseDiskEnd);
+            local success, result = pcall(fireBigShot, Centre, Vector3_new_ret2, v292, Attribute7, v288, function() -- Line: 1933
+                -- upvalues: Node (copy), Attribute7 (ref)
+                local v293;
+
+                if Node.Parent == nil then
+                    v293 = false;
+                else
+                    v293 = Node:GetAttribute("PulseAt") == Attribute7;
                 end;
 
-                local u173 = Attribute7 * math.max(0, Look.PulseDiskEnd);
-                local math_max_ret = math.max(0.01, Look.PulseShotTravel);
+                return v293;
+            end);
 
-                if u173 > 0.5 then
-                    p132.PulseFlashFrom = p134 + math_max_ret;
+            if not success then
+                warn("[SunflowerBeamsAnomalyListener] the big sunflower\'s shot: " .. tostring(result));
+            end;
+        end;
+    end;
+
+    if Attribute7 and (v281 and Attribute7 ~= p232.PulseFired) then
+        local v294 = workspace:GetServerTimeNow() - Attribute7;
+
+        if v294 >= 0 then
+            p232.PulseFired = Attribute7;
+
+            if v294 < 1 then
+                local Position = Centre.Position;
+                local Vector3_new_ret2 = Vector3.new(p232.Pos.X, u5.GroundY + Look.CircleAbove + Look.PulseDiskThickness, p232.Pos.Z);
+                local Attribute8 = Node:GetAttribute("Radius");
+
+                if type(Attribute8) ~= "number" then
+                    Attribute8 = Look.CircleRadius * Size;
+                end;
+
+                local u295 = Attribute8 * math.max(0, Look.PulseDiskEnd);
+                local v296;
+
+                if v286 or v287 then
+                    v296 = v288.BigShotTravel;
+                else
+                    v296 = Look.PulseShotTravel;
+                end;
+
+                local math_max_ret = math.max(0.01, v296);
+
+                if u295 > 0.5 then
+                    p232.PulseFlashFrom = p234 + math_max_ret;
                     local PulseSoundSpeed = Look.PulseSoundSpeed;
                     local PulseSoundVolume = Look.PulseSoundVolume;
                     local PulseSmokePuffs = Look.PulseSmokePuffs;
                     local PulseSmokeSize = Look.PulseSmokeSize;
-                    local v174 = u173 * math.clamp(Look.PulseDiskStart, 0, 1);
-                    local PulseDiskThickness = Look.PulseDiskThickness;
-                    local math_max_ret2 = math.max(0, Look.PulseDiskLinger);
-                    local success, result = pcall(firePulseDisk, Position, Vector3_new_ret2, v174, u173, PulseDiskThickness, math_max_ret, math_max_ret2);
+                    local v297, v298;
 
-                    if not success then
-                        warn("[SunflowerBeamsAnomalyListener] the pulse\'s disk: " .. tostring(result));
+                    if v286 or v287 then
+                        v297 = nil;
+                        v298 = true;
+                    else
+                        local v299 = u295 * math.clamp(Look.PulseDiskStart, 0, 1);
+                        local PulseDiskThickness = Look.PulseDiskThickness;
+                        local math_max_ret2 = math.max(0, Look.PulseDiskLinger);
+                        v298, v297 = pcall(firePulseDisk, Position, Vector3_new_ret2, v299, u295, PulseDiskThickness, math_max_ret, math_max_ret2);
                     end;
 
-                    task.spawn(function() -- Line: 1209
-                        -- upvalues: PulseSoundSpeed (copy), PulseSoundVolume (copy), Position (copy), Vector3_new_ret2 (copy)
-                        pcall(function() -- Line: 1210
-                            -- upvalues: PulseSoundSpeed (ref), PulseSoundVolume (ref), Position (ref), Vector3_new_ret2 (ref)
-                            if PulseSoundSpeed > 0 and PulseSoundVolume > 0 then
-                                require(game.ReplicatedStorage.LocalFX).ClientRun("Precise Shot", {
-                                    Start = Position,
-                                    Goal = Vector3_new_ret2,
-                                    AC = { false, false, false },
-                                    SoundSpeed = PulseSoundSpeed,
-                                    Volume = PulseSoundVolume
-                                });
+                    if not v298 then
+                        warn("[SunflowerBeamsAnomalyListener] the pulse\'s disk: " .. tostring(v297));
+                    end;
+
+                    if Look.ShotSoundId == "" or Look.ShotSoundVolume <= 0 then
+                        local u300 = PulseSoundVolume * math.max(0, Look.SoundMasterVolume);
+                        task.spawn(function() -- Line: 1970
+                            -- upvalues: PulseSoundSpeed (copy), u300 (ref), Position (copy), Vector3_new_ret2 (copy)
+                            pcall(function() -- Line: 1971
+                                -- upvalues: PulseSoundSpeed (ref), u300 (ref), Position (ref), Vector3_new_ret2 (ref)
+                                if PulseSoundSpeed > 0 and u300 > 0 then
+                                    require(game.ReplicatedStorage.LocalFX).ClientRun("Precise Shot", {
+                                        Start = Position,
+                                        Goal = Vector3_new_ret2,
+                                        AC = { false, false, false },
+                                        SoundSpeed = PulseSoundSpeed,
+                                        Volume = u300
+                                    });
+                                end;
+                            end);
+                        end);
+                    else
+                        sfx(Look, p232.LampPart, "Shot", Look.ShotSoundId, Look.ShotSoundVolume * (not v287 and 1 or Look.SmallPulseSoundVolume), Look.ShotSoundSpeed);
+                    end;
+
+                    task.delay(math_max_ret, function() -- Line: 1986
+                        -- upvalues: puffSmoke (ref), Vector3_new_ret2 (copy), u295 (copy), PulseSmokePuffs (copy), PulseSmokeSize (copy)
+                        pcall(puffSmoke, Vector3_new_ret2, u295 * 2, PulseSmokePuffs, PulseSmokeSize);
+                    end);
+                    local u301 = Look.ImpactSoundVolume * (v266 and 1 or Look.ImpactSoundSmallPulse);
+
+                    if Look.ImpactSoundId ~= "" and u301 > 0 then
+                        local CirclePart = p232.CirclePart;
+                        task.delay(math_max_ret, function() -- Line: 1997
+                            -- upvalues: CirclePart (copy), sfx (ref), Look (copy), u301 (copy)
+                            if CirclePart and CirclePart:IsDescendantOf(workspace) then
+                                sfx(Look, CirclePart, "Impact", Look.ImpactSoundId, u301, Look.ImpactSoundSpeed, Look.ImpactSoundStart);
                             end;
                         end);
-                    end);
-                    task.delay(math_max_ret, function() -- Line: 1224
-                        -- upvalues: puffSmoke (ref), Vector3_new_ret2 (copy), u173 (copy), PulseSmokePuffs (copy), PulseSmokeSize (copy)
-                        pcall(puffSmoke, Vector3_new_ret2, u173 * 2, PulseSmokePuffs, PulseSmokeSize);
-                    end);
+                    end;
                 end;
             end;
         end;
     end;
 
-    local v175 = Node:GetAttribute("Chase") or 0;
-    local v176;
+    local LaserFx = p232.LaserFx;
 
-    if v175 == 0 or (v144 or not (v167 and (Look.ChaseLineStrength > 0 and Look.ChaseLineWidth > 0))) then
-        v176 = nil;
-    else
-        v176 = Players:GetPlayerByUserId(v175);
-
-        if v176 then
-            v176 = v176.Character;
+    if v254 and (v281 and v263 >= 1) then
+        if not LaserFx then
+            LaserFx = makeLaser(p232);
+            p232.LaserFx = LaserFx;
         end;
 
-        if v176 then
-            v176 = v176.PrimaryPart;
+        local Position = Centre.Position;
+        local Magnitude = (Vector3_new_ret - Position).Magnitude;
+
+        if Magnitude > 0.1 then
+            local v302 = math.sin(p234 * 3.141592653589793 * 2 * Look.LaserFlicker) * 0.5 + 0.5;
+            local v303 = math.max(0.05, Look.LaserLineWidth) * (v302 * 0.3 + 0.7) * p235;
+            LaserFx.Line.Size = Vector3.new(Magnitude, v303, v303);
+            LaserFx.Line.CFrame = CFrame.lookAt(Position:Lerp(Vector3_new_ret, 0.5), Vector3_new_ret) * CFrame.Angles(0, 1.5707963267948966, 0);
+        end;
+
+        if not LaserFx.On then
+            LaserFx.On = true;
+            LaserFx.Line.Transparency = 0;
+            LaserFx.Light.Enabled = true;
+            LaserFx.Sparks.Enabled = true;
+        end;
+    elseif LaserFx and LaserFx.On then
+        LaserFx.On = false;
+        LaserFx.Line.Transparency = 1;
+        LaserFx.Light.Enabled = false;
+        LaserFx.Sparks.Enabled = false;
+    end;
+
+    local v304 = Node:GetAttribute("Chase") or 0;
+
+    if v236 ~= p232.RageHeard or v304 ~= p232.ChaseHeard then
+        local RageHeard = p232.RageHeard;
+        local ChaseHeard = p232.ChaseHeard;
+        p232.RageHeard = v236;
+        p232.ChaseHeard = v304;
+
+        if RageHeard ~= nil and not (v244 or (not v281 or p234 - (p232.WarnClock or 0) < 0.4)) then
+            local v305 = false;
+
+            if v304 == 0 or v304 == ChaseHeard then
+                if v236 == 1 and RageHeard ~= 1 then
+                    v305 = Look.WarningOnRage;
+                end;
+            else
+                local LocalPlayer = Players.LocalPlayer;
+                v305 = Look.WarningOnChase;
+
+                if v305 then
+                    v305 = not Look.WarningChaseOwnOnly;
+
+                    if not v305 then
+                        if LocalPlayer == nil then
+                            v305 = false;
+                        else
+                            v305 = v304 == LocalPlayer.UserId;
+                        end;
+                    end;
+                end;
+            end;
+
+            if v305 then
+                p232.WarnClock = p234;
+                sfx(Look, p232.CirclePart, "Warning", Look.WarningSoundId, Look.WarningSoundVolume, Look.WarningSoundSpeed);
+            end;
         end;
     end;
 
-    if v176 then
-        local Line = p132.Line;
+    local v306;
+
+    if v304 == 0 or (v244 or not (v281 and (Look.ChaseLineStrength > 0 and Look.ChaseLineWidth > 0))) then
+        v306 = nil;
+    else
+        v306 = Players:GetPlayerByUserId(v304);
+
+        if v306 then
+            v306 = v306.Character;
+        end;
+
+        if v306 then
+            v306 = v306.PrimaryPart;
+        end;
+    end;
+
+    if v306 then
+        local Line = p232.Line;
 
         if not Line then
-            Line = makeLine(p132.Index, Centre.Position);
-            p132.Line = Line;
+            Line = makeLine(p232.Index, Centre.Position);
+            p232.Line = Line;
         end;
 
         Line.From.WorldPosition = Centre.Position;
-        Line.To.WorldPosition = v176.Position;
-        local v177 = (1 - math.clamp(Look.ChaseLineStrength * p135, 0, 0.98)) * 100 + 0.5;
-        local v178 = math.floor(v177) / 100;
+        Line.To.WorldPosition = v306.Position;
+        local v307 = (1 - math.clamp(Look.ChaseLineStrength * p235, 0, 0.98)) * 100 + 0.5;
+        local v308 = math.floor(v307) / 100;
 
-        if v178 ~= Line.See then
-            Line.See = v178;
-            Line.Beam.Transparency = NumberSequence.new(v178);
+        if v308 ~= Line.See then
+            Line.See = v308;
+            Line.Beam.Transparency = NumberSequence.new(v308);
         end;
 
         if not Line.On then
             Line.On = true;
             Line.Beam.Enabled = true;
         end;
-    elseif p132.Line and p132.Line.On then
-        p132.Line.On = false;
-        p132.Line.Beam.Enabled = false;
+    elseif p232.Line and p232.Line.On then
+        p232.Line.On = false;
+        p232.Line.Beam.Enabled = false;
     end;
 
-    if v167 then
-        if p135 >= 1 then
-            v167 = DarkFade > 0.5;
+    if v281 then
+        if p235 >= 1 then
+            v281 = DarkFade > 0.5;
         else
-            v167 = false;
+            v281 = false;
         end;
     end;
 
-    if v167 and v148.LampGlowColor ~= p132.GlowColor then
-        p132.GlowColor = v148.LampGlowColor;
-        p132.Glow.Color = ColorSequence.new(v148.LampGlowColor);
+    if v281 and v249.LampGlowColor ~= p232.GlowColor then
+        p232.GlowColor = v249.LampGlowColor;
+        p232.Glow.Color = ColorSequence.new(v249.LampGlowColor);
     end;
 
-    if v167 ~= p132.GlowOn then
-        p132.GlowOn = v167;
-        p132.Glow.Enabled = v167;
-    end;
-end;
-
-local u179 = {};
-local u180 = nil;
-local u181 = nil;
-
-local function clearShots() -- Line: 1308
-    -- upvalues: u179 (ref), u180 (ref), u181 (ref)
-    u179 = {};
-
-    if u180 then
-        u180:Disconnect();
-        u180 = nil;
-    end;
-
-    if u181 then
-        u181:Destroy();
-        u181 = nil;
+    if v281 ~= p232.GlowOn then
+        p232.GlowOn = v281;
+        p232.Glow.Enabled = v281;
     end;
 end;
 
-local function shotFrom(p182) -- Line: 1323
+local u309 = {};
+local u310 = nil;
+local u311 = nil;
+
+local function clearShots() -- Line: 2137
+    -- upvalues: u309 (ref), u310 (ref), u311 (ref)
+    u309 = {};
+
+    if u310 then
+        u310:Disconnect();
+        u310 = nil;
+    end;
+
+    if u311 then
+        u311:Destroy();
+        u311 = nil;
+    end;
+end;
+
+local function shotFrom(p312) -- Line: 2152
     -- upvalues: u5 (ref)
-    local v183 = u5 and u5.Beams[p182.Beam];
+    local v313 = u5 and u5.Beams[p312.Beam];
 
-    if v183 then
-        v183 = v183.Centre;
+    if v313 then
+        v313 = v313.Centre;
     end;
 
-    if v183 and v183.Parent then
-        return v183.Position;
+    if v313 and v313.Parent then
+        return v313.Position;
     end;
 
-    return p182.From;
+    return p312.From;
 end;
 
-local function makeStreak(u184) -- Line: 1332
-    -- upvalues: u5 (ref), u7 (ref), u4 (copy), u8 (ref), u181 (ref)
-    local u185 = u5 and u5.Look or (u7 or u4);
-    local v186 = u5 and u5.Kinds or u8;
+local function makeStreak(u314) -- Line: 2161
+    -- upvalues: u5 (ref), u7 (ref), u4 (copy), u8 (ref), u311 (ref)
+    local u315 = u5 and u5.Look or (u7 or u4);
+    local v316 = u5 and u5.Kinds or u8;
 
-    if not (u181 and u181.Parent) then
+    if not (u311 and u311.Parent) then
         local Part = Instance.new("Part");
         Part.Name = "SunflowerBeamsShots";
         Part.Anchored = true;
@@ -1500,207 +2588,207 @@ local function makeStreak(u184) -- Line: 1332
         Part.CastShadow = false;
         Part.Transparency = 1;
         Part.Size = Vector3.new(0.2, 0.2, 0.2);
-        u181 = Part;
-        u181.CFrame = CFrame.new();
-        u181.Parent = workspace:FindFirstChild("Particles") or workspace;
+        u311 = Part;
+        u311.CFrame = CFrame.new();
+        u311.Parent = workspace:FindFirstChild("Particles") or workspace;
     end;
 
-    u184.A0 = Instance.new("Attachment");
-    u184.A0.Parent = u181;
-    u184.A1 = Instance.new("Attachment");
-    u184.A1.Parent = u181;
+    u314.A0 = Instance.new("Attachment");
+    u314.A0.Parent = u311;
+    u314.A1 = Instance.new("Attachment");
+    u314.A1.Parent = u311;
 
-    local function strip(p187, p188, p189) -- Line: 1348
-        -- upvalues: u184 (copy), u185 (copy), u181 (ref)
+    local function strip(p317, p318, p319) -- Line: 2177
+        -- upvalues: u314 (copy), u315 (copy), u311 (ref)
         local Beam = Instance.new("Beam");
-        Beam.Attachment0 = u184.A0;
-        Beam.Attachment1 = u184.A1;
+        Beam.Attachment0 = u314.A0;
+        Beam.Attachment1 = u314.A1;
         Beam.FaceCamera = true;
         Beam.Segments = 1;
-        Beam.Width0 = p187;
-        Beam.Width1 = p188;
-        Beam.Color = ColorSequence.new(p189);
-        Beam.LightEmission = math.clamp(u185.ShotGlow, 0, 1);
+        Beam.Width0 = p317;
+        Beam.Width1 = p318;
+        Beam.Color = ColorSequence.new(p319);
+        Beam.LightEmission = math.clamp(u315.ShotGlow, 0, 1);
         Beam.LightInfluence = 0;
         Beam.Transparency = NumberSequence.new(1);
-        Beam.Parent = u181;
+        Beam.Parent = u311;
 
         return Beam;
     end;
 
-    u184.Soft = strip(u185.ShotWidthAtFlower, u185.ShotWidth, v186 and v186.Good.BeamColor or u4.GoodColor);
-    u184.Core = strip(u185.ShotCoreWidth / 3, u185.ShotCoreWidth, v186 and v186.Good.CoreColor or u4.GoodCoreColor);
-    u184.SoftStrength = math.clamp(u185.ShotStrength, 0, 0.98);
-    u184.CoreStrength = math.clamp(u185.ShotCoreStrength, 0, 0.98);
-    u184.Fade = math.max(0.01, u185.ShotFade);
+    u314.Soft = strip(u315.ShotWidthAtFlower, u315.ShotWidth, v316 and v316.Good.BeamColor or u4.GoodColor);
+    u314.Core = strip(u315.ShotCoreWidth / 3, u315.ShotCoreWidth, v316 and v316.Good.CoreColor or u4.GoodCoreColor);
+    u314.SoftStrength = math.clamp(u315.ShotStrength, 0, 0.98);
+    u314.CoreStrength = math.clamp(u315.ShotCoreStrength, 0, 0.98);
+    u314.Fade = math.max(0.01, u315.ShotFade);
 end;
 
-local function endStreak(p190) -- Line: 1372
+local function endStreak(p320) -- Line: 2201
     for _, v in ipairs({ "Soft", "Core", "A0", "A1" }) do
-        if p190[v] then
-            p190[v]:Destroy();
-            p190[v] = nil;
+        if p320[v] then
+            p320[v]:Destroy();
+            p320[v] = nil;
         end;
     end;
 end;
 
-local function shotStep() -- Line: 1382
-    -- upvalues: u179 (ref), u5 (ref), endStreak (copy), makeStreak (copy), u180 (ref), u181 (ref)
+local function shotStep() -- Line: 2211
+    -- upvalues: u309 (ref), u5 (ref), endStreak (copy), makeStreak (copy), u310 (ref), u311 (ref)
     local os_clock_ret = os.clock();
 
-    for i = #u179, 1, -1 do
-        local v191 = u179[i];
-        local v192 = os_clock_ret - v191.Clock;
-        local v193;
+    for i = #u309, 1, -1 do
+        local v321 = u309[i];
+        local v322 = os_clock_ret - v321.Clock;
+        local v323;
 
-        if v192 >= 0 then
-            local v194 = u5 and u5.Beams[v191.Beam];
+        if v322 >= 0 then
+            local v324 = u5 and u5.Beams[v321.Beam];
 
-            if v194 then
-                v194 = v194.Centre;
+            if v324 then
+                v324 = v324.Centre;
             end;
 
-            local v195;
+            local v325;
 
-            if v194 and v194.Parent then
-                v195 = v194.Position;
+            if v324 and v324.Parent then
+                v325 = v324.Position;
             else
-                v195 = v191.From;
+                v325 = v321.From;
             end;
 
-            if v195 and v191.Travel + (v191.Fade or 0) > v192 then
-                if not v191.A0 then
-                    makeStreak(v191);
+            if v325 and v321.Travel + (v321.Fade or 0) > v322 then
+                if not v321.A0 then
+                    makeStreak(v321);
                 end;
 
-                local math_clamp_ret = math.clamp(v192 / v191.Travel, 0, 1);
-                local math_clamp_ret2 = math.clamp((v192 - v191.Travel) / v191.Fade, 0, 1);
-                local v196 = 1 - math_clamp_ret2;
-                v191.A0.WorldPosition = v195:Lerp(v191.To, math_clamp_ret2);
-                v191.A1.WorldPosition = v195:Lerp(v191.To, math_clamp_ret);
-                v191.Soft.Transparency = NumberSequence.new(1 - v191.SoftStrength * 0.35 * v196, 1 - v191.SoftStrength * v196);
-                v191.Core.Transparency = NumberSequence.new(1 - v191.CoreStrength * 0.35 * v196, 1 - v191.CoreStrength * v196);
-                v193 = i;
+                local math_clamp_ret = math.clamp(v322 / v321.Travel, 0, 1);
+                local math_clamp_ret2 = math.clamp((v322 - v321.Travel) / v321.Fade, 0, 1);
+                local v326 = 1 - math_clamp_ret2;
+                v321.A0.WorldPosition = v325:Lerp(v321.To, math_clamp_ret2);
+                v321.A1.WorldPosition = v325:Lerp(v321.To, math_clamp_ret);
+                v321.Soft.Transparency = NumberSequence.new(1 - v321.SoftStrength * 0.35 * v326, 1 - v321.SoftStrength * v326);
+                v321.Core.Transparency = NumberSequence.new(1 - v321.CoreStrength * 0.35 * v326, 1 - v321.CoreStrength * v326);
+                v323 = i;
             else
-                endStreak(v191);
-                table.remove(u179, i);
-                v193 = i;
+                endStreak(v321);
+                table.remove(u309, i);
+                v323 = i;
             end;
         else
-            v193 = i;
+            v323 = i;
         end;
     end;
 
-    if #u179 == 0 then
-        u179 = {};
+    if #u309 == 0 then
+        u309 = {};
 
-        if u180 then
-            u180:Disconnect();
-            u180 = nil;
+        if u310 then
+            u310:Disconnect();
+            u310 = nil;
         end;
 
-        if u181 then
-            u181:Destroy();
-            u181 = nil;
+        if u311 then
+            u311:Destroy();
+            u311 = nil;
         end;
     end;
 end;
 
-local function onShots(p197) -- Line: 1417
-    -- upvalues: u179 (ref), u180 (ref), RunService (copy), shotStep (copy), endStreak (copy), u181 (ref)
-    if type(p197.Shots) ~= "table" then
+local function onShots(p327) -- Line: 2246
+    -- upvalues: u309 (ref), u310 (ref), RunService (copy), shotStep (copy), endStreak (copy), u311 (ref)
+    if type(p327.Shots) ~= "table" then
         return;
     end;
 
-    local v198 = (tonumber(p197.Start) or workspace:GetServerTimeNow()) + (os.clock() - workspace:GetServerTimeNow());
-    local v199 = tonumber(p197.Travel) or 0.35;
-    local math_clamp_ret = math.clamp(v199, 0.01, 5);
-    local v200 = tonumber(p197.Beam);
-    local v201;
+    local v328 = (tonumber(p327.Start) or workspace:GetServerTimeNow()) + (os.clock() - workspace:GetServerTimeNow());
+    local v329 = tonumber(p327.Travel) or 0.35;
+    local math_clamp_ret = math.clamp(v329, 0.01, 5);
+    local v330 = tonumber(p327.Beam);
+    local v331;
 
-    if typeof(p197.From) == "Vector3" then
-        v201 = p197.From;
+    if typeof(p327.From) == "Vector3" then
+        v331 = p327.From;
     else
-        v201 = nil;
+        v331 = nil;
     end;
 
-    for _, v in ipairs(p197.Shots) do
-        if #u179 >= 400 then
+    for _, v in ipairs(p327.Shots) do
+        if #u309 >= 400 then
             break;
         end;
 
         if type(v) == "table" then
-            local v202 = tonumber(v[1]);
-            local v203 = tonumber(v[2]);
-            local v204 = tonumber(v[3]);
+            local v332 = tonumber(v[1]);
+            local v333 = tonumber(v[2]);
+            local v334 = tonumber(v[3]);
 
-            if v202 and (v203 and v204) then
-                local v205 = {
-                    Beam = v200,
-                    From = v201,
-                    To = Vector3.new(v202, v203, v204)
+            if v332 and (v333 and v334) then
+                local v335 = {
+                    Beam = v330,
+                    From = v331,
+                    To = Vector3.new(v332, v333, v334)
                 };
-                local v206 = tonumber(v[4]) or 0;
-                v205.Clock = v198 + math.max(0, v206);
-                v205.Travel = math_clamp_ret;
-                table.insert(u179, v205);
+                local v336 = tonumber(v[4]) or 0;
+                v335.Clock = v328 + math.max(0, v336);
+                v335.Travel = math_clamp_ret;
+                table.insert(u309, v335);
             end;
         end;
     end;
 
-    if #u179 > 0 and not u180 then
-        u180 = RunService.Heartbeat:Connect(function() -- Line: 1444
-            -- upvalues: shotStep (ref), u179 (ref), endStreak (ref), u180 (ref), u181 (ref)
+    if #u309 > 0 and not u310 then
+        u310 = RunService.Heartbeat:Connect(function() -- Line: 2273
+            -- upvalues: shotStep (ref), u309 (ref), endStreak (ref), u310 (ref), u311 (ref)
             local success, result = pcall(shotStep);
 
             if not success then
                 warn("[SunflowerBeamsAnomaly] " .. tostring(result));
 
-                for _, v in ipairs(u179) do
+                for _, v in ipairs(u309) do
                     pcall(endStreak, v);
                 end;
 
-                u179 = {};
+                u309 = {};
 
-                if u180 then
-                    u180:Disconnect();
-                    u180 = nil;
+                if u310 then
+                    u310:Disconnect();
+                    u310 = nil;
                 end;
 
-                if u181 then
-                    u181:Destroy();
-                    u181 = nil;
+                if u311 then
+                    u311:Destroy();
+                    u311 = nil;
                 end;
             end;
         end);
     end;
 end;
 
-local function clear() -- Line: 1462
+local function clear() -- Line: 2291
     -- upvalues: u6 (ref), u5 (ref)
     u6 = nil;
-    local u207 = u5;
+    local u337 = u5;
     u5 = nil;
 
-    if u207 then
-        if u207.Conn then
-            u207.Conn:Disconnect();
+    if u337 then
+        if u337.Conn then
+            u337.Conn:Disconnect();
         end;
 
-        if u207.Bar and u207.Bar.Timer then
-            pcall(function() -- Line: 1469
-                -- upvalues: u207 (copy)
-                u207.Bar.Timer:Destroy();
+        if u337.Bar and u337.Bar.Timer then
+            pcall(function() -- Line: 2298
+                -- upvalues: u337 (copy)
+                u337.Bar.Timer:Destroy();
             end);
         end;
 
-        if u207.Container then
-            u207.Container:Destroy();
+        if u337.Container then
+            u337.Container:Destroy();
         end;
     end;
 end;
 
-local function stop() -- Line: 1476
+local function stop() -- Line: 2305
     -- upvalues: u6 (ref), u5 (ref)
     u6 = nil;
 
@@ -1710,17 +2798,17 @@ local function stop() -- Line: 1476
     end;
 end;
 
-local function step(p208) -- Line: 1484
+local function u342(p338) -- Line: 2313
     -- upvalues: u5 (ref), u6 (ref), clear (copy), drawBar (copy), drawBeam (copy)
-    local v209 = u5;
+    local v339 = u5;
 
-    if not v209 then
+    if not v339 then
         return;
     end;
 
     local os_clock_ret = os.clock();
 
-    if not (v209.Ending or v209.Folder.Parent) then
+    if not (v339.Ending or v339.Folder.Parent) then
         u6 = nil;
 
         if u5 and not u5.Ending then
@@ -1729,203 +2817,247 @@ local function step(p208) -- Line: 1484
         end;
     end;
 
-    local v210 = 1;
+    local v340 = 1;
 
-    if v209.Ending then
-        local v211 = (os_clock_ret - v209.EndClock) / math.max(0.01, v209.Look.EndFade);
-        v210 = 1 - math.clamp(v211, 0, 1);
+    if v339.Ending then
+        local v341 = (os_clock_ret - v339.EndClock) / math.max(0.01, v339.Look.EndFade);
+        v340 = 1 - math.clamp(v341, 0, 1);
 
-        if v210 <= 0 then
+        if v340 <= 0 then
             clear();
 
             return;
         end;
 
-        if v209.Bar then
-            v209.Bar.Gui.Enabled = false;
+        if v339.Bar then
+            v339.Bar.Gui.Enabled = false;
         end;
     else
-        local Attribute = v209.Folder:GetAttribute("Good");
+        local Attribute = v339.Folder:GetAttribute("Good");
 
         if Attribute then
-            v209.Good = Attribute;
+            v339.Good = Attribute;
         end;
 
         drawBar();
     end;
 
-    for _, v in ipairs(v209.Beams) do
-        drawBeam(v, p208, os_clock_ret, v210);
+    for _, v in ipairs(v339.Beams) do
+        drawBeam(v, p338, os_clock_ret, v340);
     end;
 end;
 
-local function start(p212) -- Line: 1516
-    -- upvalues: clear (copy), u6 (ref), u4 (copy), u7 (ref), u8 (ref), u5 (ref), makeBeam (copy), makeBar (copy), RunService (copy), step (copy)
+local function start(p343) -- Line: 2345
+    -- upvalues: clear (copy), u6 (ref), u4 (copy), u7 (ref), u8 (ref), u5 (ref), makeBeam (copy), soundOn (copy), makeBar (copy), RunService (copy), u342 (copy)
     clear();
-    local v213 = {};
-    u6 = v213;
+    local v344 = {};
+    u6 = v344;
     local Happenings = workspace:WaitForChild("Happenings", 10);
 
     if Happenings then
         Happenings = Happenings:WaitForChild("SunflowerBeamsAnomaly", 10);
     end;
 
-    if u6 ~= v213 or not Happenings then
+    if u6 ~= v344 or not Happenings then
         return;
     end;
 
-    local v214 = tonumber(p212.Beams) or 3;
-    local math_floor_ret = math.floor(v214);
-    local v215 = {};
+    local v345 = tonumber(p343.Beams) or 3;
+    local math_floor_ret = math.floor(v345);
+    local v346 = {};
 
     for i = 1, math.clamp(math_floor_ret, 1, 8) do
-        local v216 = Happenings:WaitForChild("Beam" .. i, 5);
-        local v217;
+        local v347 = Happenings:WaitForChild("Beam" .. i, 5);
+        local v348;
 
-        if v216 then
-            v216:WaitForChild("Centre", 2);
-            table.insert(v215, v216);
-            v217 = i;
+        if v347 then
+            v347:WaitForChild("Centre", 2);
+            table.insert(v346, v347);
+            v348 = i;
         else
-            v217 = i;
+            v348 = i;
         end;
     end;
 
-    if u6 ~= v213 or not Happenings.Parent then
+    if u6 ~= v344 or not Happenings.Parent then
         return;
     end;
 
     u6 = nil;
-    local v218 = {};
+    local v349 = {};
 
     for i, v in pairs(u4) do
-        local v219;
+        local v350;
 
-        if type(p212.Look) == "table" then
-            v219 = p212.Look[i];
+        if type(p343.Look) == "table" then
+            v350 = p343.Look[i];
         else
-            v219 = nil;
+            v350 = nil;
         end;
 
-        if typeof(v219) ~= typeof(v) then
-            v219 = v;
+        if typeof(v350) ~= typeof(v) then
+            v350 = v;
         end;
 
-        v218[i] = v219;
+        v349[i] = v350;
     end;
 
     for _, v in ipairs({ "BeamSides", "BeamInnerSides", "CoreSides" }) do
-        local v220 = v218[v];
+        local v351 = v349[v];
 
-        if v220 ~= v220 then
-            v220 = u4[v];
+        if v351 ~= v351 then
+            v351 = u4[v];
         end;
 
-        local math_floor_ret2 = math.floor(v220);
-        v218[v] = math.clamp(math_floor_ret2, 6, 48);
+        local math_floor_ret2 = math.floor(v351);
+        v349[v] = math.clamp(math_floor_ret2, 6, 48);
     end;
 
-    local v221 = {};
+    local v352 = {};
 
-    for _, v in ipairs(v218.BeamLayers) do
-        if type(v) == "number" and (v > 0 and (v <= 1 and #v221 < 12)) then
-            table.insert(v221, v);
+    for _, v in ipairs(v349.BeamLayers) do
+        if type(v) == "number" and (v > 0 and (v <= 1 and #v352 < 12)) then
+            table.insert(v352, v);
         end;
     end;
 
-    v218.BeamLayers = #v221 == 0 and { 1 } or v221;
-    local v222 = {};
+    v349.BeamLayers = #v352 == 0 and { 1 } or v352;
+    local v353 = {};
 
     for _, v in ipairs({ "Good", "Bad" }) do
-        v222[v] = {
-            BeamColor = v218[v .. "Color"],
-            BeamStrength = v218[v .. "BeamStrength"],
-            BeamGlow = v218[v .. "BeamGlow"],
-            CoreColor = v218[v .. "CoreColor"],
-            CoreStrength = v218[v .. "CoreStrength"],
-            CircleColor = v218[v .. "CircleColor"],
-            CircleStrength = v218[v .. "CircleStrength"],
-            CircleGlow = v218[v .. "CircleGlow"],
-            LampGlowColor = v218[v .. "LampGlowColor"]
+        v353[v] = {
+            BeamColor = v349[v .. "Color"],
+            BeamStrength = v349[v .. "BeamStrength"],
+            BeamGlow = v349[v .. "BeamGlow"],
+            CoreColor = v349[v .. "CoreColor"],
+            CoreStrength = v349[v .. "CoreStrength"],
+            CircleColor = v349[v .. "CircleColor"],
+            CircleStrength = v349[v .. "CircleStrength"],
+            CircleGlow = v349[v .. "CircleGlow"],
+            LampGlowColor = v349[v .. "LampGlowColor"]
         };
     end;
 
-    u7 = v218;
-    u8 = v222;
+    u7 = v349;
+    u8 = v353;
     local Folder = Instance.new("Folder");
     Folder.Name = "SunflowerBeamsAnomalyLocal";
     Folder.Parent = workspace:FindFirstChild("Particles") or workspace;
-    local v223 = tonumber(p212.Duration) or 180;
+    local v354 = tonumber(p343.Duration) or 180;
     u5 = {
         Bar = nil,
         Ending = false,
         Errors = 0,
         Folder = Happenings,
         Container = Folder,
-        Look = v218,
-        Kinds = v222,
-        Name = type(p212.Name) ~= "string" and "Sunflower Beams" or p212.Name,
-        Duration = v223,
-        EndTime = tonumber(p212.EndTime) or workspace:GetServerTimeNow() + (tonumber(p212.TimeLeft) or v223),
-        GroundY = tonumber(p212.GroundY) or 0,
+        Look = v349,
+        Kinds = v353,
+        Name = type(p343.Name) ~= "string" and "Sunflower Beams" or p343.Name,
+        Duration = v354,
+        EndTime = tonumber(p343.EndTime) or workspace:GetServerTimeNow() + (tonumber(p343.TimeLeft) or v354),
+        GroundY = tonumber(p343.GroundY) or 0,
         Good = Happenings:GetAttribute("Good") or 1,
         Beams = {}
     };
 
-    for i, v in ipairs(v215) do
+    for i, v in ipairs(v346) do
         u5.Beams[i] = makeBeam(i, v);
     end;
 
-    local v224 = u5.Beams[1];
+    local BurnSoundId = v349.BurnSoundId;
+    local BurnSoundVolume = v349.BurnSoundVolume;
 
-    if v224 and v224.Centre then
-        local Centre = v224.Centre;
-        local Name = u5.Name;
-        local v225 = Happenings:GetAttribute("Level") or 1;
-        u5.Bar = makeBar(Centre, Name .. " (Lvl " .. tostring(v225) .. ")");
+    if type(BurnSoundId) == "string" and (BurnSoundId ~= "" and (Folder and math.max(0, BurnSoundVolume) * math.max(0, v349.SoundMasterVolume) > 0)) then
+        pcall(soundOn, v349, Folder, "Burn", BurnSoundId, true);
     end;
 
-    local u226 = u5;
-    u226.Conn = RunService.Heartbeat:Connect(function(p227) -- Line: 1613
-        -- upvalues: step (ref), u226 (copy), u5 (ref), clear (ref)
-        local success, result = pcall(step, p227);
+    local BurnSoundId2 = v349.BurnSoundId;
+    local BurnSoundVolume2 = v349.BurnSoundVolume;
+
+    if type(BurnSoundId2) == "string" and (BurnSoundId2 ~= "" and (Folder and math.max(0, BurnSoundVolume2) * math.max(0, v349.SoundMasterVolume) > 0)) then
+        pcall(soundOn, v349, Folder, "Burn2", BurnSoundId2, true);
+    end;
+
+    local v355 = u5.Beams[1];
+
+    if v355 and v355.Centre then
+        local Centre = v355.Centre;
+        local Name = u5.Name;
+        local v356 = Happenings:GetAttribute("Level") or 1;
+        u5.Bar = makeBar(Centre, Name .. " (Lvl " .. tostring(v356) .. ")");
+    end;
+
+    local u357 = u5;
+    u357.Conn = RunService.Heartbeat:Connect(function(p358) -- Line: 2447
+        -- upvalues: u342 (ref), u357 (copy), u5 (ref), clear (ref)
+        local success, result = pcall(u342, p358);
 
         if not success then
             warn("[SunflowerBeamsAnomaly] " .. tostring(result));
-            local v228 = u226;
-            v228.Errors = v228.Errors + 1;
+            local v359 = u357;
+            v359.Errors = v359.Errors + 1;
 
-            if u226.Errors >= 5 and u5 == u226 then
+            if u357.Errors >= 5 and u5 == u357 then
                 clear();
             end;
         end;
     end);
 end;
 
-local function onMessage(p229) -- Line: 1627
-    -- upvalues: start (copy), u5 (ref), onShots (copy), u6 (ref)
-    if type(p229) ~= "table" then
+local u360 = 0;
+local u361 = false;
+
+local function onBurn() -- Line: 2466
+    -- upvalues: u5 (ref), u360 (ref), u361 (ref), sfx (copy)
+    local v362 = u5;
+
+    if not v362 or v362.Ending then
         return;
     end;
 
-    if p229.Action == "Start" then
-        start(p229);
+    local Look = v362.Look;
+    local os_clock_ret = os.clock();
+
+    if os_clock_ret - u360 < math.max(0.05, Look.BurnSoundEvery) then
+        return;
+    end;
+
+    u360 = os_clock_ret;
+    local math_clamp_ret = math.clamp(Look.BurnSoundSpeedSpread, 0, 0.5);
+    u361 = not u361;
+    sfx(Look, v362.Container, u361 and "Burn" or "Burn2", Look.BurnSoundId, Look.BurnSoundVolume, Look.BurnSoundSpeed * (1 + (math.random() * 2 - 1) * math_clamp_ret), nil, true);
+end;
+
+local function onMessage(p363) -- Line: 2478
+    -- upvalues: start (copy), u5 (ref), onShots (copy), onBurn (copy), u6 (ref)
+    if type(p363) ~= "table" then
+        return;
+    end;
+
+    if p363.Action == "Start" then
+        start(p363);
 
         return;
     end;
 
-    if p229.Action == "Level" then
-        if u5 and (not u5.Ending and type(p229.Good) == "number") then
-            u5.Good = p229.Good;
+    if p363.Action == "Level" then
+        if u5 and (not u5.Ending and type(p363.Good) == "number") then
+            u5.Good = p363.Good;
         end;
     else
-        if p229.Action == "Shots" then
-            onShots(p229);
+        if p363.Action == "Shots" then
+            onShots(p363);
 
             return;
         end;
 
-        if p229.Action == "End" then
+        if p363.Action == "Burn" then
+            onBurn();
+
+            return;
+        end;
+
+        if p363.Action == "End" then
             u6 = nil;
 
             if u5 and not u5.Ending then
@@ -1936,11 +3068,11 @@ local function onMessage(p229) -- Line: 1627
     end;
 end;
 
-pcall(function() -- Line: 1653
+pcall(function() -- Line: 2507
     -- upvalues: Events (copy), onMessage (copy)
-    Events.ClientListen("SunflowerBeamsAnomalyEvent", function(p230) -- Line: 1657
+    Events.ClientListen("SunflowerBeamsAnomalyEvent", function(p364) -- Line: 2511
         -- upvalues: onMessage (ref)
-        local success, result = pcall(onMessage, p230);
+        local success, result = pcall(onMessage, p364);
 
         if not success then
             warn("[SunflowerBeamsAnomaly] " .. tostring(result));

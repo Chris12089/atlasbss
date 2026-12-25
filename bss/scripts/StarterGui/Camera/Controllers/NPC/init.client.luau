@@ -20,6 +20,23 @@ pcall(function() -- Line: 32
 end);
 local u4 = nil;
 local u5 = nil;
+local u6 = nil;
+
+local function getStickerGiveWarning() -- Line: 43
+    -- upvalues: u6 (ref)
+    if u6 == nil then
+        local success, result = pcall(function() -- Line: 45
+            return require(game.ReplicatedStorage.Gui.StickerGiveWarning);
+        end);
+        u6 = success and result and result or false;
+    end;
+
+    return u6 or nil;
+end;
+
+local u7 = false;
+local u8 = 0;
+local u9 = nil;
 local Init = script:WaitForChild("Init");
 local Update = script:WaitForChild("Update");
 script:WaitForChild("Close");
@@ -29,77 +46,77 @@ local ActivateButton = ScreenGui:WaitForChild("ActivateButton");
 local NPC = ScreenGui:WaitForChild("NPC");
 local GuiService = game:GetService("GuiService");
 local UserInputService = game:GetService("UserInputService");
-local u6;
+local u10;
 
 if GuiService:IsTenFootInterface() then
     NPC.GamepadButtonIcon.Image = UserInputService:GetImageForKeyCode(Enum.KeyCode.ButtonX);
     NPC.GamepadButtonIcon.Visible = true;
-    u6 = "Press to continue";
+    u10 = "Press to continue";
 else
-    u6 = UserInputService.TouchEnabled and "Tap to continue" or "Click to continue";
+    u10 = UserInputService.TouchEnabled and "Tap to continue" or "Click to continue";
 end;
 
-NPC.CommandTag.Text = u6;
-local u7 = {};
-table.insert(u7, NPC.OptionFrame:FindFirstChild("Option" .. 1));
-table.insert(u7, NPC.OptionFrame:FindFirstChild("Option" .. 2));
-table.insert(u7, NPC.OptionFrame:FindFirstChild("Option" .. 3));
-local u8 = 0;
+NPC.CommandTag.Text = u10;
+local u11 = {};
+table.insert(u11, NPC.OptionFrame:FindFirstChild("Option" .. 1));
+table.insert(u11, NPC.OptionFrame:FindFirstChild("Option" .. 2));
+table.insert(u11, NPC.OptionFrame:FindFirstChild("Option" .. 3));
+local u12 = 0;
 local ScreenInfo = require(game.ReplicatedStorage.ScreenInfo);
 local NameTag = NPC:WaitForChild("NameTag");
 LocalPlayer:WaitForChild("PlayerScripts");
-local u9 = nil;
-local u10 = nil;
-local u11 = nil;
-local u12 = false;
 local u13 = nil;
 local u14 = nil;
 local u15 = nil;
-local u16 = nil;
-local u17 = false;
+local u16 = false;
+local u17 = nil;
 local u18 = nil;
 local u19 = nil;
 local u20 = nil;
 local u21 = false;
 local u22 = nil;
-local u23 = 0;
+local u23 = nil;
 local u24 = nil;
+local u25 = false;
+local u26 = nil;
+local u27 = 0;
+local u28 = nil;
 
-local function registerCutscene(u25, p26) -- Line: 129
-    -- upvalues: u20 (ref)
-    if u20 then
-        u20:Destroy();
+local function registerCutscene(u29, p30) -- Line: 148
+    -- upvalues: u24 (ref)
+    if u24 then
+        u24:Destroy();
     end;
 
-    u20 = u25;
+    u24 = u29;
 
-    if u25 then
-        u25:DoOnComplete(function() -- Line: 149
-            -- upvalues: u20 (ref), u25 (copy)
-            if u20 ~= u25 then
+    if u29 then
+        u29:DoOnComplete(function() -- Line: 168
+            -- upvalues: u24 (ref), u29 (copy)
+            if u24 ~= u29 then
                 return;
             end;
 
-            u20 = nil;
+            u24 = nil;
         end);
     end;
 end;
 
-local function delayPresses(p27) -- Line: 165
-    -- upvalues: u23 (ref), NPC (copy)
-    if not p27 or p27 <= 0 then
+local function delayPresses(p31) -- Line: 184
+    -- upvalues: u27 (ref), NPC (copy)
+    if not p31 or p31 <= 0 then
         return;
     end;
 
-    u23 = os.clock() + p27;
+    u27 = os.clock() + p31;
     NPC.CommandTag.Text = "";
 end;
 
-local function clearOptions() -- Line: 192
-    -- upvalues: u18 (ref), u17 (ref), u19 (ref), NPC (copy), GuiService (copy)
-    u18 = nil;
-    u17 = false;
-    u19 = nil;
+local function clearOptions() -- Line: 211
+    -- upvalues: u22 (ref), u21 (ref), u23 (ref), NPC (copy), GuiService (copy)
+    u22 = nil;
+    u21 = false;
+    u23 = nil;
 
     if NPC.OptionFrame.Visible then
         NPC.OptionFrame.Visible = false;
@@ -109,11 +126,11 @@ local function clearOptions() -- Line: 192
     end;
 end;
 
-local function closeReset() -- Line: 210
-    -- upvalues: u18 (ref), u17 (ref), u19 (ref), NPC (copy), GuiService (copy), u13 (ref), u14 (ref), u15 (ref), u16 (ref), u11 (ref), u10 (ref), u9 (ref), u22 (ref), CameraTools (copy), u20 (ref), u6 (ref), u21 (ref)
-    u18 = nil;
-    u17 = false;
-    u19 = nil;
+local function closeReset() -- Line: 229
+    -- upvalues: u22 (ref), u21 (ref), u23 (ref), NPC (copy), GuiService (copy), u17 (ref), u18 (ref), u19 (ref), u20 (ref), u15 (ref), u14 (ref), u13 (ref), u26 (ref), u7 (ref), u9 (ref), CameraTools (copy), u24 (ref), u10 (ref), u25 (ref)
+    u22 = nil;
+    u21 = false;
+    u23 = nil;
 
     if NPC.OptionFrame.Visible then
         NPC.OptionFrame.Visible = false;
@@ -122,316 +139,318 @@ local function closeReset() -- Line: 210
         GuiService.SelectedObject = nil;
     end;
 
-    u13 = nil;
-    u14 = nil;
-    u15 = nil;
-    u17 = false;
-    u16 = nil;
+    u17 = nil;
     u18 = nil;
     u19 = nil;
-    u11 = nil;
-    u10 = nil;
-    u9 = nil;
+    u21 = false;
+    u20 = nil;
     u22 = nil;
+    u23 = nil;
+    u15 = nil;
+    u14 = nil;
+    u13 = nil;
+    u26 = nil;
+    u7 = false;
+    u9 = nil;
     CameraTools.CFrame = nil;
 
-    if u20 then
-        u20:Destroy();
-        u20 = nil;
-        NPC.CommandTag.Text = u6;
+    if u24 then
+        u24:Destroy();
+        u24 = nil;
+        NPC.CommandTag.Text = u10;
     end;
 
-    if u21 then
-        u21 = false;
-        NPC.CommandTag.Text = u6;
+    if u25 then
+        u25 = false;
+        NPC.CommandTag.Text = u10;
     end;
 end;
 
-local function forceLeave() -- Line: 244
-    -- upvalues: u12 (ref)
-    u12 = true;
-end;
-
-local function makeIncomingText(p28) -- Line: 252
+local function forceLeave() -- Line: 265
     -- upvalues: u16 (ref)
-    u16 = {
+    u16 = true;
+end;
+
+local function makeIncomingText(p32) -- Line: 273
+    -- upvalues: u20 (ref)
+    u20 = {
         Index = 1
     };
 
-    if type(p28) == "string" then
-        u16.Text = { p28 };
+    if type(p32) == "string" then
+        u20.Text = { p32 };
     else
-        u16.Text = p28;
+        u20.Text = p32;
     end;
 
-    function u16.Get() -- Line: 265
-        -- upvalues: u16 (ref)
-        if u16.Index > #u16.Text then
+    function u20.Get() -- Line: 286
+        -- upvalues: u20 (ref)
+        if u20.Index > #u20.Text then
             return nil;
         end;
 
-        local v29 = u16.Text[u16.Index];
-        u16.Index = u16.Index + 1;
+        local v33 = u20.Text[u20.Index];
+        u20.Index = u20.Index + 1;
 
-        return v29;
+        return v33;
     end;
 end;
 
-local function resolveDialogueText(p30) -- Line: 284
-    -- upvalues: resolveDialogueText (copy), u20 (ref), u23 (ref), NPC (copy), ClientStatCache (copy), u3 (ref)
-    if not p30 then
+local function resolveDialogueText(p34) -- Line: 305
+    -- upvalues: resolveDialogueText (copy), u24 (ref), u27 (ref), NPC (copy), ClientStatCache (copy), u3 (ref)
+    if not p34 then
         return nil;
     end;
 
-    if typeof(p30) == "function" then
-        p30 = p30();
-        resolveDialogueText(p30);
+    if typeof(p34) == "function" then
+        p34 = p34();
+        resolveDialogueText(p34);
 
-        if not p30 then
+        if not p34 then
             return nil;
         end;
     end;
 
-    if typeof(p30) == "string" then
-        return p30;
+    if typeof(p34) == "string" then
+        return p34;
     end;
 
-    if p30.Cutscene then
-        local u31, _ = p30.Cutscene();
+    if p34.Cutscene then
+        local u35, _ = p34.Cutscene();
 
-        if u20 then
-            u20:Destroy();
+        if u24 then
+            u24:Destroy();
         end;
 
-        u20 = u31;
+        u24 = u35;
 
-        if u31 then
-            u31:DoOnComplete(function() -- Line: 149
-                -- upvalues: u20 (ref), u31 (copy)
-                if u20 ~= u31 then
+        if u35 then
+            u35:DoOnComplete(function() -- Line: 168
+                -- upvalues: u24 (ref), u35 (copy)
+                if u24 ~= u35 then
                     return;
                 end;
 
-                u20 = nil;
+                u24 = nil;
             end);
         end;
     end;
 
-    if p30.EndCutscene then
-        if u20 then
-            u20:Destroy();
+    if p34.EndCutscene then
+        if u24 then
+            u24:Destroy();
         end;
 
-        u20 = nil;
+        u24 = nil;
     end;
 
-    if p30.Action then
-        p30.Action();
+    if p34.Action then
+        p34.Action();
     end;
 
-    if p30.DelayPresses then
-        local DelayPresses = p30.DelayPresses;
+    if p34.DelayPresses then
+        local DelayPresses = p34.DelayPresses;
 
         if DelayPresses and DelayPresses > 0 then
-            u23 = os.clock() + DelayPresses;
+            u27 = os.clock() + DelayPresses;
             NPC.CommandTag.Text = "";
         end;
     end;
 
-    if not p30.IfHasMet then
-        if p30.IfHasQuest then
-            if require(game.ReplicatedStorage.Quests):ActivatedQuests(p30.IfHasQuest.Quest, ClientStatCache:Get()) then
-                return resolveDialogueText(p30.IfHasQuest.Say);
+    if not p34.IfHasMet then
+        if p34.IfHasQuest then
+            if require(game.ReplicatedStorage.Quests):ActivatedQuests(p34.IfHasQuest.Quest, ClientStatCache:Get()) then
+                return resolveDialogueText(p34.IfHasQuest.Say);
             end;
 
-            return resolveDialogueText(p30.Otherwise);
+            return resolveDialogueText(p34.Otherwise);
         end;
 
-        if p30.Text then
-            return resolveDialogueText(p30.Text);
+        if p34.Text then
+            return resolveDialogueText(p34.Text);
         end;
 
         return nil;
     end;
 
-    local v32 = ClientStatCache:Get().NPCs[p30.IfHasMet.NPC] ~= nil;
-    local v33;
+    local v36 = ClientStatCache:Get().NPCs[p34.IfHasMet.NPC] ~= nil;
+    local v37;
 
     if u3 then
         local HasMet = u3.HasMet;
-        local v34 = ClientStatCache:Get();
-        local v35;
-        v35, v33 = pcall(HasMet, v34, p30.IfHasMet.NPC);
+        local v38 = ClientStatCache:Get();
+        local v39;
+        v39, v37 = pcall(HasMet, v38, p34.IfHasMet.NPC);
 
-        if v35 then
-            if type(v33) ~= "boolean" then
-                v33 = v32;
+        if v39 then
+            if type(v37) ~= "boolean" then
+                v37 = v36;
             end;
         else
-            v33 = v32;
+            v37 = v36;
         end;
     else
-        v33 = v32;
+        v37 = v36;
     end;
 
-    if v33 then
-        return resolveDialogueText(p30.IfHasMet.Say);
+    if v37 then
+        return resolveDialogueText(p34.IfHasMet.Say);
     end;
 
-    return resolveDialogueText(p30.Otherwise);
+    return resolveDialogueText(p34.Otherwise);
 end;
 
-local function updateOptionText() -- Line: 360
-    -- upvalues: u18 (ref), ClientStatCache (copy), StatReqs (copy), u7 (copy), resolveDialogueText (copy)
-    if not u18 then
+local function updateOptionText() -- Line: 381
+    -- upvalues: u22 (ref), ClientStatCache (copy), StatReqs (copy), u11 (copy), resolveDialogueText (copy)
+    if not u22 then
         return;
     end;
 
-    for i, v in ipairs(u18) do
-        local v36 = ClientStatCache:Get();
-        local v37 = not v.Requirements or StatReqs.Check(v36, v.Requirements);
-        local v38 = u7[i];
+    for i, v in ipairs(u22) do
+        local v40 = ClientStatCache:Get();
+        local v41 = not v.Requirements or StatReqs.Check(v40, v.Requirements);
+        local v42 = u11[i];
 
-        if v37 then
-            v38.TextTransparency = 0;
-            v38.AutoButtonColor = true;
+        if v41 then
+            v42.TextTransparency = 0;
+            v42.AutoButtonColor = true;
         else
-            v38.TextTransparency = 0.65;
-            v38.AutoButtonColor = false;
+            v42.TextTransparency = 0.65;
+            v42.AutoButtonColor = false;
         end;
 
-        v38.Visible = true;
-        v38.Text = "   • " .. resolveDialogueText(v.Text);
+        v42.Visible = true;
+        v42.Text = "   • " .. resolveDialogueText(v.Text);
     end;
 
-    if #u18 < 3 then
-        for i = #u18 + 1, 3 do
-            u7[i].Visible = false;
+    if #u22 < 3 then
+        for i = #u22 + 1, 3 do
+            u11[i].Visible = false;
             local _ = i;
         end;
     end;
 end;
 
-local function finishDialogue() -- Line: 404
-    -- upvalues: u18 (ref), NPC (copy), updateOptionText (copy), u8 (ref), u7 (copy), u12 (ref), u3 (ref), u10 (ref), ClientStatCache (copy), u22 (ref), u4 (ref), u5 (ref), Events (copy), u9 (ref), u19 (ref), u14 (ref), u13 (ref), u15 (ref)
-    if u18 then
+local function finishDialogue() -- Line: 425
+    -- upvalues: u22 (ref), NPC (copy), updateOptionText (copy), u12 (ref), u11 (copy), u16 (ref), u3 (ref), u14 (ref), ClientStatCache (copy), u26 (ref), u4 (ref), u5 (ref), Events (copy), u13 (ref), u23 (ref), u18 (ref), u17 (ref), u19 (ref)
+    if u22 then
         local Visible = NPC.OptionFrame.Visible;
         NPC.OptionFrame.Visible = true;
         updateOptionText();
 
         if not Visible then
-            u8 = os.clock();
+            u12 = os.clock();
 
             if require(game.ReplicatedStorage.Gui.GamepadUtil).UseGamepadUI() then
                 game.GamepadService:DisableGamepadCursor();
                 local GuiService2 = game:GetService("GuiService");
                 GuiService2.GuiNavigationEnabled = true;
-                GuiService2:AddSelectionTuple("NPCDialogueOptions", unpack(u7));
-                GuiService2.SelectedObject = u7[1];
+                GuiService2:AddSelectionTuple("NPCDialogueOptions", unpack(u11));
+                GuiService2.SelectedObject = u11[1];
             end;
         end;
 
-        u12 = false;
+        u16 = false;
 
         return;
     end;
 
-    if u3 and u10 then
-        pcall(function() -- Line: 454
-            -- upvalues: ClientStatCache (ref), u3 (ref), u22 (ref), u10 (ref), u4 (ref), u5 (ref), Events (ref), u9 (ref)
-            local v39 = ClientStatCache:Get();
+    if u3 and u14 then
+        pcall(function() -- Line: 475
+            -- upvalues: ClientStatCache (ref), u3 (ref), u26 (ref), u14 (ref), u4 (ref), u5 (ref), Events (ref), u13 (ref)
+            local v43 = ClientStatCache:Get();
 
-            if u3.IsOn(v39) ~= true then
+            if u3.IsOn(v43) ~= true then
                 return;
             end;
 
-            local v40 = u22 or u10.Events[u4];
+            local v44 = u26 or u14.Events[u4];
 
-            if not v40 then
+            if not v44 then
                 return;
             end;
 
-            local v41 = u3.IdOf(u10, v40);
+            local v45 = u3.IdOf(u14, v44);
 
-            if not v41 then
+            if not v45 then
                 return;
             end;
 
-            local v42 = u22 and "" or (u5 or "");
-            u3.Finish(u10, v39, v41, v42);
-            Events.ClientCall("NPCTalkFinished", u9, v41, v42);
+            local v46 = u26 and "" or (u5 or "");
+            u3.Finish(u14, v43, v45, v46);
+            Events.ClientCall("NPCTalkFinished", u13, v45, v46);
         end);
     end;
 
-    if u19 then
-        Events.ClientCall("SelectNPCOption", u19);
-        u19 = nil;
+    if u23 then
+        Events.ClientCall("SelectNPCOption", u23);
+        u23 = nil;
     end;
 
-    if u14 ~= nil then
-        if u14.GiveQuest then
-            Events.ClientCall("GiveQuest", u14.GiveQuest);
-        elseif u14.GiveQuestFromPool then
-            Events.ClientCall("GiveQuestFromPool", u14.GiveQuestFromPool);
-        elseif u14.CompleteQuestFromPool then
-            Events.ClientCall("CompleteQuestFromPool", u14.CompleteQuestFromPool);
-        elseif u14.CompleteQuest then
-            Events.ClientCall("CompleteQuest", u14.CompleteQuest);
-        elseif u14.Action then
-            u14.Action();
+    if u18 ~= nil then
+        if u18.GiveQuest then
+            Events.ClientCall("GiveQuest", u18.GiveQuest);
+        elseif u18.GiveQuestFromPool then
+            Events.ClientCall("GiveQuestFromPool", u18.GiveQuestFromPool);
+        elseif u18.CompleteQuestFromPool then
+            Events.ClientCall("CompleteQuestFromPool", u18.CompleteQuestFromPool);
+        elseif u18.CompleteQuest then
+            Events.ClientCall("CompleteQuest", u18.CompleteQuest);
+        elseif u18.Action then
+            u18.Action();
         end;
     end;
 
-    u12 = true;
-    u13 = nil;
-    u15 = nil;
+    u16 = true;
+    u17 = nil;
+    u19 = nil;
 end;
 
-local function incrementDialogue() -- Line: 523
-    -- upvalues: u12 (ref), u15 (ref), u13 (ref), u16 (ref), finishDialogue (copy), resolveDialogueText (copy), NPC (copy), incrementDialogue (copy)
-    if u12 then
-        return;
-    end;
-
-    if u15 == nil then
-        return;
-    end;
-
-    if u13 == nil then
-        return;
-    end;
-
-    local v43;
-
+local function incrementDialogue() -- Line: 544
+    -- upvalues: u16 (ref), u19 (ref), u17 (ref), u20 (ref), finishDialogue (copy), resolveDialogueText (copy), NPC (copy), incrementDialogue (copy)
     if u16 then
-        v43 = u16.Get();
+        return;
+    end;
 
-        if not v43 then
-            u16 = nil;
+    if u19 == nil then
+        return;
+    end;
+
+    if u17 == nil then
+        return;
+    end;
+
+    local v47;
+
+    if u20 then
+        v47 = u20.Get();
+
+        if not v47 then
+            u20 = nil;
         end;
     else
-        v43 = nil;
+        v47 = nil;
     end;
 
-    if not v43 then
-        u15 = u15 + 1;
+    if not v47 then
+        u19 = u19 + 1;
 
-        if u15 > #u13 then
+        if u19 > #u17 then
             return finishDialogue();
         end;
 
-        v43 = u13[u15];
+        v47 = u17[u19];
     end;
 
-    local v44 = resolveDialogueText(v43);
+    local v48 = resolveDialogueText(v47);
 
-    if not v44 then
+    if not v48 then
         incrementDialogue();
 
         return;
     end;
 
-    if v44 == "#Invisible" then
+    if v48 == "#Invisible" then
         NPC.Visible = false;
 
         return;
@@ -440,107 +459,165 @@ local function incrementDialogue() -- Line: 523
     NPC.Visible = true;
     local TextBox = NPC:WaitForChild("TextBox");
     TextBox.TextScaled = false;
-    TextBox.Text = v44;
+    TextBox.Text = v48;
     TextBox.TextScaled = not TextBox.TextFits;
 end;
 
-local u45 = nil;
-local u46 = nil;
-local u47 = 0;
+local u49 = nil;
+local u50 = nil;
+local u51 = 0;
 
-local function textBoxClick(p48) -- Line: 609
-    -- upvalues: u21 (ref), u23 (ref), u47 (ref), u45 (ref), NPC (copy), u46 (ref), incrementDialogue (copy)
-    if u21 then
+local function textBoxClick(p52) -- Line: 630
+    -- upvalues: u25 (ref), u27 (ref), u51 (ref), u49 (ref), NPC (copy), u50 (ref), incrementDialogue (copy)
+    if u25 then
         return;
     end;
 
-    if u23 and os.clock() < u23 then
+    if u27 and os.clock() < u27 then
         return;
     end;
 
     local os_clock_ret = os.clock();
 
-    if os_clock_ret - u47 < 0.05 then
+    if os_clock_ret - u51 < 0.05 then
         return;
     end;
 
-    u47 = os_clock_ret;
+    u51 = os_clock_ret;
 
-    if not u45 then
-        u45 = NPC.Position;
-        u46 = u45 + UDim2.new(0, 0, 0, NPC.Size.Y.Offset * 0.065);
+    if not u49 then
+        u49 = NPC.Position;
+        u50 = u49 + UDim2.new(0, 0, 0, NPC.Size.Y.Offset * 0.065);
     end;
 
     incrementDialogue();
-    NPC.Position = u46;
-    NPC:TweenPosition(u45, Enum.EasingDirection.Out, Enum.EasingStyle.Sine, 0.12);
+    NPC.Position = u50;
+    NPC:TweenPosition(u49, Enum.EasingDirection.Out, Enum.EasingStyle.Sine, 0.12);
 end;
 
-NPC:WaitForChild("ButtonOverlay").MouseButton1Click:Connect(function(p49) -- Line: 634
+NPC:WaitForChild("ButtonOverlay").MouseButton1Click:Connect(function(p53) -- Line: 655
     -- upvalues: textBoxClick (copy)
-    textBoxClick(p49);
+    textBoxClick(p53);
 end);
 
-local function spawnDialogueBox(p50, p51, p52) -- Line: 697
-    -- upvalues: spawnDialogueBox (copy), u13 (ref), u15 (ref), u14 (ref), resolveDialogueText (copy), NPC (copy), u18 (ref)
-    local v53 = typeof(p50);
+local function spawnDialogueBox(u54, u55, u56) -- Line: 718
+    -- upvalues: u9 (ref), u6 (ref), ClientStatCache (copy), u17 (ref), u19 (ref), u18 (ref), NPC (copy), u7 (ref), u8 (ref), u14 (ref), NameTag (copy), u16 (ref), spawnDialogueBox (copy), resolveDialogueText (copy), u22 (ref)
+    if u55 and u9 ~= u55 then
+        if u6 == nil then
+            local success, result = pcall(function() -- Line: 45
+                return require(game.ReplicatedStorage.Gui.StickerGiveWarning);
+            end);
+            u6 = success and result or false;
+        end;
 
-    if v53 == "function" then
-        p50 = p50();
-        spawnDialogueBox(p50, p51, p52);
-    else
-        local _ = v53 == "table";
-    end;
+        local u57 = u6 or nil;
+        local v58, u59;
 
-    u13 = p50;
-    u15 = 1;
-    u14 = p51;
-    local v54 = resolveDialogueText(u13[1]);
+        if u57 then
+            v58, u59 = pcall(u57.StickersTaken, u55, ClientStatCache:Get());
+        else
+            v58 = false;
+            u59 = nil;
+        end;
 
-    if not v54 then
-        print("no dialogue text for d ");
-        print(p50);
-        v54 = "nil";
-    end;
+        if v58 and u59 then
+            u17 = { "" };
+            u19 = 1;
+            u18 = nil;
+            NPC.TextBox.Text = "";
+            NPC.Visible = false;
+            u7 = true;
+            u8 = u8 + 1;
+            local u60 = u8;
+            local u61 = u14;
+            local Text = NameTag.Text;
+            task.spawn(function() -- Line: 749
+                -- upvalues: u57 (copy), Text (copy), u59 (ref), u60 (copy), u8 (ref), u7 (ref), u14 (ref), u61 (copy), u16 (ref), u9 (ref), u55 (copy), NPC (ref), spawnDialogueBox (ref), u54 (ref), u56 (copy)
+                local success, result = pcall(u57.Ask, Text, u59);
 
-    NPC.TextBox.TextScaled = false;
-    NPC.TextBox.Text = v54;
-    NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
+                if u60 ~= u8 then
+                    return;
+                end;
 
-    if p52 then
-        u18 = p52;
-    end;
-end;
+                u7 = false;
 
-local u55 = nil;
+                if u14 ~= u61 or u16 then
+                    return;
+                end;
 
-local function selectOption(p56) -- Line: 749
-    -- upvalues: u18 (ref), ClientStatCache (copy), StatReqs (copy), u19 (ref), u17 (ref), NPC (copy), GuiService (copy), spawnDialogueBox (copy), u55 (ref), u22 (ref)
-    if u18 == nil then
-        return;
-    end;
+                if not success or result ~= true then
+                    u16 = true;
 
-    local v57 = u18[p56];
+                    return;
+                end;
 
-    if not v57 then
-        return;
-    end;
+                u9 = u55;
+                NPC.Visible = true;
+                spawnDialogueBox(u54, u55, u56);
+            end);
 
-    if v57.Requirements then
-        local v58 = ClientStatCache:Get();
-
-        if not StatReqs.Check(v58, v57.Requirements) then
             return;
         end;
     end;
 
-    if v57.SafeSelectionText and not require(game.ReplicatedStorage.Gui.QuestionBox).Ask(v57.SafeSelectionText) then
+    local v62 = typeof(u54);
+
+    if v62 == "function" then
+        u54 = u54();
+        spawnDialogueBox(u54, u55, u56);
+    else
+        local _ = v62 == "table";
+    end;
+
+    u17 = u54;
+    u19 = 1;
+    u18 = u55;
+    local v63 = resolveDialogueText(u17[1]);
+
+    if not v63 then
+        print("no dialogue text for d ");
+        print(u54);
+        v63 = "nil";
+    end;
+
+    NPC.TextBox.TextScaled = false;
+    NPC.TextBox.Text = v63;
+    NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
+
+    if u56 then
+        u22 = u56;
+    end;
+end;
+
+local u64 = nil;
+
+local function selectOption(p65) -- Line: 819
+    -- upvalues: u22 (ref), ClientStatCache (copy), StatReqs (copy), u23 (ref), u21 (ref), NPC (copy), GuiService (copy), spawnDialogueBox (copy), u17 (ref), u19 (ref), u18 (ref), resolveDialogueText (copy), u64 (ref), u26 (ref)
+    if u22 == nil then
         return;
     end;
 
-    u19 = v57.ActionTag;
-    u17 = false;
-    u18 = nil;
+    local v66 = u22[p65];
+
+    if not v66 then
+        return;
+    end;
+
+    if v66.Requirements then
+        local v67 = ClientStatCache:Get();
+
+        if not StatReqs.Check(v67, v66.Requirements) then
+            return;
+        end;
+    end;
+
+    if v66.SafeSelectionText and not require(game.ReplicatedStorage.Gui.QuestionBox).Ask(v66.SafeSelectionText) then
+        return;
+    end;
+
+    u23 = v66.ActionTag;
+    u21 = false;
+    u22 = nil;
 
     if NPC.OptionFrame.Visible then
         NPC.OptionFrame.Visible = false;
@@ -549,19 +626,42 @@ local function selectOption(p56) -- Line: 749
         GuiService.SelectedObject = nil;
     end;
 
-    if v57.Response then
-        spawnDialogueBox(v57.Response.Say);
+    if not v66.Response then
+        u64(false, u26);
 
         return;
     end;
 
-    u55(false, u22);
+    local Say = v66.Response.Say;
+    local v68 = typeof(Say);
+
+    if v68 == "function" then
+        Say = Say();
+        spawnDialogueBox(Say, nil, nil);
+    else
+        local _ = v68 == "table";
+    end;
+
+    u17 = Say;
+    u19 = 1;
+    u18 = nil;
+    local v69 = resolveDialogueText(u17[1]);
+
+    if not v69 then
+        print("no dialogue text for d ");
+        print(Say);
+        v69 = "nil";
+    end;
+
+    NPC.TextBox.TextScaled = false;
+    NPC.TextBox.Text = v69;
+    NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
 end;
 
-for i, v in ipairs(u7) do
-    v.MouseButton1Click:Connect(function(p59) -- Line: 816
-        -- upvalues: u8 (ref), selectOption (copy), i (copy)
-        if os.clock() - u8 < 0.2 then
+for i, v in ipairs(u11) do
+    v.MouseButton1Click:Connect(function(p70) -- Line: 886
+        -- upvalues: u12 (ref), selectOption (copy), i (copy)
+        if os.clock() - u12 < 0.2 then
             return;
         end;
 
@@ -569,26 +669,26 @@ for i, v in ipairs(u7) do
     end);
 end;
 
-local function updateMenu(p60, p61) -- Line: 828
-    -- upvalues: NPCs (copy), u9 (ref), u4 (ref), u5 (ref), u1 (ref), u2 (ref), u10 (ref), ClientStatCache (copy), u22 (ref), u19 (ref), spawnDialogueBox (copy)
-    local v62, v63 = NPCs.ResolveEventPhase(u9);
-    u4 = v62;
-    u5 = v63;
+local function updateMenu(p71, p72) -- Line: 898
+    -- upvalues: NPCs (copy), u13 (ref), u4 (ref), u5 (ref), u1 (ref), u2 (ref), u14 (ref), ClientStatCache (copy), u26 (ref), u23 (ref), spawnDialogueBox (copy), u17 (ref), u19 (ref), u18 (ref), resolveDialogueText (copy), NPC (copy), u22 (ref)
+    local v73, v74 = NPCs.ResolveEventPhase(u13);
+    u4 = v73;
+    u5 = v74;
 
     if u1 and u1.TREE_ENABLED then
-        if p61 then
-            u2[p61] = true;
+        if p72 then
+            u2[p72] = true;
         end;
 
         local Pick = u1.Pick;
-        local v64 = ClientStatCache:Get();
-        local success, result = pcall(Pick, u10, v64, v62, v63, u2);
+        local v75 = ClientStatCache:Get();
+        local success, result = pcall(Pick, u14, v75, v73, v74, u2);
 
         if success and result then
-            u22 = result.OverrideEvent;
+            u26 = result.OverrideEvent;
 
             if result.ActionTag then
-                u19 = result.ActionTag;
+                u23 = result.ActionTag;
             end;
 
             spawnDialogueBox(result.Say, result.OnComplete, result.Options);
@@ -597,33 +697,33 @@ local function updateMenu(p60, p61) -- Line: 828
         end;
     end;
 
-    local v65 = u10.Events[v62];
-    local Type = v65.Type;
-    local v66, v67 = NPCs.ResolveOverrideEvent(u9, p61);
+    local v76 = u14.Events[v73];
+    local Type = v76.Type;
+    local v77, v78 = NPCs.ResolveOverrideEvent(u13, p72);
 
-    if v63 == "Finish" then
-        local v68;
+    if v74 == "Finish" then
+        local v79;
 
-        if v66 then
-            v68 = v66.Type == "Dialogue";
+        if v77 then
+            v79 = v77.Type == "Dialogue";
         else
-            v68 = v66;
+            v79 = v77;
         end;
 
-        if not v68 then
+        if not v79 then
             if Type == "Single Quest" then
-                u22 = nil;
-                spawnDialogueBox(v65.Finish.Say, {
-                    CompleteQuest = v65.Quest
+                u26 = nil;
+                spawnDialogueBox(v76.Finish.Say, {
+                    CompleteQuest = v76.Quest
                 });
 
                 return;
             end;
 
             if Type == "Repeat Quest" then
-                u22 = nil;
-                spawnDialogueBox(v65.Finish.Say, {
-                    CompleteQuestFromPool = v65.QuestPool
+                u26 = nil;
+                spawnDialogueBox(v76.Finish.Say, {
+                    CompleteQuestFromPool = v76.QuestPool
                 });
 
                 return;
@@ -631,182 +731,455 @@ local function updateMenu(p60, p61) -- Line: 828
         end;
     end;
 
-    if not p60 and v66 then
-        if v66.Type ~= "Single Quest" then
-            local Start = v66.Start;
+    if not p71 and v77 then
+        if v77.Type ~= "Single Quest" then
+            local Start = v77.Start;
 
             if Start.ActionTag then
-                u19 = Start.ActionTag;
+                u23 = Start.ActionTag;
             end;
 
-            u22 = v66;
-            spawnDialogueBox(Start.Say, nil, v66.Options);
+            u26 = v77;
+            local Say = Start.Say;
+            local Options = v77.Options;
+            local v80 = typeof(Say);
+
+            if v80 == "function" then
+                Say = Say();
+                spawnDialogueBox(Say, nil, Options);
+            else
+                local _ = v80 == "table";
+            end;
+
+            u17 = Say;
+            u19 = 1;
+            u18 = nil;
+            local v81 = resolveDialogueText(u17[1]);
+
+            if not v81 then
+                print("no dialogue text for d ");
+                print(Say);
+                v81 = "nil";
+            end;
+
+            NPC.TextBox.TextScaled = false;
+            NPC.TextBox.Text = v81;
+            NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
+
+            if Options then
+                u22 = Options;
+            end;
 
             return;
         end;
 
-        if v67 == "Start" then
-            u22 = v66;
-            spawnDialogueBox(v66.Start.Say, {
-                GiveQuest = v66.Quest
+        if v78 == "Start" then
+            u26 = v77;
+            spawnDialogueBox(v77.Start.Say, {
+                GiveQuest = v77.Quest
             });
 
             return;
         end;
 
-        if v67 ~= "Ongoing" then
-            u22 = v66;
-            spawnDialogueBox(v66.Finish.Say, {
-                CompleteQuest = v66.Quest
+        if v78 ~= "Ongoing" then
+            u26 = v77;
+            spawnDialogueBox(v77.Finish.Say, {
+                CompleteQuest = v77.Quest
             });
 
             return;
         end;
 
-        if v66.Ongoing then
-            u22 = v66;
-            spawnDialogueBox(v66.Ongoing.Say);
+        if v77.Ongoing then
+            u26 = v77;
+            local Say = v77.Ongoing.Say;
+            local v82 = typeof(Say);
+
+            if v82 == "function" then
+                Say = Say();
+                spawnDialogueBox(Say, nil, nil);
+            else
+                local _ = v82 == "table";
+            end;
+
+            u17 = Say;
+            u19 = 1;
+            u18 = nil;
+            local v83 = resolveDialogueText(u17[1]);
+
+            if not v83 then
+                print("no dialogue text for d ");
+                print(Say);
+                v83 = "nil";
+            end;
+
+            NPC.TextBox.TextScaled = false;
+            NPC.TextBox.Text = v83;
+            NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
 
             return;
         end;
     end;
 
-    u22 = nil;
+    u26 = nil;
 
     if Type == "Single Quest" then
-        if v63 == "Unready" then
-            local Unready = v65.Unready;
-            spawnDialogueBox((Unready == nil and {
+        if v74 == "Unready" then
+            local Unready = v76.Unready;
+            local Say = (Unready == nil and {
                 Say = { "Hmm..." }
-            } or Unready).Say);
+            } or Unready).Say;
+            local v84 = typeof(Say);
+
+            if v84 == "function" then
+                Say = Say();
+                spawnDialogueBox(Say, nil, nil);
+            else
+                local _ = v84 == "table";
+            end;
+
+            u17 = Say;
+            u19 = 1;
+            u18 = nil;
+            local v85 = resolveDialogueText(u17[1]);
+
+            if not v85 then
+                print("no dialogue text for d ");
+                print(Say);
+                v85 = "nil";
+            end;
+
+            NPC.TextBox.TextScaled = false;
+            NPC.TextBox.Text = v85;
+            NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
 
             return;
         end;
 
-        if v63 == "Start" then
-            spawnDialogueBox(v65.Start.Say, {
-                GiveQuest = v65.Quest
+        if v74 == "Start" then
+            spawnDialogueBox(v76.Start.Say, {
+                GiveQuest = v76.Quest
             });
 
             return;
         end;
 
-        if v63 == "Ongoing" then
-            spawnDialogueBox(v65.Ongoing.Say);
+        if v74 ~= "Ongoing" then
+            spawnDialogueBox(v76.Finish.Say, {
+                CompleteQuest = v76.Quest
+            });
 
             return;
         end;
 
-        spawnDialogueBox(v65.Finish.Say, {
-            CompleteQuest = v65.Quest
-        });
+        local Say = v76.Ongoing.Say;
+        local v86 = typeof(Say);
+
+        if v86 == "function" then
+            Say = Say();
+            spawnDialogueBox(Say, nil, nil);
+        else
+            local _ = v86 == "table";
+        end;
+
+        u17 = Say;
+        u19 = 1;
+        u18 = nil;
+        local v87 = resolveDialogueText(u17[1]);
+
+        if not v87 then
+            print("no dialogue text for d ");
+            print(Say);
+            v87 = "nil";
+        end;
+
+        NPC.TextBox.TextScaled = false;
+        NPC.TextBox.Text = v87;
+        NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
 
         return;
     end;
 
     if Type ~= "Repeat Quest" then
         if Type == "Options" then
-            if v63 == "Unready" then
-                spawnDialogueBox(v65.Unready.Say);
+            if v74 == "Unready" then
+                local Say = v76.Unready.Say;
+                local v88 = typeof(Say);
+
+                if v88 == "function" then
+                    Say = Say();
+                    spawnDialogueBox(Say, nil, nil);
+                else
+                    local _ = v88 == "table";
+                end;
+
+                u17 = Say;
+                u19 = 1;
+                u18 = nil;
+                local v89 = resolveDialogueText(u17[1]);
+
+                if not v89 then
+                    print("no dialogue text for d ");
+                    print(Say);
+                    v89 = "nil";
+                end;
+
+                NPC.TextBox.TextScaled = false;
+                NPC.TextBox.Text = v89;
+                NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
 
                 return;
             end;
 
-            if v63 == "Start" then
-                spawnDialogueBox(v65.Start.Say, nil, v65.Options);
+            if v74 == "Start" then
+                local Say = v76.Start.Say;
+                local Options = v76.Options;
+                local v90 = typeof(Say);
+
+                if v90 == "function" then
+                    Say = Say();
+                    spawnDialogueBox(Say, nil, Options);
+                else
+                    local _ = v90 == "table";
+                end;
+
+                u17 = Say;
+                u19 = 1;
+                u18 = nil;
+                local v91 = resolveDialogueText(u17[1]);
+
+                if not v91 then
+                    print("no dialogue text for d ");
+                    print(Say);
+                    v91 = "nil";
+                end;
+
+                NPC.TextBox.TextScaled = false;
+                NPC.TextBox.Text = v91;
+                NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
+
+                if Options then
+                    u22 = Options;
+                end;
 
                 return;
             end;
 
-            if v63 == "Ongoing" then
-                spawnDialogueBox(v65.Ongoing.Say, nil, v65.Options);
+            if v74 == "Ongoing" then
+                local Say = v76.Ongoing.Say;
+                local Options = v76.Options;
+                local v92 = typeof(Say);
+
+                if v92 == "function" then
+                    Say = Say();
+                    spawnDialogueBox(Say, nil, Options);
+                else
+                    local _ = v92 == "table";
+                end;
+
+                u17 = Say;
+                u19 = 1;
+                u18 = nil;
+                local v93 = resolveDialogueText(u17[1]);
+
+                if not v93 then
+                    print("no dialogue text for d ");
+                    print(Say);
+                    v93 = "nil";
+                end;
+
+                NPC.TextBox.TextScaled = false;
+                NPC.TextBox.Text = v93;
+                NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
+
+                if Options then
+                    u22 = Options;
+                end;
 
                 return;
             end;
 
-            if v63 == "Finish" then
-                spawnDialogueBox(v65.Finish.Say, nil, v65.Options);
+            if v74 == "Finish" then
+                local Say = v76.Finish.Say;
+                local Options = v76.Options;
+                local v94 = typeof(Say);
+
+                if v94 == "function" then
+                    Say = Say();
+                    spawnDialogueBox(Say, nil, Options);
+                else
+                    local _ = v94 == "table";
+                end;
+
+                u17 = Say;
+                u19 = 1;
+                u18 = nil;
+                local v95 = resolveDialogueText(u17[1]);
+
+                if not v95 then
+                    print("no dialogue text for d ");
+                    print(Say);
+                    v95 = "nil";
+                end;
+
+                NPC.TextBox.TextScaled = false;
+                NPC.TextBox.Text = v95;
+                NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
+
+                if Options then
+                    u22 = Options;
+                end;
 
                 return;
             end;
         else
             warn("in dialogue");
-            local Ongoing = v65.Ongoing;
+            local Ongoing = v76.Ongoing;
 
             if Ongoing.ActionTag then
-                u19 = Ongoing.ActionTag;
+                u23 = Ongoing.ActionTag;
             end;
 
-            spawnDialogueBox(v65.Ongoing.Say, v65.Ongoing.OnComplete and {
-                Action = v65.Ongoing.OnComplete
+            spawnDialogueBox(v76.Ongoing.Say, v76.Ongoing.OnComplete and {
+                Action = v76.Ongoing.OnComplete
             } or nil);
         end;
 
         return;
     end;
 
-    if v63 == "Unready" then
-        spawnDialogueBox(v65.Unready.Say);
+    if v74 == "Unready" then
+        local Say = v76.Unready.Say;
+        local v96 = typeof(Say);
+
+        if v96 == "function" then
+            Say = Say();
+            spawnDialogueBox(Say, nil, nil);
+        else
+            local _ = v96 == "table";
+        end;
+
+        u17 = Say;
+        u19 = 1;
+        u18 = nil;
+        local v97 = resolveDialogueText(u17[1]);
+
+        if not v97 then
+            print("no dialogue text for d ");
+            print(Say);
+            v97 = "nil";
+        end;
+
+        NPC.TextBox.TextScaled = false;
+        NPC.TextBox.Text = v97;
+        NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
 
         return;
     end;
 
-    if v63 == "Start" then
-        spawnDialogueBox(v65.Start.Say, {
-            GiveQuestFromPool = v65.QuestPool
+    if v74 == "Start" then
+        spawnDialogueBox(v76.Start.Say, {
+            GiveQuestFromPool = v76.QuestPool
         });
 
         return;
     end;
 
-    if v63 == "Ongoing" then
-        spawnDialogueBox(v65.Ongoing.Say);
+    if v74 == "Ongoing" then
+        local Say = v76.Ongoing.Say;
+        local v98 = typeof(Say);
+
+        if v98 == "function" then
+            Say = Say();
+            spawnDialogueBox(Say, nil, nil);
+        else
+            local _ = v98 == "table";
+        end;
+
+        u17 = Say;
+        u19 = 1;
+        u18 = nil;
+        local v99 = resolveDialogueText(u17[1]);
+
+        if not v99 then
+            print("no dialogue text for d ");
+            print(Say);
+            v99 = "nil";
+        end;
+
+        NPC.TextBox.TextScaled = false;
+        NPC.TextBox.Text = v99;
+        NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
 
         return;
     end;
 
-    if v63 == "Cooldown" then
-        spawnDialogueBox(v65.Cooldown.Say);
+    if v74 ~= "Cooldown" then
+        spawnDialogueBox(v76.Finish.Say, {
+            CompleteQuestFromPool = v76.QuestPool
+        });
 
         return;
     end;
 
-    spawnDialogueBox(v65.Finish.Say, {
-        CompleteQuestFromPool = v65.QuestPool
-    });
+    local Say = v76.Cooldown.Say;
+    local v100 = typeof(Say);
+
+    if v100 == "function" then
+        Say = Say();
+        spawnDialogueBox(Say, nil, nil);
+    else
+        local _ = v100 == "table";
+    end;
+
+    u17 = Say;
+    u19 = 1;
+    u18 = nil;
+    local v101 = resolveDialogueText(u17[1]);
+
+    if not v101 then
+        print("no dialogue text for d ");
+        print(Say);
+        v101 = "nil";
+    end;
+
+    NPC.TextBox.TextScaled = false;
+    NPC.TextBox.Text = v101;
+    NPC.TextBox.TextScaled = not NPC.TextBox.TextFits;
 end;
 
-u55 = updateMenu;
-local u69 = false;
+u64 = updateMenu;
+local u102 = false;
 
-function Init.OnInvoke(p70, p71) -- Line: 1068
-    -- upvalues: LocalPlayer (ref), u11 (ref), u9 (ref), u10 (ref), NPCs (copy), NameTag (copy), Translate (copy), u24 (ref), CameraTools (copy), u12 (ref), ActivateButton (copy), u18 (ref), u17 (ref), u19 (ref), NPC (copy), GuiService (copy), u2 (ref), updateMenu (copy), u69 (ref), ScreenInfo (copy), UserInputService (copy), textBoxClick (copy)
-    LocalPlayer = p70;
-    u11 = script.ActiveNPC.Value;
+function Init.OnInvoke(p103, p104) -- Line: 1138
+    -- upvalues: LocalPlayer (ref), u15 (ref), u13 (ref), u14 (ref), NPCs (copy), NameTag (copy), Translate (copy), u28 (ref), CameraTools (copy), u16 (ref), ActivateButton (copy), u22 (ref), u21 (ref), u23 (ref), NPC (copy), GuiService (copy), u2 (ref), updateMenu (copy), u7 (ref), u102 (ref), ScreenInfo (copy), UserInputService (copy), textBoxClick (copy)
+    LocalPlayer = p103;
+    u15 = script.ActiveNPC.Value;
 
-    if u11 == nil then
+    if u15 == nil then
         return "Default";
     end;
 
-    u9 = u11.NPC.Value;
-    u10 = NPCs.Get(u9);
+    u13 = u15.NPC.Value;
+    u14 = NPCs.Get(u13);
 
-    if u10.DisplayName then
-        NameTag.Text = Translate(u10.DisplayName);
+    if u14.DisplayName then
+        NameTag.Text = Translate(u14.DisplayName);
     else
-        NameTag.Text = Translate(u9);
+        NameTag.Text = Translate(u13);
     end;
 
-    u24 = CameraTools.GetActiveCFrame();
-    local Platform = u11.Platform;
-    u12 = false;
+    u28 = CameraTools.GetActiveCFrame();
+    local Platform = u15.Platform;
+    u16 = false;
     CameraTools.CFrame = CFrame.new(Platform.CamPos.WorldPosition, Platform.CamTarget.WorldPosition);
     CameraTools.CameraType = "Scriptable";
     ActivateButton.Visible = false;
     ActivateButton.ForceInvisible.Value = true;
-    u18 = nil;
-    u17 = false;
-    u19 = nil;
+    u22 = nil;
+    u21 = false;
+    u23 = nil;
 
     if NPC.OptionFrame.Visible then
         NPC.OptionFrame.Visible = false;
@@ -819,8 +1192,12 @@ function Init.OnInvoke(p70, p71) -- Line: 1068
     updateMenu();
     NPC.Visible = true;
 
-    if not u69 then
-        u69 = true;
+    if u7 then
+        NPC.Visible = false;
+    end;
+
+    if not u102 then
+        u102 = true;
         ScreenInfo.ResizeGui(NPC);
     end;
 
@@ -833,9 +1210,9 @@ function Init.OnInvoke(p70, p71) -- Line: 1068
     end;
 
     if UserInputService.GamepadEnabled then
-        game:GetService("ContextActionService"):BindAction("NPCDialogueGamepadAdvance", function(p72, p73, p74) -- Line: 1142
+        game:GetService("ContextActionService"):BindAction("NPCDialogueGamepadAdvance", function(p105, p106, p107) -- Line: 1215
             -- upvalues: NPC (ref), textBoxClick (ref)
-            if p73 ~= Enum.UserInputState.Begin then
+            if p106 ~= Enum.UserInputState.Begin then
                 return Enum.ContextActionResult.Pass;
             end;
 
@@ -848,81 +1225,48 @@ function Init.OnInvoke(p70, p71) -- Line: 1068
     end;
 end;
 
-local u75 = 0;
+local u108 = 0;
 
-function Update.OnInvoke(p76, p77) -- Line: 1164
-    -- upvalues: u23 (ref), NPC (copy), u6 (ref), u75 (ref), updateOptionText (copy), u11 (ref), u12 (ref), u18 (ref), u17 (ref), u19 (ref), GuiService (copy), u13 (ref), u14 (ref), u15 (ref), u16 (ref), u10 (ref), u9 (ref), u22 (ref), CameraTools (copy), u20 (ref), u21 (ref)
+function Update.OnInvoke(p109, p110) -- Line: 1237
+    -- upvalues: u27 (ref), NPC (copy), u10 (ref), u108 (ref), updateOptionText (copy), u15 (ref), u16 (ref), closeReset (copy)
     local os_clock_ret = os.clock();
 
-    if u23 and u23 <= os_clock_ret then
-        u23 = nil;
-        NPC.CommandTag.Text = u6;
+    if u27 and u27 <= os_clock_ret then
+        u27 = nil;
+        NPC.CommandTag.Text = u10;
     end;
 
-    if os_clock_ret - u75 > 0.25 then
-        u75 = os_clock_ret;
+    if os_clock_ret - u108 > 0.25 then
+        u108 = os_clock_ret;
         updateOptionText();
     end;
 
-    if u11 and (u11:FindFirstChild("Available") and not u11.Available.Value) then
-        u12 = true;
+    if u15 and (u15:FindFirstChild("Available") and not u15.Available.Value) then
+        u16 = true;
     end;
 
-    if u12 then
+    if u16 then
         script.ActiveNPC.Value = nil;
-        u18 = nil;
-        u17 = false;
-        u19 = nil;
-
-        if NPC.OptionFrame.Visible then
-            NPC.OptionFrame.Visible = false;
-            GuiService:RemoveSelectionGroup("NPCDialogueOptions");
-            GuiService.GuiNavigationEnabled = false;
-            GuiService.SelectedObject = nil;
-        end;
-
-        u13 = nil;
-        u14 = nil;
-        u15 = nil;
-        u17 = false;
-        u16 = nil;
-        u18 = nil;
-        u19 = nil;
-        u11 = nil;
-        u10 = nil;
-        u9 = nil;
-        u22 = nil;
-        CameraTools.CFrame = nil;
-
-        if u20 then
-            u20:Destroy();
-            u20 = nil;
-            NPC.CommandTag.Text = u6;
-        end;
-
-        if u21 then
-            u21 = false;
-            NPC.CommandTag.Text = u6;
-        end;
+        closeReset();
 
         return "Default";
     end;
 end;
 
-function script.IncrementDialogue.OnInvoke(p78, p79, p80) -- Line: 1202
+function script.IncrementDialogue.OnInvoke(p111, p112, p113) -- Line: 1275
     -- upvalues: makeIncomingText (copy), incrementDialogue (copy)
-    if p80 then
-        makeIncomingText(p80);
+    if p113 then
+        makeIncomingText(p113);
     end;
 
     incrementDialogue();
 end;
 
-function script.Close.OnInvoke(p81, p82) -- Line: 1214
-    -- upvalues: u18 (ref), u17 (ref), u19 (ref), NPC (copy), GuiService (copy), ActivateButton (copy), u24 (ref), CameraTools (copy), UserInputService (copy)
-    u18 = nil;
-    u17 = false;
-    u19 = nil;
+function script.Close.OnInvoke(p114, p115) -- Line: 1287
+    -- upvalues: u22 (ref), u21 (ref), u23 (ref), NPC (copy), GuiService (copy), ActivateButton (copy), u28 (ref), CameraTools (copy), UserInputService (copy)
+    u22 = nil;
+    u21 = false;
+    u23 = nil;
 
     if NPC.OptionFrame.Visible then
         NPC.OptionFrame.Visible = false;
@@ -936,8 +1280,8 @@ function script.Close.OnInvoke(p81, p82) -- Line: 1214
     ActivateButton.Visible = true;
     ActivateButton.ForceInvisible.Value = false;
 
-    if u24 then
-        CameraTools.GetActiveCamera().CFrame = u24;
+    if u28 then
+        CameraTools.GetActiveCamera().CFrame = u28;
     end;
 
     local Active = require(game.ReplicatedStorage.Gui.PlayerActivesGui).GetActive();

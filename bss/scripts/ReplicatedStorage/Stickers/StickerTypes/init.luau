@@ -9,7 +9,7 @@ u1.Types = u2;
 u2["Test Sticker"] = {
     ID = 1,
     Test = true,
-    Image = "rbxtemp://7",
+    Image = "rbxassetid://1755366097",
     Description = "This is just a sticker used for testing.",
     CosmeticType = "Sticker"
 };
@@ -609,7 +609,7 @@ u2["Palm Tree"] = {
     Description = "The fronds can weight over 100 pounds.",
     CosmeticType = "Sticker",
     StackBuffDesc = "+10% Coconut Field Capacity",
-    DescSources = { "Using the Sticker-Seeker in the Coconut Field (Very Rare)", "Planters in the Coconut Field (Very Rare)", "Included in the Tropical Bundle in Bee Bear\'s Catalog" },
+    DescSources = { "Using the Sticker-Seeker in the Coconut Field (Very Rare)", "Planters in the Coconut Field (Very Rare)", "Was included in the Tropical Bundle in Bee Bear\'s Catalog of Summer 2024" },
     StackBuffs = { {
             Type = "ContainerSpaceMultiplier",
             Value = 0.1,
@@ -1568,7 +1568,7 @@ u2["Black Star"] = {
     Description = "From a village in Norway.",
     CosmeticType = "Sticker",
     StackBuffDesc = "+3% Bomb Pollen",
-    DescSources = { "Dropped by Tunnel Bear (Unbelievably Rare)", "Sticker-Seeker Quest Reward (Extremely Rare)", "Using the Bronze Star Amulet Generator (1 in 100,000 chance)", "Sticker Printer (Gifted Silver Egg)", "Purchased in Bee Bear\'s Catalog for 10,000 Snowflakes" },
+    DescSources = { "Dropped by Tunnel Bear (Unbelievably Rare)", "Sticker-Seeker Quest Reward (Extremely Rare)", "Using the Bronze Star Amulet Generator (1 in 100,000 chance)", "Sticker Printer (Gifted Silver Egg)", "Was purchased in Bee Bear\'s Catalog of 2025 for 10,000 Snowflakes" },
     StackBuffs = { {
             Type = "PollenBonus",
             Value = 0.03,
@@ -1711,7 +1711,7 @@ u2["Blue Beesmas Light"] = {
     CosmeticType = "Sticker",
     Beesmas = true,
     StackBuffDesc = "+2% Blue Pollen",
-    DescSources = { "Catching a Blue Falling Beesmas Light (1 in 10,000 chance)", "A possible reward in the Blinking Gift Box of 2025", "Was included in various previous Beesmas bundles and gift boxes" },
+    DescSources = { "Catching a Blue Falling Beesmas Light (1 in 10,000 chance)", "Purchased in Bee Bear\'s Catalog as a Random Beesmas Light (1 in 4 chance)", "Was a possible reward in the Blinking Gift Box of 2025", "Was included in various previous Beesmas bundles and gift boxes" },
     StackBuffs = { {
             Type = "PollenBonus",
             Value = 0.02,
@@ -1852,7 +1852,7 @@ u2["Green Beesmas Light"] = {
     CosmeticType = "Sticker",
     Beesmas = true,
     StackBuffDesc = "+1% Critical Power",
-    DescSources = { "Catching a Green Falling Beesmas Light (1 in 10,000 chance)", "A possible reward in the Blinking Gift Box of 2025", "Was included in various previous Beesmas bundles and gift boxes" },
+    DescSources = { "Catching a Green Falling Beesmas Light (1 in 10,000 chance)", "Purchased in Bee Bear\'s Catalog as a Random Beesmas Light (1 in 4 chance)", "Was a possible reward in the Blinking Gift Box of 2025", "Was included in various previous Beesmas bundles and gift boxes" },
     StackBuffs = { {
             Type = "CriticalPower",
             Value = 0.01,
@@ -2014,7 +2014,7 @@ u2["Red Beesmas Light"] = {
     CosmeticType = "Sticker",
     Beesmas = true,
     StackBuffDesc = "+2% Red Pollen",
-    DescSources = { "Catching a Red Falling Beesmas Light (1 in 10,000 chance)", "A possible reward in the Blinking Gift Box of 2025", "Was included in various previous Beesmas bundles and gift boxes" },
+    DescSources = { "Catching a Red Falling Beesmas Light (1 in 10,000 chance)", "Purchased in Bee Bear\'s Catalog as a Random Beesmas Light (1 in 4 chance)", "Was a possible reward in the Blinking Gift Box of 2025", "Was included in various previous Beesmas bundles and gift boxes" },
     StackBuffs = { {
             Type = "PollenBonus",
             Value = 0.02,
@@ -2290,7 +2290,7 @@ u2["Yellow Beesmas Light"] = {
     CosmeticType = "Sticker",
     Beesmas = true,
     StackBuffDesc = "+10% Convert Rate",
-    DescSources = { "Catching a Yellow Falling Beesmas Light (1 in 10,000 chance)", "A possible reward in the Blinking Gift Box of 2025", "Was included in various previous Beesmas bundles and gift boxes" },
+    DescSources = { "Catching a Yellow Falling Beesmas Light (1 in 10,000 chance)", "Purchased in Bee Bear\'s Catalog as a Random Beesmas Light (1 in 4 chance)", "Was a possible reward in the Blinking Gift Box of 2025", "Was included in various previous Beesmas bundles and gift boxes" },
     StackBuffs = { {
             Type = "BaseProductionRate",
             Value = 0.1,
@@ -2585,7 +2585,7 @@ u2["Festive Pufferfish"] = {
     CosmeticType = "Sticker",
     Beesmas = true,
     StackBuffDesc = "+2% Bomb Pollen",
-    DescSources = { "Included in the Saint Puff\'s Bundle in Bee Bear\'s Catalog", "Was included in the Pokey Gift Box of 2024", "Reward from Bee Bear\'s 17th quest of Winter 24/25" },
+    DescSources = { "Included in the Puffy Gift Box", "Was included in the Saint Puff\'s Pack in Bee Bear\'s Catalog of 2025", "Was included in the Pokey Gift Box of 2024", "Reward from Bee Bear\'s 17th quest of Winter 24/25" },
     StackBuffs = { {
             Type = "PollenBonus",
             Value = 0.02,
@@ -3496,7 +3496,7 @@ u2["Shining Star"] = {
     Description = "Slowly losing mass.",
     CosmeticType = "Sticker",
     StackBuffDesc = "+0.5% Gifted Bee Pollen",
-    DescSources = { "Found by Gifted Bees when very happy (Nearly Impossible)", "Chasing Fireflies (Nearly Impossible)", "Using the Gold Star Amulet Generator (1 in 100,000 chance)", "Sticker Printer (Star Egg, Gifted Silver Egg, Gifted Gold Egg, Gifted Diamond Egg)", "Purchased in Bee Bear\'s Catalog for 10,000 Snowflakes" },
+    DescSources = { "Found by Gifted Bees when very happy (Nearly Impossible)", "Chasing Fireflies (Nearly Impossible)", "Using the Gold Star Amulet Generator (1 in 100,000 chance)", "Sticker Printer (Star Egg, Gifted Silver Egg, Gifted Gold Egg, Gifted Diamond Egg)", "Was purchased in Bee Bear\'s Catalog of 2025 for 10,000 Snowflakes" },
     StackBuffs = { {
             Type = "PollenBonus",
             Value = 0.005,
@@ -3517,7 +3517,7 @@ u2["Cyan Star"] = {
     Description = "Twinkle in teal.",
     CosmeticType = "Sticker",
     StackBuffDesc = "+3% Instant Gifted Bee Conversion",
-    DescSources = { "Chasing Fireflies (Nearly Impossible)", "Using the Diamond Star Amulet Generator (1 in 10,000 chance)", "Sticker Printer (Star Egg, Gifted Silver Egg, Gifted Gold Egg, Gifted Diamond Egg)", "Purchased in Bee Bear\'s Catalog for 10,000 Snowflakes" },
+    DescSources = { "Chasing Fireflies (Nearly Impossible)", "Using the Diamond Star Amulet Generator (1 in 10,000 chance)", "Sticker Printer (Star Egg, Gifted Silver Egg, Gifted Gold Egg, Gifted Diamond Egg)", "Was purchased in Bee Bear\'s Catalog of 2025 for 10,000 Snowflakes" },
     StackBuffs = { {
             Type = "PollenConversion",
             Value = 0.03,
@@ -4470,7 +4470,7 @@ u2["Critter In A Stocking"] = {
     CosmeticType = "Sticker",
     Beesmas = true,
     StackBuffDesc = "+3% Bee Gather Pollen",
-    DescSources = { "Brown Bear\'s Stockings (Extremely Rare)", "Was included in the Critter Comforts Pack in Bee Bear\'s Catalog", "Was included in the Purple Planter Pack of Summer 2024", "Included in the Stocking-Stuffer Stuff pack" },
+    DescSources = { "Brown Bear\'s Stockings (Extremely Rare)", "Was included in the Critter Comforts Pack in Bee Bear\'s Catalog", "Was included in the Purple Planter Pack of Summer 2024", "Was included in the Stocking-Stuffer Stuff pack of 2025" },
     StackBuffs = { {
             Type = "PollenBonus",
             Value = 0.03,
@@ -5214,7 +5214,7 @@ u2["Glowering Gummy Bear"] = {
     Description = "He oozes an aura of pure determination for conquest.",
     CosmeticType = "Sticker",
     StackBuffDesc = "+1% Honey Per Goo",
-    DescSources = { "Awarded to the #1 Daily Top Gummy Soldier", "Was rewarded for completing Gummy Bear\'s Beesmas Quest of Summer 2024" },
+    DescSources = { "Awarded to the #1 Daily Top Gummy Soldier", "Rewarded for completing Gummy Bear\'s Beesmas Quest of 2026", "Was rewarded for completing Gummy Bear\'s Beesmas Quest of Summer 2024" },
     StackBuffs = { {
             Type = "HoneyPerGoo",
             Value = 0.01,
@@ -5283,7 +5283,7 @@ u2["Cub Buddy Voucher"] = {
                 } }
         } },
 
-    RedeemEffect = function(p3) -- Line: 6314, Name: RedeemEffect
+    RedeemEffect = function(p3) -- Line: 6319, Name: RedeemEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
         PlayerTools.Alert(p3, "Redeemed Cub Buddy Voucher!", "Gold");
         PlayerTools.GiveItem(p3, {
@@ -5321,7 +5321,7 @@ u2["Bear Bee Voucher"] = {
             BeeType = "Bear"
         } },
 
-    RedeemEffect = function(p4) -- Line: 6352, Name: RedeemEffect
+    RedeemEffect = function(p4) -- Line: 6357, Name: RedeemEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
         PlayerTools.Alert(p4, "Redeemed Bear Bee Voucher!", "Gold");
         PlayerTools.GiveItem(p4, {
@@ -5362,7 +5362,7 @@ u2["x2 Bee Gather Voucher"] = {
                 } }
         } },
 
-    RedeemEffect = function(p5) -- Line: 6391, Name: RedeemEffect
+    RedeemEffect = function(p5) -- Line: 6396, Name: RedeemEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
         PlayerTools.Alert(p5, "Redeemed x2 Bee Gather Voucher!", "Gold");
         PlayerTools.GiveItem(p5, {
@@ -5405,7 +5405,7 @@ u2["x2 Convert Speed Voucher"] = {
                 } }
         } },
 
-    RedeemEffect = function(p6) -- Line: 6429, Name: RedeemEffect
+    RedeemEffect = function(p6) -- Line: 6434, Name: RedeemEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
         PlayerTools.Alert(p6, "Redeemed x2 Convert Speed Voucher!", "Gold");
         PlayerTools.GiveItem(p6, {
@@ -5442,11 +5442,11 @@ u2["Offline Voucher"] = {
             Flags = { "RedeemedOfflineVoucher" }
         } },
 
-    RedeemEffect = function(p7) -- Line: 6472, Name: RedeemEffect
+    RedeemEffect = function(p7) -- Line: 6477, Name: RedeemEffect
         require(game.ServerStorage.OfflineVoucherUtils).Redeem(p7);
     end,
 
-    DescSources = { "Included in the Seasonal Slumber Special", "Included in the Restful Gift Box", "Reward from Stick Bug Challenge (Unfathomably Rare)", "Reward from Robo Bear Challenge (Unfathomably Rare)", "Sticker Planter (Unfathomably Rare)" },
+    DescSources = { "Included in the Snowy Starlight Special", "Included in the Corrugated Gift Box", "Was included in the Seasonal Slumber Special of 2025", "Was included in the Restful Gift Box of 2025", "Reward from Stick Bug Challenge (Unfathomably Rare)", "Reward from Robo Bear Challenge (Unfathomably Rare)", "Sticker Planter (Unfathomably Rare)" },
     StackBuffs = { {
             Type = "PollenBonus",
             Value = 0.05,
@@ -5478,7 +5478,7 @@ u2["Ticket Voucher"] = {
             Length = 72000
         } },
 
-    RedeemEffect = function(p8) -- Line: 6515, Name: RedeemEffect
+    RedeemEffect = function(p8) -- Line: 6522, Name: RedeemEffect
         local PlayerTools = require(game.ServerStorage.PlayerTools);
 
         if PlayerTools.CheckCooldown(p8, "RedeemedTicket Voucher", 72000) then
@@ -5494,7 +5494,7 @@ u2["Ticket Voucher"] = {
         end;
     end,
 
-    DescSources = { "Purchased for 400", "Included in various Beesmas bundles and quest rewards", "Reward for completing 250 Sticker-Seeker quests", "Reward for finishing in the top 100 of the following Daily Leaderboards: Ant Challenge, Stick Bug Challenge, Robo Bear Challenge, Retro Swarm Challenge, Damage to a Single Puffshroom", "Ticket Planter (Unfathomably Rare)" },
+    DescSources = { "Purchased for 400", "Included in various Beesmas bundles, gift boxes and quest rewards", "Reward for completing 250 Sticker-Seeker quests", "Reward for finishing in the top 100 of the following Daily Leaderboards: Ant Challenge, Stick Bug Challenge, Robo Bear Challenge, Retro Swarm Challenge, Damage to a Single Puffshroom", "Ticket Planter (Unfathomably Rare)" },
     StackBuffs = { {
             Type = "TicketChance",
             Value = 0.01,
@@ -5522,7 +5522,7 @@ if require(game.ReplicatedFirst.PlaceInfo).IsTestPlace then
                 Deadline = 999999999999999
             } },
 
-        RedeemEffect = function(p9) -- Line: 6580, Name: RedeemEffect
+        RedeemEffect = function(p9) -- Line: 6587, Name: RedeemEffect
             if require(game.ReplicatedFirst.PlaceInfo).IsReleaseGame then
                 return;
             end;
@@ -5681,17 +5681,17 @@ end;
 
 require(script.StickerTypeGroups)._AssignSortIDs(u2);
 
-function u1.Get(p14) -- Line: 6674
+function u1.Get(p14) -- Line: 6681
     -- upvalues: u2 (copy)
     return u2[p14];
 end;
 
-function u1.GetByID(p15) -- Line: 6678
+function u1.GetByID(p15) -- Line: 6685
     -- upvalues: u13 (copy)
     return u13[tostring(p15)];
 end;
 
-function u1.NameToID(p16) -- Line: 6683
+function u1.NameToID(p16) -- Line: 6690
     -- upvalues: u1 (copy)
     local v17 = u1.Get(p16);
 
@@ -5702,12 +5702,12 @@ function u1.NameToID(p16) -- Line: 6683
     return nil;
 end;
 
-function u1.GetTypes() -- Line: 6689
+function u1.GetTypes() -- Line: 6696
     -- upvalues: u2 (copy)
     return u2;
 end;
 
-function u1.DisplayName(p18) -- Line: 6694
+function u1.DisplayName(p18) -- Line: 6701
     -- upvalues: u1 (copy)
     local v19 = u1.Get(p18);
 
@@ -5722,7 +5722,7 @@ function u1.DisplayName(p18) -- Line: 6694
     return p18;
 end;
 
-function u1._PrintNameArray() -- Line: 6709
+function u1._PrintNameArray() -- Line: 6716
     -- upvalues: u2 (copy)
     local v20 = {};
 
@@ -5730,7 +5730,7 @@ function u1._PrintNameArray() -- Line: 6709
         table.insert(v20, v);
     end;
 
-    table.sort(v20, function(p21, p22) -- Line: 6716
+    table.sort(v20, function(p21, p22) -- Line: 6723
         return p21.ID < p22.ID;
     end);
     local v23 = "{\n";

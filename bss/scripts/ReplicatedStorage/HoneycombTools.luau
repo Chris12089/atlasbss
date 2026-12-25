@@ -179,13 +179,13 @@ function u1.RevertLocalHiveAppearance() -- Line: 173
     end);
 end;
 
-local function roughPercent(p19) -- Line: 193
+local function roughPercent(p19) -- Line: 198
     local math_floor_ret = math.floor(p19 * 100 + 0.5);
 
     return math_floor_ret < 1 and p19 > 0 and "under 1%" or (math_floor_ret > 99 and p19 < 1 and "over 99%" or "~" .. math_floor_ret .. "%");
 end;
 
-local function ratePercent(p20) -- Line: 208
+local function ratePercent(p20) -- Line: 213
     local v21 = p20 * 100;
 
     if v21 >= 10 then
@@ -195,7 +195,7 @@ local function ratePercent(p20) -- Line: 208
     return string.format("%.2g", v21) .. "%";
 end;
 
-local function confirmUntilMutation(p22, p23, p24, p25, p26) -- Line: 222
+local function confirmUntilMutation(p22, p23, p24, p25, p26) -- Line: 227
     local QuestionBox = require(game.ReplicatedStorage.Gui.QuestionBox);
     local NumberCommas = require(game.ReplicatedStorage.NumberCommas);
 
@@ -252,19 +252,19 @@ local function confirmUntilMutation(p22, p23, p24, p25, p26) -- Line: 222
     return (not v33 or QuestionBox.Ask(v33, true)) and true or false;
 end;
 
-function u1.BuildEditor(p34, u35) -- Line: 272
+function u1.BuildEditor(p34, u35) -- Line: 278
     -- upvalues: u1 (copy), EggTypes (copy), ClientStatCache (copy), HCCellTypes (copy), Events (copy), confirmUntilMutation (copy)
     local LocalPlayerHoneycomb = u1.GetLocalPlayerHoneycomb();
     local u36 = EggTypes.Get(p34);
     local u37 = ClientStatCache:Get("Honeycomb");
     local Bees = game.Workspace:WaitForChild("Bees");
 
-    local function getStats() -- Line: 288
+    local function getStats() -- Line: 294
         -- upvalues: ClientStatCache (ref)
         return ClientStatCache:Get();
     end;
 
-    local function getCell(p38, p39) -- Line: 295
+    local function getCell(p38, p39) -- Line: 301
         -- upvalues: LocalPlayerHoneycomb (copy), u37 (copy)
         local v40 = LocalPlayerHoneycomb.Cells:FindFirstChild("C" .. p38 .. "," .. p39 .. "");
 
@@ -287,11 +287,11 @@ function u1.BuildEditor(p34, u35) -- Line: 272
         };
     end;
 
-    local function getNeighbors(u42, u43) -- Line: 316
+    local function getNeighbors(u42, u43) -- Line: 322
         -- upvalues: getCell (copy)
         local u44 = {};
 
-        local function pushNeighbor(p45, p46) -- Line: 319
+        local function pushNeighbor(p45, p46) -- Line: 325
             -- upvalues: u42 (copy), u43 (copy), getCell (ref), u44 (copy)
             local v47 = getCell(u42 + p45, u43 + p46);
 
@@ -340,7 +340,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
         return u44;
     end;
 
-    local function cellIsRooted(p55, p56) -- Line: 342
+    local function cellIsRooted(p55, p56) -- Line: 348
         -- upvalues: getNeighbors (copy)
         if p56 == 1 then
             return true;
@@ -360,7 +360,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
     local u58;
 
     if u36.Transform or u36.TreatValue then
-        u58 = function(p59, p60, p61) -- Line: 355
+        u58 = function(p59, p60, p61) -- Line: 361
             -- upvalues: u36 (copy)
             if not u36.ValidBees then
                 return p59 ~= "Empty";
@@ -377,7 +377,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
     elseif u36.WaxEffect then
         local BeeStats = require(game.ReplicatedStorage.BeeStats);
 
-        u58 = function(p62, p63, p64) -- Line: 378
+        u58 = function(p62, p63, p64) -- Line: 384
             -- upvalues: u37 (copy), BeeStats (copy)
             if p62 == "Empty" then
                 return false;
@@ -388,7 +388,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
             return BeeStats.GetBeequip(BeeFile) ~= nil;
         end;
     else
-        u58 = u36.SlotSwapper and function(p65, p66, p67) -- Line: 403
+        u58 = u36.SlotSwapper and function(p65, p66, p67) -- Line: 409
             -- upvalues: getNeighbors (copy)
             local v68;
 
@@ -411,7 +411,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
             end;
 
             return v68;
-        end or (u36.TrueEgg and function(p70, p71, p72) -- Line: 409
+        end or (u36.TrueEgg and function(p70, p71, p72) -- Line: 415
             -- upvalues: getNeighbors (copy)
             local v73;
 
@@ -438,7 +438,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
             end;
 
             return v73;
-        end or function(p75, p76, p77) -- Line: 414
+        end or function(p75, p76, p77) -- Line: 420
             -- upvalues: getNeighbors (copy)
             local v78;
 
@@ -465,7 +465,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
     end;
 
     if u36.RestrictedBeeTypes then
-        u58 = function(p80, p81, p82) -- Line: 421
+        u58 = function(p80, p81, p82) -- Line: 427
             -- upvalues: u58 (copy), u36 (copy), u37 (copy)
             if not u58(p80, p81, p82) then
                 return false;
@@ -502,7 +502,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
     local u88 = nil;
     local u89 = true;
 
-    local function uncolorTargetCell() -- Line: 475
+    local function uncolorTargetCell() -- Line: 481
         -- upvalues: u85 (ref), u87 (ref), u88 (ref)
         if not u85 then
             return;
@@ -512,7 +512,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
         u85.Body.Backplate.Color = u88;
     end;
 
-    function u84.EggDragStart(p90) -- Line: 485
+    function u84.EggDragStart(p90) -- Line: 491
         -- upvalues: u84 (copy), u36 (copy), LocalPlayerHoneycomb (copy), getCell (copy), u58 (ref)
         u84.DragStartTime = os.clock();
 
@@ -573,7 +573,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
 
     local PAGuiGrid = require(game.ReplicatedStorage.Gui.PlayerActivesGui.PAGuiGrid);
 
-    function u84.EggDragUpdate() -- Line: 571
+    function u84.EggDragUpdate() -- Line: 577
         -- upvalues: u35 (copy), u89 (ref), PAGuiGrid (copy), u36 (copy), u86 (ref), u85 (ref), u87 (ref), u88 (ref), LocalPlayerHoneycomb (copy), Bees (copy), u1 (ref), u58 (ref)
         local Mouse = game:GetService("Players").LocalPlayer:GetMouse();
 
@@ -656,12 +656,12 @@ function u1.BuildEditor(p34, u35) -- Line: 272
         end;
     end;
 
-    function u84.CanUseOn(p102, p103, p104) -- Line: 676
+    function u84.CanUseOn(p102, p103, p104) -- Line: 682
         -- upvalues: u58 (ref)
         return u58(p102, p103, p104) == true;
     end;
 
-    function u84.ConstructCell(p105, u106, u107, p108) -- Line: 681
+    function u84.ConstructCell(p105, u106, u107, p108) -- Line: 687
         -- upvalues: EggTypes (ref), ClientStatCache (ref), HCCellTypes (ref), Events (ref), u37 (copy), confirmUntilMutation (ref), u1 (ref)
         local v109 = EggTypes.Get(p105);
 
@@ -749,22 +749,30 @@ function u1.BuildEditor(p34, u35) -- Line: 272
                     v126 = not v125;
                 end;
 
+                local v127;
+
+                if v126 and (v121.RadioactiveOnly and not v121.Radioactive) then
+                    v127 = "The bee must be Radioactive to use this feature.";
+                else
+                    v127 = nil;
+                end;
+
                 while true do
-                    v114, v112, v113 = require(game.ReplicatedStorage.Gui.QuantityBox).Ask(v116, v117, v118, v125, v111, v126);
-                    local v127;
+                    v114, v112, v113 = require(game.ReplicatedStorage.Gui.QuantityBox).Ask(v116, v117, v118, v125, v111, v126, v127);
+                    local v128;
 
                     if v112 then
-                        local v128 = v114 == 1 and "⚠️ Feeding until gifted is not guaranteed to work and may use ALL your treats. Continue? ⚠️" or "⚠️ Feeding until gifted is not guaranteed to work and may use all " .. require(game.ReplicatedStorage.NumberCommas)(v114) .. " treats. Continue? ⚠️";
-                        v127 = require(game.ReplicatedStorage.Gui.QuestionBox).Ask(v128, true);
+                        local v129 = v114 == 1 and "⚠️ Feeding until gifted is not guaranteed to work and may use ALL your treats. Continue? ⚠️" or "⚠️ Feeding until gifted is not guaranteed to work and may use all " .. require(game.ReplicatedStorage.NumberCommas)(v114) .. " treats. Continue? ⚠️";
+                        v128 = require(game.ReplicatedStorage.Gui.QuestionBox).Ask(v129, true);
                     else
                         if not v113 then
                             break;
                         end;
 
-                        v127 = confirmUntilMutation(v109, BeeType, v121, v114, v111);
+                        v128 = confirmUntilMutation(v109, BeeType, v121, v114, v111);
                     end;
 
-                    if v127 then
+                    if v128 then
                         break;
                     end;
                 end;
@@ -794,102 +802,102 @@ function u1.BuildEditor(p34, u35) -- Line: 272
                     local TypeDef = Beequip:GetTypeDef();
 
                     if TypeDef then
-                        local v129 = "Use the " .. v109.DisplayName .. " on " .. tostring(LocalPlayerCell.File.Type) .. " Bee\'s " .. tostring(TypeDef.DisplayName) .. "?";
-                        v114 = require(game.ReplicatedStorage.Gui.QuestionBox).Ask(v129) and 1 or 0;
+                        local v130 = "Use the " .. v109.DisplayName .. " on " .. tostring(LocalPlayerCell.File.Type) .. " Bee\'s " .. tostring(TypeDef.DisplayName) .. "?";
+                        v114 = require(game.ReplicatedStorage.Gui.QuestionBox).Ask(v130) and 1 or 0;
                     end;
                 end;
             end;
         end;
 
-        local v130 = nil;
+        local v131 = nil;
 
         if v109.TrueEgg or v109.Transform then
             local StatTools = require(game.ReplicatedStorage.StatTools);
-            local v131 = "Hatch " .. v109.DisplayName .. "?";
+            local v132 = "Hatch " .. v109.DisplayName .. "?";
 
             if p108.Type then
                 local BeeType = HCCellTypes:GetBeeType(p108.Type);
 
                 if BeeType then
-                    v131 = (v109.CellType == "Empty" and "Remove " or "Transform ") .. BeeType .. " Bee?";
+                    v132 = (v109.CellType == "Empty" and "Remove " or "Transform ") .. BeeType .. " Bee?";
                 end;
             end;
 
-            local v132 = false;
+            local v133 = false;
             local AutoJellyTools = require(game.ReplicatedStorage.AutoJellyTools);
             local Settings = AutoJellyTools.GetSettings(v110);
-            local v133 = v109.AutoJelly and Settings.BeeType;
-            local u134 = v109.AutoJelly and (StatTools.GetSetting(v110, "RollToLegendary") or StatTools.GetSetting(v110, "RollToGifted") or (StatTools.GetSetting(v110, "RollToMythic") or StatTools.GetSetting(v110, "RollToMutation") or (v133 or AutoJellyTools.IsOn(Settings))));
-            local v135 = nil;
-            local u136;
+            local v134 = v109.AutoJelly and Settings.BeeType;
+            local u135 = v109.AutoJelly and (StatTools.GetSetting(v110, "RollToLegendary") or StatTools.GetSetting(v110, "RollToGifted") or (StatTools.GetSetting(v110, "RollToMythic") or StatTools.GetSetting(v110, "RollToMutation") or (v134 or AutoJellyTools.IsOn(Settings))));
+            local v136 = nil;
+            local u137;
 
             if AutoJellyTools.REMINDERS_ENABLED and v109.AutoJelly then
-                local v137;
+                local v138;
 
                 if Settings.Mutation then
                     local success, result = pcall(Events.ClientCall, "GetAutoJellyBeeInfo", u106, u107);
 
                     if success and type(result) == "table" then
-                        v137 = result.Radioactive == true;
+                        v138 = result.Radioactive == true;
                     else
                         local BeeFile = require(game.ReplicatedStorage.HoneycombFileTools).GetBeeFile(u37, u106, u107);
 
                         if BeeFile == nil then
-                            v137 = false;
+                            v138 = false;
                         else
-                            v137 = (BeeFile.Radiation or 0) > 0;
+                            v138 = (BeeFile.Radiation or 0) > 0;
                         end;
                     end;
                 else
-                    v137 = false;
+                    v138 = false;
                 end;
 
-                local v138;
-                v138, u136 = pcall(AutoJellyTools.GetReminders, v109, Settings, v109.MutationRate, v111, v137);
+                local v139;
+                v139, u137 = pcall(AutoJellyTools.GetReminders, v109, Settings, v109.MutationRate, v111, v138);
 
-                if v138 then
-                    u134 = u136.IsOn;
+                if v139 then
+                    u135 = u137.IsOn;
                 else
-                    warn("Auto-Jelly reminders: " .. tostring(u136));
-                    u136 = v135;
+                    warn("Auto-Jelly reminders: " .. tostring(u137));
+                    u137 = v136;
                 end;
             else
-                u136 = v135;
+                u137 = v136;
             end;
 
-            if u134 then
-                if u136 then
-                    if u136.Short then
-                        v131 = v131 .. " (Auto-Jelly is ON: " .. u136.Short .. ")";
+            if u135 then
+                if u137 then
+                    if u137.Short then
+                        v132 = v132 .. " (Auto-Jelly is ON: " .. u137.Short .. ")";
                     else
-                        v131 = v131 .. " (Auto-Jelly is ON)";
+                        v132 = v132 .. " (Auto-Jelly is ON)";
                     end;
-                elseif v133 then
-                    v131 = v131 .. " (Auto-Jelly is ON: until " .. AutoJellyTools.DescribeTarget(Settings) .. ")";
+                elseif v134 then
+                    v132 = v132 .. " (Auto-Jelly is ON: until " .. AutoJellyTools.DescribeTarget(Settings) .. ")";
                 else
-                    v132 = StatTools.GetSetting(v110, "RollToMythic") and (StatTools.GetSetting(v110, "RollToGifted") or StatTools.GetSetting(v110, "RollToMutation")) and true or v132;
-                    v131 = v131 .. " (Auto-Jelly is ON)";
+                    v133 = StatTools.GetSetting(v110, "RollToMythic") and (StatTools.GetSetting(v110, "RollToGifted") or StatTools.GetSetting(v110, "RollToMutation")) and true or v133;
+                    v132 = v132 .. " (Auto-Jelly is ON)";
                 end;
             end;
 
-            local function askAboutJelly(p139, p140) -- Line: 1006
-                -- upvalues: u134 (ref), u136 (ref)
-                local v141 = u134 and u136 and u136.StopsBox;
+            local function askAboutJelly(p140, p141) -- Line: 1018
+                -- upvalues: u135 (ref), u137 (ref)
+                local v142 = u135 and u137 and u137.StopsBox;
 
-                if v141 then
+                if v142 then
                     local success, result = pcall(require, game.ReplicatedStorage.Gui.AutoJellyStopsBox);
 
                     if success then
-                        return result.Ask(p139, p140, v141);
+                        return result.Ask(p140, p141, v142);
                     end;
 
                     warn("Auto-Jelly stops box: " .. tostring(result));
                 end;
 
-                return require(game.ReplicatedStorage.Gui.QuestionBox).Ask(p139, p140);
+                return require(game.ReplicatedStorage.Gui.QuestionBox).Ask(p140, p141);
             end;
 
-            if not askAboutJelly(v131) then
+            if not askAboutJelly(v132) then
                 return v111, false;
             end;
 
@@ -897,7 +905,7 @@ function u1.BuildEditor(p34, u35) -- Line: 272
                 return v111, false;
             end;
 
-            local success, result = pcall(function() -- Line: 1039
+            local success, result = pcall(function() -- Line: 1051
                 -- upvalues: u106 (copy), u107 (copy)
                 return require(game.ReplicatedStorage.Gui.HiveComboWarning).Confirm(u106, u107);
             end);
@@ -906,23 +914,23 @@ function u1.BuildEditor(p34, u35) -- Line: 272
                 return v111, false;
             end;
 
-            if u134 and (v109.Name == "StarJelly" and not askAboutJelly("⚠️You are about to Auto-Jelly using Star Jellies. Continue?⚠️", true)) then
+            if u135 and (v109.Name == "StarJelly" and not askAboutJelly("⚠️You are about to Auto-Jelly using Star Jellies. Continue?⚠️", true)) then
                 return v111, false;
             end;
 
-            if u136 then
-                for _, v in ipairs(u136.Boxes) do
+            if u137 then
+                for _, v in ipairs(u137.Boxes) do
                     if not askAboutJelly(v, true) then
                         return v111, false;
                     end;
                 end;
             end;
 
-            if v132 and not (u136 or require(game.ReplicatedStorage.Gui.QuestionBox).Ask("⚠️The Auto-Jelly settings you have selected are extremely rare. Continue?⚠️", true)) then
+            if v133 and not (u137 or require(game.ReplicatedStorage.Gui.QuestionBox).Ask("⚠️The Auto-Jelly settings you have selected are extremely rare. Continue?⚠️", true)) then
                 return v111, false;
             end;
 
-            if u134 and (v133 and not u136) then
+            if u135 and (v134 and not u137) then
                 for _, v in ipairs(AutoJellyTools.GetBeeTypeWarnings(v109, Settings, v109.MutationRate)) do
                     if not require(game.ReplicatedStorage.Gui.QuestionBox).Ask(v, true) then
                         return v111, false;
@@ -931,33 +939,33 @@ function u1.BuildEditor(p34, u35) -- Line: 272
             end;
 
             if v109.RarityChoice and v109.RarityChoice == "Mythic" then
-                v130 = require(game.ReplicatedStorage.Gui.ChooseAMythicGui).Open();
+                v131 = require(game.ReplicatedStorage.Gui.ChooseAMythicGui).Open();
             end;
         end;
 
-        local v142, v143, v144, v145, v146 = Events.ClientCall("ConstructHiveCellFromEgg", u106, u107, p105, v114, v113 and "Mutation" or v112, v130);
+        local v143, v144, v145, v146, v147 = Events.ClientCall("ConstructHiveCellFromEgg", u106, u107, p105, v114, v113 and "Mutation" or v112, v131);
 
-        if v143 then
-            ClientStatCache:Set({ "Eggs", p105 }, v142);
-            ClientStatCache:Set("DiscoveredBees", v145);
-            ClientStatCache:Set("Honeycomb", v144);
-            ClientStatCache:Set({ "Totals", "EggUses" }, v146);
+        if v144 then
+            ClientStatCache:Set({ "Eggs", p105 }, v143);
+            ClientStatCache:Set("DiscoveredBees", v146);
+            ClientStatCache:Set("Honeycomb", v145);
+            ClientStatCache:Set({ "Totals", "EggUses" }, v147);
             require(game.ReplicatedStorage.GateManager).UpdateGateColors();
         end;
 
-        return v142, v143;
+        return v143, v144;
     end;
 
-    function u84.EggDragEnd(p147) -- Line: 1139
+    function u84.EggDragEnd(p148) -- Line: 1151
         -- upvalues: u84 (copy), EggTypes (ref), LocalPlayerHoneycomb (copy), u1 (ref), PAGuiGrid (copy), u86 (ref), u85 (ref), u89 (ref), getCell (copy), HCCellTypes (ref)
         u84.EggDragUpdate();
-        local v148 = EggTypes.Get(p147);
+        local v149 = EggTypes.Get(p148);
 
-        if not v148 then
+        if not v149 then
             return;
         end;
 
-        if v148.SlotSwapper and LocalPlayerHoneycomb ~= nil then
+        if v149.SlotSwapper and LocalPlayerHoneycomb ~= nil then
             u1.RevertLocalHiveAppearance();
         end;
 
@@ -965,21 +973,21 @@ function u1.BuildEditor(p34, u35) -- Line: 272
         Active:Unhighlight();
 
         if not u86 then
-            if v148.SlotSwapper then
-                local u149, u150;
+            if v149.SlotSwapper then
+                local u150, u151;
 
                 if u85 and (u85.Eligable and not u89) then
-                    u149 = u85.X;
-                    u150 = u85.Y;
+                    u150 = u85.X;
+                    u151 = u85.Y;
                 else
-                    u149 = nil;
                     u150 = nil;
+                    u151 = nil;
                 end;
 
                 if not u89 or os.clock() - u84.DragStartTime < 0.2 then
-                    local success, result = pcall(function() -- Line: 1192
-                        -- upvalues: u149 (ref), u150 (ref)
-                        require(game.ReplicatedStorage.Gui.SlotSwapperGui).Begin(u149, u150);
+                    local success, result = pcall(function() -- Line: 1204
+                        -- upvalues: u150 (ref), u151 (ref)
+                        require(game.ReplicatedStorage.Gui.SlotSwapperGui).Begin(u150, u151);
                     end);
 
                     if not success then
@@ -990,53 +998,53 @@ function u1.BuildEditor(p34, u35) -- Line: 272
                 return nil, false;
             end;
 
-            if v148.Usable then
-                local v151 = false;
+            if v149.Usable then
                 local v152 = false;
+                local v153 = false;
 
                 if u89 then
                     if os.clock() - u84.DragStartTime < 0.2 then
-                        v151 = true;
                         v152 = true;
+                        v153 = true;
                     end;
                 else
-                    v152 = v148.CarefulUsage;
-                    v151 = true;
+                    v153 = v149.CarefulUsage;
+                    v152 = true;
                 end;
 
-                if v148.BannedPlaceTypes then
+                if v149.BannedPlaceTypes then
                     local PlaceType = require(game.ReplicatedFirst.PlaceInfo).PlaceType;
 
-                    if v148.BannedPlaceTypes[PlaceType] then
-                        v151 = false;
-                        local v153 = "Cannot use " .. v148.DisplayName .. " in ";
-                        local v154;
+                    if v149.BannedPlaceTypes[PlaceType] then
+                        v152 = false;
+                        local v154 = "Cannot use " .. v149.DisplayName .. " in ";
+                        local v155;
 
                         if PlaceType == "HiveHub" then
-                            v154 = v153 .. "the Hive Hub";
+                            v155 = v154 .. "the Hive Hub";
                         else
-                            v154 = v153 .. "this challenge";
+                            v155 = v154 .. "this challenge";
                         end;
 
-                        require(game.ReplicatedStorage.AlertBoxes):Push(v154, nil, "Red");
+                        require(game.ReplicatedStorage.AlertBoxes):Push(v155, nil, "Red");
                     end;
                 end;
 
-                if v151 then
-                    if v152 then
+                if v152 then
+                    if v153 and not v149.AsksOwnQuestion then
                         local QuestionBox = require(game.ReplicatedStorage.Gui.QuestionBox);
-                        local v155 = v148.UseAction or "Use";
+                        local v156 = v149.UseAction or "Use";
 
-                        if type(v155) == "function" then
-                            local v156 = v155();
-                            v151 = QuestionBox.Ask(v156);
+                        if type(v156) == "function" then
+                            local v157 = v156();
+                            v152 = QuestionBox.Ask(v157);
                         else
-                            v151 = QuestionBox.Ask(v155 .. " " .. v148.DisplayName .. "?");
+                            v152 = QuestionBox.Ask(v156 .. " " .. v149.DisplayName .. "?");
                         end;
                     end;
 
-                    if v151 then
-                        v148.PlayerActive:ClientActivate();
+                    if v152 then
+                        v149.PlayerActive:ClientActivate();
                     end;
                 end;
             end;
@@ -1046,41 +1054,41 @@ function u1.BuildEditor(p34, u35) -- Line: 272
             end;
 
             for i = 1, 5 do
-                local v157 = i;
+                local v158 = i;
 
                 for i2 = 1, 10 do
-                    local v158 = getCell(v157, i2);
-                    local v159;
+                    local v159 = getCell(v158, i2);
+                    local v160;
 
-                    if v158.Locked then
-                        v159 = i2;
+                    if v159.Locked then
+                        v160 = i2;
                     else
-                        local Value = v158.Body.CellType.Value;
-                        v158.Body.Backplate.Material = "Plastic";
-                        v158.Body.Backplate.Transparency = HCCellTypes:GetTransparency(Value);
-                        v158.Body.Backplate.Color = HCCellTypes:GetColor(Value);
-                        v159 = i2;
+                        local Value = v159.Body.CellType.Value;
+                        v159.Body.Backplate.Material = "Plastic";
+                        v159.Body.Backplate.Transparency = HCCellTypes:GetTransparency(Value);
+                        v159.Body.Backplate.Color = HCCellTypes:GetColor(Value);
+                        v160 = i2;
                     end;
                 end;
             end;
 
-            local v160 = false;
+            local v161 = false;
 
             if u85 == nil or not u85.Eligable then
-                return nil, v160;
+                return nil, v161;
             end;
 
-            local v161, v162 = u84.ConstructCell(p147, u85.X, u85.Y, u85);
+            local v162, v163 = u84.ConstructCell(p148, u85.X, u85.Y, u85);
 
-            return v161, v162;
+            return v162, v163;
         end;
 
-        if v148.PlayerActive and not v148.QuickbarDisable then
+        if v149.PlayerActive and not v149.QuickbarDisable then
             if not Active then
                 return;
             end;
 
-            Active:AddPlayerActive(v148.PlayerActive, u86);
+            Active:AddPlayerActive(v149.PlayerActive, u86);
             Active:ClientSave();
         end;
 
@@ -1090,9 +1098,9 @@ function u1.BuildEditor(p34, u35) -- Line: 272
     return u84;
 end;
 
-function u1.BuildBeequipEquipEditor(u163) -- Line: 1383
+function u1.BuildBeequipEquipEditor(u164) -- Line: 1398
     -- upvalues: u1 (copy), Events (copy)
-    local TypeDef = u163:GetTypeDef();
+    local TypeDef = u164:GetTypeDef();
     local LocalPlayerHoneycomb = u1.GetLocalPlayerHoneycomb();
 
     if not LocalPlayerHoneycomb then
@@ -1100,52 +1108,52 @@ function u1.BuildBeequipEquipEditor(u163) -- Line: 1383
     end;
 
     local Bees = game.Workspace:WaitForChild("Bees");
-    local u164 = {
+    local u165 = {
         Active = true,
         DragStartTime = 0
     };
-    local u165 = nil;
     local u166 = nil;
     local u167 = nil;
+    local u168 = nil;
 
-    local function _() -- Line: 1407
-        -- upvalues: u165 (ref), u166 (ref), u167 (ref)
-        if not u165 then
+    local function _() -- Line: 1422
+        -- upvalues: u166 (ref), u167 (ref), u168 (ref)
+        if not u166 then
             return;
         end;
 
-        u165.Body.Backplate.Transparency = u166;
-        u165.Body.Backplate.Color = u167;
+        u166.Body.Backplate.Transparency = u167;
+        u166.Body.Backplate.Color = u168;
     end;
 
-    function u164.DragStart(p168) -- Line: 1415
-        -- upvalues: u164 (copy), u1 (ref), TypeDef (copy)
-        if not u164.Active then
+    function u165.DragStart(p169) -- Line: 1430
+        -- upvalues: u165 (copy), u1 (ref), TypeDef (copy)
+        if not u165.Active then
             return;
         end;
 
-        u164.DragStartTime = os.clock();
-        u1.ForEachLocalCell(function(p169) -- Line: 1422
+        u165.DragStartTime = os.clock();
+        u1.ForEachLocalCell(function(p170) -- Line: 1437
             -- upvalues: TypeDef (ref)
-            if not TypeDef:CheckReqs(p169.File) then
-                if p169.File then
-                    p169.Body.Backplate.Transparency = 0;
-                    p169.Body.Backplate.Material = "Neon";
-                    p169.Body.Backplate.Color = Color3.fromRGB(161, 18, 20);
+            if not TypeDef:CheckReqs(p170.File) then
+                if p170.File then
+                    p170.Body.Backplate.Transparency = 0;
+                    p170.Body.Backplate.Material = "Neon";
+                    p170.Body.Backplate.Color = Color3.fromRGB(161, 18, 20);
                 end;
 
                 return;
             end;
 
-            p169.Body.Backplate.Transparency = 0;
-            p169.Body.Backplate.Material = "Neon";
-            p169.Body.Backplate.Color = BrickColor.Green().Color;
+            p170.Body.Backplate.Transparency = 0;
+            p170.Body.Backplate.Material = "Neon";
+            p170.Body.Backplate.Color = BrickColor.Green().Color;
         end);
     end;
 
-    function u164.DragUpdate() -- Line: 1441
-        -- upvalues: u164 (copy), Bees (copy), u1 (ref), LocalPlayerHoneycomb (copy), u165 (ref), u166 (ref), u167 (ref), TypeDef (copy)
-        if not u164.Active then
+    function u165.DragUpdate() -- Line: 1456
+        -- upvalues: u165 (copy), Bees (copy), u1 (ref), LocalPlayerHoneycomb (copy), u166 (ref), u167 (ref), u168 (ref), TypeDef (copy)
+        if not u165.Active then
             return;
         end;
 
@@ -1156,41 +1164,41 @@ function u1.BuildBeequipEquipEditor(u163) -- Line: 1383
         end;
 
         Mouse.TargetFilter = Bees;
-        local v170 = u1.PartToCellModel(Mouse.Target, LocalPlayerHoneycomb);
+        local v171 = u1.PartToCellModel(Mouse.Target, LocalPlayerHoneycomb);
 
-        if u165 ~= nil and (v170 ~= u165.Body and u165) then
-            u165.Body.Backplate.Transparency = u166;
-            u165.Body.Backplate.Color = u167;
+        if u166 ~= nil and (v171 ~= u166.Body and u166) then
+            u166.Body.Backplate.Transparency = u167;
+            u166.Body.Backplate.Color = u168;
         end;
 
-        if v170 == nil then
-            u165 = nil;
-        elseif u165 == nil or u165.Body ~= v170 then
-            u166 = v170.Backplate.Transparency;
-            u167 = v170.Backplate.Color;
-            local LocalPlayerCell = u1.GetLocalPlayerCell(v170.CellX.Value, v170.CellY.Value);
+        if v171 == nil then
+            u166 = nil;
+        elseif u166 == nil or u166.Body ~= v171 then
+            u167 = v171.Backplate.Transparency;
+            u168 = v171.Backplate.Color;
+            local LocalPlayerCell = u1.GetLocalPlayerCell(v171.CellX.Value, v171.CellY.Value);
 
             if TypeDef:CheckReqs(LocalPlayerCell.File) then
-                v170.Backplate.Color = BrickColor.White().Color;
+                v171.Backplate.Color = BrickColor.White().Color;
                 LocalPlayerCell.Eligable = true;
             else
-                v170.Backplate.Color = BrickColor.Red().Color;
+                v171.Backplate.Color = BrickColor.Red().Color;
                 LocalPlayerCell.Eligable = false;
             end;
 
-            v170.Backplate.Transparency = 0;
-            u165 = LocalPlayerCell;
+            v171.Backplate.Transparency = 0;
+            u166 = LocalPlayerCell;
         end;
     end;
 
-    function u164.DragEnd() -- Line: 1512
-        -- upvalues: u164 (copy), u1 (ref), u165 (ref), Events (ref), u163 (copy)
-        if u164.Active then
-            u164.DragUpdate();
-            u164.Active = false;
+    function u165.DragEnd() -- Line: 1527
+        -- upvalues: u165 (copy), u1 (ref), u166 (ref), Events (ref), u164 (copy)
+        if u165.Active then
+            u165.DragUpdate();
+            u165.Active = false;
             u1.RevertLocalHiveAppearance();
 
-            if not (u165 and u165.Eligable) then
+            if not (u166 and u166.Eligable) then
                 return false;
             end;
 
@@ -1200,17 +1208,17 @@ function u1.BuildBeequipEquipEditor(u163) -- Line: 1383
                 return false;
             end;
 
-            local v171, v172 = Events.ClientCall("BeequipEvent", "Equip", {
-                BeequipIDs = u163.IDs,
-                X = u165.X,
-                Y = u165.Y
+            local v172, v173 = Events.ClientCall("BeequipEvent", "Equip", {
+                BeequipIDs = u164.IDs,
+                X = u166.X,
+                Y = u166.Y
             });
 
-            return v171, v172;
+            return v172, v173;
         end;
     end;
 
-    return u164;
+    return u165;
 end;
 
 return u1;

@@ -7,6 +7,7 @@ local HoneycombFileTools = require(game.ReplicatedStorage.HoneycombFileTools);
 local ScreenInfo = require(game.ReplicatedStorage.ScreenInfo);
 local Value = script:WaitForChild("Color").Value;
 local u1 = Value:lerp(Color3.fromRGB(255, 255, 255), 0.25);
+local MenuTitle = require(game.ReplicatedStorage.Gui.MenuTitle);
 local BeeTypeInfoBox = require(game.ReplicatedStorage.Gui.BeeTypeInfoBox);
 local Color3_fromRGB_ret = Color3.fromRGB(27, 42, 53);
 local u2 = {};
@@ -18,7 +19,7 @@ for _, v in ipairs(BeeTypes.GetColorNames()) do
     u3[v] = u2[v];
 end;
 
-local function makeProtoBeeTypeRow() -- Line: 38
+local function makeProtoBeeTypeRow() -- Line: 46
     -- upvalues: BeeTypes (copy), u1 (copy), Color3_fromRGB_ret (copy)
     local Type = BeeTypes:GetType("Basic");
     local ImageButton = Instance.new("ImageButton");
@@ -103,7 +104,7 @@ end;
 
 local u5 = nil;
 
-local function makeBeeTypeRow(u6, u7) -- Line: 165
+local function makeBeeTypeRow(u6, u7) -- Line: 173
     -- upvalues: u5 (ref), makeProtoBeeTypeRow (copy), ScreenInfo (copy), BeeTypes (copy), Color3_fromRGB_ret (copy), BeeTypeInfoBox (copy), ClientStatCache (copy), HoneycombFileTools (copy), u2 (copy), u3 (copy)
     if not u5 then
         u5 = makeProtoBeeTypeRow(u7);
@@ -128,7 +129,7 @@ local function makeBeeTypeRow(u6, u7) -- Line: 165
 
     local u10 = false;
 
-    local function buttonPress(p11) -- Line: 200
+    local function buttonPress(p11) -- Line: 208
         -- upvalues: u10 (ref), BeeTypeInfoBox (ref), u6 (copy), u7 (copy)
         if u10 then
             return;
@@ -208,17 +209,19 @@ local function makeBeeTypeRow(u6, u7) -- Line: 165
     return v8;
 end;
 
-function v4.Create() -- Line: 326
-    -- upvalues: Menus (copy), Value (copy), BeeTypeInfoBox (copy), ScreenInfo (copy), ClientStatCache (copy), u2 (copy), BeeTypes (copy), Color3_fromRGB_ret (copy), makeBeeTypeRow (copy)
+function v4.Create() -- Line: 334
+    -- upvalues: Menus (copy), Value (copy), BeeTypeInfoBox (copy), MenuTitle (copy), u1 (copy), ScreenInfo (copy), ClientStatCache (copy), u2 (copy), BeeTypes (copy), Color3_fromRGB_ret (copy), makeBeeTypeRow (copy)
     local u16 = Menus.Make("Bees", Value);
     u16.SetRowHeightScale(1.5);
     u16.HasTab = true;
+    u16.DisplayName = "Bee Menu";
     u16.Decal = script:WaitForChild("Icon").Texture;
     u16.BackgroundTransparency = 0.2;
     local v17 = BeeTypeInfoBox.Create();
     u16.AddChild(v17);
+    MenuTitle.AddTo(u16, "Bee Menu", u1);
     local _, u18 = ScreenInfo.GetTileSize();
-    u16.AddRow(function() -- Line: 346
+    u16.AddRow(function() -- Line: 358
         -- upvalues: ClientStatCache (ref), u16 (copy), u2 (ref), u18 (copy)
         local v19 = ClientStatCache:Get();
         local v20 = "You Have " .. require(game.ReplicatedStorage.HoneycombFileTools).Count(v19.Honeycomb) .. " Bees";
@@ -236,7 +239,7 @@ function v4.Create() -- Line: 326
 
         return TextLabel;
     end);
-    u16.AddRow(function() -- Line: 390
+    u16.AddRow(function() -- Line: 402
         -- upvalues: ClientStatCache (ref), u16 (copy), u2 (ref), u18 (copy)
         local v21 = ClientStatCache:Get();
         local v22 = "You\'ve Discovered " .. require(game.ReplicatedStorage.StatTools).DiscoveredBeeCount(v21) .. " Types of Bees";
@@ -254,7 +257,7 @@ function v4.Create() -- Line: 326
 
         return TextLabel;
     end);
-    local success, result = pcall(function() -- Line: 437
+    local success, result = pcall(function() -- Line: 449
         -- upvalues: u16 (copy)
         require(game.ReplicatedStorage.Gui.HiveComboMenu).AddTo(u16);
     end);
@@ -267,7 +270,7 @@ function v4.Create() -- Line: 326
     local RarityColors = BeeTypes.GetRarityColors();
 
     for _, v in ipairs(RarityNames) do
-        u16.AddRow(function() -- Line: 469
+        u16.AddRow(function() -- Line: 481
             -- upvalues: v (copy), u18 (copy), RarityColors (copy), Color3_fromRGB_ret (ref), u16 (copy)
             local TextLabel = Instance.new("TextLabel");
             TextLabel.Name = "TypeName";
@@ -297,7 +300,7 @@ function v4.Create() -- Line: 326
 
         for _, v2 in ipairs(TypesOfRarity) do
             if not BeeTypes:Get(v2).Hidden then
-                u16.AddRow(function() -- Line: 521
+                u16.AddRow(function() -- Line: 533
                     -- upvalues: makeBeeTypeRow (ref), v2 (copy), u16 (copy)
                     return makeBeeTypeRow(v2, u16);
                 end);
@@ -305,7 +308,7 @@ function v4.Create() -- Line: 326
         end;
     end;
 
-    ClientStatCache:OnRefresh(function() -- Line: 526
+    ClientStatCache:OnRefresh(function() -- Line: 538
         -- upvalues: u16 (copy)
         if u16.IsOpen then
             u16.ConstructContent();

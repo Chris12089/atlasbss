@@ -30,16 +30,20 @@ local u4 = {
     Squash = 1.2,
     SquashSeconds = 0.09,
     JumpWindow = 0.2,
-    Sound = "rbxassetid://2264592854"
+    Sound = "rbxassetid://98281591988272",
+    Volume = 1.5,
+    PitchTallest = 0.75,
+    FirstHeight = 6,
+    LastHeight = 56
 };
 local LocalPlayer = Players.LocalPlayer;
 local u5 = nil;
 
-local function effectsFolder() -- Line: 159
+local function effectsFolder() -- Line: 163
     return workspace:FindFirstChild("Particles") or workspace;
 end;
 
-local function shootFolder() -- Line: 163
+local function shootFolder() -- Line: 167
     local Happenings = workspace:FindFirstChild("Happenings");
 
     if Happenings then
@@ -49,23 +53,23 @@ local function shootFolder() -- Line: 163
     return Happenings;
 end;
 
-local function send(...) -- Line: 168
+local function send(...) -- Line: 172
     -- upvalues: Events (copy)
     local table_pack_ret = table.pack(...);
-    pcall(function() -- Line: 170
+    pcall(function() -- Line: 174
         -- upvalues: Events (ref), table_pack_ret (copy)
         Events.ClientCall("BambooMinigameEvent", table.unpack(table_pack_ret, 1, table_pack_ret.n));
     end);
 end;
 
-local function timeLeft() -- Line: 177
+local function timeLeft() -- Line: 181
     -- upvalues: u5 (ref)
     local v6 = u5.EndTime - workspace:GetServerTimeNow();
 
     return math.max(0, v6);
 end;
 
-local function commas(p7) -- Line: 181
+local function commas(p7) -- Line: 185
     -- upvalues: u2 (ref)
     if u2 then
         local success, result = pcall(u2, p7);
@@ -78,7 +82,7 @@ local function commas(p7) -- Line: 181
     return tostring(p7);
 end;
 
-local function makeTokenTimer(p8) -- Line: 196
+local function makeTokenTimer(p8) -- Line: 200
     -- upvalues: u1 (ref), u3 (copy), TweenService (copy)
     if not u1 then
         return nil;
@@ -114,7 +118,7 @@ local function makeTokenTimer(p8) -- Line: 196
     };
 end;
 
-local function removeTokenTimer(p10) -- Line: 230
+local function removeTokenTimer(p10) -- Line: 234
     -- upvalues: TweenService (copy), Debris (copy)
     TweenService:Create(p10.Gui, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
         Size = UDim2.new(0, 0, 0, 0)
@@ -122,7 +126,7 @@ local function removeTokenTimer(p10) -- Line: 230
     Debris:AddItem(p10.Anchor, 0.4);
 end;
 
-local function drawTimers() -- Line: 236
+local function drawTimers() -- Line: 240
     -- upvalues: u5 (ref)
     local v11 = u5.EndTime - workspace:GetServerTimeNow();
     local math_max_ret = math.max(0, v11);
@@ -140,7 +144,7 @@ local function drawTimers() -- Line: 236
     end;
 end;
 
-local function makeBar(p12, p13, p14) -- Line: 255
+local function makeBar(p12, p13, p14) -- Line: 259
     -- upvalues: Color3_fromRGB_ret (copy), Color3_fromRGB_ret2 (copy), u1 (ref), u3 (copy)
     local BillboardGui = Instance.new("BillboardGui");
     BillboardGui.Name = "BambooShootGui";
@@ -217,7 +221,7 @@ local function makeBar(p12, p13, p14) -- Line: 255
     };
 end;
 
-local function drawBar(p16, p17) -- Line: 335
+local function drawBar(p16, p17) -- Line: 339
     -- upvalues: u2 (ref)
     local math_clamp_ret = math.clamp(p17, 0, p16.Need);
 
@@ -258,7 +262,7 @@ local function drawBar(p16, p17) -- Line: 335
     p16.Fill.Size = UDim2.new(math.clamp(math_clamp_ret / p16.Need, 0, 1), 0, 1, 0);
 end;
 
-local function syncShoots(p22) -- Line: 350
+local function syncShoots(p22) -- Line: 354
     -- upvalues: u5 (ref), makeBar (copy), drawBar (copy)
     local Happenings = workspace:FindFirstChild("Happenings");
 
@@ -338,7 +342,7 @@ local function syncShoots(p22) -- Line: 350
     end;
 end;
 
-local function clearShoots(p29) -- Line: 408
+local function clearShoots(p29) -- Line: 412
     -- upvalues: u5 (ref)
     for _, v in pairs(u5.Bars) do
         v.Gui:Destroy();
@@ -365,10 +369,10 @@ local function clearShoots(p29) -- Line: 408
     end;
 end;
 
-local function makeToken(p30, p31) -- Line: 439
+local function makeToken(p30, p31) -- Line: 443
     -- upvalues: TweenService (copy)
     local u32 = nil;
-    pcall(function() -- Line: 442
+    pcall(function() -- Line: 446
         -- upvalues: u32 (ref)
         u32 = game.ReplicatedStorage.DupedTokensAnimator.C;
     end);
@@ -439,7 +443,7 @@ local function makeToken(p30, p31) -- Line: 439
     };
 end;
 
-local function fadeToken(p37, p38, p39) -- Line: 492
+local function fadeToken(p37, p38, p39) -- Line: 496
     -- upvalues: TweenService (copy)
     local Body = p37.Body;
 
@@ -463,7 +467,7 @@ local function fadeToken(p37, p38, p39) -- Line: 492
     }):Play();
 end;
 
-local function removeToken(p40, p41) -- Line: 507
+local function removeToken(p40, p41) -- Line: 511
     -- upvalues: TweenService (copy), Debris (copy)
     p40.Spin:Cancel();
     p40.Spin:Destroy();
@@ -485,7 +489,7 @@ local function removeToken(p40, p41) -- Line: 507
     Debris:AddItem(Body, 0.75);
 end;
 
-local function makeLock(p42) -- Line: 524
+local function makeLock(p42) -- Line: 528
     local Part = Instance.new("Part");
     Part.Name = "BambooMinigameLock";
     Part.Size = Vector3.new(1, 1, 1);
@@ -515,7 +519,7 @@ local function makeLock(p42) -- Line: 524
     return Part, BillboardGui;
 end;
 
-local function drawToken() -- Line: 561
+local function drawToken() -- Line: 565
     -- upvalues: u5 (ref), removeToken (copy), fadeToken (copy), TweenService (copy), removeTokenTimer (copy)
     if not u5.TokenRaised then
         return;
@@ -566,7 +570,7 @@ local function drawToken() -- Line: 561
     end;
 end;
 
-local function raiseToken(p44) -- Line: 605
+local function raiseToken(p44) -- Line: 609
     -- upvalues: u5 (ref), makeToken (copy), makeLock (copy), makeTokenTimer (copy), drawToken (copy), drawTimers (copy)
     if not u5 or u5.TokenRaised then
         return;
@@ -600,7 +604,7 @@ local function raiseToken(p44) -- Line: 605
     drawTimers();
 end;
 
-local function shimmerColor(p47, p48, p49) -- Line: 654
+local function shimmerColor(p47, p48, p49) -- Line: 658
     local v50 = p49 * 0.25 * p48.Speed;
     local v51, v52, v53 = p47:ToHSV();
     local v54 = (v51 + p48.Hue * math.sin(v50 * 6.1415)) % 1;
@@ -610,8 +614,8 @@ local function shimmerColor(p47, p48, p49) -- Line: 654
     return Color3.fromHSV(v54, math.clamp(v55, 0, 1), (math.clamp(v56, 0, 1)));
 end;
 
-local function calmColors() -- Line: 664
-    local success, result = pcall(function() -- Line: 665
+local function calmColors() -- Line: 668
+    local success, result = pcall(function() -- Line: 669
         return require(game.ReplicatedStorage.ClientStatTools).GetSetting("HideGlitchFX", false);
     end);
 
@@ -622,12 +626,12 @@ local function calmColors() -- Line: 664
     return success;
 end;
 
-local function readShimmer(p57) -- Line: 672
+local function readShimmer(p57) -- Line: 676
     if type(p57) ~= "table" then
         return nil;
     end;
 
-    local function number(p58, p59) -- Line: 674
+    local function number(p58, p59) -- Line: 678
         if type(p58) == "number" and p58 == p58 then
             return p58;
         end;
@@ -664,7 +668,7 @@ local function readShimmer(p57) -- Line: 672
     v60.Pale = math.clamp(v64, 0, 1);
     local Speed = p57.Speed;
     local v65 = (type(Speed) ~= "number" or Speed ~= Speed) and 1 or Speed;
-    local success, result = pcall(function() -- Line: 665
+    local success, result = pcall(function() -- Line: 669
         return require(game.ReplicatedStorage.ClientStatTools).GetSetting("HideGlitchFX", false);
     end);
 
@@ -686,7 +690,7 @@ local function readShimmer(p57) -- Line: 672
     return nil;
 end;
 
-local function shimmerStep(p67) -- Line: 691
+local function shimmerStep(p67) -- Line: 695
     -- upvalues: u5 (ref), shimmerColor (copy)
     local Shimmer = u5.Shimmer;
 
@@ -736,7 +740,7 @@ local function shimmerStep(p67) -- Line: 691
     end;
 end;
 
-local function shootUnder(p70, p71) -- Line: 725
+local function shootUnder(p70, p71) -- Line: 729
     local Happenings = workspace:FindFirstChild("Happenings");
 
     if Happenings then
@@ -769,7 +773,7 @@ local function shootUnder(p70, p71) -- Line: 725
     return nil;
 end;
 
-local function standingOn() -- Line: 746
+local function standingOn() -- Line: 750
     -- upvalues: LocalPlayer (copy), shootUnder (copy)
     local Character = LocalPlayer.Character;
     local v76;
@@ -803,7 +807,7 @@ local function standingOn() -- Line: 746
     return not v77 and "Ground" or v77:GetAttribute("ShootID");
 end;
 
-local function tellLanded(p78, p79) -- Line: 770
+local function tellLanded(p78, p79) -- Line: 774
     -- upvalues: u5 (ref), send (copy)
     local v80;
 
@@ -820,7 +824,7 @@ local function tellLanded(p78, p79) -- Line: 770
     end;
 end;
 
-local function step() -- Line: 779
+local function step() -- Line: 783
     -- upvalues: standingOn (copy), u5 (ref), send (copy), drawToken (copy), syncShoots (copy), drawTimers (copy), shimmerStep (copy)
     local os_clock_ret = os.clock();
     local v81 = standingOn();
@@ -868,7 +872,7 @@ local u89 = false;
 local u90 = nil;
 local u91 = nil;
 
-local function noteFall(p92, p93) -- Line: 848
+local function noteFall(p92, p93) -- Line: 852
     -- upvalues: u86 (copy)
     table.insert(u86, { p92, p93 });
 
@@ -877,7 +881,7 @@ local function noteFall(p92, p93) -- Line: 848
     end;
 end;
 
-local function takeFallSpeed(p94) -- Line: 855
+local function takeFallSpeed(p94) -- Line: 859
     -- upvalues: u86 (copy)
     local v95 = 0;
 
@@ -897,7 +901,7 @@ local u97 = {};
 local u98 = nil;
 local u99 = false;
 
-local function touchJumpForget() -- Line: 882
+local function touchJumpForget() -- Line: 886
     -- upvalues: u97 (copy), u96 (ref), u98 (ref), u99 (ref)
     for _, v in ipairs(u97) do
         v:Disconnect();
@@ -909,7 +913,7 @@ local function touchJumpForget() -- Line: 882
     u99 = false;
 end;
 
-local function touchJumpButton() -- Line: 891
+local function touchJumpButton() -- Line: 895
     -- upvalues: u96 (ref), u97 (copy), u98 (ref), u99 (ref), UserInputService (copy), LocalPlayer (copy), u85 (ref)
     if u96 and u96.Parent then
         return u96;
@@ -947,7 +951,7 @@ local function touchJumpButton() -- Line: 891
     end;
 
     u96 = u100;
-    table.insert(u97, u100.InputBegan:Connect(function(p101) -- Line: 907
+    table.insert(u97, u100.InputBegan:Connect(function(p101) -- Line: 911
         -- upvalues: u98 (ref), u85 (ref)
         if p101.UserInputType == Enum.UserInputType.Touch and p101.UserInputState == Enum.UserInputState.Begin then
             u98 = p101;
@@ -955,7 +959,7 @@ local function touchJumpButton() -- Line: 891
         end;
     end));
     local PropertyChangedSignal = u100:GetPropertyChangedSignal("Visible");
-    table.insert(u97, PropertyChangedSignal:Connect(function() -- Line: 915
+    table.insert(u97, PropertyChangedSignal:Connect(function() -- Line: 919
         -- upvalues: u99 (ref), u100 (copy)
         if u99 and not u100.Visible then
             u99 = false;
@@ -966,7 +970,7 @@ local function touchJumpButton() -- Line: 891
     return u100;
 end;
 
-local function touchJumpHeld() -- Line: 927
+local function touchJumpHeld() -- Line: 931
     -- upvalues: touchJumpButton (copy), u98 (ref)
     if not touchJumpButton() then
         return false;
@@ -987,7 +991,7 @@ local function touchJumpHeld() -- Line: 927
     return false;
 end;
 
-local function jumpBackOn() -- Line: 944
+local function jumpBackOn() -- Line: 948
     -- upvalues: u87 (ref), u99 (ref)
     local v103 = u87;
 
@@ -1003,7 +1007,7 @@ local function jumpBackOn() -- Line: 944
     end;
 end;
 
-local function jumpOff(p104) -- Line: 954
+local function jumpOff(p104) -- Line: 958
     -- upvalues: u87 (ref), u99 (ref), touchJumpButton (copy)
     if u87 == p104 then
         return;
@@ -1036,7 +1040,7 @@ local function jumpOff(p104) -- Line: 954
     end;
 end;
 
-local function restOf(p108) -- Line: 966
+local function restOf(p108) -- Line: 970
     -- upvalues: u84 (copy)
     local v109 = u84[p108];
 
@@ -1090,7 +1094,7 @@ local function restOf(p108) -- Line: 966
     return v110;
 end;
 
-local function placeSpring(p113, p114, p115, p116) -- Line: 995
+local function placeSpring(p113, p114, p115, p116) -- Line: 999
     if not p113.Model.Parent then
         return;
     end;
@@ -1108,7 +1112,7 @@ local function placeSpring(p113, p114, p115, p116) -- Line: 995
     end;
 end;
 
-local function endSpring() -- Line: 1008
+local function endSpring() -- Line: 1012
     -- upvalues: u83 (ref)
     local v119 = u83;
 
@@ -1134,7 +1138,7 @@ local function endSpring() -- Line: 1008
     end;
 end;
 
-local function overShoot(p120, p121) -- Line: 1015
+local function overShoot(p120, p121) -- Line: 1019
     local Position = p121.Position;
     local Position2 = p120.PlatformRest.Position;
     local v122 = Position.X - Position2.X;
@@ -1144,9 +1148,10 @@ local function overShoot(p120, p121) -- Line: 1015
     return v122 * v122 + v123 * v123 <= v124 * v124;
 end;
 
-local function springSound(p125, p126, p127) -- Line: 1022
+local function springSound(p125, p126, p127) -- Line: 1030
     -- upvalues: u5 (ref), Debris (copy)
-    local Sound = u5.Spring.Sound;
+    local Spring = u5.Spring;
+    local Sound = Spring.Sound;
 
     if type(Sound) ~= "string" or Sound == "" then
         return;
@@ -1155,28 +1160,30 @@ local function springSound(p125, p126, p127) -- Line: 1022
     local Sound2 = Instance.new("Sound");
     Sound2.Name = "BambooSpring";
     Sound2.SoundId = Sound;
-    Sound2.Volume = p126;
-    Sound2.PlaybackSpeed = p127;
+    Sound2.Volume = math.clamp(Spring.Volume * p126, 0, 10);
+    local v128 = (p125.Platform.Size.X - Spring.FirstHeight) / math.max(1, Spring.LastHeight - Spring.FirstHeight);
+    local math_clamp_ret = math.clamp(v128, 0, 1);
+    Sound2.PlaybackSpeed = math.max(0.1, (1 + (Spring.PitchTallest - 1) * math_clamp_ret) * p127);
     Sound2.RollOffMaxDistance = 120;
     Sound2.Parent = p125.Top;
     Sound2:Play();
     Debris:AddItem(Sound2, 3);
 end;
 
-local function beginSpring(p128, p129, p130) -- Line: 1038
+local function beginSpring(p129, p130, p131) -- Line: 1049
     -- upvalues: u5 (ref), shootUnder (copy), u83 (ref), restOf (copy), send (copy)
     local Spring = u5.Spring;
-    local v131 = shootUnder(p128, 7);
+    local v132 = shootUnder(p129, 7);
 
-    if not v131 then
+    if not v132 then
         return;
     end;
 
-    local v132 = u83 and u83;
+    local v133 = u83 and u83;
 
-    if v132 then
+    if v133 then
         u83 = nil;
-        local Rec = v132.Rec;
+        local Rec = v133.Rec;
 
         if Rec.Model.Parent then
             Rec.Platform.CFrame = Rec.PlatformRest - Vector3.new(0, 0, 0);
@@ -1191,49 +1198,49 @@ local function beginSpring(p128, p129, p130) -- Line: 1038
         end;
     end;
 
-    local v133 = restOf(v131);
+    local v134 = restOf(v132);
 
-    if not v133 then
+    if not v134 then
         return;
     end;
 
-    local v134;
+    local v135;
 
-    if p130 then
-        v134 = Spring.Squash * 0.6;
+    if p131 then
+        v135 = Spring.Squash * 0.6;
     else
         local math_min_ret = math.min(0.15, Spring.Squash);
-        v134 = math.clamp(p129 * 0.012, math_min_ret, Spring.Squash);
+        v135 = math.clamp(p130 * 0.012, math_min_ret, Spring.Squash);
     end;
 
     local os_clock_ret = os.clock();
     u83 = {
         Pushed = nil,
         Speed = 0,
-        Rec = v133,
+        Rec = v134,
         Start = os_clock_ret,
-        Depth = v134,
-        In = p129,
-        Jump = p130
+        Depth = v135,
+        In = p130,
+        Jump = p131
     };
 
-    if p130 then
-        local AssemblyLinearVelocity = p128.AssemblyLinearVelocity;
-        p128.AssemblyLinearVelocity = Vector3.new(AssemblyLinearVelocity.X, -(v134 * 1.5707963267948966 / Spring.SquashSeconds), AssemblyLinearVelocity.Z);
+    if p131 then
+        local AssemblyLinearVelocity = p129.AssemblyLinearVelocity;
+        p129.AssemblyLinearVelocity = Vector3.new(AssemblyLinearVelocity.X, -(v135 * 1.5707963267948966 / Spring.SquashSeconds), AssemblyLinearVelocity.Z);
     end;
 
-    local Attribute = v131:GetAttribute("ShootID");
+    local Attribute = v132:GetAttribute("ShootID");
 
     if Attribute then
-        local v135;
+        local v136;
 
         if u5.Status == "Claimed" then
-            v135 = false;
+            v136 = false;
         else
-            v135 = not u5.OnShoots and os_clock_ret - u5.LastSentClock >= 0.5;
+            v136 = not u5.OnShoots and os_clock_ret - u5.LastSentClock >= 0.5;
         end;
 
-        if u5.LastSent ~= Attribute or v135 then
+        if u5.LastSent ~= Attribute or v136 then
             u5.LastSent = Attribute;
             u5.LastSentClock = os_clock_ret;
             send("Land", Attribute);
@@ -1241,13 +1248,13 @@ local function beginSpring(p128, p129, p130) -- Line: 1038
     end;
 end;
 
-local function onHumanoidState(p136, p137, p138) -- Line: 1081
+local function onHumanoidState(p137, p138, p139) -- Line: 1092
     -- upvalues: u5 (ref), u88 (ref), LocalPlayer (copy), u83 (ref), beginSpring (copy)
     if not (u5 and u5.Spring) then
         return;
     end;
 
-    if p138 ~= Enum.HumanoidStateType.Jumping then
+    if p139 ~= Enum.HumanoidStateType.Jumping then
         return;
     end;
 
@@ -1256,15 +1263,15 @@ local function onHumanoidState(p136, p137, p138) -- Line: 1081
     end;
 
     local Character = LocalPlayer.Character;
-    local v139;
+    local v140;
 
     if Character then
-        v139 = Character:FindFirstChild("HumanoidRootPart");
+        v140 = Character:FindFirstChild("HumanoidRootPart");
     else
-        v139 = Character;
+        v140 = Character;
     end;
 
-    if not (v139 and (p136.Parent == Character and p136.Health > 0)) then
+    if not (v140 and (p137.Parent == Character and p137.Health > 0)) then
         return;
     end;
 
@@ -1274,10 +1281,10 @@ local function onHumanoidState(p136, p137, p138) -- Line: 1081
         return;
     end;
 
-    beginSpring(v139, 0, true);
+    beginSpring(v140, 0, true);
 end;
 
-local function jumpHeld() -- Line: 1103
+local function jumpHeld() -- Line: 1114
     -- upvalues: UserInputService (copy), touchJumpButton (copy), u98 (ref)
     if UserInputService:GetFocusedTextBox() then
         return false;
@@ -1287,30 +1294,30 @@ local function jumpHeld() -- Line: 1103
         return true;
     end;
 
-    local v140;
+    local v141;
 
     if touchJumpButton() then
-        local v141 = u98;
+        local v142 = u98;
 
-        if v141 then
-            if v141.UserInputState == Enum.UserInputState.End or v141.UserInputState == Enum.UserInputState.Cancel then
+        if v142 then
+            if v142.UserInputState == Enum.UserInputState.End or v142.UserInputState == Enum.UserInputState.Cancel then
                 u98 = nil;
-                v140 = false;
+                v141 = false;
             else
-                v140 = true;
+                v141 = true;
             end;
         else
-            v140 = false;
+            v141 = false;
         end;
     else
-        v140 = false;
+        v141 = false;
     end;
 
-    if v140 then
+    if v141 then
         return true;
     end;
 
-    local success, result = pcall(function() -- Line: 1107
+    local success, result = pcall(function() -- Line: 1118
         -- upvalues: UserInputService (ref)
         return UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA);
     end);
@@ -1322,7 +1329,7 @@ local function jumpHeld() -- Line: 1103
     return success;
 end;
 
-local function springStep() -- Line: 1113
+local function springStep() -- Line: 1124
     -- upvalues: u5 (ref), LocalPlayer (copy), u90 (ref), u91 (ref), onHumanoidState (copy), u83 (ref), u87 (ref), u99 (ref), noteFall (copy), u85 (ref), jumpHeld (copy), shootUnder (copy), u88 (ref), jumpOff (copy), u89 (ref), beginSpring (copy), takeFallSpeed (copy), placeSpring (copy), springSound (copy)
     if not u5.Spring then
         return;
@@ -1330,30 +1337,30 @@ local function springStep() -- Line: 1113
 
     local Spring = u5.Spring;
     local Character = LocalPlayer.Character;
-    local u142;
+    local u143;
 
     if Character then
-        u142 = Character:FindFirstChildOfClass("Humanoid");
+        u143 = Character:FindFirstChildOfClass("Humanoid");
     else
-        u142 = Character;
+        u143 = Character;
     end;
 
     if Character then
         Character = Character:FindFirstChild("HumanoidRootPart");
     end;
 
-    if u142 ~= u90 then
+    if u143 ~= u90 then
         if u91 then
             u91:Disconnect();
         end;
 
         u91 = nil;
-        u90 = u142;
+        u90 = u143;
 
-        if u142 then
-            u91 = u142.StateChanged:Connect(function(p143, p144) -- Line: 1127
-                -- upvalues: onHumanoidState (ref), u142 (copy)
-                local success, result = pcall(onHumanoidState, u142, p143, p144);
+        if u143 then
+            u91 = u143.StateChanged:Connect(function(p144, p145) -- Line: 1138
+                -- upvalues: onHumanoidState (ref), u143 (copy)
+                local success, result = pcall(onHumanoidState, u143, p144, p145);
 
                 if not success then
                     warn("[BambooMinigame] spring: " .. tostring(result));
@@ -1363,14 +1370,14 @@ local function springStep() -- Line: 1113
     end;
 
     local os_clock_ret = os.clock();
-    local v145 = u83;
+    local v146 = u83;
 
-    if not (u142 and (Character and u142.Health > 0)) then
-        local v146 = v145 and u83;
+    if not (u143 and (Character and u143.Health > 0)) then
+        local v147 = v146 and u83;
 
-        if v146 then
+        if v147 then
             u83 = nil;
-            local Rec = v146.Rec;
+            local Rec = v147.Rec;
 
             if Rec.Model.Parent then
                 Rec.Platform.CFrame = Rec.PlatformRest - Vector3.new(0, 0, 0);
@@ -1385,54 +1392,41 @@ local function springStep() -- Line: 1113
             end;
         end;
 
-        local v147 = u87;
+        local v148 = u87;
 
-        if not v147 then
+        if not v148 then
             return;
         end;
 
         u87 = nil;
         u99 = false;
 
-        if v147.Parent then
-            v147:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
+        if v148.Parent then
+            v148:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
         end;
 
         return;
     end;
 
-    local State = u142:GetState();
-    local v148 = State == Enum.HumanoidStateType.Freefall and true or State == Enum.HumanoidStateType.Jumping;
+    local State = u143:GetState();
+    local v149 = State == Enum.HumanoidStateType.Freefall and true or State == Enum.HumanoidStateType.Jumping;
     local Y = Character.AssemblyLinearVelocity.Y;
-    local v149;
+    local v150;
 
-    if v145 == nil then
-        v149 = false;
+    if v146 == nil then
+        v150 = false;
     else
-        v149 = not v145.Pushed;
+        v150 = not v146.Pushed;
     end;
 
-    if v148 and not v149 then
+    if v149 and not v150 then
         noteFall(os_clock_ret, (math.max(0, -Y)));
     end;
 
-    local v150 = u142.Jump or (os_clock_ret - u85 <= 0.06 and true or jumpHeld());
-    local v151 = shootUnder(Character, not v148 and 7 or math.max(6, -Y * 0.15) + 3);
+    local v151 = u143.Jump or (os_clock_ret - u85 <= 0.06 and true or jumpHeld());
+    local v152 = shootUnder(Character, not v149 and 7 or math.max(6, -Y * 0.15) + 3);
 
     if os_clock_ret < u88 then
-        local v152 = u87;
-
-        if v152 then
-            u87 = nil;
-            u99 = false;
-
-            if v152.Parent then
-                v152:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
-            end;
-        end;
-    elseif v149 or v151 and (not v148 or Y < 0) then
-        jumpOff(u142);
-    else
         local v153 = u87;
 
         if v153 then
@@ -1443,33 +1437,46 @@ local function springStep() -- Line: 1113
                 v153:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
             end;
         end;
+    elseif v150 or v152 and (not v149 or Y < 0) then
+        jumpOff(u143);
+    else
+        local v154 = u87;
+
+        if v154 then
+            u87 = nil;
+            u99 = false;
+
+            if v154.Parent then
+                v154:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
+            end;
+        end;
     end;
 
-    if v149 then
-        if v150 or os_clock_ret - u85 <= Spring.JumpWindow then
-            v145.Jump = true;
+    if v150 then
+        if v151 or os_clock_ret - u85 <= Spring.JumpWindow then
+            v146.Jump = true;
         end;
-    elseif not v148 then
+    elseif not v149 then
         if u89 then
             beginSpring(Character, takeFallSpeed(os_clock_ret), false);
 
-            if u83 and (u83 ~= v145 and (v150 or os_clock_ret - u85 <= Spring.JumpWindow)) then
+            if u83 and (u83 ~= v146 and (v151 or os_clock_ret - u85 <= Spring.JumpWindow)) then
                 u83.Jump = true;
             end;
-        elseif v150 and (v151 and u88 <= os_clock_ret) then
+        elseif v151 and (v152 and u88 <= os_clock_ret) then
             beginSpring(Character, 0, true);
         end;
 
-        v145 = u83;
+        v146 = u83;
     end;
 
-    u89 = v148;
+    u89 = v149;
 
-    if not v145 then
+    if not v146 then
         return;
     end;
 
-    local Rec = v145.Rec;
+    local Rec = v146.Rec;
 
     if not (Rec.Model.Parent and Rec.Model:GetAttribute("Solid")) then
         u83 = nil;
@@ -1477,123 +1484,123 @@ local function springStep() -- Line: 1113
         return;
     end;
 
-    if not v145.Pushed then
+    if not v146.Pushed then
         if os_clock_ret - u85 <= Spring.JumpWindow then
-            v145.Jump = true;
+            v146.Jump = true;
         end;
 
-        local v154 = os_clock_ret - v145.Start;
-        local v155 = Spring.SquashSeconds + (v145.Jump and 0 or 0.12);
+        local v155 = os_clock_ret - v146.Start;
+        local v156 = Spring.SquashSeconds + (v146.Jump and 0 or 0.12);
 
-        if v154 < Spring.SquashSeconds then
-            local v156 = v154 / Spring.SquashSeconds * 1.5707963267948966;
-            local v157 = v145.Depth * math.sin(v156);
-            placeSpring(Rec, v157, v157, Spring.Squash);
+        if v155 < Spring.SquashSeconds then
+            local v157 = v155 / Spring.SquashSeconds * 1.5707963267948966;
+            local v158 = v146.Depth * math.sin(v157);
+            placeSpring(Rec, v158, v158, Spring.Squash);
             local Position = Character.Position;
             local Position2 = Rec.PlatformRest.Position;
-            local v158 = Position.X - Position2.X;
-            local v159 = Position.Z - Position2.Z;
-            local v160 = Rec.Platform.Size.Y * 0.5 + 1.5;
+            local v159 = Position.X - Position2.X;
+            local v160 = Position.Z - Position2.Z;
+            local v161 = Rec.Platform.Size.Y * 0.5 + 1.5;
 
-            if v158 * v158 + v159 * v159 <= v160 * v160 then
+            if v159 * v159 + v160 * v160 <= v161 * v161 then
                 local AssemblyLinearVelocity = Character.AssemblyLinearVelocity;
                 local X = AssemblyLinearVelocity.X;
-                local v161 = -(v145.Depth * 1.5707963267948966 / Spring.SquashSeconds) * math.cos(v156);
-                Character.AssemblyLinearVelocity = Vector3.new(X, v161, AssemblyLinearVelocity.Z);
+                local v162 = -(v146.Depth * 1.5707963267948966 / Spring.SquashSeconds) * math.cos(v157);
+                Character.AssemblyLinearVelocity = Vector3.new(X, v162, AssemblyLinearVelocity.Z);
             end;
-        elseif v154 < v155 then
-            placeSpring(Rec, v145.Depth, v145.Depth, Spring.Squash);
+        elseif v155 < v156 then
+            placeSpring(Rec, v146.Depth, v146.Depth, Spring.Squash);
         else
             local workspace_Gravity = workspace.Gravity;
-            local v162 = Character.Position.Y - (Rec.PlatformRest.Position.Y + Rec.Platform.Size.X * 0.5 + (u142.RigType == Enum.HumanoidRigType.R6 and 3 or u142.HipHeight + Character.Size.Y * 0.5));
-            local v163 = 0;
+            local v163 = Character.Position.Y - (Rec.PlatformRest.Position.Y + Rec.Platform.Size.X * 0.5 + (u143.RigType == Enum.HumanoidRigType.R6 and 3 or u143.HipHeight + Character.Size.Y * 0.5));
+            local v164 = 0;
             local Position = Character.Position;
             local Position2 = Rec.PlatformRest.Position;
-            local v164 = Position.X - Position2.X;
-            local v165 = Position.Z - Position2.Z;
-            local v166 = Rec.Platform.Size.Y * 0.5 + 1.5;
-            local v167 = v164 * v164 + v165 * v165 <= v166 * v166;
+            local v165 = Position.X - Position2.X;
+            local v166 = Position.Z - Position2.Z;
+            local v167 = Rec.Platform.Size.Y * 0.5 + 1.5;
+            local v168 = v165 * v165 + v166 * v166 <= v167 * v167;
 
-            if not (v167 or (not v145.Jump or v162 <= -2)) then
+            if not (v168 or (not v146.Jump or v163 <= -2)) then
                 local AssemblyLinearVelocity = Character.AssemblyLinearVelocity;
                 local Position3 = Character.Position;
                 local Position4 = Rec.PlatformRest.Position;
-                v167 = Vector3.new(Position3.X - Position4.X, 0, Position3.Z - Position4.Z).Magnitude <= Rec.Platform.Size.Y * 0.5 + 1.5 + Vector3.new(AssemblyLinearVelocity.X, 0, AssemblyLinearVelocity.Z).Magnitude * Spring.SquashSeconds + 2;
+                v168 = Vector3.new(Position3.X - Position4.X, 0, Position3.Z - Position4.Z).Magnitude <= Rec.Platform.Size.Y * 0.5 + 1.5 + Vector3.new(AssemblyLinearVelocity.X, 0, AssemblyLinearVelocity.Z).Magnitude * Spring.SquashSeconds + 2;
             end;
 
-            if v167 then
-                if v145.Jump then
-                    local v168 = 2 * workspace_Gravity * math.max(1, Spring.Height - v162);
-                    v163 = math.sqrt(v168);
-                elseif Spring.Bounce > 0 and v145.In >= Spring.BounceMinSpeed then
-                    local v169 = v145.In * Spring.Bounce;
-                    local v170 = math.sqrt(2 * workspace_Gravity * Spring.Height) * 0.5;
-                    local math_min_ret = math.min(v169, v170);
-                    local v171 = math_min_ret * math_min_ret / (2 * workspace_Gravity) - v162;
+            if v168 then
+                if v146.Jump then
+                    local v169 = 2 * workspace_Gravity * math.max(1, Spring.Height - v163);
+                    v164 = math.sqrt(v169);
+                elseif Spring.Bounce > 0 and v146.In >= Spring.BounceMinSpeed then
+                    local v170 = v146.In * Spring.Bounce;
+                    local v171 = math.sqrt(2 * workspace_Gravity * Spring.Height) * 0.5;
+                    local math_min_ret = math.min(v170, v171);
+                    local v172 = math_min_ret * math_min_ret / (2 * workspace_Gravity) - v163;
 
-                    if v171 >= 0.15 then
-                        v163 = math.sqrt(2 * workspace_Gravity * v171);
+                    if v172 >= 0.15 then
+                        v164 = math.sqrt(2 * workspace_Gravity * v172);
                     end;
                 end;
             end;
 
-            v145.Pushed = os_clock_ret;
-            v145.Speed = v163;
+            v146.Pushed = os_clock_ret;
+            v146.Speed = v164;
 
-            if v163 > 0 then
+            if v164 > 0 then
                 u88 = os_clock_ret + 0.25;
-                local v172 = u87;
+                local v173 = u87;
 
-                if v172 then
+                if v173 then
                     u87 = nil;
                     u99 = false;
 
-                    if v172.Parent then
-                        v172:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
+                    if v173.Parent then
+                        v173:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
                     end;
                 end;
 
-                if not v148 then
-                    local v173;
+                if not v149 then
+                    local v174;
 
-                    if v145.Jump then
-                        v173 = Enum.HumanoidStateType.Jumping;
+                    if v146.Jump then
+                        v174 = Enum.HumanoidStateType.Jumping;
                     else
-                        v173 = Enum.HumanoidStateType.Freefall;
+                        v174 = Enum.HumanoidStateType.Freefall;
                     end;
 
-                    u142:ChangeState(v173);
+                    u143:ChangeState(v174);
                 end;
 
                 local AssemblyLinearVelocity = Character.AssemblyLinearVelocity;
-                Character.AssemblyLinearVelocity = Vector3.new(AssemblyLinearVelocity.X, v163, AssemblyLinearVelocity.Z);
+                Character.AssemblyLinearVelocity = Vector3.new(AssemblyLinearVelocity.X, v164, AssemblyLinearVelocity.Z);
 
-                if v145.Jump then
-                    springSound(Rec, 0.5, 0.9);
+                if v146.Jump then
+                    springSound(Rec, 1, 1);
                 else
-                    springSound(Rec, 0.2, 1.3);
+                    springSound(Rec, 0.4, 1.3);
                 end;
             end;
         end;
     end;
 
-    if v145.Pushed then
-        local v174 = os_clock_ret - v145.Pushed;
+    if v146.Pushed then
+        local v175 = os_clock_ret - v146.Pushed;
 
-        if v145.Speed > 0 and (v174 > 0 and v174 <= 0.06) then
+        if v146.Speed > 0 and (v175 > 0 and v175 <= 0.06) then
             local AssemblyLinearVelocity = Character.AssemblyLinearVelocity;
-            Character.AssemblyLinearVelocity = Vector3.new(AssemblyLinearVelocity.X, v145.Speed - workspace.Gravity * v174, AssemblyLinearVelocity.Z);
+            Character.AssemblyLinearVelocity = Vector3.new(AssemblyLinearVelocity.X, v146.Speed - workspace.Gravity * v175, AssemblyLinearVelocity.Z);
         end;
 
-        if v174 >= 0.6 then
-            local v175 = u83;
+        if v175 >= 0.6 then
+            local v176 = u83;
 
-            if not v175 then
+            if not v176 then
                 return;
             end;
 
             u83 = nil;
-            local Rec2 = v175.Rec;
+            local Rec2 = v176.Rec;
 
             if not Rec2.Model.Parent then
                 return;
@@ -1612,21 +1619,21 @@ local function springStep() -- Line: 1113
             return;
         end;
 
-        local v176 = v145.Depth * math.exp(-7 * v174) * math.cos(30 * v174);
-        local v177;
+        local v177 = v146.Depth * math.exp(-7 * v175) * math.cos(30 * v175);
+        local v178;
 
-        if v145.Speed > 0 then
-            v177 = math.max(0, v145.Depth - v145.Speed * 0.8 * v174);
+        if v146.Speed > 0 then
+            v178 = math.max(0, v146.Depth - v146.Speed * 0.8 * v175);
         else
-            local math_clamp_ret = math.clamp(v174 / 0.12, 0, 1);
-            v177 = v145.Depth * (1 - math_clamp_ret) * (1 - math_clamp_ret);
+            local math_clamp_ret = math.clamp(v175 / 0.12, 0, 1);
+            v178 = v146.Depth * (1 - math_clamp_ret) * (1 - math_clamp_ret);
         end;
 
-        placeSpring(Rec, v177, v176, Spring.Squash);
+        placeSpring(Rec, v178, v177, Spring.Squash);
     end;
 end;
 
-local function stop(p178) -- Line: 1316
+local function stop(p179) -- Line: 1327
     -- upvalues: u5 (ref), u83 (ref), u87 (ref), u99 (ref), u97 (copy), u96 (ref), u98 (ref), removeTokenTimer (copy), clearShoots (copy)
     if not u5 then
         return;
@@ -1640,11 +1647,11 @@ local function stop(p178) -- Line: 1316
         u5.SpringConn:Disconnect();
     end;
 
-    local v179 = u83;
+    local v180 = u83;
 
-    if v179 then
+    if v180 then
         u83 = nil;
-        local Rec = v179.Rec;
+        local Rec = v180.Rec;
 
         if Rec.Model.Parent then
             Rec.Platform.CFrame = Rec.PlatformRest - Vector3.new(0, 0, 0);
@@ -1659,14 +1666,14 @@ local function stop(p178) -- Line: 1316
         end;
     end;
 
-    local v180 = u87;
+    local v181 = u87;
 
-    if v180 then
+    if v181 then
         u87 = nil;
         u99 = false;
 
-        if v180.Parent then
-            v180:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
+        if v181.Parent then
+            v181:SetStateEnabled(Enum.HumanoidStateType.Jumping, true);
         end;
     end;
 
@@ -1694,32 +1701,32 @@ local function stop(p178) -- Line: 1316
         removeTokenTimer(u5.TokenTimer);
     end;
 
-    clearShoots(not p178);
+    clearShoots(not p179);
     u5 = nil;
 end;
 
-local function start(p181) -- Line: 1330
+local function start(p182) -- Line: 1341
     -- upvalues: u5 (ref), stop (copy), u4 (copy), readShimmer (copy), raiseToken (copy), RunService (copy), step (copy), springStep (copy)
     if u5 then
         stop(true);
     end;
 
-    if typeof(p181.Centre) ~= "Vector3" or type(p181.TimeLeft) ~= "number" then
+    if typeof(p182.Centre) ~= "Vector3" or type(p182.TimeLeft) ~= "number" then
         return;
     end;
 
-    local v182;
+    local v183;
 
-    if typeof(p181.TokenPos) == "Vector3" then
-        v182 = p181.TokenPos;
+    if typeof(p182.TokenPos) == "Vector3" then
+        v183 = p182.TokenPos;
     else
-        v182 = p181.Centre + Vector3.new(0, 31, 0);
+        v183 = p182.Centre + Vector3.new(0, 31, 0);
     end;
 
-    p181.TokenPos = v182;
-    p181.ShootName = type(p181.ShootName) ~= "string" and "Bamboo Shoot" or p181.ShootName;
-    p181.Status = type(p181.Status) ~= "string" and "Locked" or p181.Status;
-    local v183 = {
+    p182.TokenPos = v183;
+    p182.ShootName = type(p182.ShootName) ~= "string" and "Bamboo Shoot" or p182.ShootName;
+    p182.Status = type(p182.Status) ~= "string" and "Locked" or p182.Status;
+    local v184 = {
         OnShoots = false,
         TokenRaised = false,
         TokenTimer = nil,
@@ -1734,62 +1741,62 @@ local function start(p181) -- Line: 1330
         LastDraw = 0,
         Spring = nil,
         SpringConn = nil,
-        Info = p181
+        Info = p182
     };
-    local v184;
-
-    if type(p181.EndTime) == "number" then
-        v184 = p181.EndTime;
-    else
-        v184 = workspace:GetServerTimeNow() + p181.TimeLeft;
-    end;
-
-    v183.EndTime = v184;
     local v185;
 
-    if type(p181.Duration) == "number" then
-        v185 = p181.Duration;
+    if type(p182.EndTime) == "number" then
+        v185 = p182.EndTime;
     else
-        v185 = p181.TimeLeft;
+        v185 = workspace:GetServerTimeNow() + p182.TimeLeft;
     end;
 
-    v183.Duration = math.max(1, v185);
-    v183.Status = p181.Status;
-    v183.Bars = {};
-    v183.ShimmerOffsets = setmetatable({}, {
+    v184.EndTime = v185;
+    local v186;
+
+    if type(p182.Duration) == "number" then
+        v186 = p182.Duration;
+    else
+        v186 = p182.TimeLeft;
+    end;
+
+    v184.Duration = math.max(1, v186);
+    v184.Status = p182.Status;
+    v184.Bars = {};
+    v184.ShimmerOffsets = setmetatable({}, {
         __mode = "k"
     });
-    u5 = v183;
+    u5 = v184;
 
-    if type(p181.Spring) == "table" then
-        local v186 = {};
+    if type(p182.Spring) == "table" then
+        local v187 = {};
 
         for i, v in pairs(u4) do
-            local v187;
+            local v188;
 
-            if type(p181.Spring[i]) == type(v) then
-                v187 = p181.Spring[i];
+            if type(p182.Spring[i]) == type(v) then
+                v188 = p182.Spring[i];
             else
-                v187 = v;
+                v188 = v;
             end;
 
-            v186[i] = v187;
+            v187[i] = v188;
         end;
 
-        v186.SquashSeconds = math.max(0.02, v186.SquashSeconds);
-        u5.Spring = v186;
+        v187.SquashSeconds = math.max(0.02, v187.SquashSeconds);
+        u5.Spring = v187;
     end;
 
-    u5.Shimmer = readShimmer(p181.Shimmer);
+    u5.Shimmer = readShimmer(p182.Shimmer);
 
-    if p181.TokenUp ~= false then
+    if p182.TokenUp ~= false then
         raiseToken(false);
     end;
 
-    local u188 = u5;
-    u5.Conn = RunService.Heartbeat:Connect(function() -- Line: 1383
-        -- upvalues: u5 (ref), u188 (copy), step (ref)
-        if u5 ~= u188 then
+    local u189 = u5;
+    u5.Conn = RunService.Heartbeat:Connect(function() -- Line: 1394
+        -- upvalues: u5 (ref), u189 (copy), step (ref)
+        if u5 ~= u189 then
             return;
         end;
 
@@ -1801,9 +1808,9 @@ local function start(p181) -- Line: 1330
     end);
 
     if u5.Spring then
-        u5.SpringConn = RunService.Stepped:Connect(function() -- Line: 1393
-            -- upvalues: u5 (ref), u188 (copy), springStep (ref)
-            if u5 ~= u188 then
+        u5.SpringConn = RunService.Stepped:Connect(function() -- Line: 1404
+            -- upvalues: u5 (ref), u189 (copy), springStep (ref)
+            if u5 ~= u189 then
                 return;
             end;
 
@@ -1816,45 +1823,8 @@ local function start(p181) -- Line: 1330
     end;
 end;
 
-local function setState(p189) -- Line: 1404
+local function setState(p190) -- Line: 1415
     -- upvalues: u5 (ref), raiseToken (copy)
-    if not u5 then
-        return;
-    end;
-
-    if type(p189.Status) == "string" then
-        u5.Status = p189.Status;
-    end;
-
-    u5.OnShoots = p189.OnShoots == true;
-
-    if p189.TokenUp == true then
-        raiseToken(true);
-    end;
-
-    u5.LastDraw = 0;
-end;
-
-local function onMessage(p190) -- Line: 1416
-    -- upvalues: start (copy), u5 (ref), raiseToken (copy), stop (copy)
-    if type(p190) ~= "table" then
-        return;
-    end;
-
-    if p190.Action == "Start" then
-        start(p190);
-
-        return;
-    end;
-
-    if p190.Action ~= "State" then
-        if p190.Action == "End" then
-            stop();
-        end;
-
-        return;
-    end;
-
     if not u5 then
         return;
     end;
@@ -1872,15 +1842,52 @@ local function onMessage(p190) -- Line: 1416
     u5.LastDraw = 0;
 end;
 
-pcall(function() -- Line: 1435
+local function onMessage(p191) -- Line: 1427
+    -- upvalues: start (copy), u5 (ref), raiseToken (copy), stop (copy)
+    if type(p191) ~= "table" then
+        return;
+    end;
+
+    if p191.Action == "Start" then
+        start(p191);
+
+        return;
+    end;
+
+    if p191.Action ~= "State" then
+        if p191.Action == "End" then
+            stop();
+        end;
+
+        return;
+    end;
+
+    if not u5 then
+        return;
+    end;
+
+    if type(p191.Status) == "string" then
+        u5.Status = p191.Status;
+    end;
+
+    u5.OnShoots = p191.OnShoots == true;
+
+    if p191.TokenUp == true then
+        raiseToken(true);
+    end;
+
+    u5.LastDraw = 0;
+end;
+
+pcall(function() -- Line: 1446
     -- upvalues: UserInputService (copy), u85 (ref), Events (copy), onMessage (copy)
-    UserInputService.JumpRequest:Connect(function() -- Line: 1441
+    UserInputService.JumpRequest:Connect(function() -- Line: 1452
         -- upvalues: u85 (ref)
         u85 = os.clock();
     end);
-    Events.ClientListen("BambooMinigameEvent", function(p191) -- Line: 1445
+    Events.ClientListen("BambooMinigameEvent", function(p192) -- Line: 1456
         -- upvalues: onMessage (ref)
-        local success, result = pcall(onMessage, p191);
+        local success, result = pcall(onMessage, p192);
 
         if not success then
             warn("[BambooMinigame] " .. tostring(result));

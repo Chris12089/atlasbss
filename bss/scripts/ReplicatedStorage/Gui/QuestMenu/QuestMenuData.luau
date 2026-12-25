@@ -6,6 +6,7 @@ local ClientStatCache = require(game.ReplicatedStorage.ClientStatCache);
 local NPCs = require(game.ReplicatedStorage.NPCs);
 local NumberCommas = require(game.ReplicatedStorage.NumberCommas);
 local OsTime = require(game.ReplicatedStorage.OsTime);
+u1.AlwaysPinEnabled = true;
 u1.Themes = {
     EggHunt = {
         Prefix = "🐣",
@@ -22,7 +23,8 @@ u1.Themes = {
         BackgroundColor = Color3.fromRGB(208, 47, 29),
         TitleBarColor = Color3.fromRGB(59, 176, 88),
         TextColor = Color3.fromRGB(238, 238, 238),
-        TextStroke = Color3.fromRGB(58, 58, 58)
+        TextStroke = Color3.fromRGB(58, 58, 58),
+        IconRingColor = Color3.fromRGB(47, 141, 70)
     },
     TheGames = {
         TitleBarTransparency = 0,
@@ -33,7 +35,7 @@ u1.Themes = {
     }
 };
 
-function u1.GetTheme(p2) -- Line: 79
+function u1.GetTheme(p2) -- Line: 98
     -- upvalues: u1 (copy)
     if p2 and p2.Theme then
         return u1.Themes[p2.Theme];
@@ -46,7 +48,7 @@ local u3 = {
     BBM = "Bubble Bee Man"
 };
 
-function u1.GetNpcKey(p4) -- Line: 98
+function u1.GetNpcKey(p4) -- Line: 117
     -- upvalues: u3 (copy)
     if type(p4) ~= "string" then
         return nil;
@@ -62,7 +64,7 @@ function u1.GetNpcKey(p4) -- Line: 98
     return u3[string_gsub_ret2] or string_gsub_ret2;
 end;
 
-function u1.IsDisplayable(p5) -- Line: 113
+function u1.IsDisplayable(p5) -- Line: 132
     -- upvalues: OsTime (copy)
     if not p5 then
         return false;
@@ -75,7 +77,7 @@ function u1.IsDisplayable(p5) -- Line: 113
     return (not p5.Expiration or OsTime() < p5.Expiration) and true or false;
 end;
 
-function u1.GetTitle(p6, p7, p8) -- Line: 130
+function u1.GetTitle(p6, p7, p8) -- Line: 149
     -- upvalues: u1 (copy)
     local v9 = p6.DisplayName or p7;
 
@@ -92,7 +94,7 @@ function u1.GetTitle(p6, p7, p8) -- Line: 130
     return v9;
 end;
 
-function u1.GetTasks(p10, p11) -- Line: 150
+function u1.GetTasks(p10, p11) -- Line: 169
     local Tasks = p10.Tasks;
 
     if type(Tasks) == "function" then
@@ -102,7 +104,7 @@ function u1.GetTasks(p10, p11) -- Line: 150
     return Tasks;
 end;
 
-function u1.GetTaskDescription(p12, p13) -- Line: 164
+function u1.GetTaskDescription(p12, p13) -- Line: 183
     -- upvalues: Quests (copy)
     local Description = p12.Description;
 
@@ -117,7 +119,7 @@ function u1.GetTaskDescription(p12, p13) -- Line: 164
     return type(Description) ~= "string" and "error" or Description;
 end;
 
-function u1.IsComplete(p14) -- Line: 188
+function u1.IsComplete(p14) -- Line: 207
     for _, v in ipairs(p14) do
         if v[1] < 1 then
             return false;
@@ -127,7 +129,7 @@ function u1.IsComplete(p14) -- Line: 188
     return true;
 end;
 
-function u1.GetCompleteMessage(p15, p16) -- Line: 203
+function u1.GetCompleteMessage(p15, p16) -- Line: 222
     -- upvalues: NPCs (copy)
     if p16 then
         local v17 = p15.NPC and NPCs.Get(p15.NPC);
@@ -140,7 +142,7 @@ function u1.GetCompleteMessage(p15, p16) -- Line: 203
     return "Complete!";
 end;
 
-function u1.GetTaskText(p18, p19, p20, p21) -- Line: 221
+function u1.GetTaskText(p18, p19, p20, p21) -- Line: 240
     -- upvalues: NumberCommas (copy), u1 (copy)
     local math_floor_ret = math.floor(p19[2]);
     local v22 = p19[3];
@@ -173,7 +175,7 @@ local u28 = {};
 local u29 = nil;
 local u30 = false;
 
-local function load(p31) -- Line: 275
+local function load(p31) -- Line: 294
     -- upvalues: u25 (ref), u26 (ref), u27 (copy), u28 (copy)
     if u25 then
         return;
@@ -197,7 +199,7 @@ local function load(p31) -- Line: 275
         end;
     end;
 
-    local function loadSet(p34, p35) -- Line: 296
+    local function loadSet(p34, p35) -- Line: 315
         if type(p34) ~= "table" then
             return;
         end;
@@ -234,9 +236,9 @@ local function load(p31) -- Line: 275
     end;
 end;
 
-local function save() -- Line: 311
+local function save() -- Line: 330
     -- upvalues: u26 (ref), u27 (copy), u28 (copy), ClientStatCache (copy)
-    local function toList(p38) -- Line: 313
+    local function toList(p38) -- Line: 332
         -- upvalues: u26 (ref)
         local v39 = {};
 
@@ -275,21 +277,21 @@ local function save() -- Line: 311
     end;
 end;
 
-local function scheduleSave() -- Line: 351
+local function scheduleSave() -- Line: 370
     -- upvalues: u30 (ref), save (copy)
     if u30 then
         return;
     end;
 
     u30 = true;
-    task.delay(1, function() -- Line: 356
+    task.delay(1, function() -- Line: 375
         -- upvalues: u30 (ref), save (ref)
         u30 = false;
         save();
     end);
 end;
 
-function u1.FileSwitched() -- Line: 364
+function u1.FileSwitched() -- Line: 383
     -- upvalues: u25 (ref), u26 (ref), u27 (copy), u28 (copy), u29 (ref)
     u25 = false;
     table.clear(u26);
@@ -298,7 +300,7 @@ function u1.FileSwitched() -- Line: 364
     u29 = nil;
 end;
 
-function u1.Sync(p42) -- Line: 380
+function u1.Sync(p42) -- Line: 399
     -- upvalues: ClientStatCache (copy), load (copy), u26 (ref), u1 (copy), Quests (copy), u27 (copy), u28 (copy), u29 (ref), u30 (ref), save (copy)
     local v43 = p42 or ClientStatCache:Get();
 
@@ -323,7 +325,7 @@ function u1.Sync(p42) -- Line: 380
     local u46 = {};
     local u47 = {};
 
-    local function note(p48) -- Line: 417
+    local function note(p48) -- Line: 436
         -- upvalues: u47 (copy), u46 (copy)
         if not u47[p48] then
             u47[p48] = true;
@@ -411,47 +413,53 @@ function u1.Sync(p42) -- Line: 380
         v51 = true;
     end;
 
+    local v55 = u1.IsAlwaysPin(v43);
+
     for _, v in ipairs(Active) do
         local Name = v.Name;
 
         if not v45[Name] then
-            local v55 = Quests:Get(Name);
+            local v56 = Quests:Get(Name);
 
-            if u1.IsDisplayable(v55) then
-                local NpcKey = u1.GetNpcKey(v55.NPC);
-                local v56;
-
-                if NpcKey then
-                    v56 = v50[NpcKey];
-                else
-                    v56 = NpcKey;
-                end;
-
+            if u1.IsDisplayable(v56) then
+                local NpcKey = u1.GetNpcKey(v56.NPC);
                 local v57;
 
-                if v56 then
-                    v57 = table.find(u26, v56);
+                if NpcKey then
+                    v57 = v50[NpcKey];
                 else
-                    v57 = v56;
+                    v57 = NpcKey;
                 end;
 
-                if v56 then
-                    v50[NpcKey] = nil;
+                local v58;
 
-                    if u27[v56] then
-                        u27[Name] = true;
-                    end;
-
-                    if u28[v56] then
-                        u28[Name] = true;
-                    end;
-
-                    u27[v56] = nil;
-                    u28[v56] = nil;
+                if v57 then
+                    v58 = table.find(u26, v57);
+                else
+                    v58 = v57;
                 end;
 
                 if v57 then
-                    u26[v57] = Name;
+                    v50[NpcKey] = nil;
+
+                    if u27[v57] then
+                        u27[Name] = true;
+                    end;
+
+                    if u28[v57] then
+                        u28[Name] = true;
+                    end;
+
+                    u27[v57] = nil;
+                    u28[v57] = nil;
+                end;
+
+                if v55 then
+                    u28[Name] = true;
+                end;
+
+                if v58 then
+                    u26[v58] = Name;
                 else
                     table.insert(u26, 1, Name);
                 end;
@@ -466,52 +474,52 @@ function u1.Sync(p42) -- Line: 380
 
     if v51 and not u30 then
         u30 = true;
-        task.delay(1, function() -- Line: 356
+        task.delay(1, function() -- Line: 375
             -- upvalues: u30 (ref), save (ref)
             u30 = false;
             save();
         end);
     end;
 
-    local v58 = {};
+    local v59 = {};
 
     for _, v in ipairs(u26) do
         if v44[v] then
-            table.insert(v58, v);
+            table.insert(v59, v);
         end;
     end;
 
-    return v58;
+    return v59;
 end;
 
-function u1.SetShownOrder(p59) -- Line: 545
+function u1.SetShownOrder(p60) -- Line: 571
     -- upvalues: u26 (ref), u30 (ref), save (copy)
-    local v60 = {};
+    local v61 = {};
 
-    for _, v in ipairs(p59) do
-        v60[v] = true;
+    for _, v in ipairs(p60) do
+        v61[v] = true;
     end;
 
-    local v61 = nil;
-    local v62 = {};
+    local v62 = nil;
+    local v63 = {};
 
     for _, v in ipairs(u26) do
-        if v60[v] then
-            v61 = v;
+        if v61[v] then
+            v62 = v;
         else
-            table.insert(v62, {
+            table.insert(v63, {
                 Name = v,
-                Above = v61
+                Above = v62
             });
         end;
     end;
 
-    local table_clone_ret = table.clone(p59);
+    local table_clone_ret = table.clone(p60);
 
-    for i = #v62, 1, -1 do
-        local v63 = v62[i];
-        local v64 = v63.Above and table.find(table_clone_ret, v63.Above);
-        table.insert(table_clone_ret, (v64 or 0) + 1, v63.Name);
+    for i = #v63, 1, -1 do
+        local v64 = v63[i];
+        local v65 = v64.Above and table.find(table_clone_ret, v64.Above);
+        table.insert(table_clone_ret, (v65 or 0) + 1, v64.Name);
         local _ = i;
     end;
 
@@ -522,65 +530,103 @@ function u1.SetShownOrder(p59) -- Line: 545
     end;
 
     u30 = true;
-    task.delay(1, function() -- Line: 356
+    task.delay(1, function() -- Line: 375
         -- upvalues: u30 (ref), save (ref)
         u30 = false;
         save();
     end);
 end;
 
-function u1.IsMinimized(p65) -- Line: 582
+function u1.IsMinimized(p66) -- Line: 608
     -- upvalues: u27 (copy)
-    return u27[p65] == true;
+    return u27[p66] == true;
 end;
 
-function u1.SetMinimized(p66, p67) -- Line: 586
+function u1.SetMinimized(p67, p68) -- Line: 612
     -- upvalues: u27 (copy), u30 (ref), save (copy)
-    local v68 = p67 == true and true or nil;
+    local v69 = p68 == true and true or nil;
 
-    if u27[p66] == v68 then
+    if u27[p67] == v69 then
         return;
     end;
 
-    u27[p66] = v68;
+    u27[p67] = v69;
 
     if u30 then
         return;
     end;
 
     u30 = true;
-    task.delay(1, function() -- Line: 356
+    task.delay(1, function() -- Line: 375
         -- upvalues: u30 (ref), save (ref)
         u30 = false;
         save();
     end);
 end;
 
-function u1.IsTracked(p69) -- Line: 599
+function u1.IsTracked(p70) -- Line: 625
     -- upvalues: u28 (copy)
-    return u28[p69] == true;
+    return u28[p70] == true;
 end;
 
-function u1.SetTracked(p70, p71) -- Line: 603
+function u1.SetTracked(p71, p72) -- Line: 629
     -- upvalues: u28 (copy), u30 (ref), save (copy)
-    local v72 = p71 == true and true or nil;
+    local v73 = p72 == true and true or nil;
 
-    if u28[p70] == v72 then
+    if u28[p71] == v73 then
         return;
     end;
 
-    u28[p70] = v72;
+    u28[p71] = v73;
 
     if u30 then
         return;
     end;
 
     u30 = true;
-    task.delay(1, function() -- Line: 356
+    task.delay(1, function() -- Line: 375
         -- upvalues: u30 (ref), save (ref)
         u30 = false;
         save();
     end);
+end;
+
+function u1.IsAlwaysPin(p74) -- Line: 642
+    -- upvalues: u1 (copy), ClientStatCache (copy)
+    if not u1.AlwaysPinEnabled then
+        return false;
+    end;
+
+    local v75 = p74 or ClientStatCache:Get();
+
+    if v75 then
+        v75 = v75.Settings;
+    end;
+
+    local v76;
+
+    if v75 == nil then
+        v76 = false;
+    else
+        v76 = v75.QuestMenuAlwaysPin == true;
+    end;
+
+    return v76;
+end;
+
+function u1.SetAlwaysPin(p77) -- Line: 656
+    -- upvalues: u1 (copy)
+    if not u1.AlwaysPinEnabled then
+        return;
+    end;
+
+    local v78 = p77 == true;
+
+    if u1.IsAlwaysPin() == v78 then
+        return;
+    end;
+
+    require(game.ReplicatedStorage.ClientStatTools).SetSetting("QuestMenuAlwaysPin", v78);
 end;
 
 return u1;

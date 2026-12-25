@@ -1433,9 +1433,9 @@ local function slotsSpot(p176, u177) -- Line: 822
 
                                 if v187 then
                                     v179 = math.min(v179 or v186.X, v186.X);
-                                    v180 = math.min(v180 or v186.Y, v186.Y);
-                                    v181 = math.max(v181 or v186.X, v186.X);
-                                    v182 = math.max(v182 or v186.Y, v186.Y);
+                                    v182 = math.min(v182 or v186.Y, v186.Y);
+                                    v180 = math.max(v180 or v186.X, v186.X);
+                                    v181 = math.max(v181 or v186.Y, v186.Y);
                                     v188 = i3;
                                 else
                                     v188 = i3;
@@ -1447,7 +1447,7 @@ local function slotsSpot(p176, u177) -- Line: 822
             end;
 
             if v179 then
-                return v179, v180, v181 - v179, v182 - v180;
+                return v179, v182, v180 - v179, v181 - v182;
             end;
 
             return nil;
@@ -1586,9 +1586,9 @@ function u41.JellySlotsSpot() -- Line: 863
 
                                 if v215 then
                                     v207 = math.min(v207 or v214.X, v214.X);
-                                    v208 = math.min(v208 or v214.Y, v214.Y);
+                                    v210 = math.min(v210 or v214.Y, v214.Y);
                                     v209 = math.max(v209 or v214.X, v214.X);
-                                    v210 = math.max(v210 or v214.Y, v214.Y);
+                                    v208 = math.max(v208 or v214.Y, v214.Y);
                                     v216 = i3;
                                 else
                                     v216 = i3;
@@ -1600,7 +1600,7 @@ function u41.JellySlotsSpot() -- Line: 863
             end;
 
             if v207 then
-                return v207, v208, v209 - v207, v210 - v208;
+                return v207, v210, v209 - v207, v208 - v210;
             end;
 
             return nil;

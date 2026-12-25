@@ -23,15 +23,16 @@ return {
             Pos = p3.Pos,
             BeeFile = Bee.File,
             DupedAbility = p3.DupedAbility,
-            Lobbed = p3.Lobbed
+            Lobbed = p3.Lobbed,
+            FireBeeCap = p3.FireBeeCap
         });
     end,
 
-    Description = function(p5) -- Line: 41, Name: Description
+    Description = function(p5) -- Line: 42, Name: Description
         return "";
     end,
 
-    Visuals = function(p6) -- Line: 47, Name: Visuals
+    Visuals = function(p6) -- Line: 48, Name: Visuals
         return Color3.fromRGB(183, 42, 24), script.Icon.Texture, script.Icon.Color3;
     end
 };

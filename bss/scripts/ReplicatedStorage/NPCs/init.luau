@@ -207,6 +207,7 @@ require(script.BeeBear6Init)(u1.Make("Bee Bear 6"));
 require(script.SunBear5Init)(u1.Make("Sun Bear 5"));
 require(script.BeeBear7Init)(u1.Make("Bee Bear 7"));
 require(script.BeeBear2025Init)(u1.Make("Bee Bear 2025"));
+require(script.BeeBear2026Init)(u1.Make("Bee Bear 2026"));
 require(script.BubbleBeeMan6Init)(u1.Make("Bubble Bee Man 6"));
 require(script.RileyBeeInit)(u1.Make("Riley Bee"));
 require(script.BuckoBeeInit)(u1.Make("Bucko Bee"));
@@ -219,7 +220,7 @@ local v21 = u1.Make("Egg Hunt Info");
 require(script.EggHuntInfoInit)(v21);
 require(script.WindShrineInit)(u1.Make("Wind Shrine"));
 
-local function findNpcParts(p22) -- Line: 425
+local function findNpcParts(p22) -- Line: 426
     local v23 = game:GetService("Workspace"):WaitForChild("NPCs"):FindFirstChild(p22.Name);
 
     if not v23 then
@@ -240,19 +241,19 @@ local function findNpcParts(p22) -- Line: 425
     p22.Alert = nil;
 end;
 
-local function findAllNpcParts() -- Line: 451
+local function findAllNpcParts() -- Line: 452
     -- upvalues: u4 (copy), findNpcParts (copy)
     for _, v in pairs(u4) do
         findNpcParts(v);
     end;
 end;
 
-function u1.Get(p24) -- Line: 464
+function u1.Get(p24) -- Line: 465
     -- upvalues: u4 (copy)
     return u4[p24];
 end;
 
-function u1.GetEventPhase(p25, p26) -- Line: 469
+function u1.GetEventPhase(p25, p26) -- Line: 470
     if p26 == nil then
         return nil, nil;
     end;
@@ -266,21 +267,21 @@ function u1.GetEventPhase(p25, p26) -- Line: 469
     return v28.Event, v28.Phase;
 end;
 
-function u1.ReresolveEventPhase(p29, p30) -- Line: 484
+function u1.ReresolveEventPhase(p29, p30) -- Line: 485
     -- upvalues: u1 (copy)
     local v31, v32 = u1.UpdateEventPhase(p29, p30, 1, "Start", true);
 
     return v31, v32;
 end;
 
-function u1.SetEventPhase(p33, p34, p35, p36) -- Line: 494
+function u1.SetEventPhase(p33, p34, p35, p36) -- Line: 495
     p34.NPCs[p33] = {
         Event = p35,
         Phase = p36
     };
 end;
 
-function u1.UpdateEventPhase(p37, p38, p39, p40, p41) -- Line: 499
+function u1.UpdateEventPhase(p37, p38, p39, p40, p41) -- Line: 500
     -- upvalues: u1 (copy), Quests (copy)
     local v42 = u1.Get(p37).Events[p39];
 
@@ -364,7 +365,7 @@ function u1.UpdateEventPhase(p37, p38, p39, p40, p41) -- Line: 499
     end;
 end;
 
-function u1.GetNextEventPhase(p44, p45) -- Line: 613
+function u1.GetNextEventPhase(p44, p45) -- Line: 614
     -- upvalues: u3 (ref), u1 (copy)
     if u3 and u3.IsOn(p45) == true then
         local Next = u3.Next;
@@ -381,7 +382,7 @@ function u1.GetNextEventPhase(p44, p45) -- Line: 613
     return u1.UpdateEventPhase(p44, p45, EventPhase, v50);
 end;
 
-function u1.ResolveEventPhase(p51) -- Line: 625
+function u1.ResolveEventPhase(p51) -- Line: 626
     -- upvalues: ClientStatCache (copy), u3 (ref), u1 (copy), Events (copy)
     local v52 = ClientStatCache:Get();
 
@@ -406,7 +407,7 @@ function u1.ResolveEventPhase(p51) -- Line: 625
     return v58, v59;
 end;
 
-function u1.ResolveOverrideEvent(p60, p61) -- Line: 659
+function u1.ResolveOverrideEvent(p60, p61) -- Line: 660
     -- upvalues: u1 (copy), ClientStatCache (copy), Quests (copy)
     local v62 = u1.Get(p60);
 
@@ -443,10 +444,10 @@ function u1.ResolveOverrideEvent(p60, p61) -- Line: 659
     return nil;
 end;
 
-function u1.GetAlertType(u65, u66) -- Line: 763
+function u1.GetAlertType(u65, u66) -- Line: 764
     -- upvalues: u2 (ref), u1 (copy)
     if u2 and u2.TREE_ENABLED then
-        local v68, v69, v70 = pcall(function() -- Line: 770
+        local v68, v69, v70 = pcall(function() -- Line: 771
             -- upvalues: u1 (ref), u65 (copy), u66 (copy), u2 (ref)
             local NextEventPhase, v67 = u1.GetNextEventPhase(u65, u66);
 
@@ -494,12 +495,12 @@ function u1.GetAlertType(u65, u66) -- Line: 763
     return nil;
 end;
 
-function u1.GetOptionActionByTag(p75) -- Line: 825
+function u1.GetOptionActionByTag(p75) -- Line: 826
     -- upvalues: u5 (copy)
     return u5[p75];
 end;
 
-function u1.UpdateAlerts(p76) -- Line: 837
+function u1.UpdateAlerts(p76) -- Line: 838
     -- upvalues: u4 (copy), findNpcParts (copy), ClientStatCache (copy), u3 (ref), u1 (copy), Events (copy)
     for _, v in pairs(u4) do
         findNpcParts(v);

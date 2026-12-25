@@ -143,7 +143,7 @@ function v1.Effect(p6, p7) -- Line: 59
     end;
 
     if p6.Lobbed then
-        table.insert(v15, "Lob Ability");
+        table.insert(v15, "Lob");
     end;
 
     local v20;

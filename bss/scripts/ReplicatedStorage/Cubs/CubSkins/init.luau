@@ -280,7 +280,7 @@ pushType({
     Description = "A delicate floral cub who\'s blooming with beauty.\n\nThis is the final reward of Bee Bear\'s April 2026 quests.",
     DescTextScaled = false,
     StackBuffDesc = "+10,000 Capacity",
-    DescSources = { "This is the final reward of Bee Bear\'s April 2026 quests" },
+    DescSources = { "This was the final reward of Bee Bear\'s April 2026 quests" },
     StackBuffs = { {
             Type = "ContainerSpace",
             Value = 10000,

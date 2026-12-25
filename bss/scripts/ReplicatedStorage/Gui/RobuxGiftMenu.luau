@@ -15,7 +15,7 @@ local u8 = nil;
 local u9 = 0;
 local u10 = false;
 
-local function playerLabel(p11) -- Line: 56
+local function playerLabel(p11) -- Line: 70
     local DisplayName = p11.DisplayName;
 
     if DisplayName ~= p11.Name then
@@ -25,7 +25,7 @@ local function playerLabel(p11) -- Line: 56
     return DisplayName;
 end;
 
-local function updateEntry(p12) -- Line: 65
+local function updateEntry(p12) -- Line: 79
     -- upvalues: u6 (ref), u7 (ref), Translate (copy)
     local v13 = u6[p12];
 
@@ -80,7 +80,7 @@ local function updateEntry(p12) -- Line: 65
     TextLabel.TextScaled = not TextLabel.TextFits;
 end;
 
-local function updateEmptyNote() -- Line: 105
+local function updateEmptyNote() -- Line: 119
     -- upvalues: u2 (ref), u6 (ref), u4 (ref), u3 (ref), Translate (copy)
     if not u2 then
         return;
@@ -99,7 +99,7 @@ local function updateEmptyNote() -- Line: 105
             local TextLabel = Button.TextLabel;
             TextLabel.AutoLocalize = false;
             TextLabel.TextWrapped = true;
-            TextLabel.Text = Translate("No other players in this server");
+            TextLabel.Text = "(" .. Translate("No other players in this server") .. ")";
             u4.Parent = u2.ScrollingFrame;
             TextLabel.TextScaled = not TextLabel.TextFits;
         end;
@@ -111,10 +111,10 @@ local function updateEmptyNote() -- Line: 105
     u4 = nil;
 end;
 
-local function ask() -- Line: 128
-    -- upvalues: u9 (ref), u8 (ref), Events (copy), u1 (copy), u7 (ref), u6 (ref), updateEntry (copy)
+local function ask() -- Line: 146
+    -- upvalues: u9 (ref), u8 (ref), Events (copy), u6 (ref), u7 (ref), updateEmptyNote (copy), u1 (copy), updateEntry (copy)
     local u17 = u8;
-    local success, result = pcall(function() -- Line: 136
+    local success, result = pcall(function() -- Line: 154
         -- upvalues: Events (ref), u17 (copy)
         return Events.ClientCall("GiftPurchaseRecipients", u17.Name);
     end);
@@ -127,27 +127,34 @@ local function ask() -- Line: 128
         return false;
     end;
 
-    if not result.Ok then
-        u1.Hide();
-        require(game.ReplicatedStorage.AlertBoxes):Push(result.Msg or "This can\'t be gifted.", nil, "Red", false, true);
+    if result.Ok then
+        u7 = {};
+
+        for _, v in ipairs(result.Players or {}) do
+            u7[v.UserId] = v.Reason or true;
+        end;
+
+        for i, _ in pairs(u6) do
+            updateEntry(i);
+        end;
 
         return true;
     end;
 
-    u7 = {};
+    if next(u6) == nil then
+        u7 = {};
+        updateEmptyNote();
 
-    for _, v in ipairs(result.Players or {}) do
-        u7[v.UserId] = v.Reason or true;
+        return true;
     end;
 
-    for i, _ in pairs(u6) do
-        updateEntry(i);
-    end;
+    u1.Hide();
+    require(game.ReplicatedStorage.AlertBoxes):Push(result.Msg or "This can\'t be gifted.", nil, "Red", false, true);
 
     return true;
 end;
 
-local function pressName(p18) -- Line: 169
+local function pressName(p18) -- Line: 196
     -- upvalues: u10 (ref), u2 (ref), u7 (ref), u8 (ref), u1 (copy), Events (copy)
     if u10 then
         return;
@@ -169,7 +176,7 @@ local function pressName(p18) -- Line: 169
     u10 = false;
 end;
 
-local function addPlayer(u19) -- Line: 191
+local function addPlayer(u19) -- Line: 218
     -- upvalues: Players (copy), u6 (ref), u3 (ref), u10 (ref), u2 (ref), u7 (ref), u8 (ref), u1 (copy), Events (copy), updateEntry (copy), updateEmptyNote (copy)
     if u19 == Players.LocalPlayer then
         return;
@@ -181,7 +188,7 @@ local function addPlayer(u19) -- Line: 191
 
     local v20 = u3:Clone();
     u6[u19] = v20;
-    v20.Button.MouseButton1Click:Connect(function() -- Line: 199
+    v20.Button.MouseButton1Click:Connect(function() -- Line: 226
         -- upvalues: u19 (copy), u10 (ref), u2 (ref), u7 (ref), u8 (ref), u1 (ref), Events (ref)
         local v21 = u19;
 
@@ -209,12 +216,12 @@ local function addPlayer(u19) -- Line: 191
     updateEmptyNote();
 end;
 
-function u1.IsOpen() -- Line: 210
+function u1.IsOpen() -- Line: 237
     -- upvalues: u2 (ref)
     return u2 ~= nil;
 end;
 
-function u1.Show(p22, p23) -- Line: 214
+function u1.Show(p22, p23) -- Line: 241
     -- upvalues: ScreenInfo (copy), u1 (copy), u9 (ref), u8 (ref), u7 (ref), u6 (ref), u2 (ref), Translate (copy), u3 (ref), Players (copy), addPlayer (copy), updateEmptyNote (copy), u5 (ref), ask (copy)
     local Events2 = game.ReplicatedStorage.Events;
 
@@ -247,7 +254,7 @@ function u1.Show(p22, p23) -- Line: 214
     ScreenInfo.ResizeGui(u2);
     local CameraTools = require(game.ReplicatedStorage.CameraTools);
     CameraTools.DisablePlayerMovement();
-    CameraTools.EnableBlur("RobuxGiftMenu", function() -- Line: 246
+    CameraTools.EnableBlur("RobuxGiftMenu", function() -- Line: 273
         -- upvalues: u1 (ref)
         u1.Hide();
     end);
@@ -263,7 +270,7 @@ function u1.Show(p22, p23) -- Line: 214
     u3 = ScrollingFrame.EntryFrame:Clone();
     ScrollingFrame.EntryFrame:Destroy();
     u2.Parent = ScreenGui;
-    u2:FindFirstChild("CloseBar", true).MouseButton1Click:Connect(function() -- Line: 266
+    u2:FindFirstChild("CloseBar", true).MouseButton1Click:Connect(function() -- Line: 293
         -- upvalues: u1 (ref)
         u1.Hide();
     end);
@@ -274,13 +281,13 @@ function u1.Show(p22, p23) -- Line: 214
 
     updateEmptyNote();
     u5 = {};
-    table.insert(u5, Players.PlayerAdded:Connect(function(p24) -- Line: 277
+    table.insert(u5, Players.PlayerAdded:Connect(function(p24) -- Line: 304
         -- upvalues: u2 (ref), addPlayer (ref)
         if u2 then
             addPlayer(p24);
         end;
     end));
-    table.insert(u5, Players.PlayerRemoving:Connect(function(p25) -- Line: 283
+    table.insert(u5, Players.PlayerRemoving:Connect(function(p25) -- Line: 310
         -- upvalues: u6 (ref), u7 (ref), updateEmptyNote (ref)
         local v26 = u6[p25];
 
@@ -292,7 +299,7 @@ function u1.Show(p22, p23) -- Line: 214
         end;
     end));
     local u27 = u9;
-    task.spawn(function() -- Line: 295
+    task.spawn(function() -- Line: 322
         -- upvalues: u27 (copy), u9 (ref), ask (ref)
         while u27 == u9 do
             local v28 = ask();
@@ -307,7 +314,7 @@ function u1.Show(p22, p23) -- Line: 214
     end;
 
     if game:GetService("UserInputService").GamepadEnabled then
-        game:GetService("ContextActionService"):BindAction("RobuxGiftMenuGamepadClose", function(p29, p30, p31) -- Line: 314
+        game:GetService("ContextActionService"):BindAction("RobuxGiftMenuGamepadClose", function(p29, p30, p31) -- Line: 341
             -- upvalues: u2 (ref), u1 (ref)
             if p30 ~= Enum.UserInputState.Begin then
                 return Enum.ContextActionResult.Pass;
@@ -322,7 +329,7 @@ function u1.Show(p22, p23) -- Line: 214
     end;
 end;
 
-function u1.Hide() -- Line: 323
+function u1.Hide() -- Line: 350
     -- upvalues: u2 (ref), u9 (ref), u4 (ref), u6 (ref), u7 (ref), u8 (ref), u5 (ref)
     if not u2 then
         return;

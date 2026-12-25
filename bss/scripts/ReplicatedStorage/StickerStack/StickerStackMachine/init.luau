@@ -240,10 +240,18 @@ function u1.ShowGui() -- Line: 70
                 return;
             end;
 
-            if v:GetCosmeticType() ~= "Sticker" then
-                local v45 = "⚠️ You are about to donate a " .. v:GetCosmeticType() .. " to the Sticker Stack. Continue? ⚠️";
+            local v45;
 
-                if not QuestionBox.Ask(v45, true) then
+            if TypeDef.HiveSkinType == nil then
+                v45 = false;
+            else
+                v45 = string.sub(TypeDef.HiveSkinType, 1, 5) == "Basic";
+            end;
+
+            if v:GetCosmeticType() ~= "Sticker" and not v45 then
+                local v46 = "⚠️ You are about to donate a " .. v:GetCosmeticType() .. " to the Sticker Stack. Continue? ⚠️";
+
+                if not QuestionBox.Ask(v46, true) then
                     return;
                 end;
 
@@ -255,9 +263,9 @@ function u1.ShowGui() -- Line: 70
                     return;
                 end;
 
-                local v46 = "⚠️ Ok. Last chance... Donate the " .. v:GetDisplayName() .. "? ⚠️";
+                local v47 = "⚠️ Ok. Last chance... Donate the " .. v:GetDisplayName() .. "? ⚠️";
 
-                if not QuestionBox.Ask(v46, true) then
+                if not QuestionBox.Ask(v47, true) then
                     return;
                 end;
             end;
@@ -267,26 +275,26 @@ function u1.ShowGui() -- Line: 70
         v40:GrowOnHover();
         v37:AddTile(v40);
         local DisplayName = v:GetDisplayName();
-        local v47 = v39.DisplayName .. " x" .. tostring(u38.Amount);
-        local v48 = DisplayName .. "\nStack Boost: " .. TypeDef.StackBuffDesc .. "\nStack Reward: " .. v47;
-        local u49 = require(game.ReplicatedStorage.Gui.MouseoverBox).Register(v40.Obj, v48);
-        local u50 = nil;
-        u50 = v40.Obj.Destroying:Connect(function() -- Line: 314
-            -- upvalues: u50 (ref), u49 (copy)
-            if not u50 then
+        local v48 = v39.DisplayName .. " x" .. tostring(u38.Amount);
+        local v49 = DisplayName .. "\nStack Boost: " .. TypeDef.StackBuffDesc .. "\nStack Reward: " .. v48;
+        local u50 = require(game.ReplicatedStorage.Gui.MouseoverBox).Register(v40.Obj, v49);
+        local u51 = nil;
+        u51 = v40.Obj.Destroying:Connect(function() -- Line: 317
+            -- upvalues: u51 (ref), u50 (copy)
+            if not u51 then
                 return;
             end;
 
-            u50:Disconnect();
+            u51:Disconnect();
 
-            for _, v2 in u49 do
+            for _, v2 in u50 do
                 v2:Disconnect();
             end;
         end);
     end;
 end;
 
-function u1.HideGui() -- Line: 337
+function u1.HideGui() -- Line: 340
     -- upvalues: u2 (ref)
     if not u2 then
         return;
@@ -308,7 +316,7 @@ function u1.HideGui() -- Line: 337
     CameraTools.DisableBlur("StickerStack");
 end;
 
-function u1.ToggleGui() -- Line: 362
+function u1.ToggleGui() -- Line: 365
     -- upvalues: u1 (copy), u2 (ref)
     u1.FetchModel();
 
@@ -321,24 +329,24 @@ function u1.ToggleGui() -- Line: 362
     u1.ShowGui();
 end;
 
-local u51 = nil;
+local u52 = nil;
 
-function u1.InitListeners() -- Line: 376
-    -- upvalues: u51 (ref), u1 (copy), u3 (ref)
-    if u51 then
+function u1.InitListeners() -- Line: 379
+    -- upvalues: u52 (ref), u1 (copy), u3 (ref)
+    if u52 then
         return;
     end;
 
-    u51 = true;
+    u52 = true;
     u1.FetchModel();
-    require(game.ReplicatedStorage.Events).ClientListen("StickerStackActivate", function(p52, p53) -- Line: 387
+    require(game.ReplicatedStorage.Events).ClientListen("StickerStackActivate", function(p53, p54) -- Line: 390
         -- upvalues: u3 (ref), u1 (ref)
-        print("server called StickerStackActivate", p52);
+        print("server called StickerStackActivate", p53);
         u3 = nil;
 
-        if p52 then
-            if p53 then
-                require(game.ReplicatedStorage.GetLocalPlayerStats)().Stickers.Stack = p53;
+        if p53 then
+            if p54 then
+                require(game.ReplicatedStorage.GetLocalPlayerStats)().Stickers.Stack = p54;
             end;
 
             u1.Animate();
@@ -346,13 +354,13 @@ function u1.InitListeners() -- Line: 376
     end);
 end;
 
-function u1.StackCountToAnimTime(p54) -- Line: 407
-    return require(script.Parent).StackCountToAnimTime(p54);
+function u1.StackCountToAnimTime(p55) -- Line: 410
+    return require(script.Parent).StackCountToAnimTime(p55);
 end;
 
-local u55 = 0;
+local u56 = 0;
 
-function u1.ResetModel(p56) -- Line: 421
+function u1.ResetModel(p57) -- Line: 424
     -- upvalues: u1 (copy), u9 (ref), u12 (ref), u13 (ref), u8 (ref), u10 (ref), u7 (ref), u6 (ref)
     u1.FetchModel();
     u1.SetLightOn(false);
@@ -362,7 +370,7 @@ function u1.ResetModel(p56) -- Line: 421
     u13.Text = u8;
     TopStickerDecal.Transparency = 1;
 
-    if p56 then
+    if p57 then
         u10.Position = Vector3.new(u10.Position.X, u7, u10.Position.Z);
         u10.Size = Vector3.new(u10.Size.X, u6, u10.Size.Z);
 
@@ -371,8 +379,8 @@ function u1.ResetModel(p56) -- Line: 421
 
     local Y = u10.Position.Y;
     local Y2 = u10.Size.Y;
-    local u57 = u7 - Y;
-    local u58 = u6 - Y2;
+    local u58 = u7 - Y;
+    local u59 = u6 - Y2;
     require(game.ReplicatedStorage.NumberTween);
     require(game.ReplicatedStorage.NumberTween).new({
         Start = 0,
@@ -381,15 +389,15 @@ function u1.ResetModel(p56) -- Line: 421
         EasingStyle = Enum.EasingStyle.Quad,
         EasingDir = Enum.EasingDirection.In,
 
-        OnUpdate = function(p59) -- Line: 470, Name: OnUpdate
-            -- upvalues: u10 (ref), Y (copy), u57 (copy), Y2 (copy), u58 (copy)
-            u10.Position = Vector3.new(u10.Position.X, Y + u57 * p59, u10.Position.Z);
-            u10.Size = Vector3.new(u10.Size.X, Y2 + u58 * p59, u10.Size.Z);
+        OnUpdate = function(p60) -- Line: 473, Name: OnUpdate
+            -- upvalues: u10 (ref), Y (copy), u58 (copy), Y2 (copy), u59 (copy)
+            u10.Position = Vector3.new(u10.Position.X, Y + u58 * p60, u10.Position.Z);
+            u10.Size = Vector3.new(u10.Size.X, Y2 + u59 * p60, u10.Size.Z);
         end
     }):Play();
 end;
 
-function u1.FetchModel() -- Line: 489
+function u1.FetchModel() -- Line: 492
     -- upvalues: u9 (ref), u10 (ref), u11 (ref), u13 (ref), u12 (ref), u18 (ref), u14 (ref), u15 (ref), u16 (ref), u17 (ref), u5 (ref), u19 (ref), u6 (ref), u7 (ref), u8 (ref)
     if u9 then
         return u9;
@@ -416,24 +424,24 @@ function u1.FetchModel() -- Line: 489
     require(game.ReplicatedStorage.MusicPlayer).AddSoundDampener(u18, 110, 1.8);
 end;
 
-function u1.StickerCountToStackHeight(p60) -- Line: 534
+function u1.StickerCountToStackHeight(p61) -- Line: 537
     -- upvalues: u6 (ref)
-    local v61 = u6;
+    local v62 = u6;
 
-    for i = 1, p60 do
+    for i = 1, p61 do
         local math_clamp_ret = math.clamp((i - 1) / 250, 0, 1);
-        v61 = v61 + (0.15 - math_clamp_ret * math_clamp_ret * 0.09999999999999999);
+        v62 = v62 + (0.15 - math_clamp_ret * math_clamp_ret * 0.09999999999999999);
         local _ = i;
     end;
 
-    return v61;
+    return v62;
 end;
 
-function u1.InitModel() -- Line: 545
+function u1.InitModel() -- Line: 548
     -- upvalues: u1 (copy), u10 (ref), u6 (ref), u7 (ref), u13 (ref)
     u1.FetchModel();
-    local v62 = require(game.ReplicatedStorage.GetLocalPlayerStats)();
-    local ModsBySource = require(game.ReplicatedStorage.StatModifiers).GetModsBySource(v62, "Sticker Stack");
+    local v63 = require(game.ReplicatedStorage.GetLocalPlayerStats)();
+    local ModsBySource = require(game.ReplicatedStorage.StatModifiers).GetModsBySource(v63, "Sticker Stack");
 
     if not ModsBySource or #ModsBySource <= 0 then
         u1.ResetModel();
@@ -442,12 +450,12 @@ function u1.InitModel() -- Line: 545
     end;
 
     u1.SetLightOn(true);
-    local v63 = ModsBySource[1];
-    local Start = v63.Start;
-    local _ = v63.VisualCombo;
-    local v64 = v63.Dur - (require(game.ReplicatedStorage.OsTime)() - Start);
+    local v64 = ModsBySource[1];
+    local Start = v64.Start;
+    local _ = v64.VisualCombo;
+    local v65 = v64.Dur - (require(game.ReplicatedStorage.OsTime)() - Start);
 
-    if v64 <= 0 then
+    if v65 <= 0 then
         return;
     end;
 
@@ -457,76 +465,76 @@ function u1.InitModel() -- Line: 545
         return;
     end;
 
-    local v65 = #StackModifiers;
-    local math_clamp_ret = math.clamp((v65 - 1) / 250, 0, 1);
+    local v66 = #StackModifiers;
+    local math_clamp_ret = math.clamp((v66 - 1) / 250, 0, 1);
     local _ = 0.15 - math_clamp_ret * math_clamp_ret * 0.09999999999999999;
     local Z = u10.Size.Z;
     local X = u10.Size.X;
     local Z2 = u10.Position.Z;
     local X2 = u10.Position.X;
 
-    local function setStackHeight(p66) -- Line: 602
+    local function setStackHeight(p67) -- Line: 605
         -- upvalues: u6 (ref), u10 (ref), X (copy), Z (copy), X2 (copy), u7 (ref), Z2 (copy)
-        u10.Size = Vector3.new(X, p66, Z);
-        u10.Position = Vector3.new(X2, (p66 - u6) * 0.5 + u7, Z2);
+        u10.Size = Vector3.new(X, p67, Z);
+        u10.Position = Vector3.new(X2, (p67 - u6) * 0.5 + u7, Z2);
     end;
 
-    local v67 = u1.StickerCountToStackHeight(#StackModifiers);
-    u10.Size = Vector3.new(X, v67, Z);
-    u10.Position = Vector3.new(X2, (v67 - u6) * 0.5 + u7, Z2);
-    local v68 = require(game.ReplicatedStorage.StatModHeap).new({});
-    v68:Add(require(script.Parent).BOOST_MODS_BASE);
+    local v68 = u1.StickerCountToStackHeight(#StackModifiers);
+    u10.Size = Vector3.new(X, v68, Z);
+    u10.Position = Vector3.new(X2, (v68 - u6) * 0.5 + u7, Z2);
+    local v69 = require(game.ReplicatedStorage.StatModHeap).new({});
+    v69:Add(require(script.Parent).BOOST_MODS_BASE);
 
     for _, v in ipairs(StackModifiers) do
         for _, v2 in ipairs(v.Mods) do
-            v68:Add(v2);
+            v69:Add(v2);
         end;
     end;
 
-    u13.Text = ("<b>Stack Boost (x" .. tostring(v65) .. ")</b>\n") .. v68:GetDesc();
+    u13.Text = ("<b>Stack Boost (x" .. tostring(v66) .. ")</b>\n") .. v69:GetDesc();
     u13.Visible = true;
-    u1.AnimateCountdown(v64);
+    u1.AnimateCountdown(v65);
 end;
 
-function u1.AnimateCountdown(u69, u70) -- Line: 638
-    -- upvalues: u4 (ref), u55 (ref), u1 (copy), u12 (ref), u17 (ref), u16 (ref)
+function u1.AnimateCountdown(u70, u71) -- Line: 641
+    -- upvalues: u4 (ref), u56 (ref), u1 (copy), u12 (ref), u17 (ref), u16 (ref)
     u4 = true;
 
-    if not u70 then
-        u55 = u55 + 1;
-        u70 = u55;
+    if not u71 then
+        u56 = u56 + 1;
+        u71 = u56;
     end;
 
     u1.SetLightOn(true);
     local TimeString = require(game.ReplicatedStorage.TimeString);
-    u12.Text = TimeString(u69);
+    u12.Text = TimeString(u70);
     u12.Visible = true;
     require(game.ReplicatedStorage.NumberTween).new({
         Start = 0,
-        Goal = u69 * 0.1,
-        Dur = u69,
+        Goal = u70 * 0.1,
+        Dur = u70,
         EasingStyle = Enum.EasingStyle.Quad,
         EasingDir = Enum.EasingDirection.Out,
 
-        OnUpdate = function(p71) -- Line: 663, Name: OnUpdate
+        OnUpdate = function(p72) -- Line: 666, Name: OnUpdate
             -- upvalues: u17 (ref), u16 (ref)
-            u16.CFrame = u17 * CFrame.Angles(0, 0, -(p71 % 1 * 2 * 3.141592653589793));
+            u16.CFrame = u17 * CFrame.Angles(0, 0, -(p72 % 1 * 2 * 3.141592653589793));
         end
     }):Play();
-    task.spawn(function() -- Line: 674
-        -- upvalues: u70 (ref), u55 (ref), u69 (ref), u12 (ref), TimeString (copy), u1 (ref), u4 (ref)
+    task.spawn(function() -- Line: 677
+        -- upvalues: u71 (ref), u56 (ref), u70 (ref), u12 (ref), TimeString (copy), u1 (ref), u4 (ref)
         while task.wait(1) do
-            if u70 ~= u55 then
+            if u71 ~= u56 then
                 return;
             end;
 
-            u69 = u69 - 1;
+            u70 = u70 - 1;
 
-            if u69 <= 0 then
+            if u70 <= 0 then
                 break;
             end;
 
-            u12.Text = TimeString(u69);
+            u12.Text = TimeString(u70);
         end;
 
         u1.ResetModel();
@@ -534,217 +542,217 @@ function u1.AnimateCountdown(u69, u70) -- Line: 638
     end);
 end;
 
-function u1.GetStackModifiers() -- Line: 699
-    local v72 = require(game.ReplicatedStorage.ClientStatCache):Get();
+function u1.GetStackModifiers() -- Line: 702
+    local v73 = require(game.ReplicatedStorage.ClientStatCache):Get();
 
-    if not v72 then
+    if not v73 then
         return nil;
     end;
 
-    local IDs = require(game.ReplicatedStorage.StickerStack).GetStackData(v72).IDs;
+    local IDs = require(game.ReplicatedStorage.StickerStack).GetStackData(v73).IDs;
     local StickerTypes = require(game.ReplicatedStorage.Stickers.StickerTypes);
-    local v73 = {};
     local v74 = {};
+    local v75 = {};
 
     for _, v in ipairs(IDs) do
         local ByID = StickerTypes.GetByID(v);
 
         if ByID then
             if ByID.StackBuffs then
-                local v75 = {
+                local v76 = {
                     Name = ByID.Name,
                     Image = ByID.Image,
                     Desc = ByID.StackBuffDesc,
                     Sort = math.random(),
                     Mods = ByID.StackBuffs
                 };
-                table.insert(v73, ByID.Image);
-                table.insert(v74, v75);
+                table.insert(v74, ByID.Image);
+                table.insert(v75, v76);
             end;
         else
             print("no sticker id ", v);
         end;
     end;
 
-    return v74, v73;
+    return v75, v74;
 end;
 
-function u1.PreloadImages() -- Line: 754
+function u1.PreloadImages() -- Line: 757
     -- upvalues: u1 (copy), u20 (copy)
-    local _, v76 = u1.GetStackModifiers();
+    local _, v77 = u1.GetStackModifiers();
     local ContentProvider = game:GetService("ContentProvider");
-    ContentProvider:PreloadAsync(v76);
+    ContentProvider:PreloadAsync(v77);
     ContentProvider:PreloadAsync(u20);
 end;
 
-function u1.Animate() -- Line: 762
-    -- upvalues: u1 (copy), u55 (ref), u4 (ref), u12 (ref), u6 (ref), u10 (ref), u7 (ref), u13 (ref), u5 (ref), u9 (ref), u20 (copy), u11 (ref), u19 (ref)
+function u1.Animate() -- Line: 765
+    -- upvalues: u1 (copy), u56 (ref), u4 (ref), u12 (ref), u6 (ref), u10 (ref), u7 (ref), u13 (ref), u5 (ref), u9 (ref), u20 (copy), u11 (ref), u19 (ref)
     u1.SetLightOn(false);
     u1.FetchModel();
-    u55 = u55 + 1;
-    local u77 = u55;
-    print("ANIMATE ", u77);
+    u56 = u56 + 1;
+    local u78 = u56;
+    print("ANIMATE ", u78);
     u4 = true;
-    local v78 = require(game.ReplicatedStorage.ClientStatCache):Get();
+    local v79 = require(game.ReplicatedStorage.ClientStatCache):Get();
 
-    if not v78 then
+    if not v79 then
         return;
     end;
 
-    local _ = v78.Stickers.Stack;
-    local _ = require(game.ReplicatedStorage.StickerStack).GetStackData(v78).IDs;
+    local _ = v79.Stickers.Stack;
+    local _ = require(game.ReplicatedStorage.StickerStack).GetStackData(v79).IDs;
     local StackModifiers, _ = u1.GetStackModifiers();
-    local u79 = #StackModifiers;
-    local u80 = u1.StackCountToAnimTime(u79);
-    print("animTime", u80);
-    local v81 = (u80 - 1.5) / u79;
+    local u80 = #StackModifiers;
+    local u81 = u1.StackCountToAnimTime(u80);
+    print("animTime", u81);
+    local v82 = (u81 - 1.5) / u80;
 
     for i, v in ipairs(StackModifiers) do
-        v.AnimTime = (i - 1) * v81;
+        v.AnimTime = (i - 1) * v82;
     end;
 
     u12.Visible = true;
     u1.FetchModel();
     local script_Parent = require(script.Parent);
-    local u82 = u6;
+    local u83 = u6;
     local Z = u10.Size.Z;
     local X = u10.Size.X;
     local Z2 = u10.Position.Z;
     local X2 = u10.Position.X;
 
-    local function _(p83) -- Line: 877
-        -- upvalues: u82 (ref), u6 (ref), u10 (ref), X (copy), Z (copy), X2 (copy), u7 (ref), Z2 (copy)
-        u82 = p83;
-        u10.Size = Vector3.new(X, p83, Z);
-        u10.Position = Vector3.new(X2, (p83 - u6) * 0.5 + u7, Z2);
+    local function _(p84) -- Line: 880
+        -- upvalues: u83 (ref), u6 (ref), u10 (ref), X (copy), Z (copy), X2 (copy), u7 (ref), Z2 (copy)
+        u83 = p84;
+        u10.Size = Vector3.new(X, p84, Z);
+        u10.Position = Vector3.new(X2, (p84 - u6) * 0.5 + u7, Z2);
     end;
 
-    local v84 = u82;
-    u82 = v84;
-    u10.Size = Vector3.new(X, v84, Z);
-    u10.Position = Vector3.new(X2, (v84 - u6) * 0.5 + u7, Z2);
+    local v85 = u83;
+    u83 = v85;
+    u10.Size = Vector3.new(X, v85, Z);
+    u10.Position = Vector3.new(X2, (v85 - u6) * 0.5 + u7, Z2);
     local BOOST_DUR_BASE = script_Parent.BOOST_DUR_BASE;
     local BOOST_DUR_PER_STICKER = script_Parent.BOOST_DUR_PER_STICKER;
     local BOOST_DUR_MAX = script_Parent.BOOST_DUR_MAX;
     local NumberTween = require(game.ReplicatedStorage.NumberTween);
-    local math_min_ret = math.min(script_Parent.BOOST_DUR_BASE + script_Parent.BOOST_DUR_PER_STICKER * u79, BOOST_DUR_MAX);
+    local math_min_ret = math.min(script_Parent.BOOST_DUR_BASE + script_Parent.BOOST_DUR_PER_STICKER * u80, BOOST_DUR_MAX);
     local TimeString = require(game.ReplicatedStorage.TimeString);
     u12.Text = TimeString(BOOST_DUR_BASE);
-    local u85 = require(game.ReplicatedStorage.StatModHeap).new({});
-    u85:Add(script_Parent.BOOST_MODS_BASE);
-    local u86 = 1;
+    local u86 = require(game.ReplicatedStorage.StatModHeap).new({});
+    u86:Add(script_Parent.BOOST_MODS_BASE);
+    local u87 = 1;
 
-    local function updateTxt() -- Line: 912
-        -- upvalues: u12 (ref), TimeString (copy), BOOST_DUR_BASE (ref), u86 (ref), u85 (copy), u13 (ref)
+    local function updateTxt() -- Line: 915
+        -- upvalues: u12 (ref), TimeString (copy), BOOST_DUR_BASE (ref), u87 (ref), u86 (copy), u13 (ref)
         u12.Text = TimeString(BOOST_DUR_BASE);
-        u13.Text = ("<b>Stack Boost (x" .. tostring(u86 - 1) .. ")</b>\n") .. u85:GetDesc();
+        u13.Text = ("<b>Stack Boost (x" .. tostring(u87 - 1) .. ")</b>\n") .. u86:GetDesc();
     end;
 
-    local function incStackCount() -- Line: 926
-        -- upvalues: u86 (ref), u82 (ref), u6 (ref), u10 (ref), X (copy), Z (copy), X2 (copy), u7 (ref), Z2 (copy), BOOST_DUR_BASE (ref), BOOST_DUR_PER_STICKER (copy), BOOST_DUR_MAX (copy), u12 (ref), TimeString (copy), u85 (copy), u13 (ref)
-        local math_clamp_ret = math.clamp((u86 - 1) / 250, 0, 1);
-        u86 = u86 + 1;
-        local v87 = u82 + (0.15 - math_clamp_ret * math_clamp_ret * 0.09999999999999999);
-        u82 = v87;
-        u10.Size = Vector3.new(X, v87, Z);
-        u10.Position = Vector3.new(X2, (v87 - u6) * 0.5 + u7, Z2);
+    local function incStackCount() -- Line: 929
+        -- upvalues: u87 (ref), u83 (ref), u6 (ref), u10 (ref), X (copy), Z (copy), X2 (copy), u7 (ref), Z2 (copy), BOOST_DUR_BASE (ref), BOOST_DUR_PER_STICKER (copy), BOOST_DUR_MAX (copy), u12 (ref), TimeString (copy), u86 (copy), u13 (ref)
+        local math_clamp_ret = math.clamp((u87 - 1) / 250, 0, 1);
+        u87 = u87 + 1;
+        local v88 = u83 + (0.15 - math_clamp_ret * math_clamp_ret * 0.09999999999999999);
+        u83 = v88;
+        u10.Size = Vector3.new(X, v88, Z);
+        u10.Position = Vector3.new(X2, (v88 - u6) * 0.5 + u7, Z2);
         BOOST_DUR_BASE = BOOST_DUR_BASE + BOOST_DUR_PER_STICKER;
         BOOST_DUR_BASE = math.min(BOOST_DUR_BASE, BOOST_DUR_MAX);
         u12.Text = TimeString(BOOST_DUR_BASE);
-        u13.Text = ("<b>Stack Boost (x" .. tostring(u86 - 1) .. ")</b>\n") .. u85:GetDesc();
+        u13.Text = ("<b>Stack Boost (x" .. tostring(u87 - 1) .. ")</b>\n") .. u86:GetDesc();
     end;
 
     u12.Text = TimeString(BOOST_DUR_BASE);
-    u13.Text = ("<b>Stack Boost (x" .. tostring(u86 - 1) .. ")</b>\n") .. u85:GetDesc();
-    local math_clamp_ret = math.clamp(u79 / 50, 0, 1);
-    local u88 = math_clamp_ret * 0.16666665 + 0.16666665;
-    local u89 = math_clamp_ret * 0.25 + 0.25;
+    u13.Text = ("<b>Stack Boost (x" .. tostring(u87 - 1) .. ")</b>\n") .. u86:GetDesc();
+    local math_clamp_ret = math.clamp(u80 / 50, 0, 1);
+    local u89 = math_clamp_ret * 0.16666665 + 0.16666665;
+    local u90 = math_clamp_ret * 0.25 + 0.25;
     local UDim2_new_ret = UDim2.new(0, 0, 0, 0);
     local Size = u5.Size;
     local TopStickerDecal = u9:FindFirstChild("TopStickerDecal", true);
     TopStickerDecal.Transparency = 1;
     local SoundTools = require(game.ReplicatedStorage.SoundTools);
-    local u90 = {};
-    local u91 = 0;
+    local u91 = {};
+    local u92 = 0;
 
     for i, v in ipairs(u20) do
-        local v92 = script.Sound:Clone();
-        v92.SoundId = v;
-        v92.Volume = 3;
-        u90[i] = v92;
+        local v93 = script.Sound:Clone();
+        v93.SoundId = v;
+        v93.Volume = 3;
+        u91[i] = v93;
     end;
 
-    local function pushPopUp(u93, p94) -- Line: 979
-        -- upvalues: u5 (ref), u88 (copy), u89 (copy), u11 (ref), u91 (ref), u20 (ref), u19 (ref), SoundTools (copy), u90 (copy), NumberTween (copy), Size (copy), UDim2_new_ret (copy), u85 (copy), u86 (ref), u82 (ref), u6 (ref), u10 (ref), X (copy), Z (copy), X2 (copy), u7 (ref), Z2 (copy), BOOST_DUR_BASE (ref), BOOST_DUR_PER_STICKER (copy), BOOST_DUR_MAX (copy), u12 (ref), TimeString (copy), u13 (ref), TopStickerDecal (copy)
-        task.wait(u93.AnimTime);
-        local u95 = u5:Clone();
-        u95.Rotation = -8 + math.random() * 16;
+    local function pushPopUp(u94, p95) -- Line: 982
+        -- upvalues: u5 (ref), u89 (copy), u90 (copy), u11 (ref), u92 (ref), u20 (ref), u19 (ref), SoundTools (copy), u91 (copy), NumberTween (copy), Size (copy), UDim2_new_ret (copy), u86 (copy), u87 (ref), u83 (ref), u6 (ref), u10 (ref), X (copy), Z (copy), X2 (copy), u7 (ref), Z2 (copy), BOOST_DUR_BASE (ref), BOOST_DUR_PER_STICKER (copy), BOOST_DUR_MAX (copy), u12 (ref), TimeString (copy), u13 (ref), TopStickerDecal (copy)
+        task.wait(u94.AnimTime);
+        local u96 = u5:Clone();
+        u96.Rotation = -8 + math.random() * 16;
         local math_random_ret = math.random();
-        local v96;
+        local v97;
 
-        if p94 % 2 == 1 then
-            v96 = 0.3333333 - math_random_ret * u88;
+        if p95 % 2 == 1 then
+            v97 = 0.3333333 - math_random_ret * u89;
         else
-            v96 = 0.666666 + math_random_ret * u88;
+            v97 = 0.666666 + math_random_ret * u89;
         end;
 
-        local v97 = 1 - u89 * math.random();
-        u95.TextLabel.Text = u93.Desc;
-        u95.Position = UDim2.new(v96, 0, v97, 0);
-        local ImageLabel = u95.ImageLabel;
-        ImageLabel.Image = u93.Image;
+        local v98 = 1 - u90 * math.random();
+        u96.TextLabel.Text = u94.Desc;
+        u96.Position = UDim2.new(v97, 0, v98, 0);
+        local ImageLabel = u96.ImageLabel;
+        ImageLabel.Image = u94.Image;
         ImageLabel.Size = UDim2.new(0, 0, 0, 0);
-        u95.Parent = u11.Frame;
-        local v98 = u19[u91 % #u19 + 1];
+        u96.Parent = u11.Frame;
+        local v99 = u19[u92 % #u19 + 1];
         local Play = SoundTools.Play;
-        local v99 = u90[u91 % #u20 + 1]:Clone();
-        local v100 = 15 - math.random() * 30;
-        Play(v99, v98 + Vector3.new(0, v100), 10, true, nil);
-        u91 = u91 + 1;
+        local v100 = u91[u92 % #u20 + 1]:Clone();
+        local v101 = 15 - math.random() * 30;
+        Play(v100, v99 + Vector3.new(0, v101), 10, true, nil);
+        u92 = u92 + 1;
         local UDim2_new_ret2 = UDim2.new(0.5, 0, 0.8, 0);
         NumberTween.new({
             Dur = 1,
             EasingStyle = Enum.EasingStyle.Elastic,
 
-            OnUpdate = function(p101) -- Line: 1039, Name: OnUpdate
-                -- upvalues: u95 (copy), ImageLabel (copy)
-                if not u95.Parent then
+            OnUpdate = function(p102) -- Line: 1042, Name: OnUpdate
+                -- upvalues: u96 (copy), ImageLabel (copy)
+                if not u96.Parent then
                     return;
                 end;
 
-                ImageLabel.Size = UDim2.new(p101, 0, p101, 0);
+                ImageLabel.Size = UDim2.new(p102, 0, p102, 0);
             end,
 
-            OnComplete = function() -- Line: 1045, Name: OnComplete
-                -- upvalues: NumberTween (ref), u95 (copy), Size (ref), UDim2_new_ret (ref), UDim2_new_ret2 (copy), u85 (ref), u93 (copy), u86 (ref), u82 (ref), u6 (ref), u10 (ref), X (ref), Z (ref), X2 (ref), u7 (ref), Z2 (ref), BOOST_DUR_BASE (ref), BOOST_DUR_PER_STICKER (ref), BOOST_DUR_MAX (ref), u12 (ref), TimeString (ref), u13 (ref), TopStickerDecal (ref)
+            OnComplete = function() -- Line: 1048, Name: OnComplete
+                -- upvalues: NumberTween (ref), u96 (copy), Size (ref), UDim2_new_ret (ref), UDim2_new_ret2 (copy), u86 (ref), u94 (copy), u87 (ref), u83 (ref), u6 (ref), u10 (ref), X (ref), Z (ref), X2 (ref), u7 (ref), Z2 (ref), BOOST_DUR_BASE (ref), BOOST_DUR_PER_STICKER (ref), BOOST_DUR_MAX (ref), u12 (ref), TimeString (ref), u13 (ref), TopStickerDecal (ref)
                 task.wait(0.2);
                 NumberTween.new({
                     Dur = 0.2,
                     EasingStyle = Enum.EasingStyle.Quad,
 
-                    OnUpdate = function(p102) -- Line: 1052, Name: OnUpdate
-                        -- upvalues: u95 (ref), Size (ref), UDim2_new_ret (ref), UDim2_new_ret2 (ref)
-                        local _ = 1 - p102;
-                        u95.Size = Size:Lerp(UDim2_new_ret, p102);
-                        u95.Position = u95.Position:Lerp(UDim2_new_ret2, p102);
+                    OnUpdate = function(p103) -- Line: 1055, Name: OnUpdate
+                        -- upvalues: u96 (ref), Size (ref), UDim2_new_ret (ref), UDim2_new_ret2 (ref)
+                        local _ = 1 - p103;
+                        u96.Size = Size:Lerp(UDim2_new_ret, p103);
+                        u96.Position = u96.Position:Lerp(UDim2_new_ret2, p103);
                     end,
 
-                    OnComplete = function() -- Line: 1057, Name: OnComplete
-                        -- upvalues: u85 (ref), u93 (ref), u86 (ref), u82 (ref), u6 (ref), u10 (ref), X (ref), Z (ref), X2 (ref), u7 (ref), Z2 (ref), BOOST_DUR_BASE (ref), BOOST_DUR_PER_STICKER (ref), BOOST_DUR_MAX (ref), u12 (ref), TimeString (ref), u13 (ref), TopStickerDecal (ref), u95 (ref)
-                        u85:Add(u93.Mods);
-                        local math_clamp_ret2 = math.clamp((u86 - 1) / 250, 0, 1);
-                        u86 = u86 + 1;
-                        local v103 = u82 + (0.15 - math_clamp_ret2 * math_clamp_ret2 * 0.09999999999999999);
-                        u82 = v103;
-                        u10.Size = Vector3.new(X, v103, Z);
-                        u10.Position = Vector3.new(X2, (v103 - u6) * 0.5 + u7, Z2);
+                    OnComplete = function() -- Line: 1060, Name: OnComplete
+                        -- upvalues: u86 (ref), u94 (ref), u87 (ref), u83 (ref), u6 (ref), u10 (ref), X (ref), Z (ref), X2 (ref), u7 (ref), Z2 (ref), BOOST_DUR_BASE (ref), BOOST_DUR_PER_STICKER (ref), BOOST_DUR_MAX (ref), u12 (ref), TimeString (ref), u13 (ref), TopStickerDecal (ref), u96 (ref)
+                        u86:Add(u94.Mods);
+                        local math_clamp_ret2 = math.clamp((u87 - 1) / 250, 0, 1);
+                        u87 = u87 + 1;
+                        local v104 = u83 + (0.15 - math_clamp_ret2 * math_clamp_ret2 * 0.09999999999999999);
+                        u83 = v104;
+                        u10.Size = Vector3.new(X, v104, Z);
+                        u10.Position = Vector3.new(X2, (v104 - u6) * 0.5 + u7, Z2);
                         BOOST_DUR_BASE = BOOST_DUR_BASE + BOOST_DUR_PER_STICKER;
                         BOOST_DUR_BASE = math.min(BOOST_DUR_BASE, BOOST_DUR_MAX);
                         u12.Text = TimeString(BOOST_DUR_BASE);
-                        u13.Text = ("<b>Stack Boost (x" .. tostring(u86 - 1) .. ")</b>\n") .. u85:GetDesc();
-                        TopStickerDecal.Texture = u93.Image;
+                        u13.Text = ("<b>Stack Boost (x" .. tostring(u87 - 1) .. ")</b>\n") .. u86:GetDesc();
+                        TopStickerDecal.Texture = u94.Image;
                         TopStickerDecal.Transparency = 0;
-                        u95:Destroy();
+                        u96:Destroy();
                     end
                 }):Play();
             end
@@ -752,12 +760,12 @@ function u1.Animate() -- Line: 762
     end;
 
     u11.Frame.Visible = true;
-    task.spawn(function() -- Line: 1077
-        -- upvalues: u79 (copy), pushPopUp (copy), StackModifiers (copy), u80 (copy), TopStickerDecal (copy), u1 (ref), math_min_ret (ref), u77 (copy)
+    task.spawn(function() -- Line: 1080
+        -- upvalues: u80 (copy), pushPopUp (copy), StackModifiers (copy), u81 (copy), TopStickerDecal (copy), u1 (ref), math_min_ret (ref), u78 (copy)
         task.wait();
 
-        for i = 1, u79 do
-            task.spawn(function() -- Line: 1084
+        for i = 1, u80 do
+            task.spawn(function() -- Line: 1087
                 -- upvalues: pushPopUp (ref), StackModifiers (ref), i (copy)
                 task.wait();
                 pushPopUp(StackModifiers[i], i);
@@ -765,14 +773,14 @@ function u1.Animate() -- Line: 762
             local _ = i;
         end;
 
-        task.wait(u80);
-        local v104 = StackModifiers[#StackModifiers];
+        task.wait(u81);
+        local v105 = StackModifiers[#StackModifiers];
 
-        if v104 then
-            TopStickerDecal.Texture = v104.Image;
+        if v105 then
+            TopStickerDecal.Texture = v105.Image;
         end;
 
-        u1.AnimateCountdown(math_min_ret, u77);
+        u1.AnimateCountdown(math_min_ret, u78);
     end);
 end;
 

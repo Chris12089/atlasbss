@@ -811,6 +811,15 @@ u2.RetroSwarm = {
         return require(game.ReplicatedStorage.ChallengeTools).GetScore(p58, "RetroSwarm", p59, p60), true;
     end
 };
+local v61 = 2;
+
+if game:GetService("RunService"):IsServer() then
+    local success, result = pcall(function() -- Line: 909
+        return require(game.ServerStorage.ServerFileVersion);
+    end);
+    v61 = success and (type(result) == "number" and result >= 37) and 3 or v61;
+end;
+
 u2.RoboCakeRank = {
     Title = "Highest Robo Party Cake Rank",
     MinScore = 1,
@@ -818,15 +827,15 @@ u2.RoboCakeRank = {
     UpdatePriority = 28,
     Intervals = { "All-Time" },
     Versions = {
-        ["All-Time"] = 3
+        ["All-Time"] = v61
     },
 
-    Calculation = function(p61, p62, p63) -- Line: 907, Name: Calculation
-        if not p61.MiscInfo.RoboInvasions then
+    Calculation = function(p62, p63, p64) -- Line: 928, Name: Calculation
+        if not p62.MiscInfo.RoboInvasions then
             return nil;
         end;
 
-        local RoboPartyInvasion = p61.MiscInfo.RoboInvasions.RoboPartyInvasion;
+        local RoboPartyInvasion = p62.MiscInfo.RoboInvasions.RoboPartyInvasion;
 
         if RoboPartyInvasion then
             return RoboPartyInvasion.MaxRank or nil;
@@ -842,17 +851,73 @@ u2.SnowbearKills = {
     UpdatePriority = 28,
     Intervals = { "All-Time" },
     Versions = {
-        ["All-Time"] = 3
+        ["All-Time"] = v61
     },
 
-    Calculation = function(p64, p65, p66) -- Line: 930, Name: Calculation
-        local Snowbear = p64.Totals.Kills.Snowbear;
+    Calculation = function(p65, p66, p67) -- Line: 951, Name: Calculation
+        local Snowbear = p65.Totals.Kills.Snowbear;
 
         if Snowbear then
             return Snowbear + 1;
         end;
 
         return nil;
+    end
+};
+u2.RosebudBrambles = {
+    Title = "Top Rosebud Defenders",
+    GuiResolution = "Low",
+    UpdatePriority = 27,
+    Intervals = { "All-Time", "Daily" },
+    Rewards = {
+        Daily = {
+            Ranks = 100,
+            Top100Tickets = 0,
+            MinScore = 100,
+            Item = {
+                Category = "Sticker",
+                Type = "Ticket Voucher",
+                Amount = 1
+            }
+        }
+    },
+    MinScores = {
+        ["All-Time"] = 100,
+        Daily = 100,
+        Weekly = 100,
+        Monthly = 100
+    },
+
+    Calculation = function(p68, p69, p70) -- Line: 999, Name: Calculation
+        return require(game.ReplicatedStorage.ChallengeTools).GetScore(p68, "RosebudBrambles", p69, p70), true;
+    end
+};
+u2.SunflowerBeams = {
+    Title = "Top Sunflower Beam Busters",
+    GuiResolution = "Low",
+    UpdatePriority = 27,
+    Intervals = { "All-Time", "Daily" },
+    Rewards = {
+        Daily = {
+            Ranks = 100,
+            Top100Tickets = 0,
+            MinScore = 10000,
+            Item = {
+                Category = "Sticker",
+                Type = "Ticket Voucher",
+                Amount = 1
+            }
+        }
+    },
+    MinScores = {
+        ["All-Time"] = 10000,
+        Daily = 10000,
+        Weekly = 10000,
+        Monthly = 10000
+    },
+
+    Calculation = function(p71, p72, p73) -- Line: 1030, Name: Calculation
+        return require(game.ReplicatedStorage.ChallengeTools).GetScore(p71, "SunflowerBeams", p72, p73), true;
     end
 };
 u2.RileyQuests = {
@@ -862,8 +927,8 @@ u2.RileyQuests = {
     UpdatePriority = 23,
     Intervals = { "All-Time" },
 
-    Calculation = function(p67) -- Line: 949, Name: Calculation
-        local QuestPoolCounts = p67.Totals.QuestPoolCounts;
+    Calculation = function(p74) -- Line: 1048, Name: Calculation
+        local QuestPoolCounts = p74.Totals.QuestPoolCounts;
 
         if QuestPoolCounts then
             return QuestPoolCounts["Riley Bee"];
@@ -880,8 +945,8 @@ u2.BuckoQuests = {
     UpdatePriority = 23,
     Intervals = { "All-Time" },
 
-    Calculation = function(p68) -- Line: 963, Name: Calculation
-        local QuestPoolCounts = p68.Totals.QuestPoolCounts;
+    Calculation = function(p75) -- Line: 1062, Name: Calculation
+        local QuestPoolCounts = p75.Totals.QuestPoolCounts;
 
         if QuestPoolCounts then
             return QuestPoolCounts["Bucko Bee"];
@@ -898,8 +963,8 @@ u2.BrownBearQuests = {
     UpdatePriority = 23,
     Intervals = { "All-Time" },
 
-    Calculation = function(p69) -- Line: 978, Name: Calculation
-        local QuestPoolCounts = p69.Totals.QuestPoolCounts;
+    Calculation = function(p76) -- Line: 1077, Name: Calculation
+        local QuestPoolCounts = p76.Totals.QuestPoolCounts;
 
         if QuestPoolCounts then
             return QuestPoolCounts["Brown Bear 2"];
@@ -916,8 +981,8 @@ u2.PolarBearQuests = {
     UpdatePriority = 22,
     Intervals = { "All-Time" },
 
-    Calculation = function(p70) -- Line: 992, Name: Calculation
-        local QuestPoolCounts = p70.Totals.QuestPoolCounts;
+    Calculation = function(p77) -- Line: 1091, Name: Calculation
+        local QuestPoolCounts = p77.Totals.QuestPoolCounts;
 
         if QuestPoolCounts then
             return QuestPoolCounts["Polar Bear"];
@@ -934,8 +999,8 @@ u2.HoneyBeeQuests = {
     UpdatePriority = 22,
     Intervals = { "All-Time" },
 
-    Calculation = function(p71) -- Line: 1006, Name: Calculation
-        local QuestPoolCounts = p71.Totals.QuestPoolCounts;
+    Calculation = function(p78) -- Line: 1105, Name: Calculation
+        local QuestPoolCounts = p78.Totals.QuestPoolCounts;
 
         if QuestPoolCounts then
             return QuestPoolCounts["Honey Bee"];
@@ -952,8 +1017,8 @@ u2.StickerSeekerQuests = {
     UpdatePriority = 23,
     Intervals = { "All-Time" },
 
-    Calculation = function(p72) -- Line: 1020, Name: Calculation
-        local QuestPoolCounts = p72.Totals.QuestPoolCounts;
+    Calculation = function(p79) -- Line: 1119, Name: Calculation
+        local QuestPoolCounts = p79.Totals.QuestPoolCounts;
 
         if QuestPoolCounts then
             return QuestPoolCounts["Sticker-Seeker"];
@@ -1001,6 +1066,10 @@ v1.GuiArrangement = {
     { "DmgToAPuffshroom", "Daily" },
     { "CoconutCrab", "All-Time" },
     { "CoconutCrab", "Daily" },
+    { "RosebudBrambles", "All-Time" },
+    { "RosebudBrambles", "Daily" },
+    { "SunflowerBeams", "All-Time" },
+    { "SunflowerBeams", "Daily" },
     { "Sunflower Field Pollen", "Daily" },
     { "Dandelion Field Pollen", "Daily" },
     { "Mushroom Field Pollen", "Daily" },

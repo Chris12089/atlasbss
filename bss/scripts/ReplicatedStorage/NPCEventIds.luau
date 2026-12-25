@@ -199,6 +199,13 @@ return {
                 Text = "My Festive Bee and I can move so fast, that it appears like we\'re still standing here when we\'re actually not."
             }
         },
+        ["Bee Bear 2026|M|R"] = {
+            Last = 1,
+            {
+                N = 1,
+                Text = "Silly ol\' Onett is running behind. But worry not -- the rest of my quests are coming soon!"
+            }
+        },
         ["Robo Bear|M|R"] = {
             Last = 1,
             {

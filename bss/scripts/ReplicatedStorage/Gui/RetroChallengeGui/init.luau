@@ -187,24 +187,28 @@ function u1.ShowChallengeGui() -- Line: 67
 
     u1.UpdateBrickDisplay();
     u4.Parent = ScreenGui:FindFirstChild("UnderPopUpFrame", true);
+    pcall(function() -- Line: 219
+        -- upvalues: RetroChallengeInfo (copy)
+        require(game.ReplicatedStorage.Gui.RetroHiveCombos).UpdateBox(RetroChallengeInfo);
+    end);
     RetroChallengeInfo.Visible = true;
-    pcall(function() -- Line: 220
+    pcall(function() -- Line: 221
         -- upvalues: RetroChallengeInfo (copy)
         require(game.ReplicatedStorage.Gui.PopupStack).ShowBox(RetroChallengeInfo);
     end);
-    task.spawn(function() -- Line: 222
+    task.spawn(function() -- Line: 223
         -- upvalues: u1 (ref)
         task.wait(1);
         u1.UpdateBrickDisplay();
     end);
 end;
 
-function u1.Refresh() -- Line: 231
+function u1.Refresh() -- Line: 232
     -- upvalues: u1 (copy)
     u1.UpdateBrickDisplay();
 end;
 
-function u1.UpdateBrickDisplay(p24) -- Line: 235
+function u1.UpdateBrickDisplay(p24) -- Line: 236
     -- upvalues: u5 (ref)
     if not u5 then
         return;
@@ -221,113 +225,117 @@ function u1.UpdateBrickDisplay(p24) -- Line: 235
     u5.Text = require(game.ReplicatedStorage.NumberCommas)(p24 or 0);
 end;
 
-function u1.ShowMessage() -- Line: 253
+function u1.ShowMessage() -- Line: 254
 end;
 
-function u1.ShowBeeSelectScreen(p25) -- Line: 270
+function u1.ShowBeeSelectScreen(p25, u26) -- Line: 271
     -- upvalues: u2 (ref), Events (copy), u3 (ref)
     if u2 then
         return;
     end;
 
     local ScreenInfo = require(game.ReplicatedStorage.ScreenInfo);
-    local u26 = script.BeeSelectScreen:Clone();
-    ScreenInfo.ResizeGui(u26);
+    local u27 = script.BeeSelectScreen:Clone();
+    ScreenInfo.ResizeGui(u27);
     require(game.ReplicatedStorage.Gui.BeeFaceGui);
     local BeeTypes = require(game.ReplicatedStorage.BeeTypes);
     local BeeStats = require(game.ReplicatedStorage.BeeStats);
-    local u27 = time();
+    local u28 = time();
 
     for i, v in ipairs(p25) do
-        local v28 = u26.Frame:FindFirstChild("Choice" .. i);
-        local v29 = BeeTypes:Get(v.Type);
-        local v30 = BeeStats.HasTrait(v, "Gifted");
-        local v31 = v.Type .. " Bee";
+        local v29 = u27.Frame:FindFirstChild("Choice" .. i);
+        local v30 = BeeTypes:Get(v.Type);
+        local v31 = BeeStats.HasTrait(v, "Gifted");
+        local v32 = v.Type .. " Bee";
 
-        if v30 then
-            v31 = "★ " .. v31;
+        if v31 then
+            v32 = "★ " .. v32;
         end;
 
         if v.Rental then
-            v31 = v31 .. "\n(Rental)";
+            v32 = v32 .. "\n(Rental)";
         end;
 
-        v28.BeeName.Text = v31;
-        local BeeFace = v28.BeeFace;
-        BeeFace.Image = v29.FaceOutline;
-        local v32;
-
-        if v30 then
-            v32 = v29.GiftedFaceColor;
-        else
-            v32 = v29.FaceColor;
-        end;
-
-        BeeFace.ImageColor3 = v32;
+        v29.BeeName.Text = v32;
+        local BeeFace = v29.BeeFace;
+        BeeFace.Image = v30.FaceOutline;
         local v33;
 
-        if v30 then
-            v33 = v29.GiftedBodyColor;
+        if v31 then
+            v33 = v30.GiftedFaceColor;
         else
-            v33 = v29.BodyColor;
+            v33 = v30.FaceColor;
         end;
 
-        BeeFace.BackgroundColor3 = v33;
-        v28.BeeLvl.Text = "Level: " .. tostring(v.Lvl);
-        local v34 = "Beequip: ";
+        BeeFace.ImageColor3 = v33;
+        local v34;
+
+        if v31 then
+            v34 = v30.GiftedBodyColor;
+        else
+            v34 = v30.BodyColor;
+        end;
+
+        BeeFace.BackgroundColor3 = v34;
+        v29.BeeLvl.Text = "Level: " .. tostring(v.Lvl);
+        local v35 = "Beequip: ";
         local Beequip = BeeStats.GetBeequip(v);
-        local v35;
+        local v36;
 
         if Beequip then
-            v35 = v34 .. require(game.ReplicatedStorage.Beequips.BeequipFile).FromData(Beequip):GetDisplayName();
+            v36 = v35 .. require(game.ReplicatedStorage.Beequips.BeequipFile).FromData(Beequip):GetDisplayName();
         else
-            v35 = v34 .. "None";
+            v36 = v35 .. "None";
         end;
 
-        v28.Beequip.Text = v35;
-        local v36 = nil;
+        v29.Beequip.Text = v36;
+        local v37 = nil;
         local Mutations = BeeStats.GetMutations(v);
 
         if Mutations then
             for i2, v2 in pairs(Mutations) do
-                v36 = "Mutation: " .. require(game.ReplicatedStorage.BeeStats.BeeMutations).Description(i2, v2);
+                v37 = "Mutation: " .. require(game.ReplicatedStorage.BeeStats.BeeMutations).Description(i2, v2);
                 break;
             end;
         end;
 
-        v28.BeeMutation.Text = v36 or "Mutation: None";
-        v28.Button.MouseButton1Click:Connect(function() -- Line: 349
-            -- upvalues: u27 (copy), Events (ref), i (copy), u3 (ref), u26 (copy)
-            if time() - u27 < 1 then
+        v29.BeeMutation.Text = v37 or "Mutation: None";
+        v29.Button.MouseButton1Click:Connect(function() -- Line: 350
+            -- upvalues: u28 (copy), Events (ref), i (copy), u3 (ref), u27 (copy)
+            if time() - u28 < 1 then
                 return;
             end;
 
             Events.ClientCall("RetroChallengeBeeSelect", i);
             game.ReplicatedStorage.Gui.RetroChallengeGui.SelectSound:Play();
             u3 = nil;
-            u26:Destroy();
+            u27:Destroy();
         end);
     end;
 
-    u26.Parent = ScreenInfo.GetScreenGui():FindFirstChild("MiscPopUpFrame", true);
-    u26.Visible = true;
-    u3 = u26;
+    pcall(function() -- Line: 370
+        -- upvalues: u27 (copy), u26 (copy)
+        require(game.ReplicatedStorage.Gui.RetroHiveCombos).UpdateBeeSelect(u27, u26);
+    end);
+    u27.Parent = ScreenInfo.GetScreenGui():FindFirstChild("MiscPopUpFrame", true);
+    u27.Visible = true;
+    u3 = u27;
 end;
 
-function u1.PlaySong(p37) -- Line: 381
-    local v38 = script.Songs:FindFirstChild(p37);
+function u1.PlaySong(p38) -- Line: 384
+    local v39 = script.Songs:FindFirstChild(p38);
 
-    if not v38 then
+    if not v39 then
         return;
     end;
 
-    v38:Play();
+    v39:Play();
 end;
 
 local Color3_fromRGB_ret = Color3.fromRGB(0, 255, 0);
 local Color3_fromRGB_ret2 = Color3.fromRGB(199, 39, 28);
 
-function u1.UpdateTycoonButtonAppearance(p39) -- Line: 393
+function u1.UpdateTycoonButtonAppearance(p40) -- Line: 396
     -- upvalues: u2 (ref), Color3_fromRGB_ret (copy), Color3_fromRGB_ret2 (copy)
     if u2 then
         return;
@@ -340,57 +348,57 @@ function u1.UpdateTycoonButtonAppearance(p39) -- Line: 393
         return;
     end;
 
-    local v40 = true;
+    local v41 = true;
 
-    if p39:FindFirstChild("ButtonEnabled") then
-        if v40 then
-            v40 = p39.ButtonEnabled.Value;
+    if p40:FindFirstChild("ButtonEnabled") then
+        if v41 then
+            v41 = p40.ButtonEnabled.Value;
         end;
     end;
 
-    if v40 and p39:FindFirstChild("Requirements") then
-        local Requirements = require(p39.Requirements);
+    if v41 and p40:FindFirstChild("Requirements") then
+        local Requirements = require(p40.Requirements);
 
         if Requirements then
-            v40 = ClientStatTools.CheckReqs(Requirements);
+            v41 = ClientStatTools.CheckReqs(Requirements);
         end;
     end;
 
-    if v40 and p39:FindFirstChild("UseOnce") then
+    if v41 and p40:FindFirstChild("UseOnce") then
         local LocalPlayer = game:GetService("Players").LocalPlayer;
 
-        if p39.Buyers:FindFirstChild(LocalPlayer.Name) then
-            v40 = false;
+        if p40.Buyers:FindFirstChild(LocalPlayer.Name) then
+            v41 = false;
         end;
     end;
 
     local StatTools = require(game.ReplicatedStorage.StatTools);
-    local v41, _ = require(p39:FindFirstChild("Cost"))(Cache);
+    local v42, _ = require(p40:FindFirstChild("Cost"))(Cache);
 
-    if v40 then
-        if v41 then
-            if not StatTools.HasItem(Cache, v41) then
-                v40 = false;
+    if v41 then
+        if v42 then
+            if not StatTools.HasItem(Cache, v42) then
+                v41 = false;
             end;
         else
-            v40 = false;
+            v41 = false;
         end;
     end;
 
-    local v42;
+    local v43;
 
-    if v40 then
-        v42 = Color3_fromRGB_ret;
+    if v41 then
+        v43 = Color3_fromRGB_ret;
     else
-        v42 = Color3_fromRGB_ret2;
+        v43 = Color3_fromRGB_ret2;
     end;
 
-    p39.Button.Color = v42;
-    local v43 = require(p39:FindFirstChild("Description"))(Cache);
-    p39.Button.BillboardGui.Text.Text = v43;
+    p40.Button.Color = v43;
+    local v44 = require(p40:FindFirstChild("Description"))(Cache);
+    p40.Button.BillboardGui.Text.Text = v44;
 end;
 
-function u1.UpdateTycoonButtons() -- Line: 450
+function u1.UpdateTycoonButtons() -- Line: 453
     -- upvalues: u1 (copy)
     local Children = game.Workspace.ClassicMinigame.TycoonButtons:GetChildren();
 
@@ -399,10 +407,10 @@ function u1.UpdateTycoonButtons() -- Line: 450
     end;
 end;
 
-function u1.SendRoundStartMessages(p44) -- Line: 461
+function u1.SendRoundStartMessages(p45) -- Line: 464
 end;
 
-function u1.ShowStartMessages() -- Line: 466
+function u1.ShowStartMessages() -- Line: 469
     -- upvalues: u7 (ref), u6 (ref)
     if u7 then
         return;
@@ -429,7 +437,7 @@ function u1.ShowStartMessages() -- Line: 466
     u7 = nil;
 end;
 
-function u1.ShowEndScreen(p45) -- Line: 499
+function u1.ShowEndScreen(p46) -- Line: 502
     -- upvalues: u2 (ref), u3 (ref), u4 (ref), Events (copy), Color3_fromRGB_ret2 (copy)
     if u2 then
         return;
@@ -442,9 +450,9 @@ function u1.ShowEndScreen(p45) -- Line: 499
         u3 = nil;
     end;
 
-    local v46 = script.RetroChallengeEndScreen:Clone();
+    local v47 = script.RetroChallengeEndScreen:Clone();
     local ScreenInfo = require(game.ReplicatedStorage.ScreenInfo);
-    ScreenInfo.ResizeGui(v46);
+    ScreenInfo.ResizeGui(v47);
     local NumberCommas = require(game.ReplicatedStorage.NumberCommas);
 
     for i, v in pairs({
@@ -463,47 +471,47 @@ function u1.ShowEndScreen(p45) -- Line: 499
             Prefix = "Rounds Completed"
         }
     }) do
-        local v47 = v46:FindFirstChild(i);
-        local v48 = p45[i] or 0;
-        local v49 = (v.Prefix .. ": ") .. NumberCommas(v48);
+        local v48 = v47:FindFirstChild(i);
+        local v49 = p46[i] or 0;
+        local v50 = (v.Prefix .. ": ") .. NumberCommas(v49);
 
         if v.ServerPercent then
-            local v50 = p45["Server" .. i];
+            local v51 = p46["Server" .. i];
 
-            if v50 and v50 > 0 then
-                local v51 = v48 / math.max(v50, 1);
-                local v52 = math.clamp(v51, 0, 1) * 100 + 0.5;
-                v49 = v49 .. " (" .. math.floor(v52) .. "% of server)";
+            if v51 and v51 > 0 then
+                local v52 = v49 / math.max(v51, 1);
+                local v53 = math.clamp(v52, 0, 1) * 100 + 0.5;
+                v50 = v50 .. " (" .. math.floor(v53) .. "% of server)";
             end;
         end;
 
-        v47.Text = v49;
+        v48.Text = v50;
     end;
 
-    local Rewards = p45.Rewards;
+    local Rewards = p46.Rewards;
 
     if Rewards and #Rewards > 0 then
-        local RewardsFrame = v46:FindFirstChild("RewardsFrame", true);
+        local RewardsFrame = v47:FindFirstChild("RewardsFrame", true);
 
         for _, v in ipairs(Rewards) do
-            local v53 = script.RewardSlot:Clone();
-            local v54 = v.Amount or 1;
+            local v54 = script.RewardSlot:Clone();
+            local v55 = v.Amount or 1;
 
-            if v54 == 1 then
-                v53.CountLbl.Visible = false;
+            if v55 == 1 then
+                v54.CountLbl.Visible = false;
             else
-                v53.CountLbl.Text = "x" .. NumberCommas(v54);
-                v53.CountLbl.Visible = true;
+                v54.CountLbl.Text = "x" .. NumberCommas(v55);
+                v54.CountLbl.Visible = true;
             end;
 
-            local v55 = require(game.ReplicatedStorage.ItemPackages).Icon(v);
+            local v56 = require(game.ReplicatedStorage.ItemPackages).Icon(v);
 
-            if not v55 then
+            if not v56 then
                 warn("no item icon img for reward: ", v);
             end;
 
-            v53.Image = v55;
-            v53.Parent = RewardsFrame;
+            v54.Image = v56;
+            v54.Parent = RewardsFrame;
         end;
     end;
 
@@ -512,27 +520,27 @@ function u1.ShowEndScreen(p45) -- Line: 499
         u4 = nil;
     end;
 
-    local LobbyButton = v46:FindFirstChild("LobbyButton");
-    local u56 = false;
-    LobbyButton.MouseButton1Click:Connect(function() -- Line: 621
-        -- upvalues: u56 (ref), Events (ref)
-        if u56 then
+    local LobbyButton = v47:FindFirstChild("LobbyButton");
+    local u57 = false;
+    LobbyButton.MouseButton1Click:Connect(function() -- Line: 624
+        -- upvalues: u57 (ref), Events (ref)
+        if u57 then
             return;
         end;
 
-        u56 = true;
+        u57 = true;
         Events.ClientCall("RetroChallengeReturnToLobby");
     end);
 
-    if p45.RoundsCompleted >= 30 then
-        v46:FindFirstChild("TitleBar").Text = "YOU BEAT ALL THE MONSTERS!!!! for now...";
+    if p46.RoundsCompleted >= 30 then
+        v47:FindFirstChild("TitleBar").Text = "YOU BEAT ALL THE MONSTERS!!!! for now...";
     end;
 
-    v46.Parent = ScreenInfo.GetScreenGui():FindFirstChild("MiscPopUpFrame", true);
-    v46.Visible = true;
+    v47.Parent = ScreenInfo.GetScreenGui():FindFirstChild("MiscPopUpFrame", true);
+    v47.Visible = true;
     local CameraTools = require(game.ReplicatedStorage.CameraTools);
     CameraTools.DisablePlayerMovement();
-    CameraTools.EnableBlur("RetroGameOver", function() -- Line: 644
+    CameraTools.EnableBlur("RetroGameOver", function() -- Line: 647
     end);
     local Children = game.Workspace.ClassicMinigame.TycoonButtons:GetChildren();
 

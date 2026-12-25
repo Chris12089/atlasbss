@@ -7,6 +7,7 @@ local ClientStatCache = require(game.ReplicatedStorage.ClientStatCache);
 local ScreenInfo = require(game.ReplicatedStorage.ScreenInfo);
 local Translate = require(game.ReplicatedStorage.Translate);
 local MouseoverBox = require(game.ReplicatedStorage.Gui.MouseoverBox);
+local MenuTitle = require(game.ReplicatedStorage.Gui.MenuTitle);
 local QuestMenuData = require(script:WaitForChild("QuestMenuData"));
 local NPCIcons = require(script:WaitForChild("NPCIcons"));
 local QuestTracker = require(script:WaitForChild("QuestTracker"));
@@ -17,11 +18,12 @@ local RunService = game:GetService("RunService");
 ClientStatCache.WaitUntilLoad();
 local Value = script:WaitForChild("Color").Value;
 local u2 = Value:lerp(Color3.fromRGB(255, 255, 255), 0.25);
+local u3 = Value:lerp(Color3.fromRGB(255, 255, 255), 0.55);
 local TileScale = ScreenInfo.GetTileScale();
 
-local function px(p3) -- Line: 64
+local function px(p4) -- Line: 77
     -- upvalues: TileScale (copy)
-    return math.floor(p3 * TileScale + 0.5);
+    return math.floor(p4 * TileScale + 0.5);
 end;
 
 local math_floor_ret = math.floor(30 * TileScale + 0.5);
@@ -43,59 +45,60 @@ local math_floor_ret14 = math.floor(2 * TileScale + 0.5);
 local math_floor_ret15 = math.floor(34 * TileScale + 0.5);
 local math_floor_ret16 = math.floor(6 * TileScale + 0.5);
 local math_floor_ret17 = math.floor(1 * TileScale + 0.5);
-local u4 = math_floor_ret16 + math_floor_ret15 + math_floor_ret16;
-local u5 = Value:lerp(Color3.new(0, 0, 0), 0.2);
+local u5 = math_floor_ret16 + math_floor_ret15 + math_floor_ret16;
+local u6 = Value:lerp(Color3.new(0, 0, 0), 0.2);
 local Color3_fromRGB_ret = Color3.fromRGB(255, 255, 255);
-local u6 = 2 * TileScale;
+local u7 = 2 * TileScale;
 local math_floor_ret18 = math.floor(15 * TileScale + 0.5);
 local math_max_ret3 = math.max(11, math_floor_ret18);
-local u7 = 2 * TileScale;
+local u8 = 2 * TileScale;
 local math_floor_ret19 = math.floor(4 * TileScale + 0.5);
 local math_floor_ret20 = math.floor(6 * TileScale + 0.5);
 local Color3_fromRGB_ret2 = Color3.fromRGB(106, 119, 127);
 local Color3_fromRGB_ret3 = Color3.fromRGB(164, 174, 179);
 local math_max_ret4 = math.max(12, 17 * TileScale);
-local math_ceil_ret = math.ceil(u7);
-local u8 = math_floor_ret20 + (math_max_ret3 + math_ceil_ret * 2) + math.floor(4 * TileScale + 0.5);
+local math_ceil_ret = math.ceil(u8);
+local u9 = math_floor_ret20 + (math_max_ret3 + math_ceil_ret * 2) + math.floor(4 * TileScale + 0.5);
 local math_floor_ret21 = math.floor(8 * TileScale + 0.5);
 
 if QuestTracker.Enabled then
-    math_floor_ret21 = u8;
+    math_floor_ret21 = u9;
 end;
 
-local math_floor_ret22 = math.floor(16 * TileScale + 0.5);
-local u9 = math_floor_ret4 + math_floor_ret22 + math.floor(4 * TileScale + 0.5);
-local math_floor_ret23 = math.floor(5 * TileScale + 0.5);
-local math_floor_ret24 = math.floor(40 * TileScale + 0.5);
-local math_floor_ret25 = math.floor(700 * TileScale + 0.5);
+local math_floor_ret22 = math.floor(2 * TileScale + 0.5);
+local math_floor_ret23 = math.floor(16 * TileScale + 0.5);
+local u10 = math_floor_ret4 + math_floor_ret23 + math.floor(4 * TileScale + 0.5);
+local math_floor_ret24 = math.floor(5 * TileScale + 0.5);
+local math_floor_ret25 = math.floor(40 * TileScale + 0.5);
+local math_floor_ret26 = math.floor(700 * TileScale + 0.5);
 local TweenInfo_new_ret = TweenInfo.new(0.7, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out);
 local TweenInfo_new_ret2 = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
 
-local function makeControl(p10, p11, p12, p13, p14, p15) -- Line: 145
-    -- upvalues: Color3_fromRGB_ret2 (copy), math_max_ret3 (copy), math_floor_ret19 (copy), u7 (copy), Color3_fromRGB_ret3 (copy), math_max_ret4 (copy)
+local function makeControl(p11, p12, p13, p14, p15, p16) -- Line: 163
+    -- upvalues: Color3_fromRGB_ret2 (copy), math_max_ret3 (copy), math_floor_ret19 (copy), u8 (copy), Color3_fromRGB_ret3 (copy), math_max_ret4 (copy)
     local TextButton = Instance.new("TextButton");
-    TextButton.Name = p11;
+    TextButton.Name = p12;
     TextButton.Text = "";
     TextButton.AutoButtonColor = false;
     TextButton.BackgroundTransparency = 1;
     TextButton.BorderSizePixel = 0;
     TextButton.AnchorPoint = Vector2.new(1, 0);
-    TextButton.Position = UDim2.new(1, -p13, 0, 0);
-    TextButton.Size = UDim2.new(0, p12, 1, 0);
-    TextButton.Parent = p10;
+    TextButton.Position = UDim2.new(1, -p14, 0, 0);
+    TextButton.Size = UDim2.new(0, p13, 1, 0);
+    TextButton.Parent = p11;
     local Frame = Instance.new("Frame");
     Frame.Name = "Box";
     Frame.BackgroundColor3 = Color3_fromRGB_ret2;
     Frame.BorderSizePixel = 0;
     Frame.AnchorPoint = Vector2.new(1, 0.5);
-    Frame.Position = UDim2.new(1, -p14, 0.5, 0);
+    Frame.Position = UDim2.new(1, -p15, 0.5, 0);
     Frame.Size = UDim2.new(0, math_max_ret3, 0, math_max_ret3);
     Frame.Parent = TextButton;
     local UICorner = Instance.new("UICorner");
     UICorner.CornerRadius = UDim.new(0, math_floor_ret19);
     UICorner.Parent = Frame;
     local UIStroke = Instance.new("UIStroke");
-    UIStroke.Thickness = u7;
+    UIStroke.Thickness = u8;
     UIStroke.Color = Color3_fromRGB_ret3;
     UIStroke.Parent = Frame;
     local TextLabel = Instance.new("TextLabel");
@@ -108,14 +111,14 @@ local function makeControl(p10, p11, p12, p13, p14, p15) -- Line: 145
     TextLabel.Font = Enum.Font.SourceSansBold;
     TextLabel.TextSize = math_max_ret4;
     TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255);
-    TextLabel.Text = p15;
+    TextLabel.Text = p16;
     TextLabel.AutoLocalize = false;
     TextLabel.Parent = Frame;
 
     return TextButton;
 end;
 
-local u16 = (function() -- Line: 267, Name: makeProtoTaskBar
+local u17 = (function() -- Line: 285, Name: makeProtoTaskBar
     -- upvalues: math_floor_ret7 (copy), math_floor_ret6 (copy), math_floor_ret9 (copy), math_floor_ret13 (copy), math_floor_ret14 (copy), math_floor_ret10 (copy)
     local Frame = Instance.new("Frame");
     Frame.Name = "TaskBar";
@@ -156,8 +159,8 @@ local u16 = (function() -- Line: 267, Name: makeProtoTaskBar
 
     return Frame;
 end)();
-local u17 = (function() -- Line: 198, Name: makeProtoQuestBox
-    -- upvalues: u2 (copy), math_floor_ret (copy), math_floor_ret3 (copy), u4 (copy), math_floor_ret2 (copy), TileScale (copy), QuestTracker (copy), makeControl (copy), u8 (copy), math_floor_ret20 (copy), math_ceil_ret (copy)
+local u18 = (function() -- Line: 216, Name: makeProtoQuestBox
+    -- upvalues: u2 (copy), math_floor_ret (copy), math_floor_ret3 (copy), u5 (copy), math_floor_ret2 (copy), TileScale (copy), QuestTracker (copy), makeControl (copy), u9 (copy), math_floor_ret20 (copy), math_ceil_ret (copy)
     local Frame = Instance.new("Frame");
     Frame.Name = "QuestBox";
     Frame.BackgroundColor3 = u2;
@@ -195,8 +198,8 @@ local u17 = (function() -- Line: 198, Name: makeProtoQuestBox
     TextLabel.Text = "";
     TextLabel.TextWrapped = false;
     TextLabel.TextSize = math_floor_ret3;
-    TextLabel.Position = UDim2.new(0, u4, 0, math_floor_ret2);
-    TextLabel.Size = UDim2.new(1, -2 * u4, 1, -2 * math_floor_ret2);
+    TextLabel.Position = UDim2.new(0, u5, 0, math_floor_ret2);
+    TextLabel.Size = UDim2.new(1, -2 * u5, 1, -2 * math_floor_ret2);
     TextLabel.Parent = Frame3;
     local UIStroke = Instance.new("UIStroke");
     UIStroke.Name = "TitleStroke";
@@ -205,47 +208,47 @@ local u17 = (function() -- Line: 198, Name: makeProtoQuestBox
     UIStroke.Parent = TextLabel;
 
     if QuestTracker.Enabled then
-        makeControl(Frame3, "TrackButton", u8, 0, math_floor_ret20 + math_ceil_ret, "✓");
+        makeControl(Frame3, "TrackButton", u9, 0, math_floor_ret20 + math_ceil_ret, "✓");
     end;
 
     return Frame;
 end)();
-local u18 = 1;
-local u19 = nil;
+local u19 = 1;
 local u20 = nil;
 local u21 = nil;
-local u22 = -1;
-local u23 = false;
+local u22 = nil;
+local u23 = -1;
+local u24 = false;
 
-local function fitTaskText(u24) -- Line: 345
+local function fitTaskText(u25) -- Line: 363
     -- upvalues: TextService (copy), math_floor_ret10 (copy), math_max_ret (copy), math_max_ret2 (copy)
-    local AbsoluteSize = u24.AbsoluteSize;
+    local AbsoluteSize = u25.AbsoluteSize;
 
     if AbsoluteSize.X <= 0 or AbsoluteSize.Y <= 0 then
         return;
     end;
 
-    local Text = u24.Text;
+    local Text = u25.Text;
     local Vector2_new_ret = Vector2.new(AbsoluteSize.X, 100000);
 
-    local function fits(p25) -- Line: 357
-        -- upvalues: TextService (ref), Text (copy), u24 (copy), Vector2_new_ret (copy), AbsoluteSize (copy)
-        return TextService:GetTextSize(Text, p25, u24.Font, Vector2_new_ret).Y <= AbsoluteSize.Y;
+    local function fits(p26) -- Line: 375
+        -- upvalues: TextService (ref), Text (copy), u25 (copy), Vector2_new_ret (copy), AbsoluteSize (copy)
+        return TextService:GetTextSize(Text, p26, u25.Font, Vector2_new_ret).Y <= AbsoluteSize.Y;
     end;
 
-    local v26 = math_floor_ret10;
+    local v27 = math_floor_ret10;
 
-    while math_max_ret < v26 and TextService:GetTextSize(Text, v26, u24.Font, Vector2_new_ret).Y > AbsoluteSize.Y do
-        v26 = math.max(math_max_ret, v26 - math_max_ret2);
+    while math_max_ret < v27 and TextService:GetTextSize(Text, v27, u25.Font, Vector2_new_ret).Y > AbsoluteSize.Y do
+        v27 = math.max(math_max_ret, v27 - math_max_ret2);
     end;
 
-    u24.TextSize = v26;
-    u24.TextScaled = TextService:GetTextSize(Text, v26, u24.Font, Vector2_new_ret).Y > AbsoluteSize.Y;
+    u25.TextSize = v27;
+    u25.TextScaled = TextService:GetTextSize(Text, v27, u25.Font, Vector2_new_ret).Y > AbsoluteSize.Y;
 end;
 
-local function layoutTitle(p27) -- Line: 375
-    -- upvalues: u4 (copy), u9 (copy), math_floor_ret21 (ref), TextService (copy), math_floor_ret3 (copy), math_floor_ret2 (copy)
-    local TitleBarBG = p27.Obj.TitleBarBG;
+local function layoutTitle(p28) -- Line: 393
+    -- upvalues: u5 (copy), u10 (copy), math_floor_ret21 (ref), TextService (copy), math_floor_ret3 (copy), math_floor_ret2 (copy)
+    local TitleBarBG = p28.Obj.TitleBarBG;
     local TitleBar = TitleBarBG.TitleBar;
     local X = TitleBarBG.AbsoluteSize.X;
 
@@ -253,21 +256,21 @@ local function layoutTitle(p27) -- Line: 375
         return;
     end;
 
-    local v28 = p27.HasIcon and u4 or u9;
-    local v29 = math_floor_ret21;
-    local math_max_ret5 = math.max(v28, v29);
-    local v30 = TextService:GetTextSize(TitleBar.Text, math_floor_ret3, TitleBar.Font, Vector2.new(100000, 1000)).X + 2;
-    local v31 = X - math_max_ret5 * 2;
+    local v29 = p28.HasIcon and u5 or u10;
+    local v30 = math_floor_ret21;
+    local math_max_ret5 = math.max(v29, v30);
+    local v31 = TextService:GetTextSize(TitleBar.Text, math_floor_ret3, TitleBar.Font, Vector2.new(100000, 1000)).X + 2;
+    local v32 = X - math_max_ret5 * 2;
 
-    if v30 * 0.8 <= v31 then
-        v28 = math_max_ret5;
+    if v31 * 0.8 <= v32 then
+        v29 = math_max_ret5;
     else
-        v31 = X - (v28 + v29);
+        v32 = X - (v29 + v30);
     end;
 
-    TitleBar.Position = UDim2.new(0, v28, 0, math_floor_ret2);
-    TitleBar.Size = UDim2.new(0, v31, 1, -2 * math_floor_ret2);
-    local math_min_ret = math.min(1, v31 / v30);
+    TitleBar.Position = UDim2.new(0, v29, 0, math_floor_ret2);
+    TitleBar.Size = UDim2.new(0, v32, 1, -2 * math_floor_ret2);
+    local math_min_ret = math.min(1, v32 / v31);
 
     if math_min_ret < 0.6 then
         TitleBar.TextWrapped = true;
@@ -278,25 +281,25 @@ local function layoutTitle(p27) -- Line: 375
 
     TitleBar.TextWrapped = false;
     TitleBar.TextScaled = false;
-    local math_floor_ret26 = math.floor(math_floor_ret3 * math_min_ret);
-    TitleBar.TextSize = math.max(1, math_floor_ret26);
+    local math_floor_ret27 = math.floor(math_floor_ret3 * math_min_ret);
+    TitleBar.TextSize = math.max(1, math_floor_ret27);
 end;
 
-local function updateAlert(p32, p33) -- Line: 432
-    -- upvalues: math_floor_ret22 (copy)
-    local v34 = (p32.Minimized and p32.AllComplete) == true;
+local function updateAlert(p33, p34) -- Line: 450
+    -- upvalues: math_floor_ret23 (copy)
+    local v35 = (p33.Minimized and p33.AllComplete) == true;
 
-    if v34 == p32.AlertShown then
+    if v35 == p33.AlertShown then
         return;
     end;
 
-    p32.AlertShown = v34;
-    local Alert = p32.Alert;
+    p33.AlertShown = v35;
+    local Alert = p33.Alert;
 
-    if v34 then
-        local UDim2_new_ret = UDim2.new(0, math_floor_ret22, 0, math_floor_ret22);
+    if v35 then
+        local UDim2_new_ret = UDim2.new(0, math_floor_ret23, 0, math_floor_ret23);
 
-        if p33 then
+        if p34 then
             Alert.Size = UDim2_new_ret;
 
             return;
@@ -309,7 +312,7 @@ local function updateAlert(p32, p33) -- Line: 432
 
     local UDim2_new_ret = UDim2.new(0, 0, 0, 0);
 
-    if p33 then
+    if p34 then
         Alert.Size = UDim2_new_ret;
 
         return;
@@ -318,21 +321,21 @@ local function updateAlert(p32, p33) -- Line: 432
     Alert:TweenSize(UDim2_new_ret, "Out", "Quad", 0.25, true);
 end;
 
-local function makeQuestBox(p35) -- Line: 469
-    -- upvalues: Quests (copy), QuestMenuData (copy), ClientStatCache (copy), u17 (copy), math_floor_ret (copy), math_floor_ret8 (copy), math_floor_ret6 (copy), layoutTitle (copy), NPCIcons (copy), u5 (copy), math_floor_ret16 (copy), math_floor_ret17 (copy), math_floor_ret15 (copy), Color3_fromRGB_ret (copy), u6 (copy), TileScale (copy), math_floor_ret4 (copy), math_floor_ret22 (copy), MouseoverBox (copy), u16 (copy), fitTaskText (copy)
-    local v36 = Quests:Get(p35);
+local function makeQuestBox(p36) -- Line: 487
+    -- upvalues: Quests (copy), QuestMenuData (copy), ClientStatCache (copy), u18 (copy), math_floor_ret (copy), math_floor_ret8 (copy), math_floor_ret6 (copy), layoutTitle (copy), NPCIcons (copy), u6 (copy), math_floor_ret16 (copy), math_floor_ret17 (copy), math_floor_ret15 (copy), Color3_fromRGB_ret (copy), u7 (copy), TileScale (copy), math_floor_ret4 (copy), math_floor_ret23 (copy), MouseoverBox (copy), u17 (copy), fitTaskText (copy)
+    local v37 = Quests:Get(p36);
 
-    if not QuestMenuData.IsDisplayable(v36) then
+    if not QuestMenuData.IsDisplayable(v37) then
         return nil;
     end;
 
-    local v37 = ClientStatCache:Get();
-    local Tasks = QuestMenuData.GetTasks(v36, v37);
-    local v38 = u17:Clone();
-    local TaskArea = v38.TaskArea;
-    local TitleBarBG = v38.TitleBarBG;
+    local v38 = ClientStatCache:Get();
+    local Tasks = QuestMenuData.GetTasks(v37, v38);
+    local v39 = u18:Clone();
+    local TaskArea = v39.TaskArea;
+    local TitleBarBG = v39.TitleBarBG;
     local TitleBar = TitleBarBG.TitleBar;
-    local u39 = {
+    local u40 = {
         Height = 0,
         AllComplete = false,
         HasIcon = false,
@@ -343,26 +346,26 @@ local function makeQuestBox(p35) -- Line: 469
         Placed = false,
         MoveTween = nil,
         SizeTween = nil,
-        Quest = v36,
-        Name = p35,
-        Obj = v38,
+        Quest = v37,
+        Name = p36,
+        Obj = v39,
         TaskBars = {},
         TaskBarProgs = {},
         FullHeight = math_floor_ret + math_floor_ret8 + #Tasks * (math_floor_ret6 + math_floor_ret8),
-        Minimized = QuestMenuData.IsMinimized(p35),
+        Minimized = QuestMenuData.IsMinimized(p36),
         TrackButton = TitleBarBG:FindFirstChild("TrackButton")
     };
-    TitleBar.Text = QuestMenuData.GetTitle(v36, p35, v37);
-    TitleBarBG:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() -- Line: 523
-        -- upvalues: layoutTitle (ref), u39 (copy)
-        layoutTitle(u39);
+    TitleBar.Text = QuestMenuData.GetTitle(v37, p36, v38);
+    TitleBarBG:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() -- Line: 541
+        -- upvalues: layoutTitle (ref), u40 (copy)
+        layoutTitle(u40);
     end);
-    local v40 = NPCIcons.Make(v36.NPC);
+    local v41 = NPCIcons.Make(v37.NPC);
 
-    if v40 then
+    if v41 then
         local Frame = Instance.new("Frame");
         Frame.Name = "NpcIconBG";
-        Frame.BackgroundColor3 = u5;
+        Frame.BackgroundColor3 = u6;
         Frame.BorderSizePixel = 0;
         Frame.Position = UDim2.new(0, math_floor_ret16, 0, math_floor_ret17);
         Frame.Size = UDim2.new(0, math_floor_ret15, 0, math_floor_ret15);
@@ -373,14 +376,14 @@ local function makeQuestBox(p35) -- Line: 469
         local UIStroke = Instance.new("UIStroke");
         UIStroke.Name = "Ring";
         UIStroke.Color = Color3_fromRGB_ret;
-        UIStroke.Thickness = u6;
+        UIStroke.Thickness = u7;
         UIStroke.Parent = Frame;
-        local v41 = v40:IsA("ViewportFrame") and 1.12 or 1;
-        v40.AnchorPoint = Vector2.new(0.5, 0.5);
-        v40.Position = UDim2.new(0.5, 0, 0.5, 0);
-        v40.Size = UDim2.new(v41, 0, v41, 0);
-        v40.Parent = Frame;
-        u39.HasIcon = true;
+        local v42 = v41:IsA("ViewportFrame") and 1.12 or 1;
+        v41.AnchorPoint = Vector2.new(0.5, 0.5);
+        v41.Position = UDim2.new(0.5, 0, 0.5, 0);
+        v41.Size = UDim2.new(v42, 0, v42, 0);
+        v41.Parent = Frame;
+        u40.HasIcon = true;
     end;
 
     local ImageLabel = Instance.new("ImageLabel");
@@ -391,36 +394,36 @@ local function makeQuestBox(p35) -- Line: 469
     ImageLabel.AnchorPoint = Vector2.new(0.5, 0.5);
     ImageLabel.Size = UDim2.new(0, 0, 0, 0);
 
-    if u39.HasIcon then
+    if u40.HasIcon then
         ImageLabel.Position = UDim2.new(0, math_floor_ret16 + math_floor_ret15 - math.floor(4 * TileScale + 0.5), 0, math_floor_ret17 + math.floor(5 * TileScale + 0.5));
     else
-        ImageLabel.Position = UDim2.new(0, math_floor_ret4 + math.floor(math_floor_ret22 / 2), 0.5, 0);
+        ImageLabel.Position = UDim2.new(0, math_floor_ret4 + math.floor(math_floor_ret23 / 2), 0.5, 0);
     end;
 
     ImageLabel.Parent = TitleBarBG;
-    u39.Alert = ImageLabel;
+    u40.Alert = ImageLabel;
 
-    if u39.TrackButton then
-        u39.TrackButton.Box.Symbol.Visible = QuestMenuData.IsTracked(p35);
-        MouseoverBox.Register(u39.TrackButton, "Show this quest on screen while the menu is closed.");
+    if u40.TrackButton then
+        u40.TrackButton.Box.Symbol.Visible = QuestMenuData.IsTracked(p36);
+        MouseoverBox.Register(u40.TrackButton, "Show this quest on screen while the menu is closed.");
     end;
 
     for i, _ in ipairs(Tasks) do
-        local u42 = u16:Clone();
-        u42.Position = UDim2.new(0.5, 0, 0, math_floor_ret8 + (i - 1) * (math_floor_ret6 + math_floor_ret8));
-        u42.Description.TextScaled = false;
-        u42.Description:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() -- Line: 599
-            -- upvalues: fitTaskText (ref), u42 (copy)
-            fitTaskText(u42.Description);
+        local u43 = u17:Clone();
+        u43.Position = UDim2.new(0.5, 0, 0, math_floor_ret8 + (i - 1) * (math_floor_ret6 + math_floor_ret8));
+        u43.Description.TextScaled = false;
+        u43.Description:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() -- Line: 617
+            -- upvalues: fitTaskText (ref), u43 (copy)
+            fitTaskText(u43.Description);
         end);
-        u42.Parent = TaskArea;
-        table.insert(u39.TaskBars, u42);
+        u43.Parent = TaskArea;
+        table.insert(u40.TaskBars, u43);
     end;
 
-    local Theme = QuestMenuData.GetTheme(v36);
+    local Theme = QuestMenuData.GetTheme(v37);
 
     if Theme then
-        v38.BackgroundColor3 = Theme.BackgroundColor;
+        v39.BackgroundColor3 = Theme.BackgroundColor;
         TitleBarBG.BackgroundColor3 = Theme.TitleBarColor;
         TitleBarBG.BackgroundTransparency = Theme.TitleBarTransparency or 0;
 
@@ -433,138 +436,142 @@ local function makeQuestBox(p35) -- Line: 469
             TitleStroke.Color = Theme.TextStroke;
             TitleStroke.Transparency = 0;
         end;
+
+        if Theme.IconRingColor and u40.HasIcon then
+            TitleBarBG.NpcIconBG.Ring.Color = Theme.IconRingColor;
+        end;
     end;
 
-    u39.BarTransparency = TitleBarBG.BackgroundTransparency;
+    u40.BarTransparency = TitleBarBG.BackgroundTransparency;
 
-    return u39;
+    return u40;
 end;
 
-local function updateQuestTaskBar(p43, p44, p45, p46, p47, p48, p49, p50) -- Line: 638
-    -- upvalues: u19 (ref), QuestMenuData (copy), Translate (copy), fitTaskText (copy)
-    local v51 = p43.TaskBars[p44];
+local function updateQuestTaskBar(p44, p45, p46, p47, p48, p49, p50, p51) -- Line: 660
+    -- upvalues: u20 (ref), QuestMenuData (copy), Translate (copy), fitTaskText (copy)
+    local v52 = p44.TaskBars[p45];
 
-    if not p49 then
-        local v52 = p43.TaskBarProgs[p44];
+    if not p50 then
+        local v53 = p44.TaskBarProgs[p45];
 
-        if v52 and (p45[1] == v52[1] and (p45[2] == v52[2] and p45[3] == v52[3])) then
+        if v53 and (p46[1] == v53[1] and (p46[2] == v53[2] and p46[3] == v53[3])) then
             return false;
         end;
     end;
 
-    p43.TaskBarProgs[p44] = p45;
-    local UDim2_new_ret = UDim2.new(p45[1], 0, 1, 0);
+    p44.TaskBarProgs[p45] = p46;
+    local UDim2_new_ret = UDim2.new(p46[1], 0, 1, 0);
 
-    if p48 or (p43.Minimized or not (u19 and (u19.IsOpen and v51.FillBar.Parent))) then
-        v51.FillBar.Size = UDim2_new_ret;
+    if p49 or (p44.Minimized or not (u20 and (u20.IsOpen and v52.FillBar.Parent))) then
+        v52.FillBar.Size = UDim2_new_ret;
     else
-        v51.FillBar:TweenSize(UDim2_new_ret, "Out", "Quad", 0.4, true);
+        v52.FillBar:TweenSize(UDim2_new_ret, "Out", "Quad", 0.4, true);
     end;
 
-    local TaskText, v53 = QuestMenuData.GetTaskText(p46, p45, p47, p50);
+    local TaskText, v54 = QuestMenuData.GetTaskText(p47, p46, p48, p51);
 
-    if v53 and not v51.FillBar:FindFirstChild("BarColorChange") then
-        script.BarColorChange:Clone().Parent = v51.FillBar;
+    if v54 and not v52.FillBar:FindFirstChild("BarColorChange") then
+        script.BarColorChange:Clone().Parent = v52.FillBar;
     end;
 
-    local v54 = Translate(TaskText);
-    v51.Description.Text = v54;
-    fitTaskText(v51.Description);
+    local v55 = Translate(TaskText);
+    v52.Description.Text = v55;
+    fitTaskText(v52.Description);
 
     return true;
 end;
 
-local function questBoxUpdateProgress(p55, p56, p57) -- Line: 690
+local function questBoxUpdateProgress(p56, p57, p58) -- Line: 712
     -- upvalues: ClientStatCache (copy), QuestMenuData (copy), updateQuestTaskBar (copy), updateAlert (copy)
-    local Quest = p55.Quest;
-    local v58 = ClientStatCache:Get();
-    local v59 = true;
+    local Quest = p56.Quest;
+    local v59 = ClientStatCache:Get();
+    local v60 = true;
 
-    for i, _ in ipairs(p55.TaskBars) do
-        local v60 = p56[i];
+    for i, _ in ipairs(p56.TaskBars) do
+        local v61 = p57[i];
 
-        if v60 and v60[1] < 1 then
-            v59 = false;
+        if v61 and v61[1] < 1 then
+            v60 = false;
             break;
         end;
     end;
 
-    local CompleteMessage = QuestMenuData.GetCompleteMessage(Quest, v59);
-    local v61 = p55.LastCompleteMsg ~= CompleteMessage;
+    local CompleteMessage = QuestMenuData.GetCompleteMessage(Quest, v60);
+    local v62 = p56.LastCompleteMsg ~= CompleteMessage;
 
-    if v61 then
-        p55.LastCompleteMsg = CompleteMessage;
+    if v62 then
+        p56.LastCompleteMsg = CompleteMessage;
     end;
 
-    local Tasks = QuestMenuData.GetTasks(Quest, v58);
+    local Tasks = QuestMenuData.GetTasks(Quest, v59);
 
-    for i, _ in ipairs(p55.TaskBars) do
-        local v62 = p56[i];
-        local v63 = Tasks[i];
+    for i, _ in ipairs(p56.TaskBars) do
+        local v63 = p57[i];
+        local v64 = Tasks[i];
 
-        if v62 and v63 then
-            updateQuestTaskBar(p55, i, v62, v63, CompleteMessage, p57, v61, v58);
+        if v63 and v64 then
+            updateQuestTaskBar(p56, i, v63, v64, CompleteMessage, p58, v62, v59);
         end;
     end;
 
-    p55.AllComplete = v59;
-    updateAlert(p55, p57);
+    p56.AllComplete = v60;
+    updateAlert(p56, p58);
 end;
 
-function u1.StartGroupQuest(p64) -- Line: 742
+function u1.StartGroupQuest(p65) -- Line: 764
     -- upvalues: u1 (copy)
     u1.Alert();
-    u1.UpdateGroupQuest(p64);
+    u1.UpdateGroupQuest(p65);
 end;
 
-function u1.UpdateGroupQuest(p65) -- Line: 749
+function u1.UpdateGroupQuest(p66) -- Line: 771
     -- upvalues: u1 (copy)
     u1.Update();
 end;
 
-function u1.EndGroupQuest() -- Line: 755
+function u1.EndGroupQuest() -- Line: 777
     -- upvalues: u1 (copy)
     u1.Update();
 end;
 
-local function createInstance(u66, p67) -- Line: 767
-    -- upvalues: ClientStatCache (copy), u18 (ref), Menus (copy), ScreenInfo (copy), TweenService (copy), TweenInfo_new_ret2 (copy), TweenInfo_new_ret (copy), math_floor_ret5 (copy), math_floor_ret (copy), updateAlert (copy), UserInputService (copy), QuestMenuData (copy), QuestTracker (copy), math_floor_ret24 (copy), math_floor_ret25 (copy), MouseoverBox (copy), RunService (copy), math_floor_ret23 (copy), Quests (copy), questBoxUpdateProgress (copy), makeQuestBox (copy), math_floor_ret22 (copy), layoutTitle (copy), u20 (ref), u21 (ref)
+local function createInstance(u67, p68) -- Line: 789
+    -- upvalues: ClientStatCache (copy), u19 (ref), Menus (copy), ScreenInfo (copy), TweenService (copy), TweenInfo_new_ret2 (copy), TweenInfo_new_ret (copy), math_floor_ret5 (copy), math_floor_ret (copy), updateAlert (copy), UserInputService (copy), QuestMenuData (copy), QuestTracker (copy), math_floor_ret25 (copy), math_floor_ret26 (copy), MouseoverBox (copy), RunService (copy), math_floor_ret24 (copy), Quests (copy), questBoxUpdateProgress (copy), makeQuestBox (copy), math_floor_ret23 (copy), layoutTitle (copy), u21 (ref), u22 (ref)
     ClientStatCache.WaitUntilLoad();
-    u18 = u18 + 1;
-    local u68 = u18;
-    local u69 = p67 or u66.Frame:FindFirstChild("Content");
-    local u70 = {};
+    u19 = u19 + 1;
+    local u69 = u19;
+    local u70 = p68 or u67.Frame:FindFirstChild("Content");
     local u71 = {};
-    local u72 = 0;
+    local u72 = {};
+    local u73 = 0;
     local Frame = Instance.new("Frame");
     Frame.Name = "QuestList";
     Frame.BackgroundTransparency = 1;
     Frame.BorderSizePixel = 0;
 
-    local function updateWidth() -- Line: 792
-        -- upvalues: u69 (ref), u66 (copy), Frame (copy)
-        local X = u69.AbsoluteSize.X;
+    local function updateWidth() -- Line: 814
+        -- upvalues: u70 (ref), u67 (copy), Frame (copy)
+        local X = u70.AbsoluteSize.X;
 
         if X <= 0 then
-            X = u66.RowSize.X.Offset;
+            X = u67.RowSize.X.Offset;
         end;
 
-        local math_floor_ret26 = math.floor(X - u69.ScrollBarThickness - 2 + 0.5);
-        local X2 = u69.AbsoluteWindowSize.X;
+        local math_floor_ret27 = math.floor(X - u70.ScrollBarThickness - 2 + 0.5);
+        local X2 = u70.AbsoluteWindowSize.X;
 
         if X2 > 0 then
-            if X2 >= math_floor_ret26 then
-                X2 = math_floor_ret26;
+            if X2 >= math_floor_ret27 then
+                X2 = math_floor_ret27;
             end;
         else
-            X2 = math_floor_ret26;
+            X2 = math_floor_ret27;
         end;
 
-        Frame.Size = UDim2.new(0, X2, 0, u66.RowSize.Y.Offset);
+        Frame.Size = UDim2.new(0, X2, 0, u67.RowSize.Y.Offset);
     end;
 
     updateWidth();
-    local u73 = u69:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(updateWidth);
+    local u74 = u70:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(updateWidth);
     local TextLabel = Instance.new("TextLabel");
     TextLabel.Name = "EmptyMessage";
     TextLabel.Size = UDim2.new(1, 0, 0, Menus:GetDefaultRowSize().Y.Offset);
@@ -575,167 +582,177 @@ local function createInstance(u66, p67) -- Line: 767
     TextLabel.TextTransparency = 0.5;
     TextLabel.Text = "(No quests)";
     TextLabel.Parent = Frame;
-    local u74 = nil;
+    local u75 = nil;
 
-    local function setBoxY(p75, p76, p77, p78) -- Line: 838
-        -- upvalues: u66 (copy), TweenService (ref), TweenInfo_new_ret2 (ref), TweenInfo_new_ret (ref)
-        if p75.TargetY == p76 and not p77 then
+    local function setBoxY(p76, p77, p78, p79) -- Line: 860
+        -- upvalues: u67 (copy), TweenService (ref), TweenInfo_new_ret2 (ref), TweenInfo_new_ret (ref)
+        if p76.TargetY == p77 and not p78 then
             return;
         end;
 
-        p75.TargetY = p76;
+        p76.TargetY = p77;
 
-        if p75.MoveTween then
-            p75.MoveTween:Cancel();
-            p75.MoveTween = nil;
+        if p76.MoveTween then
+            p76.MoveTween:Cancel();
+            p76.MoveTween = nil;
         end;
 
-        local UDim2_new_ret = UDim2.new(0, 0, 0, p76);
+        local UDim2_new_ret = UDim2.new(0, 0, 0, p77);
 
-        if p77 or not (u66.IsOpen and p75.Placed) then
-            p75.Obj.Position = UDim2_new_ret;
+        if p78 or not (u67.IsOpen and p76.Placed) then
+            p76.Obj.Position = UDim2_new_ret;
         else
-            p75.MoveTween = TweenService:Create(p75.Obj, p78 and TweenInfo_new_ret2 or TweenInfo_new_ret, {
+            p76.MoveTween = TweenService:Create(p76.Obj, p79 and TweenInfo_new_ret2 or TweenInfo_new_ret, {
                 Position = UDim2_new_ret
             });
-            p75.MoveTween:Play();
+            p76.MoveTween:Play();
         end;
 
-        p75.Placed = true;
+        p76.Placed = true;
     end;
 
-    local function arrange(p79, p80) -- Line: 863
-        -- upvalues: u74 (ref), u70 (ref), math_floor_ret5 (ref), setBoxY (copy), u72 (ref), u66 (copy), u69 (ref)
-        local v81 = u74 and u74.QB;
-        local v82 = v81 == nil;
-        local v83 = 0;
+    local function arrange(p80, p81) -- Line: 885
+        -- upvalues: u75 (ref), u71 (ref), math_floor_ret5 (ref), setBoxY (copy), u73 (ref), u67 (copy), u70 (ref)
+        local v82 = u75 and u75.QB;
+        local v83 = v82 == nil;
         local v84 = 0;
+        local v85 = 0;
 
-        for _, v in ipairs(u70) do
-            if v ~= v81 then
-                v83 = v83 + 1;
+        for _, v in ipairs(u71) do
+            if v ~= v82 then
+                v84 = v84 + 1;
 
-                if not v82 and v83 == u74.Target then
-                    v84 = v84 + (v81.Height + math_floor_ret5);
-                    v82 = true;
+                if not v83 and v84 == u75.Target then
+                    v85 = v85 + (v82.Height + math_floor_ret5);
+                    v83 = true;
                 end;
 
-                setBoxY(v, v84, p79, p80);
-                v84 = v84 + (v.Height + math_floor_ret5);
+                setBoxY(v, v85, p80, p81);
+                v85 = v85 + (v.Height + math_floor_ret5);
             end;
         end;
 
-        if not v82 then
-            v84 = v84 + (v81.Height + math_floor_ret5);
+        if not v83 then
+            v85 = v85 + (v82.Height + math_floor_ret5);
         end;
 
-        u72 = v84;
-        local math_max_ret5 = math.max(u66.RowPadY + v84, u69.AbsoluteSize.Y + 1);
-        u66.ForceContentCanvasSize(UDim2.new(0, 0, 0, math_max_ret5));
+        u73 = v85;
+        local RowPadY = u67.RowPadY;
+
+        if u67.TitleRow and u67.TitleRow.Parent then
+            RowPadY = RowPadY + (u67.TitleRow.Size.Y.Offset + u67.RowPadY);
+        end;
+
+        if u67.OptionsRow and u67.OptionsRow.Parent then
+            RowPadY = RowPadY + (u67.OptionsRow.Size.Y.Offset + u67.RowPadY);
+        end;
+
+        local math_max_ret5 = math.max(RowPadY + v85, u70.AbsoluteSize.Y + 1);
+        u67.ForceContentCanvasSize(UDim2.new(0, 0, 0, math_max_ret5));
     end;
 
-    local function applyMinimized(p85, p86) -- Line: 906
+    local function applyMinimized(p86, p87) -- Line: 938
         -- upvalues: math_floor_ret (ref), TweenService (ref), TweenInfo_new_ret2 (ref), updateAlert (ref)
-        p85.Height = p85.Minimized and math_floor_ret or p85.FullHeight;
+        p86.Height = p86.Minimized and math_floor_ret or p86.FullHeight;
 
-        if p85.SizeTween then
-            p85.SizeTween:Cancel();
-            p85.SizeTween = nil;
+        if p86.SizeTween then
+            p86.SizeTween:Cancel();
+            p86.SizeTween = nil;
         end;
 
-        local UDim2_new_ret = UDim2.new(1, 0, 0, p85.Height);
+        local UDim2_new_ret = UDim2.new(1, 0, 0, p86.Height);
 
-        if p86 then
-            p85.Obj.Size = UDim2_new_ret;
+        if p87 then
+            p86.Obj.Size = UDim2_new_ret;
         else
-            p85.SizeTween = TweenService:Create(p85.Obj, TweenInfo_new_ret2, {
+            p86.SizeTween = TweenService:Create(p86.Obj, TweenInfo_new_ret2, {
                 Size = UDim2_new_ret
             });
-            p85.SizeTween:Play();
+            p86.SizeTween:Play();
         end;
 
-        updateAlert(p85, p86);
+        updateAlert(p86, p87);
     end;
 
-    local u87 = nil;
-    local u88 = {};
+    local u88 = nil;
+    local u89 = {};
 
-    local function endPress() -- Line: 941
-        -- upvalues: u87 (ref), u88 (ref)
-        u87 = nil;
+    local function endPress() -- Line: 973
+        -- upvalues: u88 (ref), u89 (ref)
+        u88 = nil;
 
-        for _, v in ipairs(u88) do
+        for _, v in ipairs(u89) do
             v:Disconnect();
         end;
 
-        u88 = {};
+        u89 = {};
     end;
 
-    local function isHeld(p89) -- Line: 952
+    local function isHeld(p90) -- Line: 984
         -- upvalues: UserInputService (ref)
-        if not p89.IsTouch then
+        if not p90.IsTouch then
             return UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1);
         end;
 
-        local UserInputState = p89.Input.UserInputState;
-        local v90;
+        local UserInputState = p90.Input.UserInputState;
+        local v91;
 
         if UserInputState == Enum.UserInputState.End then
-            v90 = false;
+            v91 = false;
         else
-            v90 = UserInputState ~= Enum.UserInputState.Cancel;
+            v91 = UserInputState ~= Enum.UserInputState.Cancel;
         end;
 
-        return v90;
+        return v91;
     end;
 
-    local function liftBox(p91, p92) -- Line: 965
-        local v93 = p92 and 2 or 1;
-        p91.Obj.ZIndex = v93;
+    local function liftBox(p92, p93) -- Line: 997
+        local v94 = p93 and 2 or 1;
+        p92.Obj.ZIndex = v94;
 
-        for _, descendant in ipairs(p91.Obj:GetDescendants()) do
+        for _, descendant in ipairs(p92.Obj:GetDescendants()) do
             if descendant:IsA("GuiObject") then
-                descendant.ZIndex = v93;
+                descendant.ZIndex = v94;
             end;
         end;
     end;
 
-    local function endDrag(p94) -- Line: 980
-        -- upvalues: u74 (ref), u69 (ref), liftBox (copy), u70 (ref), QuestMenuData (ref), QuestTracker (ref), Frame (copy), arrange (copy)
-        if not u74 then
+    local function endDrag(p95) -- Line: 1012
+        -- upvalues: u75 (ref), u70 (ref), liftBox (copy), u71 (ref), QuestMenuData (ref), QuestTracker (ref), Frame (copy), arrange (copy)
+        if not u75 then
             return;
         end;
 
-        local v95 = u74;
-        u74 = nil;
+        local v96 = u75;
+        u75 = nil;
 
-        if v95.Connection then
-            v95.Connection:Disconnect();
+        if v96.Connection then
+            v96.Connection:Disconnect();
         end;
 
-        if u69.Parent then
-            u69.ScrollingEnabled = true;
+        if u70.Parent then
+            u70.ScrollingEnabled = true;
         end;
 
-        local QB = v95.QB;
+        local QB = v96.QB;
 
         if QB.Obj.Parent then
             liftBox(QB, false);
         end;
 
-        local table_find_ret = table.find(u70, QB);
+        local table_find_ret = table.find(u71, QB);
 
-        if p94 and table_find_ret then
-            table.remove(u70, table_find_ret);
-            local math_clamp_ret = math.clamp(v95.Target, 1, #u70 + 1);
-            table.insert(u70, math_clamp_ret, QB);
-            local v96 = {};
+        if p95 and table_find_ret then
+            table.remove(u71, table_find_ret);
+            local math_clamp_ret = math.clamp(v96.Target, 1, #u71 + 1);
+            table.insert(u71, math_clamp_ret, QB);
+            local v97 = {};
 
-            for _, v in ipairs(u70) do
-                table.insert(v96, v.Name);
+            for _, v in ipairs(u71) do
+                table.insert(v97, v.Name);
             end;
 
-            QuestMenuData.SetShownOrder(v96);
+            QuestMenuData.SetShownOrder(v97);
             QuestTracker.Update(true);
         end;
 
@@ -746,33 +763,33 @@ local function createInstance(u66, p67) -- Line: 767
         end;
     end;
 
-    local function dragStep(p97) -- Line: 1030
-        -- upvalues: u74 (ref), Frame (copy), u66 (copy), u69 (ref), liftBox (copy), u70 (ref), arrange (copy), u87 (ref), UserInputService (ref), endDrag (copy), endPress (copy), math_floor_ret24 (ref), math_floor_ret25 (ref), u72 (ref), math_floor_ret5 (ref)
-        local QB = u74.QB;
+    local function dragStep(p98) -- Line: 1062
+        -- upvalues: u75 (ref), Frame (copy), u67 (copy), u70 (ref), liftBox (copy), u71 (ref), arrange (copy), u88 (ref), UserInputService (ref), endDrag (copy), endPress (copy), math_floor_ret25 (ref), math_floor_ret26 (ref), u73 (ref), math_floor_ret5 (ref)
+        local QB = u75.QB;
 
-        if not (QB.Obj.Parent and (Frame.Parent and u66.IsOpen)) then
-            if not u74 then
+        if not (QB.Obj.Parent and (Frame.Parent and u67.IsOpen)) then
+            if not u75 then
                 return;
             end;
 
-            local v98 = u74;
-            u74 = nil;
+            local v99 = u75;
+            u75 = nil;
 
-            if v98.Connection then
-                v98.Connection:Disconnect();
+            if v99.Connection then
+                v99.Connection:Disconnect();
             end;
 
-            if u69.Parent then
-                u69.ScrollingEnabled = true;
+            if u70.Parent then
+                u70.ScrollingEnabled = true;
             end;
 
-            local QB2 = v98.QB;
+            local QB2 = v99.QB;
 
             if QB2.Obj.Parent then
                 liftBox(QB2, false);
             end;
 
-            table.find(u70, QB2);
+            table.find(u71, QB2);
             QB2.TargetY = nil;
 
             if Frame.Parent then
@@ -782,23 +799,23 @@ local function createInstance(u66, p67) -- Line: 767
             return;
         end;
 
-        if u87 then
-            local v99 = u87;
-            local v100;
+        if u88 then
+            local v100 = u88;
+            local v101;
 
-            if v99.IsTouch then
-                local UserInputState = v99.Input.UserInputState;
+            if v100.IsTouch then
+                local UserInputState = v100.Input.UserInputState;
 
                 if UserInputState == Enum.UserInputState.End then
-                    v100 = false;
+                    v101 = false;
                 else
-                    v100 = UserInputState ~= Enum.UserInputState.Cancel;
+                    v101 = UserInputState ~= Enum.UserInputState.Cancel;
                 end;
             else
-                v100 = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1);
+                v101 = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1);
             end;
 
-            if not v100 then
+            if not v101 then
                 endDrag(true);
                 endPress();
 
@@ -806,50 +823,50 @@ local function createInstance(u66, p67) -- Line: 767
             end;
         end;
 
-        local PointerY = u74.PointerY;
-        local Y = u69.AbsolutePosition.Y;
-        local v101 = Y + u69.AbsoluteWindowSize.Y;
-        local v102 = 0;
+        local PointerY = u75.PointerY;
+        local Y = u70.AbsolutePosition.Y;
+        local v102 = Y + u70.AbsoluteWindowSize.Y;
+        local v103 = 0;
 
-        if PointerY < Y + math_floor_ret24 then
-            v102 = -math.clamp((Y + math_floor_ret24 - PointerY) / math_floor_ret24, 0, 1.5);
-        elseif v101 - math_floor_ret24 < PointerY then
-            v102 = math.clamp((PointerY - (v101 - math_floor_ret24)) / math_floor_ret24, 0, 1.5);
+        if PointerY < Y + math_floor_ret25 then
+            v103 = -math.clamp((Y + math_floor_ret25 - PointerY) / math_floor_ret25, 0, 1.5);
+        elseif v102 - math_floor_ret25 < PointerY then
+            v103 = math.clamp((PointerY - (v102 - math_floor_ret25)) / math_floor_ret25, 0, 1.5);
         end;
 
-        if v102 ~= 0 then
-            local math_max_ret5 = math.max(0, u69.AbsoluteCanvasSize.Y - u69.AbsoluteWindowSize.Y);
-            local math_clamp_ret = math.clamp(u69.CanvasPosition.Y + v102 * math_floor_ret25 * p97, 0, math_max_ret5);
-            u69.CanvasPosition = Vector2.new(0, math_clamp_ret);
+        if v103 ~= 0 then
+            local math_max_ret5 = math.max(0, u70.AbsoluteCanvasSize.Y - u70.AbsoluteWindowSize.Y);
+            local math_clamp_ret = math.clamp(u70.CanvasPosition.Y + v103 * math_floor_ret26 * p98, 0, math_max_ret5);
+            u70.CanvasPosition = Vector2.new(0, math_clamp_ret);
         end;
 
-        local v103 = PointerY - Frame.AbsolutePosition.Y - u74.GrabY;
-        local math_max_ret5 = math.max(0, u72 - math_floor_ret5 - QB.Height);
-        local math_clamp_ret = math.clamp(v103, 0, math_max_ret5);
+        local v104 = PointerY - Frame.AbsolutePosition.Y - u75.GrabY;
+        local math_max_ret5 = math.max(0, u73 - math_floor_ret5 - QB.Height);
+        local math_clamp_ret = math.clamp(v104, 0, math_max_ret5);
         QB.Obj.Position = UDim2.new(0, 0, 0, math_clamp_ret);
-        local v104 = 0;
-        local v105 = 1;
+        local v105 = 0;
+        local v106 = 1;
 
-        for _, v in ipairs(u70) do
+        for _, v in ipairs(u71) do
             if v ~= QB then
-                if v104 + v.Height / 2 < math_clamp_ret then
-                    v105 = v105 + 1;
+                if v105 + v.Height / 2 < math_clamp_ret then
+                    v106 = v106 + 1;
                 end;
 
-                v104 = v104 + (v.Height + math_floor_ret5);
+                v105 = v105 + (v.Height + math_floor_ret5);
             end;
         end;
 
-        if v105 ~= u74.Target then
-            u74.Target = v105;
+        if v106 ~= u75.Target then
+            u75.Target = v106;
             arrange(false, true);
         end;
     end;
 
-    local function beginDrag() -- Line: 1093
-        -- upvalues: u87 (ref), u70 (ref), endPress (copy), u74 (ref), u69 (ref), liftBox (copy), MouseoverBox (ref), RunService (ref), dragStep (copy)
-        local QB = u87.QB;
-        local table_find_ret = table.find(u70, QB);
+    local function beginDrag() -- Line: 1125
+        -- upvalues: u88 (ref), u71 (ref), endPress (copy), u75 (ref), u70 (ref), liftBox (copy), MouseoverBox (ref), RunService (ref), dragStep (copy)
+        local QB = u88.QB;
+        local table_find_ret = table.find(u71, QB);
 
         if not (table_find_ret and QB.Obj.Parent) then
             endPress();
@@ -857,11 +874,11 @@ local function createInstance(u66, p67) -- Line: 767
             return;
         end;
 
-        u74 = {
+        u75 = {
             Connection = nil,
             QB = QB,
-            GrabY = u87.GrabY,
-            PointerY = u87.PointerY,
+            GrabY = u88.GrabY,
+            PointerY = u88.PointerY,
             Target = table_find_ret
         };
 
@@ -870,173 +887,173 @@ local function createInstance(u66, p67) -- Line: 767
             QB.MoveTween = nil;
         end;
 
-        u69.ScrollingEnabled = false;
+        u70.ScrollingEnabled = false;
         liftBox(QB, true);
         MouseoverBox.Hide();
-        u74.Connection = RunService.RenderStepped:Connect(dragStep);
+        u75.Connection = RunService.RenderStepped:Connect(dragStep);
     end;
 
-    local function toggleMinimized(p106) -- Line: 1126
+    local function toggleMinimized(p107) -- Line: 1158
         -- upvalues: QuestMenuData (ref), applyMinimized (copy), arrange (copy)
-        if not p106.Obj.Parent then
+        if not p107.Obj.Parent then
             return;
         end;
 
-        p106.Minimized = not p106.Minimized;
-        QuestMenuData.SetMinimized(p106.Name, p106.Minimized);
-        applyMinimized(p106, false);
+        p107.Minimized = not p107.Minimized;
+        QuestMenuData.SetMinimized(p107.Name, p107.Minimized);
+        applyMinimized(p107, false);
         arrange(false, true);
     end;
 
-    local function startPress(u107, u108) -- Line: 1138
-        -- upvalues: u87 (ref), UserInputService (ref), endDrag (copy), endPress (copy), u74 (ref), u68 (copy), u18 (ref), u66 (copy), QuestMenuData (ref), applyMinimized (copy), arrange (copy), math_floor_ret23 (ref), beginDrag (copy), u88 (ref)
-        if u87 then
-            local v109 = u87;
-            local v110;
+    local function startPress(u108, u109) -- Line: 1170
+        -- upvalues: u88 (ref), UserInputService (ref), endDrag (copy), endPress (copy), u75 (ref), u69 (copy), u19 (ref), u67 (copy), QuestMenuData (ref), applyMinimized (copy), arrange (copy), math_floor_ret24 (ref), beginDrag (copy), u89 (ref)
+        if u88 then
+            local v110 = u88;
+            local v111;
 
-            if v109.IsTouch then
-                local UserInputState = v109.Input.UserInputState;
+            if v110.IsTouch then
+                local UserInputState = v110.Input.UserInputState;
 
                 if UserInputState == Enum.UserInputState.End then
-                    v110 = false;
+                    v111 = false;
                 else
-                    v110 = UserInputState ~= Enum.UserInputState.Cancel;
+                    v111 = UserInputState ~= Enum.UserInputState.Cancel;
                 end;
             else
-                v110 = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1);
+                v111 = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1);
             end;
 
-            if not v110 then
+            if not v111 then
                 endDrag(true);
                 endPress();
             end;
         end;
 
-        if u87 or u74 then
+        if u88 or u75 then
             return;
         end;
 
-        if u68 ~= u18 or not u66.IsOpen then
+        if u69 ~= u19 or not u67.IsOpen then
             return;
         end;
 
-        local TrackButton = u107.TrackButton;
+        local TrackButton = u108.TrackButton;
 
         if TrackButton then
             local AbsolutePosition = TrackButton.AbsolutePosition;
             local AbsoluteSize = TrackButton.AbsoluteSize;
-            local Position = u108.Position;
+            local Position = u109.Position;
 
             if Position.X >= AbsolutePosition.X and (Position.X <= AbsolutePosition.X + AbsoluteSize.X and (Position.Y >= AbsolutePosition.Y and Position.Y <= AbsolutePosition.Y + AbsoluteSize.Y)) then
                 return;
             end;
         end;
 
-        local u111 = u108.UserInputType == Enum.UserInputType.Touch;
-        local u112 = {
-            QB = u107,
-            Input = u108,
-            IsTouch = u111,
-            Start = Vector2.new(u108.Position.X, u108.Position.Y),
-            PointerY = u108.Position.Y,
-            GrabY = u108.Position.Y - u107.Obj.AbsolutePosition.Y
+        local u112 = u109.UserInputType == Enum.UserInputType.Touch;
+        local u113 = {
+            QB = u108,
+            Input = u109,
+            IsTouch = u112,
+            Start = Vector2.new(u109.Position.X, u109.Position.Y),
+            PointerY = u109.Position.Y,
+            GrabY = u109.Position.Y - u108.Obj.AbsolutePosition.Y
         };
-        local v113;
+        local v114;
 
-        if u112.IsTouch then
-            local UserInputState = u112.Input.UserInputState;
+        if u113.IsTouch then
+            local UserInputState = u113.Input.UserInputState;
 
             if UserInputState == Enum.UserInputState.End then
-                v113 = false;
+                v114 = false;
             else
-                v113 = UserInputState ~= Enum.UserInputState.Cancel;
+                v114 = UserInputState ~= Enum.UserInputState.Cancel;
             end;
         else
-            v113 = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1);
+            v114 = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1);
         end;
 
-        if v113 then
-            u87 = u112;
+        if v114 then
+            u88 = u113;
 
-            local function onMoved(p114) -- Line: 1180
-                -- upvalues: u87 (ref), u112 (copy), u74 (ref), u111 (copy), endPress (ref), math_floor_ret23 (ref), beginDrag (ref)
-                if u87 ~= u112 then
+            local function onMoved(p115) -- Line: 1212
+                -- upvalues: u88 (ref), u113 (copy), u75 (ref), u112 (copy), endPress (ref), math_floor_ret24 (ref), beginDrag (ref)
+                if u88 ~= u113 then
                     return;
                 end;
 
-                u87.PointerY = p114.Y;
+                u88.PointerY = p115.Y;
 
-                if u74 then
-                    u74.PointerY = p114.Y;
+                if u75 then
+                    u75.PointerY = p115.Y;
 
                     return;
                 end;
 
-                local Magnitude = (Vector2.new(p114.X, p114.Y) - u87.Start).Magnitude;
+                local Magnitude = (Vector2.new(p115.X, p115.Y) - u88.Start).Magnitude;
 
-                if u111 then
+                if u112 then
                     if Magnitude > 10 then
                         endPress();
                     end;
-                elseif math_floor_ret23 < Magnitude then
+                elseif math_floor_ret24 < Magnitude then
                     beginDrag();
                 end;
             end;
 
-            table.insert(u88, UserInputService.InputChanged:Connect(function(p115) -- Line: 1203
-                -- upvalues: u111 (copy), u108 (copy), onMoved (copy)
-                if u111 then
-                    if p115 == u108 then
-                        onMoved(p115.Position);
+            table.insert(u89, UserInputService.InputChanged:Connect(function(p116) -- Line: 1235
+                -- upvalues: u112 (copy), u109 (copy), onMoved (copy)
+                if u112 then
+                    if p116 == u109 then
+                        onMoved(p116.Position);
                     end;
-                elseif p115.UserInputType == Enum.UserInputType.MouseMovement then
-                    onMoved(p115.Position);
+                elseif p116.UserInputType == Enum.UserInputType.MouseMovement then
+                    onMoved(p116.Position);
                 end;
             end));
-            table.insert(u88, UserInputService.InputEnded:Connect(function(p116) -- Line: 1213
-                -- upvalues: u111 (copy), u108 (copy), u74 (ref), endDrag (ref), endPress (ref), u87 (ref), u112 (copy), u107 (copy), QuestMenuData (ref), applyMinimized (ref), arrange (ref)
-                local v117;
+            table.insert(u89, UserInputService.InputEnded:Connect(function(p117) -- Line: 1245
+                -- upvalues: u112 (copy), u109 (copy), u75 (ref), endDrag (ref), endPress (ref), u88 (ref), u113 (copy), u108 (copy), QuestMenuData (ref), applyMinimized (ref), arrange (ref)
+                local v118;
 
-                if u111 then
-                    v117 = p116 == u108;
+                if u112 then
+                    v118 = p117 == u109;
                 else
-                    v117 = p116.UserInputType == Enum.UserInputType.MouseButton1;
+                    v118 = p117.UserInputType == Enum.UserInputType.MouseButton1;
                 end;
 
-                if not v117 then
+                if not v118 then
                     return;
                 end;
 
-                if u74 then
+                if u75 then
                     endDrag(true);
                     endPress();
 
                     return;
                 end;
 
-                if u87 ~= u112 then
+                if u88 ~= u113 then
                     endPress();
 
                     return;
                 end;
 
                 endPress();
-                local v118 = u107;
+                local v119 = u108;
 
-                if not v118.Obj.Parent then
+                if not v119.Obj.Parent then
                     return;
                 end;
 
-                v118.Minimized = not v118.Minimized;
-                QuestMenuData.SetMinimized(v118.Name, v118.Minimized);
-                applyMinimized(v118, false);
+                v119.Minimized = not v119.Minimized;
+                QuestMenuData.SetMinimized(v119.Name, v119.Minimized);
+                applyMinimized(v119, false);
                 arrange(false, true);
             end));
 
-            if u111 then
-                task.delay(0.3, function() -- Line: 1242
-                    -- upvalues: u87 (ref), u112 (copy), u74 (ref), beginDrag (ref)
-                    if u87 == u112 and not u74 then
+            if u112 then
+                task.delay(0.3, function() -- Line: 1274
+                    -- upvalues: u88 (ref), u113 (copy), u75 (ref), beginDrag (ref)
+                    if u88 == u113 and not u75 then
                         beginDrag();
                     end;
                 end);
@@ -1045,37 +1062,37 @@ local function createInstance(u66, p67) -- Line: 767
             return;
         end;
 
-        if not u107.Obj.Parent then
+        if not u108.Obj.Parent then
             return;
         end;
 
-        u107.Minimized = not u107.Minimized;
-        QuestMenuData.SetMinimized(u107.Name, u107.Minimized);
-        applyMinimized(u107, false);
+        u108.Minimized = not u108.Minimized;
+        QuestMenuData.SetMinimized(u108.Name, u108.Minimized);
+        applyMinimized(u108, false);
         arrange(false, true);
     end;
 
-    local function cancelDrag() -- Line: 1251
-        -- upvalues: u74 (ref), u69 (ref), liftBox (copy), u70 (ref), Frame (copy), arrange (copy), endPress (copy)
-        if u74 then
-            local v119 = u74;
-            u74 = nil;
+    local function cancelDrag() -- Line: 1283
+        -- upvalues: u75 (ref), u70 (ref), liftBox (copy), u71 (ref), Frame (copy), arrange (copy), endPress (copy)
+        if u75 then
+            local v120 = u75;
+            u75 = nil;
 
-            if v119.Connection then
-                v119.Connection:Disconnect();
+            if v120.Connection then
+                v120.Connection:Disconnect();
             end;
 
-            if u69.Parent then
-                u69.ScrollingEnabled = true;
+            if u70.Parent then
+                u70.ScrollingEnabled = true;
             end;
 
-            local QB = v119.QB;
+            local QB = v120.QB;
 
             if QB.Obj.Parent then
                 liftBox(QB, false);
             end;
 
-            table.find(u70, QB);
+            table.find(u71, QB);
             QB.TargetY = nil;
 
             if Frame.Parent then
@@ -1086,128 +1103,128 @@ local function createInstance(u66, p67) -- Line: 767
         endPress();
     end;
 
-    local function hookQuestBox(u120) -- Line: 1259
-        -- upvalues: startPress (copy), u74 (ref), QuestMenuData (ref), QuestTracker (ref)
-        local TitleBarBG = u120.Obj.TitleBarBG;
+    local function hookQuestBox(u121) -- Line: 1291
+        -- upvalues: startPress (copy), u75 (ref), QuestMenuData (ref), QuestTracker (ref)
+        local TitleBarBG = u121.Obj.TitleBarBG;
         local DragButton = TitleBarBG.DragButton;
-        DragButton.InputBegan:Connect(function(p121) -- Line: 1266
-            -- upvalues: startPress (ref), u120 (copy)
-            if p121.UserInputState ~= Enum.UserInputState.Begin then
+        DragButton.InputBegan:Connect(function(p122) -- Line: 1298
+            -- upvalues: startPress (ref), u121 (copy)
+            if p122.UserInputState ~= Enum.UserInputState.Begin then
                 return;
             end;
 
-            if p121.UserInputType ~= Enum.UserInputType.MouseButton1 and p121.UserInputType ~= Enum.UserInputType.Touch then
+            if p122.UserInputType ~= Enum.UserInputType.MouseButton1 and p122.UserInputType ~= Enum.UserInputType.Touch then
                 return;
             end;
 
-            startPress(u120, p121);
+            startPress(u121, p122);
         end);
-        DragButton.MouseEnter:Connect(function() -- Line: 1277
-            -- upvalues: u74 (ref), TitleBarBG (copy), u120 (copy)
-            if u74 then
+        DragButton.MouseEnter:Connect(function() -- Line: 1309
+            -- upvalues: u75 (ref), TitleBarBG (copy), u121 (copy)
+            if u75 then
                 return;
             end;
 
-            TitleBarBG.BackgroundTransparency = math.max(0, u120.BarTransparency - 0.15);
+            TitleBarBG.BackgroundTransparency = math.max(0, u121.BarTransparency - 0.15);
         end);
-        DragButton.MouseLeave:Connect(function() -- Line: 1282
-            -- upvalues: TitleBarBG (copy), u120 (copy)
-            TitleBarBG.BackgroundTransparency = u120.BarTransparency;
+        DragButton.MouseLeave:Connect(function() -- Line: 1314
+            -- upvalues: TitleBarBG (copy), u121 (copy)
+            TitleBarBG.BackgroundTransparency = u121.BarTransparency;
         end);
 
-        if u120.TrackButton then
-            u120.TrackButton.MouseButton1Click:Connect(function() -- Line: 1288
-                -- upvalues: QuestMenuData (ref), u120 (copy), QuestTracker (ref)
-                local v122 = not QuestMenuData.IsTracked(u120.Name);
-                QuestMenuData.SetTracked(u120.Name, v122);
-                u120.TrackButton.Box.Symbol.Visible = v122;
+        if u121.TrackButton then
+            u121.TrackButton.MouseButton1Click:Connect(function() -- Line: 1320
+                -- upvalues: QuestMenuData (ref), u121 (copy), QuestTracker (ref)
+                local v123 = not QuestMenuData.IsTracked(u121.Name);
+                QuestMenuData.SetTracked(u121.Name, v123);
+                u121.TrackButton.Box.Symbol.Visible = v123;
                 QuestTracker.Update(true);
             end);
         end;
     end;
 
-    local function instanceUpdate(p123) -- Line: 1306
-        -- upvalues: u68 (copy), u18 (ref), u66 (copy), ClientStatCache (ref), QuestMenuData (ref), Quests (ref), u71 (copy), questBoxUpdateProgress (ref), makeQuestBox (ref), Frame (copy), hookQuestBox (copy), math_floor_ret (ref), math_floor_ret22 (ref), layoutTitle (ref), u74 (ref), u87 (ref), u69 (ref), liftBox (copy), u70 (ref), arrange (copy), endPress (copy), TextLabel (copy)
-        if u68 ~= u18 or not u66.IsOpen then
+    local function instanceUpdate(p124) -- Line: 1338
+        -- upvalues: u69 (copy), u19 (ref), u67 (copy), ClientStatCache (ref), QuestMenuData (ref), Quests (ref), u72 (copy), questBoxUpdateProgress (ref), makeQuestBox (ref), Frame (copy), hookQuestBox (copy), math_floor_ret (ref), math_floor_ret23 (ref), layoutTitle (ref), u75 (ref), u88 (ref), u70 (ref), liftBox (copy), u71 (ref), arrange (copy), endPress (copy), TextLabel (copy)
+        if u69 ~= u19 or not u67.IsOpen then
             return;
         end;
 
-        local v124 = ClientStatCache:Get();
-        local v125 = QuestMenuData.Sync(v124);
-        local v126 = {};
+        local v125 = ClientStatCache:Get();
+        local v126 = QuestMenuData.Sync(v125);
         local v127 = {};
+        local v128 = {};
 
-        for _, v in ipairs(v125) do
-            local v128 = Quests:Progress(v, v124);
+        for _, v in ipairs(v126) do
+            local v129 = Quests:Progress(v, v125);
 
-            if v128 ~= nil then
-                local v129 = u71[v];
+            if v129 ~= nil then
+                local v130 = u72[v];
 
-                if v129 then
-                    questBoxUpdateProgress(v129, v128, p123);
+                if v130 then
+                    questBoxUpdateProgress(v130, v129, p124);
                 else
-                    v129 = makeQuestBox(v);
+                    v130 = makeQuestBox(v);
 
-                    if v129 then
-                        u71[v] = v129;
-                        v129.Obj.Parent = Frame;
-                        hookQuestBox(v129);
-                        v129.Height = v129.Minimized and math_floor_ret or v129.FullHeight;
+                    if v130 then
+                        u72[v] = v130;
+                        v130.Obj.Parent = Frame;
+                        hookQuestBox(v130);
+                        v130.Height = v130.Minimized and math_floor_ret or v130.FullHeight;
 
-                        if v129.SizeTween then
-                            v129.SizeTween:Cancel();
-                            v129.SizeTween = nil;
+                        if v130.SizeTween then
+                            v130.SizeTween:Cancel();
+                            v130.SizeTween = nil;
                         end;
 
-                        local UDim2_new_ret = UDim2.new(1, 0, 0, v129.Height);
-                        v129.Obj.Size = UDim2_new_ret;
-                        local v130 = (v129.Minimized and v129.AllComplete) == true;
+                        local UDim2_new_ret = UDim2.new(1, 0, 0, v130.Height);
+                        v130.Obj.Size = UDim2_new_ret;
+                        local v131 = (v130.Minimized and v130.AllComplete) == true;
 
-                        if v130 ~= v129.AlertShown then
-                            v129.AlertShown = v130;
-                            local Alert = v129.Alert;
+                        if v131 ~= v130.AlertShown then
+                            v130.AlertShown = v131;
+                            local Alert = v130.Alert;
 
-                            if v130 then
-                                Alert.Size = UDim2.new(0, math_floor_ret22, 0, math_floor_ret22);
+                            if v131 then
+                                Alert.Size = UDim2.new(0, math_floor_ret23, 0, math_floor_ret23);
                             else
                                 Alert.Size = UDim2.new(0, 0, 0, 0);
                             end;
                         end;
 
-                        layoutTitle(v129);
-                        questBoxUpdateProgress(v129, v128, true);
+                        layoutTitle(v130);
+                        questBoxUpdateProgress(v130, v129, true);
                     end;
                 end;
 
-                if v129 then
-                    v127[v] = true;
-                    table.insert(v126, v129);
+                if v130 then
+                    v128[v] = true;
+                    table.insert(v127, v130);
                 end;
             end;
         end;
 
-        for i, v in pairs(u71) do
-            if not v127[i] then
-                if u74 and u74.QB == v or u87 and u87.QB == v then
-                    if u74 then
-                        local v131 = u74;
-                        u74 = nil;
+        for i, v in pairs(u72) do
+            if not v128[i] then
+                if u75 and u75.QB == v or u88 and u88.QB == v then
+                    if u75 then
+                        local v132 = u75;
+                        u75 = nil;
 
-                        if v131.Connection then
-                            v131.Connection:Disconnect();
+                        if v132.Connection then
+                            v132.Connection:Disconnect();
                         end;
 
-                        if u69.Parent then
-                            u69.ScrollingEnabled = true;
+                        if u70.Parent then
+                            u70.ScrollingEnabled = true;
                         end;
 
-                        local QB = v131.QB;
+                        local QB = v132.QB;
 
                         if QB.Obj.Parent then
                             liftBox(QB, false);
                         end;
 
-                        table.find(u70, QB);
+                        table.find(u71, QB);
                         QB.TargetY = nil;
 
                         if Frame.Parent then
@@ -1219,44 +1236,44 @@ local function createInstance(u66, p67) -- Line: 767
                 end;
 
                 v.Obj:Destroy();
-                u71[i] = nil;
+                u72[i] = nil;
             end;
         end;
 
-        u70 = v126;
-        TextLabel.Visible = #u70 == 0;
-        arrange(p123);
+        u71 = v127;
+        TextLabel.Visible = #u71 == 0;
+        arrange(p124);
     end;
 
-    u20 = instanceUpdate;
-    u21 = cancelDrag;
-    Frame.Destroying:Connect(function() -- Line: 1391
-        -- upvalues: u73 (copy), u21 (ref), cancelDrag (copy), u74 (ref), u69 (ref), liftBox (copy), u70 (ref), Frame (copy), arrange (copy), endPress (copy)
-        u73:Disconnect();
+    u21 = instanceUpdate;
+    u22 = cancelDrag;
+    Frame.Destroying:Connect(function() -- Line: 1423
+        -- upvalues: u74 (copy), u22 (ref), cancelDrag (copy), u75 (ref), u70 (ref), liftBox (copy), u71 (ref), Frame (copy), arrange (copy), endPress (copy)
+        u74:Disconnect();
 
-        if u21 == cancelDrag then
-            u21 = nil;
+        if u22 == cancelDrag then
+            u22 = nil;
         end;
 
-        if u74 then
-            local v132 = u74;
-            u74 = nil;
+        if u75 then
+            local v133 = u75;
+            u75 = nil;
 
-            if v132.Connection then
-                v132.Connection:Disconnect();
+            if v133.Connection then
+                v133.Connection:Disconnect();
             end;
 
-            if u69.Parent then
-                u69.ScrollingEnabled = true;
+            if u70.Parent then
+                u70.ScrollingEnabled = true;
             end;
 
-            local QB = v132.QB;
+            local QB = v133.QB;
 
             if QB.Obj.Parent then
                 liftBox(QB, false);
             end;
 
-            table.find(u70, QB);
+            table.find(u71, QB);
             QB.TargetY = nil;
 
             if Frame.Parent then
@@ -1271,122 +1288,158 @@ local function createInstance(u66, p67) -- Line: 767
     return Frame;
 end;
 
-function u1.Create() -- Line: 1411
-    -- upvalues: Menus (copy), Value (copy), createInstance (copy), u21 (ref), ClientStatCache (copy), u1 (copy), u19 (ref), QuestTracker (copy)
-    local u133 = Menus.Make("Quests", Value);
-    u133.HasTab = true;
-    u133.Decal = script:WaitForChild("Icon").Texture;
-    u133.BackgroundTransparency = 0.2;
-    u133.RowSize = UDim2.new(0, u133.RowSize.X.Offset, 0, u133.RowSize.Y.Offset * 0.5);
-    u133.PreserveScrollPosition = true;
-    u133.ForceVerticalScrollBarVisible = true;
-    u133.AddRow(function(p134) -- Line: 1424
-        -- upvalues: createInstance (ref), u133 (copy)
-        return createInstance(u133, p134);
+function u1.Create() -- Line: 1443
+    -- upvalues: Menus (copy), Value (copy), MenuTitle (copy), u3 (copy), QuestTracker (copy), QuestMenuData (copy), ScreenInfo (copy), math_floor_ret22 (copy), MouseoverBox (copy), createInstance (copy), u22 (ref), ClientStatCache (copy), u1 (copy), u20 (ref)
+    local u134 = Menus.Make("Quests", Value);
+    u134.HasTab = true;
+    u134.DisplayName = "Quest Menu";
+    u134.Decal = script:WaitForChild("Icon").Texture;
+    u134.BackgroundTransparency = 0.2;
+    u134.RowSize = UDim2.new(0, u134.RowSize.X.Offset, 0, u134.RowSize.Y.Offset * 0.5);
+    u134.PreserveScrollPosition = true;
+    u134.ForceVerticalScrollBarVisible = true;
+    u134.OptionsRow = nil;
+    MenuTitle.AddTo(u134, "Quest Menu", u3);
+
+    if QuestTracker.Enabled and QuestMenuData.AlwaysPinEnabled then
+        u134.AddRow(function() -- Line: 1465
+            -- upvalues: ScreenInfo (ref), u134 (copy), math_floor_ret22 (ref), QuestMenuData (ref), MouseoverBox (ref)
+            local v135 = script.OptionsRow:Clone();
+            ScreenInfo.ResizeGui(v135);
+            local v136 = math.floor(u134.RowSize.X.Offset - u134.ScrollBarThickness - 2 + 0.5) - 2 * math_floor_ret22;
+            v135.Size = UDim2.new(0, v136, 0, v135.Size.Y.Offset);
+            u134.OptionsRow = v135;
+            local AlwaysPinButton = v135.AlwaysPinButton;
+            AlwaysPinButton.CheckBox.CheckMark.Visible = QuestMenuData.IsAlwaysPin();
+            MouseoverBox.Register(AlwaysPinButton, "Show every new quest on screen while the menu is closed, without ticking its box.");
+            local u137 = false;
+            AlwaysPinButton.MouseButton1Click:Connect(function() -- Line: 1482
+                -- upvalues: u137 (ref), QuestMenuData (ref), AlwaysPinButton (copy)
+                if u137 then
+                    return;
+                end;
+
+                u137 = true;
+                local v138 = not QuestMenuData.IsAlwaysPin();
+                QuestMenuData.SetAlwaysPin(v138);
+                AlwaysPinButton.CheckBox.CheckMark.Visible = v138;
+                task.wait(0.1);
+                u137 = false;
+            end);
+
+            return v135;
+        end, {
+            Center = true
+        });
+    end;
+
+    u134.AddRow(function(p139) -- Line: 1501
+        -- upvalues: createInstance (ref), u134 (copy)
+        return createInstance(u134, p139);
     end);
-    u133.DoOnClose(function() -- Line: 1426
-        -- upvalues: u21 (ref)
-        if u21 then
-            u21();
+    u134.DoOnClose(function() -- Line: 1503
+        -- upvalues: u22 (ref)
+        if u22 then
+            u22();
         end;
     end);
-    ClientStatCache:OnFullReset(function() -- Line: 1433
+    ClientStatCache:OnFullReset(function() -- Line: 1510
         -- upvalues: u1 (ref)
         u1.Update(true);
     end);
-    u19 = u133;
-    QuestTracker.Init(u133);
+    u20 = u134;
+    QuestTracker.Init(u134);
 
-    return u133;
+    return u134;
 end;
 
-local u135 = {};
-local u136 = -1;
+local u140 = {};
+local u141 = -1;
 
-function u1.AlertCompletions() -- Line: 1455
-    -- upvalues: ClientStatCache (copy), Quests (copy), u135 (copy), u136 (ref)
-    local v137 = ClientStatCache.WaitUntilLoad();
+function u1.AlertCompletions() -- Line: 1532
+    -- upvalues: ClientStatCache (copy), Quests (copy), u140 (copy), u141 (ref)
+    local v142 = ClientStatCache.WaitUntilLoad();
 
-    for _, v in ipairs(v137.Quests.Active) do
+    for _, v in ipairs(v142.Quests.Active) do
         local Name = v.Name;
-        local v138 = Quests:Get(Name);
+        local v143 = Quests:Get(Name);
 
-        if v138 then
-            local v139;
+        if v143 then
+            local v144;
 
-            if v138.DisplayName then
-                v139 = v138.DisplayName;
+            if v143.DisplayName then
+                v144 = v143.DisplayName;
             else
-                v139 = Name;
+                v144 = Name;
             end;
 
-            if type(v139) == "function" then
-                v139 = v139(v137);
+            if type(v144) == "function" then
+                v144 = v144(v142);
             end;
 
-            if not (u135[Name] or (v138.Hidden or v138.Expiration and require(game.ReplicatedStorage.OsTime)() >= v138.Expiration)) then
-                local v140 = Quests:Progress(Name, v137);
-                local v141 = true;
-                local Tasks = v138.Tasks;
+            if not (u140[Name] or (v143.Hidden or v143.Expiration and require(game.ReplicatedStorage.OsTime)() >= v143.Expiration)) then
+                local v145 = Quests:Progress(Name, v142);
+                local v146 = true;
+                local Tasks = v143.Tasks;
 
                 if type(Tasks) == "function" then
-                    Tasks = Tasks(v137);
+                    Tasks = Tasks(v142);
                 end;
 
                 for i, _ in ipairs(Tasks) do
-                    if v140[i][1] < 1 then
-                        v141 = false;
+                    if v145[i][1] < 1 then
+                        v146 = false;
                         break;
                     end;
                 end;
 
-                if v141 then
+                if v146 then
                     local AlertBoxes = require(game.ReplicatedStorage.AlertBoxes);
-                    local v142 = require(game.ReplicatedStorage.NPCs).Get(v138.NPC);
-                    local v143;
+                    local v147 = require(game.ReplicatedStorage.NPCs).Get(v143.NPC);
+                    local v148;
 
-                    if v138.TurnInMessage then
-                        v143 = "✅ " .. v138.TurnInMessage;
-                    elseif v138.Pool or not v142 then
-                        v143 = "✅ \"" .. v139 .. "\" is ready to turn in!";
+                    if v143.TurnInMessage then
+                        v148 = "✅ " .. v143.TurnInMessage;
+                    elseif v143.Pool or not v147 then
+                        v148 = "✅ \"" .. v144 .. "\" is ready to turn in!";
                     else
-                        v143 = "✅ \"" .. v139 .. "\" is ready for " .. (v142.DisplayName or v142.Name) .. "!";
+                        v148 = "✅ \"" .. v144 .. "\" is ready for " .. (v147.DisplayName or v147.Name) .. "!";
                     end;
 
-                    AlertBoxes:Push(v143, nil);
+                    AlertBoxes:Push(v148, nil);
 
-                    if tick() - u136 > 0.3 then
-                        u136 = tick();
+                    if tick() - u141 > 0.3 then
+                        u141 = tick();
                         script.Ding:Play();
                     end;
 
-                    u135[Name] = true;
+                    u140[Name] = true;
                 end;
             end;
         end;
     end;
 end;
 
-local function refresh(p144) -- Line: 1557
-    -- upvalues: u22 (ref), u20 (ref), QuestTracker (copy)
-    u22 = tick();
+local function refresh(p149) -- Line: 1634
+    -- upvalues: u23 (ref), u21 (ref), QuestTracker (copy)
+    u23 = tick();
 
-    if u20 then
-        u20(p144);
+    if u21 then
+        u21(p149);
     end;
 
-    QuestTracker.Update(p144);
+    QuestTracker.Update(p149);
 end;
 
-function u1.Update(p145) -- Line: 1572
-    -- upvalues: u22 (ref), u20 (ref), QuestTracker (copy), u23 (ref)
-    require(game.ReplicatedStorage.Gui.RoboBearGui).UpdateInfoBox(p145);
+function u1.Update(p150) -- Line: 1649
+    -- upvalues: u23 (ref), u21 (ref), QuestTracker (copy), u24 (ref)
+    require(game.ReplicatedStorage.Gui.RoboBearGui).UpdateInfoBox(p150);
 
-    if p145 then
-        u22 = tick();
+    if p150 then
+        u23 = tick();
 
-        if u20 then
-            u20(true);
+        if u21 then
+            u21(true);
         end;
 
         QuestTracker.Update(true);
@@ -1394,17 +1447,17 @@ function u1.Update(p145) -- Line: 1572
         return;
     end;
 
-    if u23 then
+    if u24 then
         return;
     end;
 
-    local v146 = tick() - u22;
+    local v151 = tick() - u23;
 
-    if v146 >= 0.25 then
-        u22 = tick();
+    if v151 >= 0.25 then
+        u23 = tick();
 
-        if u20 then
-            u20(nil);
+        if u21 then
+            u21(nil);
         end;
 
         QuestTracker.Update(nil);
@@ -1412,24 +1465,24 @@ function u1.Update(p145) -- Line: 1572
         return;
     end;
 
-    u23 = true;
-    task.delay(0.25 - v146, function() -- Line: 1598
-        -- upvalues: u23 (ref), u22 (ref), u20 (ref), QuestTracker (ref)
-        u23 = false;
-        u22 = tick();
+    u24 = true;
+    task.delay(0.25 - v151, function() -- Line: 1675
+        -- upvalues: u24 (ref), u23 (ref), u21 (ref), QuestTracker (ref)
+        u24 = false;
+        u23 = tick();
 
-        if u20 then
-            u20(nil);
+        if u21 then
+            u21(nil);
         end;
 
         QuestTracker.Update(nil);
     end);
 end;
 
-function u1.Alert() -- Line: 1608
-    -- upvalues: u19 (ref)
-    if u19 then
-        u19.Alert();
+function u1.Alert() -- Line: 1685
+    -- upvalues: u20 (ref)
+    if u20 then
+        u20.Alert();
     end;
 end;
 

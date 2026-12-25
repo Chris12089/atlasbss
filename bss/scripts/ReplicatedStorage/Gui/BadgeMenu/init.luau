@@ -22,12 +22,12 @@ local Texture = game.ReplicatedStorage.Menus:WaitForChild("AlertDecal").Texture;
 local BarColorChange = script.Parent:WaitForChild("QuestMenu"):WaitForChild("BarColorChange");
 local TileScale = ScreenInfo.GetTileScale();
 
-local function px(p2) -- Line: 101
+local function px(p2) -- Line: 114
     -- upvalues: TileScale (copy)
     return math.floor(p2 * TileScale + 0.5);
 end;
 
-local function textPx(p3) -- Line: 105
+local function textPx(p3) -- Line: 118
     -- upvalues: TileScale (copy)
     local math_floor_ret = math.floor(p3 * TileScale + 0.5);
 
@@ -127,12 +127,12 @@ local u7 = { 1, 0.6, 0.5, 0.42, 0.2 };
 local u8 = { 0, 0.2, 0.22, 0.24, 0.34 };
 local u9 = { 0, 0, 12, 9, 6 };
 
-local function darker(p10) -- Line: 273
+local function darker(p10) -- Line: 286
     -- upvalues: Color3_new_ret (copy)
     return p10:lerp(Color3_new_ret, 0.2);
 end;
 
-local function tierColor(p11) -- Line: 278
+local function tierColor(p11) -- Line: 291
     -- upvalues: u4 (copy), Color3_fromRGB_ret2 (copy)
     if p11 and p11 > 0 then
         return u4[p11] or u4[#u4];
@@ -141,7 +141,7 @@ local function tierColor(p11) -- Line: 278
     return Color3_fromRGB_ret2;
 end;
 
-local function newFrame(p12, p13) -- Line: 285
+local function newFrame(p12, p13) -- Line: 298
     local Frame = Instance.new("Frame");
     Frame.Name = p12;
     Frame.BackgroundTransparency = 1;
@@ -151,7 +151,7 @@ local function newFrame(p12, p13) -- Line: 285
     return Frame;
 end;
 
-local function newLabel(p14, p15, p16, p17) -- Line: 294
+local function newLabel(p14, p15, p16, p17) -- Line: 307
     -- upvalues: Color3_fromRGB_ret (copy)
     local TextLabel = Instance.new("TextLabel");
     TextLabel.Name = p14;
@@ -167,7 +167,7 @@ local function newLabel(p14, p15, p16, p17) -- Line: 294
     return TextLabel;
 end;
 
-local function addCorner(p18, p19) -- Line: 308
+local function addCorner(p18, p19) -- Line: 321
     local UICorner = Instance.new("UICorner");
     UICorner.CornerRadius = p19;
     UICorner.Parent = p18;
@@ -175,7 +175,7 @@ local function addCorner(p18, p19) -- Line: 308
     return UICorner;
 end;
 
-local function addSharpCorner(p20, p21) -- Line: 315
+local function addSharpCorner(p20, p21) -- Line: 328
     local UDim_new_ret = UDim.new(0, p21);
     local UICorner = Instance.new("UICorner");
     UICorner.CornerRadius = UDim_new_ret;
@@ -192,7 +192,7 @@ local function addSharpCorner(p20, p21) -- Line: 315
     return Frame;
 end;
 
-local function setPulsing(p22, p23) -- Line: 334
+local function setPulsing(p22, p23) -- Line: 347
     -- upvalues: BarColorChange (copy), Color3_fromRGB_ret3 (copy)
     local v24 = p22:FindFirstChild(BarColorChange.Name);
 
@@ -207,12 +207,12 @@ local function setPulsing(p22, p23) -- Line: 334
     end;
 end;
 
-local function measure(p25, p26, p27) -- Line: 353
+local function measure(p25, p26, p27) -- Line: 366
     -- upvalues: TextService (copy)
     return TextService:GetTextSize(p25, p26, p27, Vector2.new(100000, 100000)).X;
 end;
 
-local function fitText(p28, p29, p30, p31, p32) -- Line: 358
+local function fitText(p28, p29, p30, p31, p32) -- Line: 371
     -- upvalues: TextService (copy)
     while p31 < p30 and p32 < TextService:GetTextSize(p29, p30, p28.Font, Vector2.new(100000, 100000)).X do
         p30 = p30 - 1;
@@ -225,11 +225,11 @@ local function fitText(p28, p29, p30, p31, p32) -- Line: 358
     return p30;
 end;
 
-local function inGame(p33) -- Line: 377
+local function inGame(p33) -- Line: 390
     return p33:IsDescendantOf(game);
 end;
 
-local function amountText(p34, p35, p36) -- Line: 386
+local function amountText(p34, p35, p36) -- Line: 399
     -- upvalues: MoneyLib (copy), NumberCommas (copy)
     if p34.ValueString then
         return p34.ValueString(p35);
@@ -242,7 +242,7 @@ local function amountText(p34, p35, p36) -- Line: 386
     return NumberCommas(p35);
 end;
 
-local function progressText(p37) -- Line: 396
+local function progressText(p37) -- Line: 409
     -- upvalues: MoneyLib (copy), NumberCommas (copy), TaskTypes (copy)
     if not p37.NextTier then
         return p37.TierDesc;
@@ -295,7 +295,7 @@ local function progressText(p37) -- Line: 396
     return v41;
 end;
 
-local function hoverText(p44) -- Line: 434
+local function hoverText(p44) -- Line: 447
     local Set = p44.Set;
     local TierName = p44.TierName;
 
@@ -320,7 +320,7 @@ local u52 = math.random() * 60;
 local u53 = 0;
 local u54 = 0;
 
-local function shinePlace(p55) -- Line: 474
+local function shinePlace(p55) -- Line: 487
     -- upvalues: u45 (ref)
     local Holder = p55.Holder;
 
@@ -358,7 +358,7 @@ local function shinePlace(p55) -- Line: 474
     return true, v57.X / AbsoluteWindowSize.X * 0.4 + v57.Y / AbsoluteWindowSize.Y * 0.6;
 end;
 
-local function setGlimmer(p58, p59) -- Line: 513
+local function setGlimmer(p58, p59) -- Line: 526
     -- upvalues: u7 (copy), u8 (copy), u6 (copy), Color3_new_ret2 (copy), TweenService (copy), TweenInfo_new_ret4 (copy)
     local v60 = u7[p59] or 1;
     local math_min_ret = math.min((u8[p59] or 0) / 2, 0.49);
@@ -404,7 +404,7 @@ local function setGlimmer(p58, p59) -- Line: 513
         local v61 = TweenService:Create(UIGradient, TweenInfo_new_ret4, {
             Offset = Vector2.new(1, 0)
         });
-        v61.Completed:Connect(function(p62) -- Line: 562
+        v61.Completed:Connect(function(p62) -- Line: 575
             -- upvalues: CanvasGroup (copy)
             if p62 == Enum.PlaybackState.Completed then
                 CanvasGroup.Visible = false;
@@ -424,7 +424,7 @@ local function setGlimmer(p58, p59) -- Line: 513
     });
 end;
 
-local function emitSparkle(p63) -- Line: 584
+local function emitSparkle(p63) -- Line: 597
     -- upvalues: TweenService (copy), TweenInfo_new_ret5 (copy), TweenInfo_new_ret6 (copy)
     local v64 = 0.7 * (1 + (math.random() * 2 - 1) * 0.25);
     local v65 = math.random() * 3.141592653589793 * 2;
@@ -446,7 +446,7 @@ local function emitSparkle(p63) -- Line: 584
     TweenService:Create(ImageLabel, TweenInfo_new_ret6, {
         ImageTransparency = 0
     }):Play();
-    task.delay(0.5249999999999999, function() -- Line: 608
+    task.delay(0.5249999999999999, function() -- Line: 621
         -- upvalues: TweenService (ref), ImageLabel (copy), TweenInfo_new_ret6 (ref)
         TweenService:Create(ImageLabel, TweenInfo_new_ret6, {
             ImageTransparency = 1
@@ -456,7 +456,7 @@ local function emitSparkle(p63) -- Line: 584
     end);
 end;
 
-local function setRimColor(p67, p68) -- Line: 616
+local function setRimColor(p67, p68) -- Line: 629
     local Rim = p67.Rim;
 
     if not p68 then
@@ -505,7 +505,7 @@ local function setRimColor(p67, p68) -- Line: 616
     p67.FaceImage.Image = p68;
 end;
 
-local function colorShine(p69) -- Line: 682
+local function colorShine(p69) -- Line: 695
     -- upvalues: u52 (ref)
     local v70 = u52 * 0.25 + p69.ColorOffset;
     local v71 = (math.sin(v70 * 25 + 11.1) + 1) * 0.5;
@@ -514,7 +514,7 @@ local function colorShine(p69) -- Line: 682
     p69.Rim.ImageColor3 = Color3.new(1 - (1 - v71) * 0.4, 1 - (1 - v72) * 0.05, 1 - (1 - v73) * 0.4);
 end;
 
-local function startShineWaves() -- Line: 703
+local function startShineWaves() -- Line: 716
     -- upvalues: u49 (ref), u50 (ref), u51 (ref)
     local os_clock_ret = os.clock();
     u49 = os_clock_ret + 0.5;
@@ -522,7 +522,7 @@ local function startShineWaves() -- Line: 703
     u51 = true;
 end;
 
-local function stepShines(p74) -- Line: 716
+local function stepShines(p74) -- Line: 729
     -- upvalues: u46 (copy), u47 (ref), u45 (ref), u48 (ref), u49 (ref), u50 (ref), u51 (ref), shinePlace (copy), emitSparkle (copy), u52 (ref), u53 (ref), colorShine (copy), u54 (ref)
     if next(u46) == nil then
         u47:Disconnect();
@@ -637,7 +637,7 @@ local function stepShines(p74) -- Line: 716
     end;
 end;
 
-local function setShine(p81, p82, p83) -- Line: 848
+local function setShine(p81, p82, p83) -- Line: 861
     -- upvalues: u6 (copy), u9 (copy), setGlimmer (copy), setRimColor (copy), u46 (copy), colorShine (copy), u47 (ref), RunService (copy), stepShines (copy)
     local v84 = u6[p82] or 0;
     local v85 = u9[p82] or 0;
@@ -675,7 +675,36 @@ local function setShine(p81, p82, p83) -- Line: 848
     end;
 end;
 
-local function makeBadgeImage(u87) -- Line: 891
+function u1.GlimmerOnce(u87, p88, p89) -- Line: 900
+    -- upvalues: u6 (copy), setGlimmer (copy)
+    if math.random() >= (u6[p88] or 0) then
+        return false;
+    end;
+
+    local u90 = {
+        Holder = u87
+    };
+    setGlimmer(u90, p88);
+
+    if not u90.Sweep then
+        return false;
+    end;
+
+    task.delay(math.max((p89 or 0) - 0.225, 0), function() -- Line: 924
+        -- upvalues: u87 (copy), u90 (copy)
+        if not u87:IsDescendantOf(game) then
+            return;
+        end;
+
+        u90.Gradient.Offset = Vector2.new(-1, 0);
+        u90.Glimmer.Visible = true;
+        u90.Sweep:Play();
+    end);
+
+    return true;
+end;
+
+local function makeBadgeImage(u91) -- Line: 939
     -- upvalues: u46 (copy), Badges (copy), Color3_new_ret2 (copy), Color3_fromRGB_ret5 (copy), setShine (copy), TweenService (copy), TweenInfo_new_ret3 (copy)
     local Frame = Instance.new("Frame");
     Frame.Name = "Badge";
@@ -683,65 +712,65 @@ local function makeBadgeImage(u87) -- Line: 891
     Frame.BorderSizePixel = 0;
     Frame.Parent = nil;
     Frame.AnchorPoint = Vector2.new(0.5, 0.5);
-    Frame.Size = UDim2.new(0, u87, 0, u87);
+    Frame.Size = UDim2.new(0, u91, 0, u91);
     local ImageLabel = Instance.new("ImageLabel");
     ImageLabel.Name = "Subject";
     ImageLabel.BackgroundTransparency = 1;
     ImageLabel.BorderSizePixel = 0;
     ImageLabel.Size = UDim2.new(1, 0, 1, 0);
     ImageLabel.Parent = Frame;
-    local u88 = ImageLabel:Clone();
-    u88.Name = "Rim";
-    u88.ZIndex = 2;
-    u88.Parent = Frame;
-    local u89 = {
+    local u92 = ImageLabel:Clone();
+    u92.Name = "Rim";
+    u92.ZIndex = 2;
+    u92.Parent = Frame;
+    local u93 = {
         Holder = Frame,
         Subject = ImageLabel,
-        Rim = u88
+        Rim = u92
     };
-    Frame.Destroying:Connect(function() -- Line: 919
-        -- upvalues: u46 (ref), u89 (copy)
-        u46[u89] = nil;
+    Frame.Destroying:Connect(function() -- Line: 967
+        -- upvalues: u46 (ref), u93 (copy)
+        u46[u93] = nil;
     end);
 
     return {
         Obj = Frame,
 
-        Set = function(p90, p91, p92) -- Line: 927, Name: Set
-            -- upvalues: Badges (ref), ImageLabel (copy), u88 (copy), Color3_new_ret2 (ref), Color3_fromRGB_ret5 (ref), setShine (ref), u89 (copy)
-            local WholeImage = Badges.GetWholeImage(p90, p91);
-            local Images, v93 = Badges.GetImages(p90, p91);
+        Set = function(p94, p95, p96) -- Line: 975, Name: Set
+            -- upvalues: Badges (ref), ImageLabel (copy), u92 (copy), Color3_new_ret2 (ref), Color3_fromRGB_ret5 (ref), setShine (ref), u93 (copy)
+            local WholeImage = Badges.GetWholeImage(p94, p95);
+            local Images, v97 = Badges.GetImages(p94, p95);
 
             if WholeImage then
                 ImageLabel.Image = WholeImage;
-                u88.Visible = false;
+                u92.Visible = false;
             else
-                ImageLabel.Image = v93 or "";
-                u88.Image = Images or "";
-                u88.Visible = true;
+                ImageLabel.Image = v97 or "";
+                u92.Image = Images or "";
+                u92.Visible = true;
             end;
 
-            local v94 = p92 and Color3_new_ret2 or Color3_fromRGB_ret5;
-            ImageLabel.ImageColor3 = v94;
-            u88.ImageColor3 = v94;
-            setShine(u89, p92 and p91 and p91 or 0, Images);
+            local v98 = p96 and Color3_new_ret2 or Color3_fromRGB_ret5;
+            ImageLabel.ImageColor3 = v98;
+            u92.ImageColor3 = v98;
+            setShine(u93, p96 and p95 and p95 or 0, Images);
         end,
 
-        Pop = function() -- Line: 950, Name: Pop
-            -- upvalues: Frame (copy), u87 (copy), TweenService (ref), TweenInfo_new_ret3 (ref)
+        Pop = function() -- Line: 998, Name: Pop
+            -- upvalues: Frame (copy), u91 (copy), TweenService (ref), TweenInfo_new_ret3 (ref)
             if not Frame:IsDescendantOf(game) then
                 return;
             end;
 
-            Frame.Size = UDim2.new(0, u87 * 0.5, 0, u87 * 0.5);
+            Frame.Size = UDim2.new(0, u91 * 0.5, 0, u91 * 0.5);
             TweenService:Create(Frame, TweenInfo_new_ret3, {
-                Size = UDim2.new(0, u87, 0, u87)
+                Size = UDim2.new(0, u91, 0, u91)
             }):Play();
         end
     };
 end;
 
-local function makeRing(p95) -- Line: 965
+local function makeRing(p99) -- Line: 1013
     -- upvalues: Color3_fromRGB_ret (copy), Color3_fromRGB_ret3 (copy), BarColorChange (copy), TweenService (copy), TweenInfo_new_ret2 (copy)
     local Frame = Instance.new("Frame");
     Frame.Name = "ProgressRing";
@@ -751,21 +780,21 @@ local function makeRing(p95) -- Line: 965
     Frame.AnchorPoint = Vector2.new(0.5, 0.5);
     Frame.BackgroundColor3 = Color3_fromRGB_ret;
     Frame.BackgroundTransparency = 0.55;
-    Frame.Size = UDim2.new(0, p95, 0, p95);
+    Frame.Size = UDim2.new(0, p99, 0, p99);
     local UDim_new_ret = UDim.new(0.5, 0);
     local UICorner = Instance.new("UICorner");
     UICorner.CornerRadius = UDim_new_ret;
     UICorner.Parent = Frame;
 
-    local function makeHalf(p96, p97, p98, p99, p100) -- Line: 981
+    local function makeHalf(p100, p101, p102, p103, p104) -- Line: 1029
         -- upvalues: Frame (copy), Color3_fromRGB_ret3 (ref)
         local Frame2 = Instance.new("Frame");
-        Frame2.Name = p96;
+        Frame2.Name = p100;
         Frame2.BackgroundTransparency = 1;
         Frame2.BorderSizePixel = 0;
         Frame2.Parent = Frame;
         Frame2.ClipsDescendants = true;
-        Frame2.Position = UDim2.new(p97, 0, 0, 0);
+        Frame2.Position = UDim2.new(p101, 0, 0, 0);
         Frame2.Size = UDim2.new(0.5, 0, 1, 0);
         local Frame3 = Instance.new("Frame");
         Frame3.Name = "Fill";
@@ -775,7 +804,7 @@ local function makeRing(p95) -- Line: 965
         Frame3.BackgroundTransparency = 0;
         Frame3.BackgroundColor3 = Color3_fromRGB_ret3;
         Frame3.AnchorPoint = Vector2.new(0.5, 0.5);
-        Frame3.Position = UDim2.new(p98, 0, 0.5, 0);
+        Frame3.Position = UDim2.new(p102, 0, 0.5, 0);
         Frame3.Size = UDim2.new(2, 0, 1, 0);
         local UDim_new_ret2 = UDim.new(0.5, 0);
         local UICorner2 = Instance.new("UICorner");
@@ -783,186 +812,205 @@ local function makeRing(p95) -- Line: 965
         UICorner2.Parent = Frame3;
         local UIGradient = Instance.new("UIGradient");
         UIGradient.Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, p99),
-            NumberSequenceKeypoint.new(0.5, p99),
-            NumberSequenceKeypoint.new(0.501, p100),
-            NumberSequenceKeypoint.new(1, p100)
+            NumberSequenceKeypoint.new(0, p103),
+            NumberSequenceKeypoint.new(0.5, p103),
+            NumberSequenceKeypoint.new(0.501, p104),
+            NumberSequenceKeypoint.new(1, p104)
         });
         UIGradient.Parent = Frame3;
 
         return Frame3, UIGradient;
     end;
 
-    local u101, u102 = makeHalf("RightHalf", 0.5, 0, 0, 1);
-    local u103, u104 = makeHalf("LeftHalf", 0, 1, 1, 0);
+    local u105, u106 = makeHalf("RightHalf", 0.5, 0, 0, 1);
+    local u107, u108 = makeHalf("LeftHalf", 0, 1, 1, 0);
     local NumberValue = Instance.new("NumberValue");
     NumberValue.Name = "Shown";
     NumberValue.Parent = Frame;
-    NumberValue.Changed:Connect(function(p105) -- Line: 1022, Name: apply
-        -- upvalues: u102 (copy), u104 (copy), u101 (copy), u103 (copy)
-        local v106 = math.clamp(p105, 0, 1) * 360;
-        u102.Rotation = math.clamp(v106, 0, 180);
-        u104.Rotation = math.clamp(v106 - 180, 0, 180);
-        u101.Visible = v106 > 0;
-        u103.Visible = v106 > 180;
+    NumberValue.Changed:Connect(function(p109) -- Line: 1070, Name: apply
+        -- upvalues: u106 (copy), u108 (copy), u105 (copy), u107 (copy)
+        local v110 = math.clamp(p109, 0, 1) * 360;
+        u106.Rotation = math.clamp(v110, 0, 180);
+        u108.Rotation = math.clamp(v110 - 180, 0, 180);
+        u105.Visible = v110 > 0;
+        u107.Visible = v110 > 180;
     end);
-    u102.Rotation = 0;
-    u104.Rotation = 0;
-    u101.Visible = false;
-    u103.Visible = false;
-    local v107 = {
+    u106.Rotation = 0;
+    u108.Rotation = 0;
+    u105.Visible = false;
+    u107.Visible = false;
+    local v111 = {
         Obj = Frame
     };
-    local u108 = nil;
+    local u112 = nil;
 
-    function v107.SetPulsing(p109) -- Line: 1040
-        -- upvalues: u101 (copy), BarColorChange (ref), Color3_fromRGB_ret3 (ref), u103 (copy)
-        local v110 = u101;
-        local v111 = v110:FindFirstChild(BarColorChange.Name);
+    function v111.SetPulsing(p113) -- Line: 1088
+        -- upvalues: u105 (copy), BarColorChange (ref), Color3_fromRGB_ret3 (ref), u107 (copy)
+        local v114 = u105;
+        local v115 = v114:FindFirstChild(BarColorChange.Name);
 
-        if p109 then
-            if not v111 then
-                v110.BackgroundColor3 = Color3_fromRGB_ret3;
-                BarColorChange:Clone().Parent = v110;
+        if p113 then
+            if not v115 then
+                v114.BackgroundColor3 = Color3_fromRGB_ret3;
+                BarColorChange:Clone().Parent = v114;
             end;
-        elseif v111 then
-            v111:Destroy();
-            v110.BackgroundColor3 = Color3_fromRGB_ret3;
+        elseif v115 then
+            v115:Destroy();
+            v114.BackgroundColor3 = Color3_fromRGB_ret3;
         end;
 
-        local v112 = u103;
-        local v113 = v112:FindFirstChild(BarColorChange.Name);
+        local v116 = u107;
+        local v117 = v116:FindFirstChild(BarColorChange.Name);
 
-        if p109 then
-            if not v113 then
-                v112.BackgroundColor3 = Color3_fromRGB_ret3;
-                BarColorChange:Clone().Parent = v112;
+        if p113 then
+            if not v117 then
+                v116.BackgroundColor3 = Color3_fromRGB_ret3;
+                BarColorChange:Clone().Parent = v116;
             end;
-        elseif v113 then
-            v113:Destroy();
-            v112.BackgroundColor3 = Color3_fromRGB_ret3;
+        elseif v117 then
+            v117:Destroy();
+            v116.BackgroundColor3 = Color3_fromRGB_ret3;
         end;
     end;
 
-    function v107.Set(p114, p115) -- Line: 1046
-        -- upvalues: u108 (ref), Frame (copy), NumberValue (copy), u102 (copy), u104 (copy), u101 (copy), u103 (copy), TweenService (ref), TweenInfo_new_ret2 (ref)
-        local math_clamp_ret = math.clamp(p114 or 0, 0, 1);
+    function v111.Set(p118, p119) -- Line: 1094
+        -- upvalues: u112 (ref), Frame (copy), NumberValue (copy), u106 (copy), u108 (copy), u105 (copy), u107 (copy), TweenService (ref), TweenInfo_new_ret2 (ref)
+        local math_clamp_ret = math.clamp(p118 or 0, 0, 1);
 
-        if u108 then
-            u108:Cancel();
-            u108 = nil;
+        if u112 then
+            u112:Cancel();
+            u112 = nil;
         end;
 
-        if not p115 and Frame:IsDescendantOf(game) then
-            u108 = TweenService:Create(NumberValue, TweenInfo_new_ret2, {
+        if not p119 and Frame:IsDescendantOf(game) then
+            u112 = TweenService:Create(NumberValue, TweenInfo_new_ret2, {
                 Value = math_clamp_ret
             });
-            u108:Play();
+            u112:Play();
 
             return;
         end;
 
         NumberValue.Value = math_clamp_ret;
-        local v116 = math.clamp(math_clamp_ret, 0, 1) * 360;
-        u102.Rotation = math.clamp(v116, 0, 180);
-        u104.Rotation = math.clamp(v116 - 180, 0, 180);
-        u101.Visible = v116 > 0;
-        u103.Visible = v116 > 180;
+        local v120 = math.clamp(math_clamp_ret, 0, 1) * 360;
+        u106.Rotation = math.clamp(v120, 0, 180);
+        u108.Rotation = math.clamp(v120 - 180, 0, 180);
+        u105.Visible = v120 > 0;
+        u107.Visible = v120 > 180;
     end;
 
-    return v107;
+    return v111;
 end;
 
-local function setBonusBoxLit(p117, p118) -- Line: 1073
+local u121 = nil;
+
+local function showOff(p122, p123) -- Line: 1131
+    -- upvalues: u121 (ref)
+    if not p123 or p123 < 1 then
+        return;
+    end;
+
+    local os_clock_ret = os.clock();
+
+    if u121 and os_clock_ret - u121 < 3 then
+        return;
+    end;
+
+    u121 = os_clock_ret;
+    require(game.ReplicatedStorage.Events).ClientCall("BadgeEvent", "ShowOff", p122);
+end;
+
+local function setBonusBoxLit(p124, p125) -- Line: 1152
     -- upvalues: Color3_fromRGB_ret3 (copy), Color3_fromRGB_ret4 (copy), math_max_ret (copy), Color3_new_ret (copy)
-    if not p118 then
-        p117.BackgroundColor3 = Color3_new_ret;
-        p117.BackgroundTransparency = 0.8;
-        p117.BorderSizePixel = 0;
-        p117.TextTransparency = 0.4;
+    if not p125 then
+        p124.BackgroundColor3 = Color3_new_ret;
+        p124.BackgroundTransparency = 0.8;
+        p124.BorderSizePixel = 0;
+        p124.TextTransparency = 0.4;
 
         return;
     end;
 
-    p117.BackgroundColor3 = Color3_fromRGB_ret3;
-    p117.BackgroundTransparency = 0;
-    p117.BorderColor3 = Color3_fromRGB_ret4;
-    p117.BorderSizePixel = math_max_ret;
-    p117.TextTransparency = 0;
+    p124.BackgroundColor3 = Color3_fromRGB_ret3;
+    p124.BackgroundTransparency = 0;
+    p124.BorderColor3 = Color3_fromRGB_ret4;
+    p124.BorderSizePixel = math_max_ret;
+    p124.TextTransparency = 0;
 end;
 
-local function makeCard(p119, p120) -- Line: 1093
-    -- upvalues: math_floor_ret4 (copy), TileScale (copy), Color3_fromRGB_ret6 (copy), math_floor_ret5 (copy), addSharpCorner (copy), math_floor_ret7 (copy), math_max_ret2 (copy), makeBadgeImage (copy), math_floor_ret9 (copy), Highway (copy), math_max_ret3 (copy), Color3_fromRGB_ret (copy), SourceSansBold (copy), math_max_ret5 (copy), math_max_ret (copy), math_max_ret6 (copy), math_max_ret8 (copy), Color3_new_ret (copy), Color3_fromRGB_ret7 (copy), math_floor_ret29 (copy), Color3_fromRGB_ret3 (copy), math_max_ret10 (copy), math_floor_ret35 (copy), math_floor_ret34 (copy), math_floor_ret33 (copy), math_max_ret12 (copy), Color3_fromRGB_ret8 (copy), Badges (copy), MouseoverBox (copy), math_floor_ret30 (copy), u5 (copy), fitText (copy), math_max_ret11 (copy), math_floor_ret6 (copy), TextService (copy), math_floor_ret15 (copy), math_floor_ret16 (copy), math_max_ret4 (copy), math_floor_ret10 (copy), math_floor_ret11 (copy), math_floor_ret14 (copy), math_floor_ret18 (copy), math_floor_ret19 (copy), math_max_ret7 (copy), math_floor_ret24 (copy), math_floor_ret23 (copy), math_floor_ret22 (copy), math_max_ret9 (copy), math_floor_ret27 (copy), math_floor_ret28 (copy), u4 (copy), Color3_fromRGB_ret2 (copy), Translate (copy), TierNames (copy), Color3_fromRGB_ret4 (copy), BarColorChange (copy), progressText (copy)
-    local Set = p119.Set;
-    local u121 = {
+local function makeCard(p126, p127) -- Line: 1172
+    -- upvalues: math_floor_ret4 (copy), TileScale (copy), Color3_fromRGB_ret6 (copy), math_floor_ret5 (copy), addSharpCorner (copy), math_floor_ret7 (copy), math_max_ret2 (copy), makeBadgeImage (copy), math_floor_ret9 (copy), Highway (copy), math_max_ret3 (copy), Color3_fromRGB_ret (copy), SourceSansBold (copy), math_max_ret5 (copy), math_max_ret (copy), math_max_ret6 (copy), math_max_ret8 (copy), Color3_new_ret (copy), Color3_fromRGB_ret7 (copy), math_floor_ret29 (copy), Color3_fromRGB_ret3 (copy), math_max_ret10 (copy), math_floor_ret35 (copy), math_floor_ret34 (copy), math_floor_ret33 (copy), math_max_ret12 (copy), Color3_fromRGB_ret8 (copy), showOff (copy), Badges (copy), MouseoverBox (copy), math_floor_ret30 (copy), u5 (copy), fitText (copy), math_max_ret11 (copy), math_floor_ret6 (copy), TextService (copy), math_floor_ret15 (copy), math_floor_ret16 (copy), math_max_ret4 (copy), math_floor_ret10 (copy), math_floor_ret11 (copy), math_floor_ret14 (copy), math_floor_ret18 (copy), math_floor_ret19 (copy), math_max_ret7 (copy), math_floor_ret24 (copy), math_floor_ret23 (copy), math_floor_ret22 (copy), math_max_ret9 (copy), math_floor_ret27 (copy), math_floor_ret28 (copy), u4 (copy), Color3_fromRGB_ret2 (copy), Translate (copy), TierNames (copy), Color3_fromRGB_ret4 (copy), BarColorChange (copy), progressText (copy)
+    local Set = p126.Set;
+    local u128 = {
         Obj = nil,
         Width = 0,
         LastTier = nil,
         LastAmount = nil,
         LastCollectible = nil,
         HoverText = nil,
-        Entry = p119,
+        Entry = p126,
         Height = math_floor_ret4
     };
-    local v122 = Set.Name .. " Card";
+    local TextButton = Instance.new("TextButton");
+    TextButton.Text = "";
+    TextButton.AutoButtonColor = false;
+    TextButton.Selectable = false;
+    TextButton.BackgroundTransparency = 1;
+    TextButton.BorderSizePixel = 0;
+    TextButton.Name = Set.Name .. " Card";
+    TextButton.Size = UDim2.new(0, math.floor(298 * TileScale + 0.5), 0, math_floor_ret4);
+    u128.Obj = TextButton;
     local Frame = Instance.new("Frame");
-    Frame.Name = v122;
+    Frame.Name = "Fill";
     Frame.BackgroundTransparency = 1;
     Frame.BorderSizePixel = 0;
-    Frame.Parent = nil;
-    Frame.Size = UDim2.new(0, math.floor(298 * TileScale + 0.5), 0, math_floor_ret4);
-    u121.Obj = Frame;
-    local Frame2 = Instance.new("Frame");
-    Frame2.Name = "Fill";
-    Frame2.BackgroundTransparency = 1;
-    Frame2.BorderSizePixel = 0;
-    Frame2.Parent = Frame;
-    Frame2.BackgroundTransparency = 0;
-    Frame2.BackgroundColor3 = Color3_fromRGB_ret6;
-    Frame2.Size = UDim2.new(1, 0, 1, 0);
-    local u123 = nil;
-    local u124 = nil;
-    local u125 = nil;
-    local u126 = nil;
-    local u127 = nil;
+    Frame.Parent = TextButton;
+    Frame.BackgroundTransparency = 0;
+    Frame.BackgroundColor3 = Color3_fromRGB_ret6;
+    Frame.Size = UDim2.new(1, 0, 1, 0);
+    local u129 = nil;
+    local u130 = nil;
+    local u131 = nil;
+    local u132 = nil;
+    local u133 = nil;
 
-    if p120 then
+    if p127 then
         local UDim_new_ret = UDim.new(0, math_floor_ret5);
         local UICorner = Instance.new("UICorner");
         UICorner.CornerRadius = UDim_new_ret;
-        UICorner.Parent = Frame2;
+        UICorner.Parent = Frame;
     else
-        addSharpCorner(Frame2, math_floor_ret5);
+        addSharpCorner(Frame, math_floor_ret5);
+        local Frame2 = Instance.new("Frame");
+        Frame2.Name = "Well";
+        Frame2.BackgroundTransparency = 1;
+        Frame2.BorderSizePixel = 0;
+        Frame2.Parent = TextButton;
+        u129 = Frame2;
+        u129.BackgroundTransparency = 0;
+        u129.Size = UDim2.new(0, math_floor_ret7, 1, 0);
+        u130 = addSharpCorner(u129, math_floor_ret5);
         local Frame3 = Instance.new("Frame");
-        Frame3.Name = "Well";
+        Frame3.Name = "WellFlat";
         Frame3.BackgroundTransparency = 1;
         Frame3.BorderSizePixel = 0;
-        Frame3.Parent = Frame;
-        u123 = Frame3;
-        u123.BackgroundTransparency = 0;
-        u123.Size = UDim2.new(0, math_floor_ret7, 1, 0);
-        u124 = addSharpCorner(u123, math_floor_ret5);
+        Frame3.Parent = TextButton;
+        u131 = Frame3;
+        u131.BackgroundTransparency = 0;
+        u131.Position = UDim2.new(0, math_floor_ret7 - math_floor_ret5, 0, 0);
+        u131.Size = UDim2.new(0, math_floor_ret5, 1, 0);
         local Frame4 = Instance.new("Frame");
-        Frame4.Name = "WellFlat";
+        Frame4.Name = "WellDivider";
         Frame4.BackgroundTransparency = 1;
         Frame4.BorderSizePixel = 0;
-        Frame4.Parent = Frame;
-        u125 = Frame4;
-        u125.BackgroundTransparency = 0;
-        u125.Position = UDim2.new(0, math_floor_ret7 - math_floor_ret5, 0, 0);
-        u125.Size = UDim2.new(0, math_floor_ret5, 1, 0);
-        local Frame5 = Instance.new("Frame");
-        Frame5.Name = "WellDivider";
-        Frame5.BackgroundTransparency = 1;
-        Frame5.BorderSizePixel = 0;
-        Frame5.Parent = Frame;
-        u126 = Frame5;
-        u126.BackgroundTransparency = 0;
-        u126.Position = UDim2.new(0, math_floor_ret7, 0, 0);
-        u126.Size = UDim2.new(0, math_max_ret2, 1, 0);
-        u127 = makeBadgeImage(math_floor_ret9);
-        u127.Obj.Position = UDim2.new(0, math.floor(math_floor_ret7 / 2), 0.5, 0);
-        u127.Obj.Parent = Frame;
+        Frame4.Parent = TextButton;
+        u132 = Frame4;
+        u132.BackgroundTransparency = 0;
+        u132.Position = UDim2.new(0, math_floor_ret7, 0, 0);
+        u132.Size = UDim2.new(0, math_max_ret2, 1, 0);
+        u133 = makeBadgeImage(math_floor_ret9);
+        u133.Obj.Position = UDim2.new(0, math.floor(math_floor_ret7 / 2), 0.5, 0);
+        u133.Obj.Parent = TextButton;
     end;
 
     local TextLabel = Instance.new("TextLabel");
@@ -974,7 +1022,7 @@ local function makeCard(p119, p120) -- Line: 1093
     TextLabel.TextColor3 = Color3_fromRGB_ret;
     TextLabel.Text = "";
     TextLabel.AutoLocalize = false;
-    TextLabel.Parent = Frame;
+    TextLabel.Parent = TextButton;
     TextLabel.TextXAlignment = Enum.TextXAlignment.Left;
     local TextLabel2 = Instance.new("TextLabel");
     TextLabel2.Name = "Rank";
@@ -985,7 +1033,7 @@ local function makeCard(p119, p120) -- Line: 1093
     TextLabel2.TextColor3 = Color3_fromRGB_ret;
     TextLabel2.Text = "";
     TextLabel2.AutoLocalize = false;
-    TextLabel2.Parent = Frame;
+    TextLabel2.Parent = TextButton;
     TextLabel2.BackgroundTransparency = 0;
     TextLabel2.BorderSizePixel = math_max_ret;
     local TextLabel3 = Instance.new("TextLabel");
@@ -997,10 +1045,10 @@ local function makeCard(p119, p120) -- Line: 1093
     TextLabel3.TextColor3 = Color3_fromRGB_ret;
     TextLabel3.Text = "";
     TextLabel3.AutoLocalize = false;
-    TextLabel3.Parent = Frame;
+    TextLabel3.Parent = TextButton;
     TextLabel3.TextXAlignment = Enum.TextXAlignment.Left;
     TextLabel3.TextTransparency = 0.1;
-    local u128 = {};
+    local u134 = {};
 
     for i = 1, Set.Count do
         local TextLabel4 = Instance.new("TextLabel");
@@ -1012,40 +1060,40 @@ local function makeCard(p119, p120) -- Line: 1093
         TextLabel4.TextColor3 = Color3_fromRGB_ret;
         TextLabel4.Text = "";
         TextLabel4.AutoLocalize = false;
-        TextLabel4.Parent = Frame;
+        TextLabel4.Parent = TextButton;
         TextLabel4.AnchorPoint = Vector2.new(0.5, 0.5);
         TextLabel4.BackgroundColor3 = Color3_new_ret;
         TextLabel4.BackgroundTransparency = 0.8;
         TextLabel4.BorderSizePixel = 0;
         TextLabel4.TextTransparency = 0.4;
-        u128[i] = TextLabel4;
+        u134[i] = TextLabel4;
         local _ = i;
     end;
 
     local UDim2_new_ret = UDim2.new(0, 0, 0, 0);
-    local Frame3 = Instance.new("Frame");
-    Frame3.Name = "ProgressBar";
-    Frame3.BackgroundTransparency = 1;
-    Frame3.BorderSizePixel = 0;
-    Frame3.Parent = Frame;
-    Frame3.BackgroundTransparency = 0;
-    Frame3.BackgroundColor3 = Color3_fromRGB_ret7;
+    local Frame2 = Instance.new("Frame");
+    Frame2.Name = "ProgressBar";
+    Frame2.BackgroundTransparency = 1;
+    Frame2.BorderSizePixel = 0;
+    Frame2.Parent = TextButton;
+    Frame2.BackgroundTransparency = 0;
+    Frame2.BackgroundColor3 = Color3_fromRGB_ret7;
     local UDim_new_ret = UDim.new(0, math_floor_ret29);
     local UICorner = Instance.new("UICorner");
     UICorner.CornerRadius = UDim_new_ret;
-    UICorner.Parent = Frame3;
-    local TextButton = Instance.new("TextButton");
-    TextButton.Name = "FillBar";
-    TextButton.Text = "";
-    TextButton.AutoButtonColor = false;
-    TextButton.BackgroundColor3 = Color3_fromRGB_ret3;
-    TextButton.BorderSizePixel = 0;
-    TextButton.Size = UDim2.new(0, 0, 1, 0);
-    TextButton.Parent = Frame3;
+    UICorner.Parent = Frame2;
+    local TextButton2 = Instance.new("TextButton");
+    TextButton2.Name = "FillBar";
+    TextButton2.Text = "";
+    TextButton2.AutoButtonColor = false;
+    TextButton2.BackgroundColor3 = Color3_fromRGB_ret3;
+    TextButton2.BorderSizePixel = 0;
+    TextButton2.Size = UDim2.new(0, 0, 1, 0);
+    TextButton2.Parent = Frame2;
     local UDim_new_ret2 = UDim.new(0, math_floor_ret29);
     local UICorner2 = Instance.new("UICorner");
     UICorner2.CornerRadius = UDim_new_ret2;
-    UICorner2.Parent = TextButton;
+    UICorner2.Parent = TextButton2;
     local TextLabel4 = Instance.new("TextLabel");
     TextLabel4.Name = "Progress";
     TextLabel4.BackgroundTransparency = 1;
@@ -1055,7 +1103,7 @@ local function makeCard(p119, p120) -- Line: 1093
     TextLabel4.TextColor3 = Color3_fromRGB_ret;
     TextLabel4.Text = "";
     TextLabel4.AutoLocalize = false;
-    TextLabel4.Parent = Frame3;
+    TextLabel4.Parent = Frame2;
     local ImageLabel = Instance.new("ImageLabel");
     ImageLabel.Name = "TicketIcon";
     ImageLabel.Image = "rbxassetid://1674686518";
@@ -1064,7 +1112,7 @@ local function makeCard(p119, p120) -- Line: 1093
     ImageLabel.AnchorPoint = Vector2.new(1, 0.5);
     ImageLabel.Position = UDim2.new(1, -math_floor_ret35, 0.5, 0);
     ImageLabel.Size = UDim2.new(0, math_floor_ret34, 0, math_floor_ret33);
-    ImageLabel.Parent = Frame3;
+    ImageLabel.Parent = Frame2;
     local TextLabel5 = Instance.new("TextLabel");
     TextLabel5.Name = "Count";
     TextLabel5.BackgroundTransparency = 1;
@@ -1080,122 +1128,139 @@ local function makeCard(p119, p120) -- Line: 1093
     TextLabel5.Size = UDim2.new(0.981, 0, 0.417, 0);
     TextLabel5.TextColor3 = Color3_fromRGB_ret8;
     TextLabel5.TextStrokeTransparency = 0;
-    local u129 = false;
-    TextButton.MouseButton1Click:Connect(function() -- Line: 1225
-        -- upvalues: u121 (copy), u129 (ref), Badges (ref), Set (copy)
-        if not u121.LastCollectible or u129 then
+    local u135 = false;
+    TextButton2.MouseButton1Click:Connect(function() -- Line: 1319
+        -- upvalues: u128 (copy), showOff (ref), Set (copy), u135 (ref), Badges (ref)
+        if not u128.LastCollectible then
+            showOff(Set.Name, u128.LastTier);
+
             return;
         end;
 
-        u129 = true;
+        if u135 then
+            return;
+        end;
+
+        u135 = true;
         Badges.ClientCollect(Set.Name);
         task.wait(0.2);
-        u129 = false;
+        u135 = false;
     end);
-    MouseoverBox.Register(Frame, function() -- Line: 1233
-        -- upvalues: u121 (copy)
-        return u121.HoverText;
-    end);
-    local u130 = "";
-    local u131 = "";
-    local u132 = "";
-    local u133 = "";
-    local u134 = false;
 
-    local function fitProgressText() -- Line: 1245
-        -- upvalues: Frame3 (copy), math_floor_ret30 (ref), u134 (ref), u5 (ref), TileScale (ref), TextLabel4 (copy), fitText (ref), u133 (ref), math_max_ret10 (ref), math_max_ret11 (ref)
-        local v135 = Frame3.Size.X.Offset - 2 * math_floor_ret30;
+    if TextButton:IsA("GuiButton") then
+        TextButton.MouseButton1Click:Connect(function() -- Line: 1333
+            -- upvalues: showOff (ref), Set (copy), u128 (copy)
+            showOff(Set.Name, u128.LastTier);
+        end);
+    end;
 
-        if u134 then
-            v135 = v135 - u5;
+    if not p127 then
+        MouseoverBox.Register(TextButton, function() -- Line: 1343
+            -- upvalues: u128 (copy)
+            return u128.HoverText;
+        end);
+    end;
+
+    local u136 = "";
+    local u137 = "";
+    local u138 = "";
+    local u139 = "";
+    local u140 = false;
+
+    local function fitProgressText() -- Line: 1356
+        -- upvalues: Frame2 (copy), math_floor_ret30 (ref), u140 (ref), u5 (ref), TileScale (ref), TextLabel4 (copy), fitText (ref), u139 (ref), math_max_ret10 (ref), math_max_ret11 (ref)
+        local v141 = Frame2.Size.X.Offset - 2 * math_floor_ret30;
+
+        if u140 then
+            v141 = v141 - u5;
         end;
 
         local math_floor_ret51 = math.floor(20 * TileScale + 0.5);
-        local math_max_ret18 = math.max(math_floor_ret51, v135);
+        local math_max_ret18 = math.max(math_floor_ret51, v141);
         TextLabel4.Position = UDim2.new(0, math_floor_ret30, 0, 0);
         TextLabel4.Size = UDim2.new(0, math_max_ret18, 1, 0);
-        fitText(TextLabel4, u133, math_max_ret10, math_max_ret11, math_max_ret18);
+        fitText(TextLabel4, u139, math_max_ret10, math_max_ret11, math_max_ret18);
     end;
 
-    local function layout() -- Line: 1261
-        -- upvalues: math_floor_ret6 (ref), u123 (ref), math_floor_ret7 (ref), math_max_ret2 (ref), TileScale (ref), u121 (copy), u131 (ref), math_max_ret5 (ref), SourceSansBold (ref), TextService (ref), math_floor_ret15 (ref), math_floor_ret16 (ref), math_max_ret (ref), fitText (ref), TextLabel (copy), u130 (ref), math_max_ret3 (ref), math_max_ret4 (ref), Highway (ref), math_floor_ret10 (ref), math_floor_ret11 (ref), TextLabel2 (copy), math_floor_ret14 (ref), TextLabel3 (copy), math_floor_ret18 (ref), math_floor_ret19 (ref), u132 (ref), math_max_ret6 (ref), math_max_ret7 (ref), u128 (copy), math_floor_ret24 (ref), UDim2_new_ret (ref), math_floor_ret23 (ref), math_floor_ret22 (ref), Set (copy), math_max_ret8 (ref), math_max_ret9 (ref), Frame3 (copy), math_floor_ret27 (ref), math_floor_ret28 (ref), fitProgressText (copy)
-        local v136 = math_floor_ret6;
+    local function layout() -- Line: 1372
+        -- upvalues: math_floor_ret6 (ref), u129 (ref), math_floor_ret7 (ref), math_max_ret2 (ref), TileScale (ref), u128 (copy), u137 (ref), math_max_ret5 (ref), SourceSansBold (ref), TextService (ref), math_floor_ret15 (ref), math_floor_ret16 (ref), math_max_ret (ref), fitText (ref), TextLabel (copy), u136 (ref), math_max_ret3 (ref), math_max_ret4 (ref), Highway (ref), math_floor_ret10 (ref), math_floor_ret11 (ref), TextLabel2 (copy), math_floor_ret14 (ref), TextLabel3 (copy), math_floor_ret18 (ref), math_floor_ret19 (ref), u138 (ref), math_max_ret6 (ref), math_max_ret7 (ref), u134 (copy), math_floor_ret24 (ref), UDim2_new_ret (ref), math_floor_ret23 (ref), math_floor_ret22 (ref), Set (copy), math_max_ret8 (ref), math_max_ret9 (ref), Frame2 (copy), math_floor_ret27 (ref), math_floor_ret28 (ref), fitProgressText (copy)
+        local v142 = math_floor_ret6;
 
-        if u123 then
-            v136 = math_floor_ret7 + math_max_ret2 + math_floor_ret6;
+        if u129 then
+            v142 = math_floor_ret7 + math_max_ret2 + math_floor_ret6;
         end;
 
         local math_floor_ret51 = math.floor(60 * TileScale + 0.5);
-        local math_max_ret18 = math.max(math_floor_ret51, u121.Width - v136 - math_floor_ret6);
-        local X = TextService:GetTextSize(u131, math_max_ret5, SourceSansBold, Vector2.new(100000, 100000)).X;
-        local v137 = math.ceil(X) + 2 * math_floor_ret15;
+        local math_max_ret18 = math.max(math_floor_ret51, u128.Width - v142 - math_floor_ret6);
+        local X = TextService:GetTextSize(u137, math_max_ret5, SourceSansBold, Vector2.new(100000, 100000)).X;
+        local v143 = math.ceil(X) + 2 * math_floor_ret15;
         local math_floor_ret52 = math.floor(20 * TileScale + 0.5);
-        local math_max_ret19 = math.max(math_floor_ret52, math_max_ret18 - math_floor_ret16 - v137 - math_max_ret * 2);
-        local X2 = TextService:GetTextSize(u130, fitText(TextLabel, u130, math_max_ret3, math_max_ret4, math_max_ret19), Highway, Vector2.new(100000, 100000)).X;
-        local v138 = math.ceil(X2) + 1;
-        local math_min_ret = math.min(math_max_ret19, v138);
-        TextLabel.Position = UDim2.new(0, v136, 0, math_floor_ret10);
+        local math_max_ret19 = math.max(math_floor_ret52, math_max_ret18 - math_floor_ret16 - v143 - math_max_ret * 2);
+        local X2 = TextService:GetTextSize(u136, fitText(TextLabel, u136, math_max_ret3, math_max_ret4, math_max_ret19), Highway, Vector2.new(100000, 100000)).X;
+        local v144 = math.ceil(X2) + 1;
+        local math_min_ret = math.min(math_max_ret19, v144);
+        TextLabel.Position = UDim2.new(0, v142, 0, math_floor_ret10);
         TextLabel.Size = UDim2.new(0, math_min_ret, 0, math_floor_ret11);
-        TextLabel2.Text = u131;
-        TextLabel2.Position = UDim2.new(0, v136 + math_min_ret + math_floor_ret16 + math_max_ret, 0, math_floor_ret10 + math.floor((math_floor_ret11 - math_floor_ret14) / 2));
-        TextLabel2.Size = UDim2.new(0, v137, 0, math_floor_ret14);
-        TextLabel3.Position = UDim2.new(0, v136, 0, math_floor_ret18);
+        TextLabel2.Text = u137;
+        TextLabel2.Position = UDim2.new(0, v142 + math_min_ret + math_floor_ret16 + math_max_ret, 0, math_floor_ret10 + math.floor((math_floor_ret11 - math_floor_ret14) / 2));
+        TextLabel2.Size = UDim2.new(0, v143, 0, math_floor_ret14);
+        TextLabel3.Position = UDim2.new(0, v142, 0, math_floor_ret18);
         TextLabel3.Size = UDim2.new(0, math_max_ret18, 0, math_floor_ret19);
-        fitText(TextLabel3, u132, math_max_ret6, math_max_ret7, math_max_ret18);
-        local v139 = #u128;
-        local math_floor_ret53 = math.floor((math_max_ret18 - (v139 - 1) * math_floor_ret24) / v139);
+        fitText(TextLabel3, u138, math_max_ret6, math_max_ret7, math_max_ret18);
+        local v145 = #u134;
+        local math_floor_ret53 = math.floor((math_max_ret18 - (v145 - 1) * math_floor_ret24) / v145);
         UDim2_new_ret = UDim2.new(0, math_floor_ret53 - math_max_ret * 2, 0, math_floor_ret23 - math_max_ret * 2);
 
-        for i, v in ipairs(u128) do
-            v.Position = UDim2.new(0, v136 + (i - 1) * (math_floor_ret53 + math_floor_ret24) + math.floor(math_floor_ret53 / 2), 0, math_floor_ret22 + math.floor(math_floor_ret23 / 2));
+        for i, v in ipairs(u134) do
+            v.Position = UDim2.new(0, v142 + (i - 1) * (math_floor_ret53 + math_floor_ret24) + math.floor(math_floor_ret53 / 2), 0, math_floor_ret22 + math.floor(math_floor_ret23 / 2));
             v.Size = UDim2_new_ret;
             fitText(v, Set.BonusLabels[i] or "", math_max_ret8, math_max_ret9, math_floor_ret53 - math_max_ret * 2 - math.floor(2 * TileScale + 0.5));
         end;
 
-        Frame3.Position = UDim2.new(0, v136, 0, math_floor_ret27);
-        Frame3.Size = UDim2.new(0, math_max_ret18, 0, math_floor_ret28);
+        Frame2.Position = UDim2.new(0, v142, 0, math_floor_ret27);
+        Frame2.Size = UDim2.new(0, math_max_ret18, 0, math_floor_ret28);
         fitProgressText();
     end;
 
-    function u121.Layout(p140) -- Line: 1314
-        -- upvalues: u121 (copy), Frame (copy), math_floor_ret4 (ref), layout (copy)
-        u121.Width = p140;
-        Frame.Size = UDim2.new(0, p140, 0, math_floor_ret4);
+    function u128.Layout(p146) -- Line: 1425
+        -- upvalues: u128 (copy), TextButton (ref), math_floor_ret4 (ref), layout (copy)
+        u128.Width = p146;
+        TextButton.Size = UDim2.new(0, p146, 0, math_floor_ret4);
         layout();
     end;
 
-    function u121.Update(p141, p142) -- Line: 1321
-        -- upvalues: u121 (copy), u4 (ref), Color3_fromRGB_ret2 (ref), u123 (ref), u124 (ref), u125 (ref), u126 (ref), Color3_new_ret (ref), u127 (ref), Set (copy), u130 (ref), Translate (ref), u131 (ref), TierNames (ref), TextLabel2 (copy), u132 (ref), u128 (copy), Color3_fromRGB_ret3 (ref), Color3_fromRGB_ret4 (ref), math_max_ret (ref), u134 (ref), ImageLabel (copy), TextLabel5 (copy), Badges (ref), layout (copy), UDim2_new_ret (ref), TextButton (copy), BarColorChange (ref), progressText (ref), u133 (ref), fitProgressText (copy)
-        local v143 = p141.LastTier or 0;
-        local NextTier = p141.NextTier;
+    function u128.Update(p147, p148) -- Line: 1432
+        -- upvalues: u128 (copy), u4 (ref), Color3_fromRGB_ret2 (ref), u129 (ref), u130 (ref), u131 (ref), u132 (ref), Color3_new_ret (ref), u133 (ref), Set (copy), u136 (ref), Translate (ref), u137 (ref), TierNames (ref), TextLabel2 (copy), u138 (ref), u134 (copy), Color3_fromRGB_ret3 (ref), Color3_fromRGB_ret4 (ref), math_max_ret (ref), u140 (ref), ImageLabel (copy), TextLabel5 (copy), Badges (ref), layout (copy), UDim2_new_ret (ref), TextButton2 (copy), BarColorChange (ref), progressText (ref), u139 (ref), fitProgressText (copy)
+        local v149 = p147.LastTier or 0;
+        local NextTier = p147.NextTier;
 
-        if v143 ~= u121.LastTier then
-            local v144 = u121.LastTier == nil;
-            u121.LastTier = v143;
-            local v145;
+        if v149 ~= u128.LastTier then
+            local v150 = u128.LastTier == nil;
+            u128.LastTier = v149;
+            local v151;
 
-            if v143 and v143 > 0 then
-                v145 = u4[v143] or u4[#u4];
+            if v149 and v149 > 0 then
+                v151 = u4[v149] or u4[#u4];
             else
-                v145 = Color3_fromRGB_ret2;
+                v151 = Color3_fromRGB_ret2;
             end;
 
-            if u123 then
-                u123.BackgroundColor3 = v145;
-                u124.BackgroundColor3 = v145;
-                u125.BackgroundColor3 = v145;
-                u126.BackgroundColor3 = v145:lerp(Color3_new_ret, 0.2);
-                u127.Set(Set.Name, math.max(v143, 1), v143 > 0);
+            if u129 then
+                u129.BackgroundColor3 = v151;
+                u130.BackgroundColor3 = v151;
+                u131.BackgroundColor3 = v151;
+                u132.BackgroundColor3 = v151:lerp(Color3_new_ret, 0.2);
+                u133.Set(Set.Name, math.max(v149, 1), v149 > 0);
             end;
 
-            u130 = Translate(Set.Name);
-            u131 = Translate(TierNames[v143 + 1] or "");
-            TextLabel2.BackgroundColor3 = v145;
-            TextLabel2.BorderColor3 = v145:lerp(Color3_new_ret, 0.2);
-            u132 = Translate("Badge Bonus") .. ": " .. Translate(Set.BonusName);
+            u136 = Translate(Set.Name);
+            u137 = Translate(TierNames[v149 + 1] or "");
+            TextLabel2.BackgroundColor3 = v151;
+            TextLabel2.BorderColor3 = v151:lerp(Color3_new_ret, 0.2);
+            u138 = Translate("Badge Bonus") .. ": " .. Translate(Set.BonusName);
 
-            for i, v in ipairs(u128) do
-                if i == v143 then
+            for i, v in ipairs(u134) do
+                if i == v149 then
                     v.BackgroundColor3 = Color3_fromRGB_ret3;
                     v.BackgroundTransparency = 0;
                     v.BorderColor3 = Color3_fromRGB_ret4;
@@ -1209,8 +1274,8 @@ local function makeCard(p119, p120) -- Line: 1093
                 end;
             end;
 
-            u134 = NextTier ~= nil;
-            ImageLabel.Visible = u134;
+            u140 = NextTier ~= nil;
+            ImageLabel.Visible = u140;
 
             if NextTier then
                 TextLabel5.Text = "x" .. tostring(Badges.TierTickets[NextTier] or 0);
@@ -1218,90 +1283,90 @@ local function makeCard(p119, p120) -- Line: 1093
 
             layout();
 
-            if not v144 then
-                if u127 then
-                    u127.Pop();
+            if not v150 then
+                if u133 then
+                    u133.Pop();
                 end;
 
-                local v146 = u128[v143];
+                local v152 = u134[v149];
 
-                if v146 and v146:IsDescendantOf(game) then
-                    v146.Size = UDim2.new(0, UDim2_new_ret.X.Offset * 0.5, 0, UDim2_new_ret.Y.Offset * 0.5);
-                    v146:TweenSize(UDim2_new_ret, "Out", "Elastic", 0.5, true);
+                if v152 and v152:IsDescendantOf(game) then
+                    v152.Size = UDim2.new(0, UDim2_new_ret.X.Offset * 0.5, 0, UDim2_new_ret.Y.Offset * 0.5);
+                    v152:TweenSize(UDim2_new_ret, "Out", "Elastic", 0.5, true);
                 end;
             end;
 
-            u121.LastAmount = nil;
-            u121.LastCollectible = nil;
+            u128.LastAmount = nil;
+            u128.LastCollectible = nil;
         end;
 
-        local Set2 = p141.Set;
-        local TierName = p141.TierName;
+        local Set2 = p147.Set;
+        local TierName = p147.TierName;
 
-        if p141.LastTier then
-            TierName = TierName .. "\n" .. Set2.BonusLabels[p141.LastTier] .. " " .. Set2.BonusName;
+        if p147.LastTier then
+            TierName = TierName .. "\n" .. Set2.BonusLabels[p147.LastTier] .. " " .. Set2.BonusName;
         end;
 
-        u121.HoverText = TierName .. "\n" .. p141.TierDesc;
-        local CurrentAmount = p141.CurrentAmount;
-        local v147 = p141.Collectible == true;
+        u128.HoverText = TierName .. "\n" .. p147.TierDesc;
+        local CurrentAmount = p147.CurrentAmount;
+        local v153 = p147.Collectible == true;
 
-        if not (p142 or (CurrentAmount ~= u121.LastAmount or v147 ~= u121.LastCollectible)) then
+        if not (p148 or (CurrentAmount ~= u128.LastAmount or v153 ~= u128.LastCollectible)) then
             return;
         end;
 
-        u121.LastAmount = CurrentAmount;
-        u121.LastCollectible = v147;
-        local UDim2_new_ret2 = UDim2.new(math.clamp(p141.PercentProgress or 0, 0, 1), 0, 1, 0);
+        u128.LastAmount = CurrentAmount;
+        u128.LastCollectible = v153;
+        local UDim2_new_ret2 = UDim2.new(math.clamp(p147.PercentProgress or 0, 0, 1), 0, 1, 0);
 
-        if p142 or not TextButton:IsDescendantOf(game) then
-            TextButton.Size = UDim2_new_ret2;
+        if p148 or not TextButton2:IsDescendantOf(game) then
+            TextButton2.Size = UDim2_new_ret2;
         else
-            TextButton:TweenSize(UDim2_new_ret2, "Out", "Quad", 0.4, true);
+            TextButton2:TweenSize(UDim2_new_ret2, "Out", "Quad", 0.4, true);
         end;
 
-        TextButton.AutoButtonColor = v147;
-        local v148 = TextButton;
-        local v149 = v148:FindFirstChild(BarColorChange.Name);
+        TextButton2.AutoButtonColor = v153;
+        local v154 = TextButton2;
+        local v155 = v154:FindFirstChild(BarColorChange.Name);
 
-        if v147 then
-            if not v149 then
-                v148.BackgroundColor3 = Color3_fromRGB_ret3;
-                BarColorChange:Clone().Parent = v148;
+        if v153 then
+            if not v155 then
+                v154.BackgroundColor3 = Color3_fromRGB_ret3;
+                BarColorChange:Clone().Parent = v154;
             end;
-        elseif v149 then
-            v149:Destroy();
-            v148.BackgroundColor3 = Color3_fromRGB_ret3;
+        elseif v155 then
+            v155:Destroy();
+            v154.BackgroundColor3 = Color3_fromRGB_ret3;
         end;
 
-        local v150;
+        local v156;
 
-        if v147 then
-            v150 = Translate("Collect");
+        if v153 then
+            v156 = Translate("Collect");
         else
-            v150 = Translate((progressText(p141)));
+            v156 = Translate((progressText(p147)));
         end;
 
-        if v150 ~= u133 then
-            u133 = v150;
+        if v156 ~= u139 then
+            u139 = v156;
             fitProgressText();
         end;
     end;
 
-    return u121;
+    return u128;
 end;
 
-local function makeTile(p151, p152) -- Line: 1432
+local function makeTile(p157, p158) -- Line: 1543
     -- upvalues: makeRing (copy), math_max_ret13 (copy), Color3_fromRGB_ret (copy), makeBadgeImage (copy), Texture (copy), math_floor_ret40 (copy), MouseoverBox (copy)
-    local Set = p151.Set;
-    local u153 = {
+    local Set = p157.Set;
+    local u159 = {
         Obj = nil,
         LastTier = nil,
         LastAmount = nil,
         LastCollectible = nil,
         AlertShown = false,
         HoverText = nil,
-        Entry = p151
+        Entry = p157
     };
     local TextButton = Instance.new("TextButton");
     TextButton.Name = Set.Name .. " Tile";
@@ -1309,13 +1374,13 @@ local function makeTile(p151, p152) -- Line: 1432
     TextButton.AutoButtonColor = false;
     TextButton.BackgroundTransparency = 1;
     TextButton.BorderSizePixel = 0;
-    TextButton.Size = UDim2.new(0, p152, 0, p152);
-    u153.Obj = TextButton;
-    local v154 = p152 - p152 % 2;
-    local u155 = makeRing(v154);
-    u155.Obj.Position = UDim2.new(0, v154 / 2, 0, v154 / 2);
-    u155.Obj.Parent = TextButton;
-    local v156 = v154 - math_max_ret13 * 2;
+    TextButton.Size = UDim2.new(0, p158, 0, p158);
+    u159.Obj = TextButton;
+    local v160 = p158 - p158 % 2;
+    local u161 = makeRing(v160);
+    u161.Obj.Position = UDim2.new(0, v160 / 2, 0, v160 / 2);
+    u161.Obj.Parent = TextButton;
+    local v162 = v160 - math_max_ret13 * 2;
     local Frame = Instance.new("Frame");
     Frame.Name = "BadgeBack";
     Frame.BackgroundTransparency = 1;
@@ -1324,15 +1389,15 @@ local function makeTile(p151, p152) -- Line: 1432
     Frame.BackgroundTransparency = 0;
     Frame.BackgroundColor3 = Color3_fromRGB_ret;
     Frame.AnchorPoint = Vector2.new(0.5, 0.5);
-    Frame.Position = UDim2.new(0, v154 / 2, 0, v154 / 2);
-    Frame.Size = UDim2.new(0, v156, 0, v156);
+    Frame.Position = UDim2.new(0, v160 / 2, 0, v160 / 2);
+    Frame.Size = UDim2.new(0, v162, 0, v162);
     local UDim_new_ret = UDim.new(0.5, 0);
     local UICorner = Instance.new("UICorner");
     UICorner.CornerRadius = UDim_new_ret;
     UICorner.Parent = Frame;
-    local u157 = makeBadgeImage(v156);
-    u157.Obj.Position = UDim2.new(0, v154 / 2, 0, v154 / 2);
-    u157.Obj.Parent = TextButton;
+    local u163 = makeBadgeImage(v162);
+    u163.Obj.Position = UDim2.new(0, v160 / 2, 0, v160 / 2);
+    u163.Obj.Parent = TextButton;
     local ImageLabel = Instance.new("ImageLabel");
     ImageLabel.Name = "Alert";
     ImageLabel.Image = Texture;
@@ -1342,72 +1407,72 @@ local function makeTile(p151, p152) -- Line: 1432
     ImageLabel.Position = UDim2.new(1, -math.floor(math_floor_ret40 * 0.4), 0, (math.floor(math_floor_ret40 * 0.4)));
     ImageLabel.Size = UDim2.new(0, 0, 0, 0);
     ImageLabel.Parent = TextButton;
-    MouseoverBox.Register(TextButton, function() -- Line: 1495
-        -- upvalues: u153 (copy)
-        return u153.HoverText;
+    MouseoverBox.Register(TextButton, function() -- Line: 1606
+        -- upvalues: u159 (copy)
+        return u159.HoverText;
     end);
 
-    function u153.Update(p158, p159) -- Line: 1499
-        -- upvalues: u153 (copy), u157 (copy), Set (copy), u155 (copy), math_floor_ret40 (ref), ImageLabel (copy)
-        local v160 = p158.LastTier or 0;
+    function u159.Update(p164, p165) -- Line: 1610
+        -- upvalues: u159 (copy), u163 (copy), Set (copy), u161 (copy), math_floor_ret40 (ref), ImageLabel (copy)
+        local v166 = p164.LastTier or 0;
 
-        if v160 ~= u153.LastTier then
-            local v161 = u153.LastTier == nil;
-            u153.LastTier = v160;
-            u157.Set(Set.Name, math.max(v160, 1), v160 > 0);
+        if v166 ~= u159.LastTier then
+            local v167 = u159.LastTier == nil;
+            u159.LastTier = v166;
+            u163.Set(Set.Name, math.max(v166, 1), v166 > 0);
 
-            if not v161 then
-                u157.Pop();
+            if not v167 then
+                u163.Pop();
             end;
 
-            u153.LastAmount = nil;
-            u153.LastCollectible = nil;
+            u159.LastAmount = nil;
+            u159.LastCollectible = nil;
         end;
 
-        local Set2 = p158.Set;
-        local TierName = p158.TierName;
+        local Set2 = p164.Set;
+        local TierName = p164.TierName;
 
-        if p158.LastTier then
-            TierName = TierName .. "\n" .. Set2.BonusLabels[p158.LastTier] .. " " .. Set2.BonusName;
+        if p164.LastTier then
+            TierName = TierName .. "\n" .. Set2.BonusLabels[p164.LastTier] .. " " .. Set2.BonusName;
         end;
 
-        u153.HoverText = TierName .. "\n" .. p158.TierDesc;
-        local CurrentAmount = p158.CurrentAmount;
-        local v162 = p158.Collectible == true;
+        u159.HoverText = TierName .. "\n" .. p164.TierDesc;
+        local CurrentAmount = p164.CurrentAmount;
+        local v168 = p164.Collectible == true;
 
-        if not (p159 or (CurrentAmount ~= u153.LastAmount or v162 ~= u153.LastCollectible)) then
+        if not (p165 or (CurrentAmount ~= u159.LastAmount or v168 ~= u159.LastCollectible)) then
             return;
         end;
 
-        u153.LastAmount = CurrentAmount;
-        u153.LastCollectible = v162;
-        u155.Set(p158.PercentProgress, p159);
-        u155.SetPulsing(v162);
+        u159.LastAmount = CurrentAmount;
+        u159.LastCollectible = v168;
+        u161.Set(p164.PercentProgress, p165);
+        u161.SetPulsing(v168);
 
-        if v162 ~= u153.AlertShown then
-            u153.AlertShown = v162;
-            local v163 = v162 and UDim2.new(0, math_floor_ret40, 0, math_floor_ret40) or UDim2.new(0, 0, 0, 0);
+        if v168 ~= u159.AlertShown then
+            u159.AlertShown = v168;
+            local v169 = v168 and UDim2.new(0, math_floor_ret40, 0, math_floor_ret40) or UDim2.new(0, 0, 0, 0);
 
-            if p159 or not ImageLabel:IsDescendantOf(game) then
-                ImageLabel.Size = v163;
-
-                return;
-            end;
-
-            if v162 then
-                ImageLabel:TweenSize(v163, "Out", "Elastic", 0.5, true);
+            if p165 or not ImageLabel:IsDescendantOf(game) then
+                ImageLabel.Size = v169;
 
                 return;
             end;
 
-            ImageLabel:TweenSize(v163, "Out", "Quad", 0.25, true);
+            if v168 then
+                ImageLabel:TweenSize(v169, "Out", "Elastic", 0.5, true);
+
+                return;
+            end;
+
+            ImageLabel:TweenSize(v169, "Out", "Quad", 0.25, true);
         end;
     end;
 
-    return u153;
+    return u159;
 end;
 
-local function makeMenuTitle(p164, p165, p166) -- Line: 1556
+local function makeMenuTitle(p170, p171, p172) -- Line: 1667
     -- upvalues: Highway (copy), math_max_ret16 (copy), Color3_fromRGB_ret (copy), math_floor_ret47 (copy), math_max_ret17 (copy)
     local TextLabel = Instance.new("TextLabel");
     TextLabel.Name = "MenuTitle";
@@ -1419,12 +1484,12 @@ local function makeMenuTitle(p164, p165, p166) -- Line: 1556
     TextLabel.Text = "";
     TextLabel.AutoLocalize = false;
     TextLabel.Parent = nil;
-    TextLabel.Size = UDim2.new(0, p166, 0, math_floor_ret47);
+    TextLabel.Size = UDim2.new(0, p172, 0, math_floor_ret47);
     TextLabel.TextYAlignment = Enum.TextYAlignment.Bottom;
     TextLabel.TextTransparency = 0.4;
     TextLabel.TextStrokeColor3 = Color3_fromRGB_ret;
     TextLabel.TextStrokeTransparency = 0.4;
-    TextLabel.Text = p164;
+    TextLabel.Text = p170;
     local TextLabel2 = Instance.new("TextLabel");
     TextLabel2.Name = "Words";
     TextLabel2.BackgroundTransparency = 1;
@@ -1438,15 +1503,15 @@ local function makeMenuTitle(p164, p165, p166) -- Line: 1556
     TextLabel2.Position = UDim2.new(0, -math_max_ret17, 0, -math_max_ret17);
     TextLabel2.Size = UDim2.new(1, 0, 1, 0);
     TextLabel2.TextYAlignment = Enum.TextYAlignment.Bottom;
-    TextLabel2.TextColor3 = p165;
+    TextLabel2.TextColor3 = p171;
     TextLabel2.TextStrokeColor3 = Color3_fromRGB_ret;
     TextLabel2.TextStrokeTransparency = 0;
-    TextLabel2.Text = p164;
+    TextLabel2.Text = p170;
 
     return TextLabel;
 end;
 
-local function makeSectionHeader(p167, p168) -- Line: 1586
+local function makeSectionHeader(p173, p174) -- Line: 1697
     -- upvalues: Color3_new_ret2 (copy), Highway (copy), math_max_ret14 (copy), Color3_fromRGB_ret (copy), math_floor_ret43 (copy), Translate (copy), math_max_ret15 (copy)
     local Frame = Instance.new("Frame");
     Frame.Name = "Section";
@@ -1468,7 +1533,7 @@ local function makeSectionHeader(p167, p168) -- Line: 1586
     TextLabel.TextXAlignment = Enum.TextXAlignment.Left;
     TextLabel.Position = UDim2.new(0, math_floor_ret43, 0, 0);
     TextLabel.Size = UDim2.new(1, -2 * math_floor_ret43, 1, 0);
-    TextLabel.Text = Translate(p167);
+    TextLabel.Text = Translate(p173);
     local TextLabel2 = Instance.new("TextLabel");
     TextLabel2.Name = "Count";
     TextLabel2.BackgroundTransparency = 1;
@@ -1481,7 +1546,7 @@ local function makeSectionHeader(p167, p168) -- Line: 1586
     TextLabel2.Parent = Frame;
     TextLabel2.TextXAlignment = Enum.TextXAlignment.Right;
     TextLabel2.Position = UDim2.new(0, math_floor_ret43, 0, 0);
-    TextLabel2.Size = UDim2.new(1, -2 * math_floor_ret43 - p168, 1, 0);
+    TextLabel2.Size = UDim2.new(1, -2 * math_floor_ret43 - p174, 1, 0);
 
     return {
         Obj = Frame,
@@ -1489,43 +1554,43 @@ local function makeSectionHeader(p167, p168) -- Line: 1586
     };
 end;
 
-local u169 = false;
-local u170 = 1;
-local u171 = nil;
-local u172 = nil;
-local u173 = nil;
+local u175 = false;
+local u176 = 1;
+local u177 = nil;
+local u178 = nil;
+local u179 = nil;
 
-local function isGridView() -- Line: 1629
-    -- upvalues: u173 (ref)
-    if u173 == nil then
-        return require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", false) == true;
+local function isGridView() -- Line: 1740
+    -- upvalues: u179 (ref)
+    if u179 == nil then
+        return require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", true) == true;
     end;
 
-    return u173;
+    return u179;
 end;
 
-local function createInstance(u174, p175) -- Line: 1638
-    -- upvalues: u170 (ref), Badges (copy), u173 (ref), TweenService (copy), TweenInfo_new_ret (copy), math_floor_ret37 (copy), math_floor_ret38 (copy), TileScale (copy), math_floor_ret41 (copy), math_floor_ret42 (copy), math_floor_ret46 (copy), math_floor_ret2 (copy), math_floor_ret3 (copy), math_floor_ret50 (copy), makeCard (copy), u49 (ref), u50 (ref), u51 (ref), Color3_fromRGB_ret6 (copy), math_floor_ret5 (copy), makeSectionHeader (copy), makeTile (copy), ClientStatCache (copy), Translate (copy), u169 (ref), u171 (ref), u172 (ref)
-    u170 = u170 + 1;
-    local u176 = u170;
-    local u177 = p175 or u174.Frame:FindFirstChild("Content");
+local function createInstance(u180, p181) -- Line: 1749
+    -- upvalues: u176 (ref), Badges (copy), u179 (ref), TweenService (copy), TweenInfo_new_ret (copy), math_floor_ret37 (copy), math_floor_ret38 (copy), TileScale (copy), math_floor_ret41 (copy), math_floor_ret42 (copy), math_floor_ret46 (copy), math_floor_ret2 (copy), math_floor_ret3 (copy), math_floor_ret50 (copy), makeCard (copy), u49 (ref), u50 (ref), u51 (ref), Color3_fromRGB_ret6 (copy), math_floor_ret5 (copy), makeSectionHeader (copy), makeTile (copy), ClientStatCache (copy), Translate (copy), u175 (ref), u177 (ref), u178 (ref)
+    u176 = u176 + 1;
+    local u182 = u176;
+    local u183 = p181 or u180.Frame:FindFirstChild("Content");
     local Frame = Instance.new("Frame");
     Frame.Name = "BadgeList";
     Frame.BackgroundTransparency = 1;
     Frame.BorderSizePixel = 0;
     Frame.Parent = nil;
-    local u178 = 0;
+    local u184 = 0;
 
-    local function measureWidth() -- Line: 1655
-        -- upvalues: u178 (ref), u177 (ref), u174 (copy)
-        u178 = u177.AbsoluteSize.X;
+    local function measureWidth() -- Line: 1766
+        -- upvalues: u184 (ref), u183 (ref), u180 (copy)
+        u184 = u183.AbsoluteSize.X;
 
-        if u178 <= 0 then
-            u178 = u174.RowSize.X.Offset;
+        if u184 <= 0 then
+            u184 = u180.RowSize.X.Offset;
         end;
 
-        local math_floor_ret51 = math.floor(u178 - u177.ScrollBarThickness - 2 + 0.5);
-        local X = u177.AbsoluteWindowSize.X;
+        local math_floor_ret51 = math.floor(u184 - u183.ScrollBarThickness - 2 + 0.5);
+        local X = u183.AbsoluteWindowSize.X;
 
         if X > 0 then
             if X >= math_floor_ret51 then
@@ -1538,96 +1603,96 @@ local function createInstance(u174, p175) -- Line: 1638
         return X;
     end;
 
-    u178 = u177.AbsoluteSize.X;
+    u184 = u183.AbsoluteSize.X;
 
-    if u178 <= 0 then
-        u178 = u174.RowSize.X.Offset;
+    if u184 <= 0 then
+        u184 = u180.RowSize.X.Offset;
     end;
 
-    local math_floor_ret51 = math.floor(u178 - u177.ScrollBarThickness - 2 + 0.5);
-    local X = u177.AbsoluteWindowSize.X;
+    local math_floor_ret51 = math.floor(u184 - u183.ScrollBarThickness - 2 + 0.5);
+    local X = u183.AbsoluteWindowSize.X;
 
     if X <= 0 or X >= math_floor_ret51 then
         X = math_floor_ret51;
     end;
 
-    Frame.Size = UDim2.new(0, X, 0, u174.RowSize.Y.Offset);
-    local u179 = {};
+    Frame.Size = UDim2.new(0, X, 0, u180.RowSize.Y.Offset);
+    local u185 = {};
 
     for _, v in ipairs(Badges.GetOrderedSets()) do
-        local v180 = {
+        local v186 = {
             State = nil,
             Card = nil,
             Tile = nil,
             Set = v,
             Name = v.Name
         };
-        local v181;
+        local v187;
 
         if v.Task == nil then
-            v181 = false;
+            v187 = false;
         else
-            v181 = v.Task.Zone ~= nil;
+            v187 = v.Task.Zone ~= nil;
         end;
 
-        v180.IsField = v181;
-        table.insert(u179, v180);
+        v186.IsField = v187;
+        table.insert(u185, v186);
     end;
 
-    local u182;
+    local u188;
 
-    if u173 == nil then
-        u182 = require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", false) == true;
+    if u179 == nil then
+        u188 = require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", true) == true;
     else
-        u182 = u173;
+        u188 = u179;
     end;
 
-    local u183 = {};
-    local u184 = nil;
-    local u185 = nil;
-    local u186 = {};
-    local u187 = {};
+    local u189 = {};
+    local u190 = nil;
+    local u191 = nil;
+    local u192 = {};
+    local u193 = {};
 
-    local function place(p188, p189, p190, p191) -- Line: 1706
-        -- upvalues: u186 (ref), u187 (ref), u174 (copy), TweenService (ref), TweenInfo_new_ret (ref)
-        local UDim2_new_ret = UDim2.new(0, p189, 0, p190);
-        local v192 = u186[p188] ~= nil;
+    local function place(p194, p195, p196, p197) -- Line: 1817
+        -- upvalues: u192 (ref), u193 (ref), u180 (copy), TweenService (ref), TweenInfo_new_ret (ref)
+        local UDim2_new_ret = UDim2.new(0, p195, 0, p196);
+        local v198 = u192[p194] ~= nil;
 
-        if u186[p188] == UDim2_new_ret and not p191 then
+        if u192[p194] == UDim2_new_ret and not p197 then
             return;
         end;
 
-        u186[p188] = UDim2_new_ret;
+        u192[p194] = UDim2_new_ret;
 
-        if u187[p188] then
-            u187[p188]:Cancel();
-            u187[p188] = nil;
+        if u193[p194] then
+            u193[p194]:Cancel();
+            u193[p194] = nil;
         end;
 
-        if p191 or not (v192 and (u174.IsOpen and p188:IsDescendantOf(game))) then
-            p188.Position = UDim2_new_ret;
+        if p197 or not (v198 and (u180.IsOpen and p194:IsDescendantOf(game))) then
+            p194.Position = UDim2_new_ret;
 
             return;
         end;
 
-        local v193 = TweenService:Create(p188, TweenInfo_new_ret, {
+        local v199 = TweenService:Create(p194, TweenInfo_new_ret, {
             Position = UDim2_new_ret
         });
-        u187[p188] = v193;
-        v193:Play();
+        u193[p194] = v199;
+        v199:Play();
     end;
 
-    local function forget(p194) -- Line: 1732
-        -- upvalues: u187 (ref), u186 (ref)
-        if u187[p194] then
-            u187[p194]:Cancel();
-            u187[p194] = nil;
+    local function forget(p200) -- Line: 1843
+        -- upvalues: u193 (ref), u192 (ref)
+        if u193[p200] then
+            u193[p200]:Cancel();
+            u193[p200] = nil;
         end;
 
-        u186[p194] = nil;
+        u192[p200] = nil;
     end;
 
-    local function gridMetrics() -- Line: 1740
+    local function gridMetrics() -- Line: 1851
         -- upvalues: X (ref), math_floor_ret37 (ref), math_floor_ret38 (ref), TileScale (ref)
         local math_floor_ret52 = math.floor((X - math_floor_ret37 * 2 - math_floor_ret38 * 3) / 4);
         local math_floor_ret53 = math.floor(24 * TileScale + 0.5);
@@ -1635,7 +1700,7 @@ local function createInstance(u174, p175) -- Line: 1638
         return math.max(math_floor_ret52, math_floor_ret53);
     end;
 
-    local function openCardWidth() -- Line: 1747
+    local function openCardWidth() -- Line: 1858
         -- upvalues: X (ref), math_floor_ret37 (ref), math_floor_ret38 (ref), TileScale (ref), math_floor_ret41 (ref)
         local math_floor_ret52 = math.floor((X - math_floor_ret37 * 2 - math_floor_ret38 * 3) / 4);
         local math_floor_ret53 = math.floor(24 * TileScale + 0.5);
@@ -1643,161 +1708,161 @@ local function createInstance(u174, p175) -- Line: 1638
         return 4 * math.max(math_floor_ret52, math_floor_ret53) + 3 * math_floor_ret38 + 2 * math_floor_ret41;
     end;
 
-    local function listTop() -- Line: 1755
-        -- upvalues: u174 (copy)
-        local RowPadY = u174.RowPadY;
+    local function listTop() -- Line: 1866
+        -- upvalues: u180 (copy)
+        local RowPadY = u180.RowPadY;
 
-        if u174.TitleRow and u174.TitleRow.Parent then
-            RowPadY = RowPadY + u174.TitleRow.Size.Y.Offset + u174.RowPadY;
+        if u180.TitleRow and u180.TitleRow.Parent then
+            RowPadY = RowPadY + u180.TitleRow.Size.Y.Offset + u180.RowPadY;
         end;
 
-        if u174.OptionsRow and u174.OptionsRow.Parent then
-            RowPadY = RowPadY + u174.OptionsRow.Size.Y.Offset + u174.RowPadY;
+        if u180.OptionsRow and u180.OptionsRow.Parent then
+            RowPadY = RowPadY + u180.OptionsRow.Size.Y.Offset + u180.RowPadY;
         end;
 
         return RowPadY;
     end;
 
-    local function arrange(p195) -- Line: 1768
-        -- upvalues: u182 (ref), X (ref), math_floor_ret37 (ref), math_floor_ret38 (ref), TileScale (ref), u183 (ref), place (copy), math_floor_ret42 (ref), u184 (ref), u185 (ref), math_floor_ret41 (ref), math_floor_ret46 (ref), u179 (copy), math_floor_ret2 (ref), math_floor_ret3 (ref), u174 (copy), math_floor_ret50 (ref), u177 (ref)
-        local v196 = 0;
+    local function arrange(p201) -- Line: 1879
+        -- upvalues: u188 (ref), X (ref), math_floor_ret37 (ref), math_floor_ret38 (ref), TileScale (ref), u189 (ref), place (copy), math_floor_ret42 (ref), u190 (ref), u191 (ref), math_floor_ret41 (ref), math_floor_ret46 (ref), u185 (copy), math_floor_ret2 (ref), math_floor_ret3 (ref), u180 (copy), math_floor_ret50 (ref), u183 (ref)
+        local v202 = 0;
 
-        if u182 then
+        if u188 then
             local math_floor_ret52 = math.floor((X - math_floor_ret37 * 2 - math_floor_ret38 * 3) / 4);
             local math_floor_ret53 = math.floor(24 * TileScale + 0.5);
-            local v197 = math.max(math_floor_ret52, math_floor_ret53) + math_floor_ret38;
+            local v203 = math.max(math_floor_ret52, math_floor_ret53) + math_floor_ret38;
 
-            for _, v in ipairs(u183) do
-                place(v.Header.Obj, 0, v196, p195);
-                local v198 = v196 + math_floor_ret42 + math_floor_ret38;
-                local v199 = v;
+            for _, v in ipairs(u189) do
+                place(v.Header.Obj, 0, v202, p201);
+                local v204 = v202 + math_floor_ret42 + math_floor_ret38;
+                local v205 = v;
 
                 for i = 0, math.ceil(#v.Entries / 4) - 1 do
-                    local v200 = i;
-                    local v201 = false;
+                    local v206 = i;
+                    local v207 = false;
 
                     for i2 = 0, 3 do
-                        local v202 = v199.Entries[v200 * 4 + i2 + 1];
-                        local v203;
+                        local v208 = v205.Entries[v206 * 4 + i2 + 1];
+                        local v209;
 
-                        if v202 and v202.Tile then
-                            local v204 = math_floor_ret37 + i2 * v197;
-                            place(v202.Tile.Obj, v204, v198, p195);
+                        if v208 and v208.Tile then
+                            local v210 = math_floor_ret37 + i2 * v203;
+                            place(v208.Tile.Obj, v210, v204, p201);
 
-                            if v202 == u184 and v202.Card then
-                                place(u185, v204 - math_floor_ret41, v198 - math_floor_ret41, p195);
-                                v203 = i2;
-                                v201 = true;
+                            if v208 == u190 and v208.Card then
+                                place(u191, v210 - math_floor_ret41, v204 - math_floor_ret41, p201);
+                                v209 = i2;
+                                v207 = true;
                             else
-                                v203 = i2;
+                                v209 = i2;
                             end;
                         else
-                            v203 = i2;
+                            v209 = i2;
                         end;
                     end;
 
-                    v198 = v198 + v197;
+                    v204 = v204 + v203;
 
-                    if v201 then
-                        place(u184.Card.Obj, math_floor_ret37 - math_floor_ret41, v198, p195);
-                        v198 = v198 + u184.Card.Height + math_floor_ret38;
+                    if v207 then
+                        place(u190.Card.Obj, math_floor_ret37 - math_floor_ret41, v204, p201);
+                        v204 = v204 + u190.Card.Height + math_floor_ret38;
                     end;
                 end;
 
-                v196 = v198 + math_floor_ret46;
+                v202 = v204 + math_floor_ret46;
             end;
         else
-            for _, v in ipairs(u179) do
+            for _, v in ipairs(u185) do
                 if v.Card then
-                    place(v.Card.Obj, math_floor_ret2, v196, p195);
-                    v196 = v196 + v.Card.Height + math_floor_ret3;
+                    place(v.Card.Obj, math_floor_ret2, v202, p201);
+                    v202 = v202 + v.Card.Height + math_floor_ret3;
                 end;
             end;
         end;
 
-        local RowPadY = u174.RowPadY;
+        local RowPadY = u180.RowPadY;
 
-        if u174.TitleRow and u174.TitleRow.Parent then
-            RowPadY = RowPadY + u174.TitleRow.Size.Y.Offset + u174.RowPadY;
+        if u180.TitleRow and u180.TitleRow.Parent then
+            RowPadY = RowPadY + u180.TitleRow.Size.Y.Offset + u180.RowPadY;
         end;
 
-        if u174.OptionsRow and u174.OptionsRow.Parent then
-            RowPadY = RowPadY + u174.OptionsRow.Size.Y.Offset + u174.RowPadY;
+        if u180.OptionsRow and u180.OptionsRow.Parent then
+            RowPadY = RowPadY + u180.OptionsRow.Size.Y.Offset + u180.RowPadY;
         end;
 
-        local math_max_ret18 = math.max(RowPadY + v196 + math_floor_ret50, u177.AbsoluteSize.Y + 1);
-        u174.ForceContentCanvasSize(UDim2.new(1, 0, 0, math_max_ret18));
+        local math_max_ret18 = math.max(RowPadY + v202 + math_floor_ret50, u183.AbsoluteSize.Y + 1);
+        u180.ForceContentCanvasSize(UDim2.new(1, 0, 0, math_max_ret18));
     end;
 
-    local function setExpanded(p205) -- Line: 1847
-        -- upvalues: u184 (ref), u187 (ref), u186 (ref), makeCard (ref), X (ref), math_floor_ret37 (ref), math_floor_ret38 (ref), TileScale (ref), math_floor_ret41 (ref), Frame (copy), u185 (ref), arrange (copy), u174 (copy), u177 (ref)
-        if u184 and u184.Card then
-            local Obj = u184.Card.Obj;
+    local function setExpanded(p211) -- Line: 1958
+        -- upvalues: u190 (ref), u193 (ref), u192 (ref), makeCard (ref), X (ref), math_floor_ret37 (ref), math_floor_ret38 (ref), TileScale (ref), math_floor_ret41 (ref), Frame (copy), u191 (ref), arrange (copy), u180 (copy), u183 (ref)
+        if u190 and u190.Card then
+            local Obj = u190.Card.Obj;
 
-            if u187[Obj] then
-                u187[Obj]:Cancel();
-                u187[Obj] = nil;
+            if u193[Obj] then
+                u193[Obj]:Cancel();
+                u193[Obj] = nil;
             end;
 
-            u186[Obj] = nil;
-            u184.Card.Obj:Destroy();
-            u184.Card = nil;
+            u192[Obj] = nil;
+            u190.Card.Obj:Destroy();
+            u190.Card = nil;
         end;
 
-        u184 = p205;
+        u190 = p211;
 
-        if p205 then
-            local v206 = makeCard(p205, true);
-            local Layout = v206.Layout;
+        if p211 then
+            local v212 = makeCard(p211, true);
+            local Layout = v212.Layout;
             local math_floor_ret52 = math.floor((X - math_floor_ret37 * 2 - math_floor_ret38 * 3) / 4);
             local math_floor_ret53 = math.floor(24 * TileScale + 0.5);
             Layout(4 * math.max(math_floor_ret52, math_floor_ret53) + 3 * math_floor_ret38 + 2 * math_floor_ret41);
 
-            if p205.State then
-                v206.Update(p205.State, true);
+            if p211.State then
+                v212.Update(p211.State, true);
             end;
 
-            v206.Obj.Parent = Frame;
-            p205.Card = v206;
+            v212.Obj.Parent = Frame;
+            p211.Card = v212;
         end;
 
-        if u185 then
-            u185.Visible = p205 ~= nil;
-            local v207 = u185;
+        if u191 then
+            u191.Visible = p211 ~= nil;
+            local v213 = u191;
 
-            if u187[v207] then
-                u187[v207]:Cancel();
-                u187[v207] = nil;
+            if u193[v213] then
+                u193[v213]:Cancel();
+                u193[v213] = nil;
             end;
 
-            u186[v207] = nil;
+            u192[v213] = nil;
         end;
 
         arrange(false);
 
-        if p205 and (p205.Card and u186[p205.Card.Obj]) then
-            local RowPadY = u174.RowPadY;
+        if p211 and (p211.Card and u192[p211.Card.Obj]) then
+            local RowPadY = u180.RowPadY;
 
-            if u174.TitleRow and u174.TitleRow.Parent then
-                RowPadY = RowPadY + u174.TitleRow.Size.Y.Offset + u174.RowPadY;
+            if u180.TitleRow and u180.TitleRow.Parent then
+                RowPadY = RowPadY + u180.TitleRow.Size.Y.Offset + u180.RowPadY;
             end;
 
-            if u174.OptionsRow and u174.OptionsRow.Parent then
-                RowPadY = RowPadY + u174.OptionsRow.Size.Y.Offset + u174.RowPadY;
+            if u180.OptionsRow and u180.OptionsRow.Parent then
+                RowPadY = RowPadY + u180.OptionsRow.Size.Y.Offset + u180.RowPadY;
             end;
 
-            local v208 = RowPadY + u186[p205.Card.Obj].Y.Offset + p205.Card.Height + math_floor_ret38;
-            local Y = u177.AbsoluteWindowSize.Y;
+            local v214 = RowPadY + u192[p211.Card.Obj].Y.Offset + p211.Card.Height + math_floor_ret38;
+            local Y = u183.AbsoluteWindowSize.Y;
 
-            if Y > 0 and u177.CanvasPosition.Y + Y < v208 then
-                u177.CanvasPosition = Vector2.new(0, v208 - Y);
+            if Y > 0 and u183.CanvasPosition.Y + Y < v214 then
+                u183.CanvasPosition = Vector2.new(0, v214 - Y);
             end;
         end;
     end;
 
-    local function clear() -- Line: 1898
-        -- upvalues: u179 (copy), u183 (ref), u185 (ref), u187 (ref), u184 (ref), u186 (ref)
-        for _, v in ipairs(u179) do
+    local function clear() -- Line: 2009
+        -- upvalues: u185 (copy), u189 (ref), u191 (ref), u193 (ref), u190 (ref), u192 (ref)
+        for _, v in ipairs(u185) do
             if v.Card then
                 v.Card.Obj:Destroy();
                 v.Card = nil;
@@ -1809,39 +1874,39 @@ local function createInstance(u174, p175) -- Line: 1638
             end;
         end;
 
-        for _, v in ipairs(u183) do
+        for _, v in ipairs(u189) do
             v.Header.Obj:Destroy();
         end;
 
-        if u185 then
-            u185:Destroy();
-            u185 = nil;
+        if u191 then
+            u191:Destroy();
+            u191 = nil;
         end;
 
-        for _, v in pairs(u187) do
+        for _, v in pairs(u193) do
             v:Cancel();
         end;
 
-        u183 = {};
-        u184 = nil;
-        u186 = {};
-        u187 = {};
+        u189 = {};
+        u190 = nil;
+        u192 = {};
+        u193 = {};
     end;
 
-    local function build() -- Line: 1931
-        -- upvalues: clear (copy), u49 (ref), u50 (ref), u51 (ref), u182 (ref), u185 (ref), Frame (copy), Color3_fromRGB_ret6 (ref), math_floor_ret5 (ref), X (ref), math_floor_ret37 (ref), math_floor_ret38 (ref), TileScale (ref), math_floor_ret41 (ref), u179 (copy), makeSectionHeader (ref), u178 (ref), math_floor_ret42 (ref), u183 (ref), makeTile (ref), u184 (ref), u187 (ref), u186 (ref), arrange (copy), setExpanded (copy), makeCard (ref), math_floor_ret2 (ref)
+    local function build() -- Line: 2042
+        -- upvalues: clear (copy), u49 (ref), u50 (ref), u51 (ref), u188 (ref), u191 (ref), Frame (copy), Color3_fromRGB_ret6 (ref), math_floor_ret5 (ref), X (ref), math_floor_ret37 (ref), math_floor_ret38 (ref), TileScale (ref), math_floor_ret41 (ref), u185 (copy), makeSectionHeader (ref), u184 (ref), math_floor_ret42 (ref), u189 (ref), makeTile (ref), u190 (ref), u193 (ref), u192 (ref), arrange (copy), setExpanded (copy), makeCard (ref), math_floor_ret2 (ref)
         clear();
         local os_clock_ret = os.clock();
         u49 = os_clock_ret + 0.5;
         u50 = os_clock_ret + 0.5 + 0.8;
         u51 = true;
 
-        if not u182 then
-            for _, v in ipairs(u179) do
-                local v209 = makeCard(v);
-                v209.Layout(X - math_floor_ret2 * 2);
-                v209.Obj.Parent = Frame;
-                v.Card = v209;
+        if not u188 then
+            for _, v in ipairs(u185) do
+                local v215 = makeCard(v);
+                v215.Layout(X - math_floor_ret2 * 2);
+                v215.Obj.Parent = Frame;
+                v.Card = v215;
             end;
 
             return;
@@ -1852,13 +1917,13 @@ local function createInstance(u174, p175) -- Line: 1638
         Frame2.BackgroundTransparency = 1;
         Frame2.BorderSizePixel = 0;
         Frame2.Parent = Frame;
-        u185 = Frame2;
-        u185.Visible = false;
+        u191 = Frame2;
+        u191.Visible = false;
         local Frame3 = Instance.new("Frame");
         Frame3.Name = "Top";
         Frame3.BackgroundTransparency = 1;
         Frame3.BorderSizePixel = 0;
-        Frame3.Parent = u185;
+        Frame3.Parent = u191;
         Frame3.BackgroundTransparency = 0;
         Frame3.BackgroundColor3 = Color3_fromRGB_ret6;
         Frame3.Size = UDim2.new(1, 0, 0, math_floor_ret5 * 3);
@@ -1870,7 +1935,7 @@ local function createInstance(u174, p175) -- Line: 1638
         Frame4.Name = "Rest";
         Frame4.BackgroundTransparency = 1;
         Frame4.BorderSizePixel = 0;
-        Frame4.Parent = u185;
+        Frame4.Parent = u191;
         Frame4.BackgroundTransparency = 0;
         Frame4.BackgroundColor3 = Color3_fromRGB_ret6;
         Frame4.Position = UDim2.new(0, 0, 0, math_floor_ret5);
@@ -1878,66 +1943,66 @@ local function createInstance(u174, p175) -- Line: 1638
         local math_floor_ret52 = math.floor((X - math_floor_ret37 * 2 - math_floor_ret38 * 3) / 4);
         local math_floor_ret53 = math.floor(24 * TileScale + 0.5);
         local math_max_ret18 = math.max(math_floor_ret52, math_floor_ret53);
-        u185.Size = UDim2.new(0, math_max_ret18 + 2 * math_floor_ret41, 0, math_floor_ret41 + math_max_ret18 + math_floor_ret38 + math_floor_ret5);
-        local v210 = {
+        u191.Size = UDim2.new(0, math_max_ret18 + 2 * math_floor_ret41, 0, math_floor_ret41 + math_max_ret18 + math_floor_ret38 + math_floor_ret5);
+        local v216 = {
             Name = "Fields",
             Entries = {}
         };
-        local v211 = {
+        local v217 = {
             Name = "General",
             Entries = {}
         };
 
-        for _, v in ipairs(u179) do
-            table.insert(v.IsField and v210.Entries or v211.Entries, v);
+        for _, v in ipairs(u185) do
+            table.insert(v.IsField and v216.Entries or v217.Entries, v);
         end;
 
-        for _, v in ipairs({ v211, v210 }) do
+        for _, v in ipairs({ v217, v216 }) do
             if #v.Entries > 0 then
-                v.Header = makeSectionHeader(v.Name, u178 - X);
-                v.Header.Obj.Size = UDim2.new(0, u178, 0, math_floor_ret42);
+                v.Header = makeSectionHeader(v.Name, u184 - X);
+                v.Header.Obj.Size = UDim2.new(0, u184, 0, math_floor_ret42);
                 v.Header.Obj.Parent = Frame;
-                table.insert(u183, v);
+                table.insert(u189, v);
             end;
         end;
 
-        for _, v in ipairs(u179) do
-            local v212 = makeTile(v, math_max_ret18);
-            v212.Obj.Parent = Frame;
-            v.Tile = v212;
-            v212.Obj.MouseButton1Click:Connect(function() -- Line: 1986
-                -- upvalues: u184 (ref), v (copy), u187 (ref), u186 (ref), u185 (ref), arrange (ref), setExpanded (ref)
-                if u184 ~= v then
+        for _, v in ipairs(u185) do
+            local v218 = makeTile(v, math_max_ret18);
+            v218.Obj.Parent = Frame;
+            v.Tile = v218;
+            v218.Obj.MouseButton1Click:Connect(function() -- Line: 2097
+                -- upvalues: u190 (ref), v (copy), u193 (ref), u192 (ref), u191 (ref), arrange (ref), setExpanded (ref)
+                if u190 ~= v then
                     setExpanded(v);
 
                     return;
                 end;
 
-                if u184 and u184.Card then
-                    local Obj = u184.Card.Obj;
+                if u190 and u190.Card then
+                    local Obj = u190.Card.Obj;
 
-                    if u187[Obj] then
-                        u187[Obj]:Cancel();
-                        u187[Obj] = nil;
+                    if u193[Obj] then
+                        u193[Obj]:Cancel();
+                        u193[Obj] = nil;
                     end;
 
-                    u186[Obj] = nil;
-                    u184.Card.Obj:Destroy();
-                    u184.Card = nil;
+                    u192[Obj] = nil;
+                    u190.Card.Obj:Destroy();
+                    u190.Card = nil;
                 end;
 
-                u184 = nil;
+                u190 = nil;
 
-                if u185 then
-                    u185.Visible = false;
-                    local v213 = u185;
+                if u191 then
+                    u191.Visible = false;
+                    local v219 = u191;
 
-                    if u187[v213] then
-                        u187[v213]:Cancel();
-                        u187[v213] = nil;
+                    if u193[v219] then
+                        u193[v219]:Cancel();
+                        u193[v219] = nil;
                     end;
 
-                    u186[v213] = nil;
+                    u192[v219] = nil;
                 end;
 
                 arrange(false);
@@ -1945,73 +2010,73 @@ local function createInstance(u174, p175) -- Line: 1638
         end;
     end;
 
-    local function refresh(p214) -- Line: 2013
-        -- upvalues: ClientStatCache (ref), u179 (copy), Badges (ref), u183 (ref), u174 (copy), Translate (ref)
-        local v215 = ClientStatCache:Get();
+    local function refresh(p220) -- Line: 2124
+        -- upvalues: ClientStatCache (ref), u185 (copy), Badges (ref), u189 (ref), u180 (copy), Translate (ref)
+        local v221 = ClientStatCache:Get();
 
-        if not v215 then
+        if not v221 then
             return false;
         end;
 
-        local v216 = 0;
-        local v217 = 0;
-        local v218 = {};
-        local v219 = {};
+        local v222 = 0;
+        local v223 = 0;
+        local v224 = {};
+        local v225 = {};
 
-        for _, v in ipairs(u179) do
-            local SetData = Badges.GetSetData(v.Name, v215);
+        for _, v in ipairs(u185) do
+            local SetData = Badges.GetSetData(v.Name, v221);
 
             if SetData then
                 v.State = SetData;
 
                 if v.Card then
-                    v.Card.Update(SetData, p214);
+                    v.Card.Update(SetData, p220);
                 end;
 
                 if v.Tile then
-                    v.Tile.Update(SetData, p214);
+                    v.Tile.Update(SetData, p220);
                 end;
 
-                local v220 = SetData.LastTier or 0;
+                local v226 = SetData.LastTier or 0;
                 local Count = v.Set.Count;
-                v216 = v216 + v220;
-                v217 = v217 + Count;
-                v218[v.IsField] = (v218[v.IsField] or 0) + v220;
-                v219[v.IsField] = (v219[v.IsField] or 0) + Count;
+                v222 = v222 + v226;
+                v223 = v223 + Count;
+                v224[v.IsField] = (v224[v.IsField] or 0) + v226;
+                v225[v.IsField] = (v225[v.IsField] or 0) + Count;
             end;
         end;
 
-        for _, v in ipairs(u183) do
-            local v221 = v.Name == "Fields";
-            v.Header.Count.Text = (v218[v221] or 0) .. " / " .. (v219[v221] or 0);
+        for _, v in ipairs(u189) do
+            local v227 = v.Name == "Fields";
+            v.Header.Count.Text = (v224[v227] or 0) .. " / " .. (v225[v227] or 0);
         end;
 
-        if u174.OptionsRow and u174.OptionsRow.Parent then
-            u174.OptionsRow.Count.Text = v216 .. " / " .. v217 .. " " .. Translate("Badges");
+        if u180.OptionsRow and u180.OptionsRow.Parent then
+            u180.OptionsRow.Count.Text = v222 .. " / " .. v223 .. " " .. Translate("Badges");
         end;
 
         return true;
     end;
 
-    local function setView(p222) -- Line: 2063
-        -- upvalues: u182 (ref), build (copy), refresh (copy), arrange (copy), u177 (ref)
-        u182 = p222 == true;
+    local function setView(p228) -- Line: 2174
+        -- upvalues: u188 (ref), build (copy), refresh (copy), arrange (copy), u183 (ref)
+        u188 = p228 == true;
         build();
         refresh(true);
         arrange(true);
-        u177.CanvasPosition = Vector2.new(0, 0);
+        u183.CanvasPosition = Vector2.new(0, 0);
     end;
 
-    local u223 = u177:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(function() -- Line: 2078
-        -- upvalues: u178 (ref), u177 (ref), u174 (copy), X (ref), Frame (copy), build (copy), refresh (copy), arrange (copy)
-        u178 = u177.AbsoluteSize.X;
+    local u229 = u183:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(function() -- Line: 2189
+        -- upvalues: u184 (ref), u183 (ref), u180 (copy), X (ref), Frame (copy), build (copy), refresh (copy), arrange (copy)
+        u184 = u183.AbsoluteSize.X;
 
-        if u178 <= 0 then
-            u178 = u174.RowSize.X.Offset;
+        if u184 <= 0 then
+            u184 = u180.RowSize.X.Offset;
         end;
 
-        local math_floor_ret52 = math.floor(u178 - u177.ScrollBarThickness - 2 + 0.5);
-        local X2 = u177.AbsoluteWindowSize.X;
+        local math_floor_ret52 = math.floor(u184 - u183.ScrollBarThickness - 2 + 0.5);
+        local X2 = u183.AbsoluteWindowSize.X;
 
         if X2 > 0 then
             if X2 >= math_floor_ret52 then
@@ -2026,43 +2091,43 @@ local function createInstance(u174, p175) -- Line: 1638
         end;
 
         X = X2;
-        Frame.Size = UDim2.new(0, X, 0, u174.RowSize.Y.Offset);
+        Frame.Size = UDim2.new(0, X, 0, u180.RowSize.Y.Offset);
         build();
         refresh(true);
         arrange(true);
     end);
-    u169 = true;
+    u175 = true;
 
-    u171 = function(p224) -- Line: 2095, Name: privateInstanceUpdate
-        -- upvalues: u169 (ref), u176 (copy), u170 (ref), u174 (copy), refresh (copy)
-        if not u169 then
+    u177 = function(p230) -- Line: 2206, Name: privateInstanceUpdate
+        -- upvalues: u175 (ref), u182 (copy), u176 (ref), u180 (copy), refresh (copy)
+        if not u175 then
             return;
         end;
 
-        u169 = false;
+        u175 = false;
 
-        if u176 ~= u170 or not u174.IsOpen then
+        if u182 ~= u176 or not u180.IsOpen then
             return;
         end;
 
-        if not refresh(p224) then
-            u169 = true;
+        if not refresh(p230) then
+            u175 = true;
         end;
     end;
 
-    u172 = setView;
-    Frame.Destroying:Connect(function() -- Line: 2112
-        -- upvalues: u223 (copy), u172 (ref), setView (copy)
-        u223:Disconnect();
+    u178 = setView;
+    Frame.Destroying:Connect(function() -- Line: 2223
+        -- upvalues: u229 (copy), u178 (ref), setView (copy)
+        u229:Disconnect();
 
-        if u172 == setView then
-            u172 = nil;
+        if u178 == setView then
+            u178 = nil;
         end;
     end);
     build();
 
     if not refresh(true) then
-        u169 = true;
+        u175 = true;
     end;
 
     arrange(true);
@@ -2070,23 +2135,23 @@ local function createInstance(u174, p175) -- Line: 1638
     return Frame;
 end;
 
-function u1.SetGridView(p225) -- Line: 2135
-    -- upvalues: u173 (ref), u45 (ref), u172 (ref)
-    local u226 = p225 == true;
-    local v227;
+function u1.SetGridView(p231) -- Line: 2246
+    -- upvalues: u179 (ref), u45 (ref), u178 (ref)
+    local u232 = p231 == true;
+    local v233;
 
-    if u173 == nil then
-        v227 = require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", false) == true;
+    if u179 == nil then
+        v233 = require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", true) == true;
     else
-        v227 = u173;
+        v233 = u179;
     end;
 
-    if v227 ~= u226 then
-        u173 = u226;
+    if v233 ~= u232 then
+        u179 = u232;
         local ClientStatTools = require(game.ReplicatedStorage.ClientStatTools);
-        local success, result = pcall(function() -- Line: 2147
-            -- upvalues: ClientStatTools (copy), u226 (ref)
-            ClientStatTools.SetSetting("BadgeMenuGridView", u226);
+        local success, result = pcall(function() -- Line: 2258
+            -- upvalues: ClientStatTools (copy), u232 (ref)
+            ClientStatTools.SetSetting("BadgeMenuGridView", u232);
         end);
 
         if not success then
@@ -2094,129 +2159,130 @@ function u1.SetGridView(p225) -- Line: 2135
         end;
     end;
 
-    local v228 = u45;
+    local v234 = u45;
 
-    if not (v228 and v228.IsOpen) then
+    if not (v234 and v234.IsOpen) then
         return;
     end;
 
-    if v228.OptionsRow and v228.OptionsRow.Parent then
-        v228.OptionsRow.GridViewButton.CheckBox.CheckMark.Visible = u226;
+    if v234.OptionsRow and v234.OptionsRow.Parent then
+        v234.OptionsRow.GridViewButton.CheckBox.CheckMark.Visible = u232;
     end;
 
-    if u172 then
-        u172(u226);
+    if u178 then
+        u178(u232);
     end;
 end;
 
-function u1.Create() -- Line: 2171
-    -- upvalues: Menus (copy), Value (copy), makeMenuTitle (copy), Translate (copy), Color3_fromRGB_ret6 (copy), ScreenInfo (copy), math_floor_ret2 (copy), u173 (ref), u1 (copy), createInstance (copy), ClientStatCache (copy), u45 (ref)
-    local u229 = Menus.Make("Badges", Value);
-    u229.HasTab = true;
-    u229.Decal = script:WaitForChild("Icon").Texture;
-    u229.BackgroundTransparency = 0.2;
-    u229.PreserveScrollPosition = true;
-    u229.ForceVerticalScrollBarVisible = true;
-    u229.TitleRow = nil;
-    u229.OptionsRow = nil;
-    u229.AddRow(function() -- Line: 2187
-        -- upvalues: makeMenuTitle (ref), Translate (ref), Color3_fromRGB_ret6 (ref), u229 (copy)
-        local v230 = makeMenuTitle(Translate("Badges"), Color3_fromRGB_ret6, u229.RowSize.X.Offset - u229.ScrollBarThickness - 2);
-        u229.TitleRow = v230;
+function u1.Create() -- Line: 2282
+    -- upvalues: Menus (copy), Value (copy), makeMenuTitle (copy), Translate (copy), Color3_fromRGB_ret6 (copy), ScreenInfo (copy), math_floor_ret2 (copy), u179 (ref), u1 (copy), createInstance (copy), ClientStatCache (copy), u45 (ref)
+    local u235 = Menus.Make("Badges", Value);
+    u235.HasTab = true;
+    u235.DisplayName = "Badge Menu";
+    u235.Decal = script:WaitForChild("Icon").Texture;
+    u235.BackgroundTransparency = 0.2;
+    u235.PreserveScrollPosition = true;
+    u235.ForceVerticalScrollBarVisible = true;
+    u235.TitleRow = nil;
+    u235.OptionsRow = nil;
+    u235.AddRow(function() -- Line: 2299
+        -- upvalues: makeMenuTitle (ref), Translate (ref), Color3_fromRGB_ret6 (ref), u235 (copy)
+        local v236 = makeMenuTitle(Translate("Badge Menu"), Color3_fromRGB_ret6, u235.RowSize.X.Offset - u235.ScrollBarThickness - 2);
+        u235.TitleRow = v236;
 
-        return v230;
+        return v236;
     end, {
         Center = true
     });
-    u229.AddRow(function() -- Line: 2198
-        -- upvalues: ScreenInfo (ref), u229 (copy), math_floor_ret2 (ref), u173 (ref), u1 (ref)
-        local v231 = script.OptionsRow:Clone();
-        ScreenInfo.ResizeGui(v231);
-        v231.Size = UDim2.new(0, u229.RowSize.X.Offset - u229.ScrollBarThickness - 2 - math_floor_ret2 * 2, 0, v231.Size.Y.Offset);
-        u229.OptionsRow = v231;
-        local GridViewButton = v231.GridViewButton;
+    u235.AddRow(function() -- Line: 2310
+        -- upvalues: ScreenInfo (ref), u235 (copy), math_floor_ret2 (ref), u179 (ref), u1 (ref)
+        local v237 = script.OptionsRow:Clone();
+        ScreenInfo.ResizeGui(v237);
+        v237.Size = UDim2.new(0, u235.RowSize.X.Offset - u235.ScrollBarThickness - 2 - math_floor_ret2 * 2, 0, v237.Size.Y.Offset);
+        u235.OptionsRow = v237;
+        local GridViewButton = v237.GridViewButton;
         local CheckMark = GridViewButton.CheckBox.CheckMark;
-        local v232;
+        local v238;
 
-        if u173 == nil then
-            v232 = require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", false) == true;
+        if u179 == nil then
+            v238 = require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", true) == true;
         else
-            v232 = u173;
+            v238 = u179;
         end;
 
-        CheckMark.Visible = v232;
-        local u233 = false;
-        GridViewButton.MouseButton1Click:Connect(function() -- Line: 2213
-            -- upvalues: u233 (ref), u1 (ref), u173 (ref)
-            if u233 then
+        CheckMark.Visible = v238;
+        local u239 = false;
+        GridViewButton.MouseButton1Click:Connect(function() -- Line: 2325
+            -- upvalues: u239 (ref), u1 (ref), u179 (ref)
+            if u239 then
                 return;
             end;
 
-            u233 = true;
+            u239 = true;
             local SetGridView = u1.SetGridView;
-            local v234;
+            local v240;
 
-            if u173 == nil then
-                v234 = require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", false) == true;
+            if u179 == nil then
+                v240 = require(game.ReplicatedStorage.ClientStatTools).GetSetting("BadgeMenuGridView", true) == true;
             else
-                v234 = u173;
+                v240 = u179;
             end;
 
-            SetGridView(not v234);
+            SetGridView(not v240);
             task.wait(0.1);
-            u233 = false;
+            u239 = false;
         end);
 
-        return v231;
+        return v237;
     end, {
         Center = true
     });
-    u229.AddRow(function(p235) -- Line: 2225
-        -- upvalues: createInstance (ref), u229 (copy)
-        return createInstance(u229, p235);
+    u235.AddRow(function(p241) -- Line: 2337
+        -- upvalues: createInstance (ref), u235 (copy)
+        return createInstance(u235, p241);
     end);
-    ClientStatCache:OnFullReset(function() -- Line: 2227
+    ClientStatCache:OnFullReset(function() -- Line: 2339
         -- upvalues: u1 (ref)
         u1.Update();
     end);
-    u45 = u229;
+    u45 = u235;
 
-    return u229;
+    return u235;
 end;
 
-function u1.Update(p236) -- Line: 2242
-    -- upvalues: u169 (ref)
-    u169 = true;
+function u1.Update(p242) -- Line: 2354
+    -- upvalues: u175 (ref)
+    u175 = true;
 end;
 
-local u237 = -1;
+local u243 = -1;
 
-function u1.CheckUpdates() -- Line: 2250
-    -- upvalues: u171 (ref), u45 (ref), u237 (ref), u1 (copy)
-    if u171 then
-        u171();
+function u1.CheckUpdates() -- Line: 2362
+    -- upvalues: u177 (ref), u45 (ref), u243 (ref), u1 (copy)
+    if u177 then
+        u177();
     end;
 
     if u45 and u45.IsOpen then
         return;
     end;
 
-    local v238 = tick();
+    local v244 = tick();
 
-    if v238 - u237 >= 5 then
-        u237 = v238;
+    if v244 - u243 >= 5 then
+        u243 = v244;
         u1.AlertIfReadyToClaim();
     end;
 end;
 
-function u1.Alert() -- Line: 2271
+function u1.Alert() -- Line: 2383
     -- upvalues: u45 (ref)
     if u45 then
         u45.Alert();
     end;
 end;
 
-function u1.AlertIfReadyToClaim() -- Line: 2276
+function u1.AlertIfReadyToClaim() -- Line: 2388
     -- upvalues: u45 (ref), ClientStatCache (copy), Badges (copy)
     if not u45 then
         return;
@@ -2226,16 +2292,16 @@ function u1.AlertIfReadyToClaim() -- Line: 2276
         return;
     end;
 
-    local v239 = ClientStatCache:Get();
+    local v245 = ClientStatCache:Get();
 
-    if not v239 then
+    if not v245 then
         return;
     end;
 
     local OrderedSets = Badges.GetOrderedSets();
 
     for _, v in ipairs(OrderedSets) do
-        if Badges.CheckIfSetIsReadyToCollect(v.Name, v239) then
+        if Badges.CheckIfSetIsReadyToCollect(v.Name, v245) then
             u45.Alert();
 
             return;

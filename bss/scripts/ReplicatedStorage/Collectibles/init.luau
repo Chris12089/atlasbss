@@ -324,11 +324,31 @@ function u1.GetLastCollectedPositionByTag(p34, p35) -- Line: 364
     return nil;
 end;
 
-function u1.Collect(p37, p38) -- Line: 372
-    return require(game.ServerStorage.CollectiblesServer).Collect(p37, p38);
+function u1.Collect(u37, u38) -- Line: 372
+    local success, result = pcall(function() -- Line: 380
+        -- upvalues: u37 (copy), u38 (copy)
+        return require(game.ServerStorage.AnomalyRBC).IsTokenClosedTo(u37, u38);
+    end);
+
+    if success and result == true then
+        return false;
+    end;
+
+    if u37 and u37.TreasureID ~= nil then
+        local success2, result2 = pcall(function() -- Line: 393
+            -- upvalues: u37 (copy), u38 (copy)
+            return require(game.ServerStorage.TreasureRequirements).IsClosedTo(u37, u38);
+        end);
+
+        if success2 and result2 == true then
+            return false;
+        end;
+    end;
+
+    return require(game.ServerStorage.CollectiblesServer).Collect(u37, u38);
 end;
 
-function u1.FetchForTarget(p39) -- Line: 381
+function u1.FetchForTarget(p39) -- Line: 406
     -- upvalues: u11 (ref)
     local v40 = {};
 
@@ -343,12 +363,12 @@ function u1.FetchForTarget(p39) -- Line: 381
     return v40;
 end;
 
-function u1.GetActiveCollectibles() -- Line: 399
+function u1.GetActiveCollectibles() -- Line: 424
     -- upvalues: u11 (ref)
     return u11;
 end;
 
-function u1.FetchValidForTarget(p41) -- Line: 406
+function u1.FetchValidForTarget(p41) -- Line: 431
     -- upvalues: u11 (ref)
     local v42 = {};
 
@@ -378,7 +398,7 @@ function u1.FetchValidForTarget(p41) -- Line: 406
     return v42;
 end;
 
-local function privateUpdate() -- Line: 439
+local function privateUpdate() -- Line: 464
     -- upvalues: u11 (ref), cTargets (copy), u1 (copy)
     if #u11 <= 0 then
         return;
@@ -467,7 +487,7 @@ local function privateUpdate() -- Line: 439
     u11 = v47;
 end;
 
-function u1.Update() -- Line: 551
+function u1.Update() -- Line: 576
     -- upvalues: privateUpdate (copy)
     local success, result = pcall(privateUpdate);
 
@@ -478,14 +498,14 @@ function u1.Update() -- Line: 551
     end;
 end;
 
-function u1.InitPlayer(p58) -- Line: 571
+function u1.InitPlayer(p58) -- Line: 596
     -- upvalues: u2 (copy)
     u2[p58] = {};
 end;
 
-function u1.InitModelsForPlayer(u59) -- Line: 579
+function u1.InitModelsForPlayer(u59) -- Line: 604
     -- upvalues: u11 (ref)
-    task.spawn(function() -- Line: 583
+    task.spawn(function() -- Line: 608
         -- upvalues: u59 (copy), u11 (ref)
         task.wait();
 
@@ -505,7 +525,7 @@ function u1.InitModelsForPlayer(u59) -- Line: 579
     end);
 end;
 
-function u1.RemovePlayer(p61) -- Line: 616
+function u1.RemovePlayer(p61) -- Line: 641
     -- upvalues: u1 (copy), u2 (copy)
     local v62 = u1.FetchForTarget(p61);
 
@@ -520,7 +540,7 @@ function u1.RemovePlayer(p61) -- Line: 616
     u2[p61] = nil;
 end;
 
-function u1.DestroyBeeAbilitiesForPlayer(p63) -- Line: 637
+function u1.DestroyBeeAbilitiesForPlayer(p63) -- Line: 662
     -- upvalues: u1 (copy)
     local v64 = u1.FetchForTarget(p63);
 

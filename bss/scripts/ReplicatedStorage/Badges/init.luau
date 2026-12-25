@@ -199,18 +199,18 @@ local v15 = {
     BonusName = "Lob Pollen",
     Task = {
         Type = "Discover Hive Combos",
-        Amounts = { 5, 15, 30, 60, 100 }
+        Amounts = { 5, 20, 50, 100, 200 }
     },
     Bonus = {
         Type = "PollenBonus",
         Op = "Add",
         Value = { 0.1, 0.2, 0.3, 0.4, 0.5 },
         Params = {
-            Tag = "Lob Ability"
+            Tag = "Lob"
         }
     },
     BonusLabels = { "+10%", "+20%", "+30%", "+40%", "+50%" },
-    BadgeIDs = {},
+    BadgeIDs = { 1599730014801648, 2389833899589074, 269090762204844, 1676101355948473, 2129046049145373 },
     Name = "Hive Combo"
 };
 u4["Hive Combo"] = v15;
@@ -692,7 +692,7 @@ end;
 
 table.insert(u5, v33);
 
-local function setTaskAmount(p34, p35) -- Line: 1083
+local function setTaskAmount(p34, p35) -- Line: 1088
     -- upvalues: u4 (copy), u3 (copy)
     local v36 = u4[p34];
 
@@ -707,7 +707,7 @@ local function setTaskAmount(p34, p35) -- Line: 1083
     return v36.Task.Amount * u3[p35];
 end;
 
-local function getTask(p37, p38) -- Line: 1090
+local function getTask(p37, p38) -- Line: 1095
     -- upvalues: u4 (copy), u3 (copy)
     local v39 = u4[p37];
 
@@ -743,12 +743,12 @@ local function getTask(p37, p38) -- Line: 1090
     return v40;
 end;
 
-function u1.GetTask(p43, p44) -- Line: 1112
+function u1.GetTask(p43, p44) -- Line: 1117
     -- upvalues: getTask (copy)
     return getTask(p43, p44);
 end;
 
-local function getStat(p45, p46) -- Line: 1118
+local function getStat(p45, p46) -- Line: 1123
     -- upvalues: u4 (copy), TaskTypes (copy)
     local v47 = u4[p45];
 
@@ -765,7 +765,7 @@ local function getStat(p45, p46) -- Line: 1118
     return v48.GetStat(v47.Task, p46);
 end;
 
-local function getProgress(p49, p50, p51) -- Line: 1131
+local function getProgress(p49, p50, p51) -- Line: 1136
     -- upvalues: getTask (copy), u4 (copy), TaskTypes (copy)
     local v52 = getTask(p49, p50);
     local Amount = v52.Amount;
@@ -787,7 +787,7 @@ local function getProgress(p49, p50, p51) -- Line: 1131
     return v54, Amount, v52;
 end;
 
-local function getBonus(p56, p57) -- Line: 1141
+local function getBonus(p56, p57) -- Line: 1146
     -- upvalues: u4 (copy)
     local v58 = u4[p56];
 
@@ -806,7 +806,7 @@ local function getBonus(p56, p57) -- Line: 1141
     return v59;
 end;
 
-local function setTierName(p60, p61, p62) -- Line: 1163
+local function setTierName(p60, p61, p62) -- Line: 1168
     -- upvalues: u2 (copy)
     local v63 = p60 .. " Badge - " .. u2[p61];
 
@@ -817,12 +817,12 @@ local function setTierName(p60, p61, p62) -- Line: 1163
     return v63;
 end;
 
-function u1.GetTierNames() -- Line: 1169
+function u1.GetTierNames() -- Line: 1174
     -- upvalues: u2 (copy)
     return u2;
 end;
 
-function u1.GetName(p64, p65, p66) -- Line: 1173
+function u1.GetName(p64, p65, p66) -- Line: 1178
     -- upvalues: u2 (copy)
     local v67 = p64 .. " Badge - " .. u2[p65];
 
@@ -833,7 +833,7 @@ function u1.GetName(p64, p65, p66) -- Line: 1173
     return v67;
 end;
 
-function u1.CheckIfSetIsReadyToCollect(p68, p69) -- Line: 1179
+function u1.CheckIfSetIsReadyToCollect(p68, p69) -- Line: 1184
     -- upvalues: u4 (copy), getTask (copy), TaskTypes (copy)
     local Badges = p69.Badges;
 
@@ -866,7 +866,7 @@ function u1.CheckIfSetIsReadyToCollect(p68, p69) -- Line: 1179
     return Amount <= v72;
 end;
 
-local function setData(p74, p75) -- Line: 1205
+local function setData(p74, p75) -- Line: 1210
     -- upvalues: u4 (copy), getBonus (copy), TaskTypes (copy), u2 (copy), NumberCommas (copy), getTask (copy)
     if not p75 then
         return nil;
@@ -981,27 +981,27 @@ local function setData(p74, p75) -- Line: 1205
     return v77;
 end;
 
-function u1.GetSets() -- Line: 1342
+function u1.GetSets() -- Line: 1347
     -- upvalues: u4 (copy)
     return u4;
 end;
 
-function u1.GetOrderedSets() -- Line: 1346
+function u1.GetOrderedSets() -- Line: 1351
     -- upvalues: u5 (copy)
     return u5;
 end;
 
-function u1.GetSet(p92) -- Line: 1350
+function u1.GetSet(p92) -- Line: 1355
     -- upvalues: u4 (copy)
     return u4[p92];
 end;
 
-function u1.GetSetData(p93, p94) -- Line: 1354
+function u1.GetSetData(p93, p94) -- Line: 1359
     -- upvalues: setData (copy)
     return setData(p93, p94);
 end;
 
-function u1.Test(p95) -- Line: 1360
+function u1.Test(p95) -- Line: 1365
     -- upvalues: u4 (copy), setData (copy)
     for i, _ in pairs(u4) do
         local v96 = setData(i, p95);
@@ -1019,7 +1019,7 @@ function u1.Test(p95) -- Line: 1360
     end;
 end;
 
-function u1.GetModifiers(p98, p99) -- Line: 1381
+function u1.GetModifiers(p98, p99) -- Line: 1386
     -- upvalues: u4 (copy)
     if p98 then
         local Badges = p98.Badges;
@@ -1053,10 +1053,10 @@ function u1.GetModifiers(p98, p99) -- Line: 1381
     end;
 end;
 
-function u1.ApplyModifiers() -- Line: 1420
+function u1.ApplyModifiers() -- Line: 1425
 end;
 
-function u1.GetID(p103, p104) -- Line: 1427
+function u1.GetID(p103, p104) -- Line: 1432
     -- upvalues: u4 (copy)
     local v105 = u4[p103];
 
@@ -1071,10 +1071,10 @@ function u1.GetID(p103, p104) -- Line: 1427
     return nil;
 end;
 
-function u1.SyncStats(p106, p107) -- Line: 1440
+function u1.SyncStats(p106, p107) -- Line: 1445
 end;
 
-function u1.Count(p108, p109, p110) -- Line: 1446
+function u1.Count(p108, p109, p110) -- Line: 1451
     if not p108.Badges then
         return 0;
     end;
@@ -1114,7 +1114,7 @@ function u1.Count(p108, p109, p110) -- Line: 1446
     return v111;
 end;
 
-function u1.GetBadgeInfo(p112, p113) -- Line: 1492
+function u1.GetBadgeInfo(p112, p113) -- Line: 1497
     -- upvalues: u4 (copy)
     local v114 = u4[p112];
 
@@ -1131,7 +1131,7 @@ function u1.GetBadgeInfo(p112, p113) -- Line: 1492
     return nil;
 end;
 
-function u1.GetImages(p116, p117) -- Line: 1510
+function u1.GetImages(p116, p117) -- Line: 1515
     local v118 = script.RimDecals:FindFirstChild("Decal" .. p117);
     local v119;
 
@@ -1141,7 +1141,7 @@ function u1.GetImages(p116, p117) -- Line: 1510
         v119 = nil;
     end;
 
-    local v120 = script.SubjectDecals:FindFirstChild(p116);
+    local v120 = script.SubjectDecals:FindFirstChild(p116 .. p117) or script.SubjectDecals:FindFirstChild(p116);
     local v121;
 
     if v120 then
@@ -1165,7 +1165,7 @@ local u122 = {
     ["Mountain Top"] = { 15934464379, 15934467865, 15934469424, 15934471043, 15934473065 }
 };
 
-function u1.GetWholeImage(p123, p124) -- Line: 1554
+function u1.GetWholeImage(p123, p124) -- Line: 1562
     -- upvalues: u122 (copy)
     local v125 = u122[p123];
 
@@ -1182,11 +1182,11 @@ function u1.GetWholeImage(p123, p124) -- Line: 1554
     return nil;
 end;
 
-function u1.ClientCollect(p127) -- Line: 1573
+function u1.ClientCollect(p127) -- Line: 1581
     require(game.ReplicatedStorage.Events).ClientCall("BadgeEvent", "Collect", p127);
 end;
 
-function u1.StatsHas(p128, p129, p130) -- Line: 1582
+function u1.StatsHas(p128, p129, p130) -- Line: 1590
     if p128.Badges then
         return p130 <= (p128.Badges[p129] or 0);
     end;
@@ -1194,7 +1194,7 @@ function u1.StatsHas(p128, p129, p130) -- Line: 1582
     return false;
 end;
 
-function u1.ServerGive(u131, u132) -- Line: 1593
+function u1.ServerGive(u131, u132) -- Line: 1601
     -- upvalues: u1 (copy)
     local Stats = require(game.ServerStorage.PlayerTools).GetStats(u131);
     local SetData = u1.GetSetData(u132, Stats);
@@ -1237,18 +1237,18 @@ function u1.ServerGive(u131, u132) -- Line: 1593
     local ID = u1.GetID(u132, NextTier);
 
     if ID then
-        task.spawn(function() -- Line: 1669
+        task.spawn(function() -- Line: 1677
             -- upvalues: u131 (copy), ID (copy)
-            pcall(function() -- Line: 1670
+            pcall(function() -- Line: 1678
                 -- upvalues: u131 (ref), ID (ref)
                 game:GetService("BadgeService"):AwardBadge(u131.userId, ID);
             end);
         end);
     end;
 
-    task.spawn(function() -- Line: 1680
+    task.spawn(function() -- Line: 1688
         -- upvalues: u131 (copy), u132 (copy), NextTier (copy)
-        pcall(function() -- Line: 1681
+        pcall(function() -- Line: 1689
             -- upvalues: u131 (ref), u132 (ref), NextTier (ref)
             require(game.ServerStorage.RuneManager).OnBadge(u131, u132, NextTier);
         end);

@@ -172,9 +172,9 @@ function u1.LocalInit() -- Line: 325
     u1.RemoveOpenedPresentLids();
 end;
 
-local u28 = { "Blinking", "Confectionery", "Crafty", "Festive5", "Intimidating", "Mondo7", "Mythic5", "Playful", "Restful", "Ruby", "Shiny", "Stellar", "Ticket" };
+local u28 = { "Flamingo", "Pistachio", "Lilac", "Saffron", "Azure", "Puffy", "Pectin", "Rainbow", "Forest", "Mythic6", "Festive6", "Corrugated", "Mondo8" };
 
-function u1.RemoveOpenedPresentLids() -- Line: 346
+function u1.RemoveOpenedPresentLids() -- Line: 347
     -- upvalues: u28 (copy)
     local v29 = require(game.ReplicatedStorage.ClientStatCache):Get();
     local StatReqs2 = require(game.ReplicatedStorage.StatReqs);
@@ -197,7 +197,7 @@ function u1.RemoveOpenedPresentLids() -- Line: 346
     end;
 end;
 
-function u1.LocalQuestCompleteAnimation(p31) -- Line: 388
+function u1.LocalQuestCompleteAnimation(p31) -- Line: 389
     -- upvalues: XmasOrnamentTypes (copy)
     local ByName = XmasOrnamentTypes.GetByName(p31);
 
@@ -208,7 +208,7 @@ function u1.LocalQuestCompleteAnimation(p31) -- Line: 388
     game.ReplicatedStorage.NPCs.IgnoreNPCs.Value = true;
     print("ignore npcs: ", game.ReplicatedStorage.NPCs.IgnoreNPCs.Value);
     require(game.ReplicatedStorage.Activatables).HideButton();
-    task.spawn(function() -- Line: 405
+    task.spawn(function() -- Line: 406
         -- upvalues: ByName (copy)
         task.wait(1);
         local LocalCameraTools = require(game.ReplicatedStorage.LocalCameraTools);

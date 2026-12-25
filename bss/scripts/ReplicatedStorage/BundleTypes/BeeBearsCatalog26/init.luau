@@ -26,95 +26,63 @@ v1["Xmas Present 26"] = {
             Amount = 10
         } }
 };
-v1["Xmas Cloud Bundle 26"] = {
-    Tag = "XM26_ClB",
-    DisplayName = "Winter Winds Bundle",
-    Desc = "3 Cloud Vials, 3 Whirligigs, 33 Gumdrops",
+v1["Xmas Moondust Bundle 26"] = {
+    Tag = "XM26_MdB",
+    DisplayName = "Moondust Bundle",
+    IconBundle = "BBC26-MoondustBundle",
+    Desc = "1 Glitter, 10 Moon Charms, 1 Royal Jelly.",
     Limit = 1,
     Expiration = Value,
-    Icon = game.ReplicatedStorage.EggTypes.CloudVialIcon.Texture,
+    Icon = game.ReplicatedStorage.EggTypes.GlitterIcon.Texture,
     Packs = { {
             Category = "Eggs",
-            Type = "CloudVial",
-            Amount = 3,
+            Type = "Glitter",
+            Amount = 1,
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "Whirligig",
-            Amount = 3,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "Gumdrops",
-            Amount = 33,
-            IgnoreCap = true
-        } },
-    Cost = { {
-            Category = "Eggs",
-            Type = "Snowflake",
-            Amount = 33
-        } }
-};
-v1["Xmas Bean Soup Bundle 26"] = {
-    Tag = "XM26_BoBB",
-    DisplayName = "Bowl-Of-Beans Bundle",
-    Desc = "5 Magic Beans, 5 Royal Jellies, 10 Jelly Beans, 50 Bitterberries",
-    Limit = 1,
-    Expiration = Value,
-    Icon = game.ReplicatedStorage.EggTypes.MagicBeanIcon.Texture,
-    Packs = { {
-            Category = "Eggs",
-            Type = "MagicBean",
-            Amount = 5,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "RoyalJelly",
-            Amount = 5,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "JellyBeans",
+            Type = "MoonCharm",
             Amount = 10,
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "Bitterberry",
-            Amount = 50,
+            Type = "RoyalJelly",
+            Amount = 1,
             IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
             Type = "Snowflake",
-            Amount = 250
+            Amount = 25
         } }
 };
-v1["Xmas White Beesmas Bundle 26"] = {
-    Tag = "XM26_WBB",
-    DisplayName = "White Beesmas Bundle",
-    Desc = "2 White Balloons, 3 Glitters, 4 Soft Wax, 5 Royal Jellies",
+v1["Xmas Gumdrops Bundle 26"] = {
+    Tag = "XM26_GdB",
+    DisplayName = "Sticky Bundle",
+    IconBundle = "BBC26-GumdropsBundle",
+    Desc = "1 Marshmallow Bee (Candy), 3 Glues, 5 Royal Jellies, 200 Gumdrops",
     Limit = 1,
     Expiration = Value,
-    Icon = game.ReplicatedStorage.EggTypes.WhiteBalloonIcon.Texture,
+    Icon = game.ReplicatedStorage.EggTypes.GumdropsIcon.Texture,
     Packs = { {
             Category = "Eggs",
-            Type = "WhiteBalloon",
-            Amount = 2,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "Glitter",
+            Type = "Glue",
             Amount = 3,
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "SoftWax",
-            Amount = 4,
+            Type = "MarshmallowBee",
+            Amount = 1,
             IgnoreCap = true
         }, {
             Category = "Eggs",
             Type = "RoyalJelly",
             Amount = 5,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "Gumdrops",
+            Amount = 200,
             IgnoreCap = true
         } },
     Cost = { {
@@ -124,127 +92,84 @@ v1["Xmas White Beesmas Bundle 26"] = {
         }, {
             Category = "Eggs",
             Type = "GingerbreadBear",
-            Amount = 3
+            Amount = 4
         } }
 };
-v1["Xmas Festive Floral Bundle 26"] = {
-    Tag = "XM26_FFlB",
-    DisplayName = "Festive Floral Bundle",
-    Desc = "1 Bloom Shaker, 10 Oils, 10 Field Dice, 40 Honeysuckles",
+v1["Xmas Red Balloon Bundle 26"] = {
+    Tag = "XM26_RBlB",
+    DisplayName = "Red Balloon Bundle",
+    IconBundle = "BBC26-RedBalloonBundle",
+    Desc = "3 Red Balloons, 10 Red Extracts, 100 Strawberries, 1 Rascal Bee Jelly",
     Limit = 1,
     Expiration = Value,
-    Icon = game.ReplicatedStorage.EggTypes.BloomShakerIcon.Texture,
+    Icon = game.ReplicatedStorage.EggTypes.RedBalloonIcon.Texture,
     Packs = { {
             Category = "Eggs",
-            Type = "BloomShaker",
-            Amount = 1,
+            Type = "RedBalloon",
+            Amount = 3,
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "Oil",
+            Type = "RedExtract",
             Amount = 10,
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "FieldDice",
-            Amount = 10,
+            Type = "Strawberry",
+            Amount = 100,
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "Honeysuckle",
-            Amount = 40,
-            IgnoreCap = true
-        } },
-    Cost = { {
-            Category = "Eggs",
-            Type = "Snowflake",
-            Amount = 400
-        } }
-};
-v1["Xmas Night-Before Bundle 26"] = {
-    Tag = "XM26_NBB",
-    DisplayName = "Night-Before Bundle",
-    Desc = "1 Night Bell, 10 Enzymes, 50 Moon Charms, 1 Gifted Exhausted Bee Egg",
-    Limit = 1,
-    Expiration = Value,
-    Icon = game.ReplicatedStorage.EggTypes.NightBellIcon.Texture,
-    Packs = { {
-            Category = "Eggs",
-            Type = "NightBell",
-            Amount = 1,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "Enzymes",
-            Amount = 10,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "MoonCharm",
-            Amount = 50,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "GiftedExhaustedBee",
+            Type = "RascalBeeJelly",
             Amount = 1,
             IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
             Type = "GingerbreadBear",
-            Amount = 10
+            Amount = 5
         } }
 };
-v1["Xmas Super Snowman Bundle 26"] = {
-    Tag = "XM26_SSMB",
-    DisplayName = "Super Snowman Bundle",
-    Desc = "1 Snowglobe Beequip, 25 Blue Extracts, 25 Stingers, 1 Gifted Frosty Bee Egg",
+v1["Xmas Slot Swappers 26"] = {
+    Tag = "XM26_SlSw",
+    DisplayName = "Slot Swappers",
+    Desc = "3 Slot Swappers. Used to swap the position of 2 bees in the hive.",
     Limit = 1,
     Expiration = Value,
-    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons.Snowglobe.Texture,
+    Icon = game.ReplicatedStorage.EggTypes["Slot-SwapperIcon"].Texture,
     Packs = { {
-            Category = "Beequip",
-            Type = "Snowglobe",
-            Amount = 1,
-            OpenMenu = true
-        }, {
             Category = "Eggs",
-            Type = "BlueExtract",
-            Amount = 25,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "Stinger",
-            Amount = 25,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "GiftedFrostyBee",
-            Amount = 1,
+            Type = "Slot-Swapper",
+            Amount = 3,
             IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
             Type = "Snowflake",
-            Amount = 800
+            Amount = 33
+        }, {
+            Category = "Eggs",
+            Type = "GingerbreadBear",
+            Amount = 3
         } }
 };
-v1["Xmas Festive Fun Pack 26"] = {
-    Tag = "XM26_PlPP",
-    DisplayName = "Festive Fun Pack",
-    Desc = "1 Festive Planter, 1 Red Balloon, 5 Hard Wax, 5 Loaded Dice",
+v1["Xmas Season\'s Assortment 26"] = {
+    Tag = "XM26_SnAs",
+    DisplayName = "Season\'s Assortment",
+    IconBundle = "BBC26-SeasonsAssortment",
+    Desc = "5 Oils, 5 Enzymes, 5 Hard Waxes, 5 Field Dice, 5 Micro-Converters",
     Limit = 1,
     Expiration = Value,
-    Icon = game.ReplicatedStorage.EggTypes.FestivePlanterIcon.Texture,
+    Icon = game.ReplicatedStorage.EggTypes.OilIcon.Texture,
     Packs = { {
             Category = "Eggs",
-            Type = "FestivePlanter",
-            Amount = 1,
+            Type = "Oil",
+            Amount = 5,
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "RedBalloon",
-            Amount = 1,
+            Type = "Enzymes",
+            Amount = 5,
             IgnoreCap = true
         }, {
             Category = "Eggs",
@@ -253,8 +178,77 @@ v1["Xmas Festive Fun Pack 26"] = {
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "LoadedDice",
+            Type = "FieldDice",
             Amount = 5,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "Micro-Converter",
+            Amount = 5,
+            IgnoreCap = true
+        } },
+    Cost = { {
+            Category = "Eggs",
+            Type = "Snowflake",
+            Amount = 50
+        }, {
+            Category = "Eggs",
+            Type = "GingerbreadBear",
+            Amount = 5
+        } }
+};
+v1["Xmas Festive Planter 26"] = {
+    Tag = "XM26_FsPl",
+    DisplayName = "Festive Planter",
+    Desc = "Grows in about 4 hours of playtime. Grants many rewards and x3 Nectar!",
+    Limit = 1,
+    Expiration = Value,
+    Icon = game.ReplicatedStorage.EggTypes.FestivePlanterIcon.Texture,
+    Packs = { {
+            Category = "Eggs",
+            Type = "FestivePlanter",
+            Amount = 1,
+            IgnoreCap = true
+        } },
+    Cost = { {
+            Category = "Eggs",
+            Type = "Snowflake",
+            Amount = 750
+        } }
+};
+v1["Xmas Drummer Boy Bundle 26"] = {
+    Tag = "XM26_DrBB",
+    DisplayName = "Drummer Boy Bundle",
+    IconBundle = "BBC26-DrummerBoyBundle",
+    Desc = "1 Toy Drum, 10 Loaded Dice, 25 Tropical Drinks, 50 Neonberries, 1 Gifted Demo Bee Egg",
+    Limit = 1,
+    Expiration = Value,
+    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons["Toy Drum"].Texture,
+    Packs = { {
+            Category = "Beequip",
+            Type = "Toy Drum",
+            Amount = 1,
+            OpenMenu = true,
+            Quality = { 0.1, 1, 0.5, 0.7 }
+        }, {
+            Category = "Eggs",
+            Type = "LoadedDice",
+            Amount = 10,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "TropicalDrink",
+            Amount = 25,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "Neonberry",
+            Amount = 50,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "GiftedDemoBee",
+            Amount = 1,
             IgnoreCap = true
         } },
     Cost = { {
@@ -264,21 +258,88 @@ v1["Xmas Festive Fun Pack 26"] = {
         }, {
             Category = "Eggs",
             Type = "GingerbreadBear",
-            Amount = 5
+            Amount = 100
         } }
 };
-v1["Xmas Poinsettia Bundle 26"] = {
-    Tag = "XM26_PnB",
-    DisplayName = "Poinsettia Bundle",
-    Desc = "1 Poinsettia Beequip, 5 Ant Passes, 25 Red Extract, 250 Pineapples",
+v1["Xmas Beesmas Blooms 26"] = {
+    Tag = "XM26_BsBl",
+    DisplayName = "Beesmas Blooms",
+    Desc = "25 Bloom Shakers. Grows Blooms in the field you\'re standing in, which grant buff-giving Petals.",
     Limit = 1,
     Expiration = Value,
-    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons.Poinsettia.Texture,
+    Icon = game.ReplicatedStorage.EggTypes.BloomShakerIcon.Texture,
+    Packs = { {
+            Category = "Eggs",
+            Type = "BloomShaker",
+            Amount = 25,
+            IgnoreCap = true
+        } },
+    Cost = { {
+            Category = "Eggs",
+            Type = "GingerbreadBear",
+            Amount = 75
+        } }
+};
+v1["Xmas Winter Princess Pack 26"] = {
+    Tag = "XM26_WPrP",
+    DisplayName = "Winter Princess Pack",
+    IconBundle = "BBC26-WinterPrincessPack",
+    Desc = "1 Snow Tiara, 1 Nectar Shower Vial, 3 Star Jellies, 3 White Balloons, 1 Diamond Bee Jelly",
+    Limit = 1,
+    Expiration = Value,
+    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons["Snow Tiara"].Texture,
     Packs = { {
             Category = "Beequip",
-            Type = "Poinsettia",
+            Type = "Snow Tiara",
             Amount = 1,
-            OpenMenu = true
+            OpenMenu = true,
+            Quality = { 0.5, 1, 3 }
+        }, {
+            Category = "Eggs",
+            Type = "NectarShowerVial",
+            Amount = 1,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "StarJelly",
+            Amount = 3,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "WhiteBalloon",
+            Amount = 3,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "DiamondBeeJelly",
+            Amount = 1,
+            IgnoreCap = true
+        } },
+    Cost = { {
+            Category = "Eggs",
+            Type = "Snowflake",
+            Amount = 3000
+        } }
+};
+v1["Xmas Battlecry Bundle 26"] = {
+    Tag = "XM26_BtcB",
+    DisplayName = "Battlecry Bundle",
+    IconBundle = "BBC26-BattlecryBundle",
+    Desc = "1 Toy Horn, 25 Stingers, 5 Ant Passes, 3 Robo Passes, 1 Gifted Rage Bee Egg",
+    Limit = 1,
+    Expiration = Value,
+    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons["Horn Ornament"].Texture,
+    Packs = { {
+            Category = "Beequip",
+            Type = "Horn Ornament",
+            Amount = 1,
+            OpenMenu = true,
+            Quality = { 0.5, 1, 3 }
+        }, {
+            Category = "Eggs",
+            Type = "Stinger",
+            Amount = 25,
+            IgnoreCap = true
         }, {
             Category = "Eggs",
             Type = "AntPass",
@@ -286,162 +347,33 @@ v1["Xmas Poinsettia Bundle 26"] = {
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "RedExtract",
-            Amount = 25,
+            Type = "RoboPass",
+            Amount = 3,
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "Pineapple",
-            Amount = 250,
+            Type = "GiftedRageBee",
+            Amount = 1,
             IgnoreCap = true
         } },
     Cost = { {
-            Category = "Eggs",
-            Type = "Snowflake",
-            Amount = 250
-        }, {
             Category = "Eggs",
             Type = "GingerbreadBear",
             Amount = 25
         } }
 };
-v1["Xmas Saintly Puff Pack 26"] = {
-    Tag = "XM26_SnPP",
-    DisplayName = "Saint Puff\'s Pack",
-    Desc = "1 Festive Pufferfish Sticker, 1 Star Jelly, 1 Black Balloon, 1 Sticker Planter, 10 Glues",
+v1["Xmas Runes of Ruin 26"] = {
+    Tag = "XM26_RoR",
+    DisplayName = "Runes of Ruin",
+    IconBundle = "BBC26-RunesOfRuin",
+    Desc = "10 Rune Shards, 10 Caustic Waxes, 10 Atomic Treats, 1 Invigorating Vial, 1 Demon Bee Jelly",
     Limit = 1,
     Expiration = Value,
-    Icon = StickerTypes.Get("Festive Pufferfish").Image,
+    Icon = game.ReplicatedStorage.EggTypes.RuneShardsIcon.Texture,
     Packs = { {
-            Category = "Sticker",
-            Type = "Festive Pufferfish",
-            Amount = 1,
-            IgnoreCap = true,
-            OpenMenu = true
-        }, {
             Category = "Eggs",
-            Type = "StarJelly",
-            Amount = 1,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "BlackBalloon",
-            Amount = 1,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "StickerPlanter",
-            Amount = 1,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "Glue",
+            Type = "RuneShards",
             Amount = 10,
-            IgnoreCap = true
-        } },
-    Cost = { {
-            Category = "Eggs",
-            Type = "GingerbreadBear",
-            Amount = 50
-        } }
-};
-v1["Xmas Pinecone Pack 26"] = {
-    Tag = "XM26_PncP",
-    DisplayName = "Frozen Forest Pack",
-    Desc = "1 Pinecone Beequip, 1 Comforting Vial, 5 Swirled Wax, 50 Whirligigs, 500 Sunflower Seeds",
-    Limit = 1,
-    Expiration = Value,
-    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons.Pinecone.Texture,
-    Packs = { {
-            Category = "Beequip",
-            Type = "Pinecone",
-            Amount = 1,
-            OpenMenu = true
-        }, {
-            Category = "Eggs",
-            Type = "ComfortingVial",
-            Amount = 1,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "SwirledWax",
-            Amount = 5,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "Whirligig",
-            Amount = 50,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "SunflowerSeed",
-            Amount = 500,
-            IgnoreCap = true
-        } },
-    Cost = { {
-            Category = "Eggs",
-            Type = "Snowflake",
-            Amount = 1200
-        }, {
-            Category = "Eggs",
-            Type = "GingerbreadBear",
-            Amount = 40
-        } }
-};
-v1["Xmas Season\'s Sharing Bundle 26"] = {
-    Tag = "XM26_SnShB",
-    DisplayName = "Season\'s Sharing Bundle",
-    Desc = "1 Nectar Shower Vial, 25 Magic Beans, 50 Jelly Beans, 1,000 Gumdrops",
-    Limit = 1,
-    Expiration = Value,
-    Icon = game.ReplicatedStorage.EggTypes.NectarShowerVialIcon.Texture,
-    Packs = { {
-            Category = "Eggs",
-            Type = "NectarShowerVial",
-            Amount = 1,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "MagicBean",
-            Amount = 25,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "JellyBeans",
-            Amount = 50,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "Gumdrops",
-            Amount = 1000,
-            IgnoreCap = true
-        } },
-    Cost = { {
-            Category = "Eggs",
-            Type = "Snowflake",
-            Amount = 600
-        }, {
-            Category = "Eggs",
-            Type = "GingerbreadBear",
-            Amount = 60
-        } }
-};
-v1["Xmas Radioactive Bundle 26"] = {
-    Tag = "XM26_RdaB",
-    DisplayName = "Radioactive Bundle",
-    Desc = "1 Beesmas Tree Hat, 5 Atomic Treats, 10 Caustic Waxes, 15 Micro-Converters, 50 Neonberries",
-    Limit = 1,
-    Expiration = Value,
-    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons["Beesmas Tree Hat"].Texture,
-    Packs = { {
-            Category = "Beequip",
-            Type = "Beesmas Tree Hat",
-            Amount = 1,
-            OpenMenu = true
-        }, {
-            Category = "Eggs",
-            Type = "AtomicTreat",
-            Amount = 5,
             IgnoreCap = true
         }, {
             Category = "Eggs",
@@ -450,8 +382,98 @@ v1["Xmas Radioactive Bundle 26"] = {
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "Micro-Converter",
-            Amount = 15,
+            Type = "AtomicTreat",
+            Amount = 10,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "InvigoratingVial",
+            Amount = 1,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "DemonBeeJelly",
+            Amount = 1,
+            IgnoreCap = true
+        } },
+    Cost = { {
+            Category = "Eggs",
+            Type = "GingerbreadBear",
+            Amount = 200
+        } }
+};
+v1["Xmas Silent Night Bundle 26"] = {
+    Tag = "XM26_SlNB",
+    DisplayName = "Silent Night Bundle",
+    IconBundle = "BBC26-SilentNightBundle",
+    Desc = "10 Night Bells, 10 Swirled Waxes, 100 Honeysuckles, 1 Black Balloon, 1 Gifted Exhausted Bee Egg",
+    Limit = 1,
+    Expiration = Value,
+    Icon = game.ReplicatedStorage.EggTypes.NightBellIcon.Texture,
+    Packs = { {
+            Category = "Eggs",
+            Type = "NightBell",
+            Amount = 10,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "SwirledWax",
+            Amount = 10,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "Honeysuckle",
+            Amount = 100,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "BlackBalloon",
+            Amount = 1,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "GiftedExhaustedBee",
+            Amount = 1,
+            IgnoreCap = true
+        } },
+    Cost = { {
+            Category = "Eggs",
+            Type = "Snowflake",
+            Amount = 7500
+        }, {
+            Category = "Eggs",
+            Type = "GingerbreadBear",
+            Amount = 75
+        } }
+};
+v1["Xmas Beesmas Tree Bundle 26"] = {
+    Tag = "XM26_BTrB",
+    DisplayName = "Beesmas Tree Bundle",
+    IconBundle = "BBC26-BeesmasTreeBundle",
+    Desc = "1 Beesmas Tree Hat, 10 Super Smoothies, 10 Glitters, 50 Whirligigs, 50 Neonberries",
+    Limit = 1,
+    Expiration = Value,
+    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons["Beesmas Tree Hat"].Texture,
+    Packs = { {
+            Category = "Beequip",
+            Type = "Beesmas Tree Hat",
+            Amount = 1,
+            OpenMenu = true,
+            Quality = { 0.5, 1, 3 }
+        }, {
+            Category = "Eggs",
+            Type = "SuperSmoothie",
+            Amount = 10,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "Glitter",
+            Amount = 10,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "Whirligig",
+            Amount = 50,
             IgnoreCap = true
         }, {
             Category = "Eggs",
@@ -469,45 +491,124 @@ v1["Xmas Radioactive Bundle 26"] = {
             Amount = 150
         } }
 };
-v1["Xmas Snow Queen Bundle 26"] = {
-    Tag = "XM26_SQB",
-    DisplayName = "Snow Queen Bundle",
-    Desc = "1 Snow Tiara, 1 Festive Bean, 5 Swirled Wax, 25 Blue Extracts, 1 Gifted Diamond Bee Egg",
+v1["Xmas Big Boostin\' Bundle 26"] = {
+    Tag = "XM26_BgBB",
+    DisplayName = "Big Boostin\' Bundle",
+    IconBundle = "BBC26-BigBoostinBundle",
+    Desc = "5 Marshmallow Bees, 5 White Balloons, 10 Purple Potions, 10 Bloom Shakers, 10 Glitters",
     Limit = 1,
     Expiration = Value,
-    Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons["Snow Tiara"].Texture,
+    Icon = game.ReplicatedStorage.EggTypes.MarshmallowBeeIcon.Texture,
     Packs = { {
-            Category = "Beequip",
-            Type = "Snow Tiara",
-            Amount = 1,
-            OpenMenu = true
+            Category = "Eggs",
+            Type = "MarshmallowBee",
+            Amount = 5,
+            IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "FestiveBean",
-            Amount = 1
+            Type = "WhiteBalloon",
+            Amount = 5,
+            IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "SwirledWax",
-            Amount = 5
+            Type = "PurplePotion",
+            Amount = 10,
+            IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "BlueExtract",
-            Amount = 25
+            Type = "BloomShaker",
+            Amount = 10,
+            IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "GiftedDiamondBee",
-            Amount = 1
+            Type = "Glitter",
+            Amount = 10,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
             Type = "Snowflake",
-            Amount = 11111
+            Amount = 1000
+        }, {
+            Category = "Eggs",
+            Type = "GingerbreadBear",
+            Amount = 50
         } }
 };
-v1["Xmas Rapid Reindeer Bundle 26"] = {
-    Tag = "XM26_RndB",
-    DisplayName = "Reindeer Bundle",
-    Desc = "1 Puppy Bee\'s Reindeer Antlers, 1 Super Smoothie, 25 Oils, 25 Glitters, 100 Coconuts",
+v1["Xmas Purple Presents Pack 26"] = {
+    Tag = "XM26_PPrP",
+    DisplayName = "Purpleasant Pack",
+    IconBundle = "BBC26-PurplePresentsPack",
+    Desc = "25 Purple Potions, 50 Red Extracts, 50 Blue Extracts, 10 Slot Swappers, 1 Motivating Vial",
+    Limit = 1,
+    Expiration = Value,
+    Icon = game.ReplicatedStorage.EggTypes.PurplePotionIcon.Texture,
+    Packs = { {
+            Category = "Eggs",
+            Type = "PurplePotion",
+            Amount = 25,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "RedExtract",
+            Amount = 50,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "BlueExtract",
+            Amount = 50,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "Slot-Swapper",
+            Amount = 10,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "MotivatingVial",
+            Amount = 1,
+            IgnoreCap = true
+        } },
+    Cost = { {
+            Category = "Eggs",
+            Type = "Snowflake",
+            Amount = 10000
+        } }
+};
+v1["Xmas Beesmas Bean Bundle 26"] = {
+    Tag = "XM26_BBnB",
+    DisplayName = "Beesmas Bean Bundle",
+    IconBundle = "BBC26-BeesmasBeanBundle",
+    Desc = "5 Festive Beans, 25 Magic Beans, 100 Jelly Beans",
+    Limit = 1,
+    Expiration = Value,
+    Icon = game.ReplicatedStorage.EggTypes.FestiveBeanIcon.Texture,
+    Packs = { {
+            Category = "Eggs",
+            Type = "FestiveBean",
+            Amount = 5,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "MagicBean",
+            Amount = 25,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "JellyBeans",
+            Amount = 100,
+            IgnoreCap = true
+        } },
+    Cost = { {
+            Category = "Eggs",
+            Type = "Snowflake",
+            Amount = 25000
+        } }
+};
+v1["Xmas Puppy\'s Reindeer Antlers 26"] = {
+    Tag = "XM26_PRA",
+    DisplayName = "Puppy\'s Reindeer Antlers",
+    Desc = "A magical Beequip that enhances Puppy Bee\'s \"Fetch\" and teaches it \"Focus\"!",
     Limit = 1,
     Expiration = Value,
     Icon = game.ReplicatedStorage.Beequips.BeequipTypes.Icons["Reindeer Antlers"].Texture,
@@ -515,72 +616,20 @@ v1["Xmas Rapid Reindeer Bundle 26"] = {
             Category = "Beequip",
             Type = "Reindeer Antlers",
             Amount = 1,
-            OpenMenu = true
-        }, {
-            Category = "Eggs",
-            Type = "SuperSmoothie",
-            Amount = 1
-        }, {
-            Category = "Eggs",
-            Type = "Oil",
-            Amount = 25
-        }, {
-            Category = "Eggs",
-            Type = "Glitter",
-            Amount = 25
-        }, {
-            Category = "Eggs",
-            Type = "Coconut",
-            Amount = 100
+            OpenMenu = true,
+            Quality = { 0.5, 1, 3 }
         } },
     Cost = { {
             Category = "Eggs",
             Type = "GingerbreadBear",
-            Amount = 250
+            Amount = 150
         } }
 };
-v1["Xmas Tempting Ticket Pack 26"] = {
-    Tag = "XM26_TmTP",
-    DisplayName = "Tempting Ticket Pack",
-    Desc = "1 Ticket Voucher, 5 Festive Beans, 5 Ticket Planters, 5 Robo Passes, 555 Tickets",
-    Limit = 1,
-    Expiration = Value,
-    Icon = StickerTypes.Get("Ticket Voucher").Image,
-    Packs = { {
-            Category = "Sticker",
-            Type = "Ticket Voucher",
-            Amount = 1,
-            IgnoreCap = true,
-            OpenMenu = true
-        }, {
-            Category = "Eggs",
-            Type = "FestiveBean",
-            Amount = 5
-        }, {
-            Category = "Eggs",
-            Type = "TicketPlanter",
-            Amount = 5,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "RoboPass",
-            Amount = 5,
-            IgnoreCap = true
-        }, {
-            Category = "Eggs",
-            Type = "Ticket",
-            Amount = 555
-        } },
-    Cost = { {
-            Category = "Eggs",
-            Type = "Snowflake",
-            Amount = 55555
-        } }
-};
-v1["Xmas Triumphant Turp Pack 26"] = {
-    Tag = "XM26_PpTMP",
-    DisplayName = "Purple-Turple Mega Pack",
-    Desc = "1 Turpentine, 10 Festive Planters, 10 Caustic Wax, 10 Swirled Wax, 100 Purple Potions",
+v1["Xmas Turpentine Trial 26"] = {
+    Tag = "XM26_TrpT",
+    DisplayName = "Wonderful Turpentine",
+    IconBundle = "BBC26-TurpentineTrial",
+    Desc = "1 Turpentine, 10 Festive Planters, 10 Caustic Waxes, 10 Swirled Waxes, 25 Rune Shards, 50 Bloom Shakers",
     Limit = 1,
     Expiration = Value,
     Icon = game.ReplicatedStorage.EggTypes.TurpentineIcon.Texture,
@@ -606,8 +655,13 @@ v1["Xmas Triumphant Turp Pack 26"] = {
             IgnoreCap = true
         }, {
             Category = "Eggs",
-            Type = "PurplePotion",
-            Amount = 100,
+            Type = "RuneShards",
+            Amount = 25,
+            IgnoreCap = true
+        }, {
+            Category = "Eggs",
+            Type = "BloomShaker",
+            Amount = 50,
             IgnoreCap = true
         } },
     Cost = { {
@@ -630,7 +684,8 @@ v1["Xmas Silver Egg 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "Silver",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -652,7 +707,8 @@ v1["Xmas Gold Egg 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "Gold",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -670,7 +726,8 @@ v1["Xmas Diamond Egg 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "Diamond",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -688,7 +745,8 @@ v1["Xmas Mythic Egg 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "Mythic",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -710,7 +768,8 @@ v1["Xmas Gifted Silver Egg 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "GiftedSilver",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -732,7 +791,8 @@ v1["Xmas Gifted Gold Egg 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "GiftedGold",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -750,7 +810,8 @@ v1["Xmas Gifted Diamond Egg 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "GiftedDiamond",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -768,7 +829,8 @@ v1["Xmas Gifted Mythic Egg 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "GiftedMythic",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -790,7 +852,8 @@ v1["Xmas Star Treat 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "StarTreat",
-            Amount = 1
+            Amount = 1,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -808,7 +871,8 @@ v1["Xmas Super Smoothies 26"] = {
     Packs = { {
             Category = "Eggs",
             Type = "SuperSmoothie",
-            Amount = 50
+            Amount = 50,
+            IgnoreCap = true
         } },
     Cost = { {
             Category = "Eggs",
@@ -816,24 +880,30 @@ v1["Xmas Super Smoothies 26"] = {
             Amount = 500
         } }
 };
-v1["Xmas Flying Festive Bee Sticker 26"] = {
-    Tag = "XMFFBS26",
-    DisplayName = "Flying Festive Bee Sticker",
-    Desc = "A Sticker that can be stuck to your hive.",
+v1["Xmas Random Beesmas Light 26"] = {
+    Tag = "XM26_RBL",
+    DisplayName = "Random Beesmas Light",
+    Desc = "A Beesmas Light sticker that can be stuck to the hive. Color is chosen at random.",
     Limit = 1,
     Expiration = Value,
-    Icon = StickerTypes.Get("Flying Festive Bee").Image,
+    Icon = StickerTypes.Get("Green Beesmas Light").Image,
+    IconCycle = {
+        StickerTypes.Get("Green Beesmas Light").Image,
+        StickerTypes.Get("Blue Beesmas Light").Image,
+        StickerTypes.Get("Yellow Beesmas Light").Image,
+        StickerTypes.Get("Red Beesmas Light").Image
+    },
     Packs = { {
             Category = "Sticker",
-            Type = "Flying Festive Bee",
             Amount = 1,
             IgnoreCap = true,
-            OpenMenu = true
+            OpenMenu = true,
+            Type = { "Yellow Beesmas Light", "Red Beesmas Light", "Green Beesmas Light", "Blue Beesmas Light" }
         } },
     Cost = { {
             Category = "Eggs",
             Type = "Snowflake",
-            Amount = 20000
+            Amount = 400
         } }
 };
 v1["Xmas Wavy Festive Hive Skin 26"] = {
@@ -860,16 +930,16 @@ v1["Xmas Wavy Festive Hive Skin 26"] = {
             Amount = 10
         } }
 };
-v1["Xmas Black Star 26"] = {
-    Tag = "XMBlSt26",
-    DisplayName = "Black Star Sticker",
+v1["Xmas Flying Festive Bee Sticker 26"] = {
+    Tag = "XMFFBS26",
+    DisplayName = "Flying Festive Bee Sticker",
     Desc = "A Sticker that can be stuck to your hive.",
     Limit = 1,
     Expiration = Value,
-    Icon = StickerTypes.Get("Black Star").Image,
+    Icon = StickerTypes.Get("Flying Festive Bee").Image,
     Packs = { {
             Category = "Sticker",
-            Type = "Black Star",
+            Type = "Flying Festive Bee",
             Amount = 1,
             IgnoreCap = true,
             OpenMenu = true
@@ -877,47 +947,7 @@ v1["Xmas Black Star 26"] = {
     Cost = { {
             Category = "Eggs",
             Type = "Snowflake",
-            Amount = 10000
-        } }
-};
-v1["Xmas Shining Star 26"] = {
-    Tag = "XMShSt26",
-    DisplayName = "Shining Star Sticker",
-    Desc = "A Sticker that can be stuck to your hive.",
-    Limit = 1,
-    Expiration = Value,
-    Icon = StickerTypes.Get("Shining Star").Image,
-    Packs = { {
-            Category = "Sticker",
-            Type = "Shining Star",
-            Amount = 1,
-            IgnoreCap = true,
-            OpenMenu = true
-        } },
-    Cost = { {
-            Category = "Eggs",
-            Type = "Snowflake",
-            Amount = 10000
-        } }
-};
-v1["Xmas Cyan Star 26"] = {
-    Tag = "XMCySt26",
-    DisplayName = "Cyan Star Sticker",
-    Desc = "A Sticker that can be stuck to your hive.",
-    Limit = 1,
-    Expiration = Value,
-    Icon = StickerTypes.Get("Cyan Star").Image,
-    Packs = { {
-            Category = "Sticker",
-            Type = "Cyan Star",
-            Amount = 1,
-            IgnoreCap = true,
-            OpenMenu = true
-        } },
-    Cost = { {
-            Category = "Eggs",
-            Type = "Snowflake",
-            Amount = 10000
+            Amount = 20000
         } }
 };
 

@@ -223,28 +223,53 @@ function u1.AddStickerToPlayerBook(p28, p29, p30) -- Line: 300
     return true;
 end;
 
-function u1.AddStickerToPlayerInbox(p31, p32) -- Line: 336
-    -- upvalues: u1 (copy)
-    p31.Totals.Stickers.AddedToInbox = (p31.Totals.Stickers.AddedToInbox or 0) + 1;
-    p32:SetInboxAddedTime();
-    local Inbox = u1.GetPlayerData(p31).Inbox;
-    table.insert(Inbox, 1, p32);
+local function inboxCullIndex(u31) -- Line: 341
+    local v32 = #u31;
+    local success, result = pcall(function() -- Line: 345
+        -- upvalues: u31 (copy)
+        return require(game.ReplicatedStorage.InboxKeep).CullIndex(u31, "Sticker");
+    end);
 
-    while #Inbox > 200 do
-        table.remove(Inbox, #Inbox);
+    if success and (type(result) == "number" and (result >= 1 and result <= v32)) then
+        return result;
     end;
 
-    p32:ClearLocationData();
+    return v32;
+end;
+
+function u1.AddStickerToPlayerInbox(p33, p34) -- Line: 358
+    -- upvalues: u1 (copy)
+    p33.Totals.Stickers.AddedToInbox = (p33.Totals.Stickers.AddedToInbox or 0) + 1;
+    p34:SetInboxAddedTime();
+    local Inbox = u1.GetPlayerData(p33).Inbox;
+    table.insert(Inbox, 1, p34);
+
+    while #Inbox > 200 do
+        local table_remove = table.remove;
+        local v35 = #Inbox;
+        local success, result = pcall(function() -- Line: 345
+            -- upvalues: Inbox (copy)
+            return require(game.ReplicatedStorage.InboxKeep).CullIndex(Inbox, "Sticker");
+        end);
+
+        if success and (type(result) == "number" and (result >= 1 and result <= v35)) then
+            v35 = result;
+        end;
+
+        table_remove(Inbox, v35);
+    end;
+
+    p34:ClearLocationData();
 
     return true;
 end;
 
-function u1.CheckPlayerHasStickerInBook(p33, p34) -- Line: 367
+function u1.CheckPlayerHasStickerInBook(p36, p37) -- Line: 389
     -- upvalues: u1 (copy)
-    local PlayerData = u1.GetPlayerData(p33);
+    local PlayerData = u1.GetPlayerData(p36);
 
     for i, v in ipairs(PlayerData.Book) do
-        if p34:Equals(v) then
+        if p37:Equals(v) then
             return true, i;
         end;
     end;
@@ -252,18 +277,18 @@ function u1.CheckPlayerHasStickerInBook(p33, p34) -- Line: 367
     return false;
 end;
 
-function u1.SearchPlayerStatsForFile(p35, p36, p37) -- Line: 398
+function u1.SearchPlayerStatsForFile(p38, p39, p40) -- Line: 420
     -- upvalues: u1 (copy)
-    local v38, v39 = u1.CheckPlayerHasStickerInBook(p35, p36);
+    local v41, v42 = u1.CheckPlayerHasStickerInBook(p38, p39);
 
-    if v38 then
-        return true, "Book", v39;
+    if v41 then
+        return true, "Book", v42;
     end;
 
-    local Inbox = u1.GetPlayerData(p35).Inbox;
+    local Inbox = u1.GetPlayerData(p38).Inbox;
 
     for i, v in ipairs(Inbox) do
-        if p36:Equals(v) then
+        if p39:Equals(v) then
             return true, "Inbox", i;
         end;
     end;
@@ -271,223 +296,223 @@ function u1.SearchPlayerStatsForFile(p35, p36, p37) -- Line: 398
     return false;
 end;
 
-function u1.CountStickersOfTypeInBook(p40, p41) -- Line: 429
+function u1.CountStickersOfTypeInBook(p43, p44) -- Line: 451
     -- upvalues: u1 (copy)
-    local v42 = require(script.StickerTypes).NameToID(p41);
+    local v45 = require(script.StickerTypes).NameToID(p44);
 
-    if not v42 then
+    if not v45 then
         return 0;
     end;
 
-    local PlayerData = u1.GetPlayerData(p40);
-    local v43 = 0;
+    local PlayerData = u1.GetPlayerData(p43);
+    local v46 = 0;
 
     for _, v in ipairs(PlayerData.Book) do
-        if v.TypeID == v42 then
-            v43 = v43 + 1;
+        if v.TypeID == v45 then
+            v46 = v46 + 1;
         end;
     end;
 
-    return v43;
+    return v46;
 end;
 
-function u1.GetTypesInBookMap(p44) -- Line: 444
+function u1.GetTypesInBookMap(p47) -- Line: 466
     -- upvalues: u1 (copy)
-    local PlayerData = u1.GetPlayerData(p44);
-    local v45 = {};
-    local v46 = 0;
-    local v47 = {};
+    local PlayerData = u1.GetPlayerData(p47);
+    local v48 = {};
+    local v49 = 0;
+    local v50 = {};
 
     for _, v in ipairs(PlayerData.Book) do
         local TypeName = v:GetTypeName();
 
-        if not v45[TypeName] then
-            v45[TypeName] = 0;
-            v46 = v46 + 1;
+        if not v48[TypeName] then
+            v48[TypeName] = 0;
+            v49 = v49 + 1;
             local CosmeticType = v:GetCosmeticType();
-            v47[CosmeticType] = (v47[CosmeticType] or 0) + 1;
+            v50[CosmeticType] = (v50[CosmeticType] or 0) + 1;
         end;
 
-        v45[TypeName] = v45[TypeName] + 1;
+        v48[TypeName] = v48[TypeName] + 1;
     end;
 
-    return v45, v46, v47;
+    return v48, v49, v50;
 end;
 
-function u1.GetStickersOnHive(p48) -- Line: 473
+function u1.GetStickersOnHive(p51) -- Line: 495
     -- upvalues: u1 (copy)
-    local PlayerData = u1.GetPlayerData(p48);
-    local v49 = {};
+    local PlayerData = u1.GetPlayerData(p51);
+    local v52 = {};
 
     for _, v in ipairs(PlayerData.Book) do
         if v:IsOnHive() then
-            table.insert(v49, v);
+            table.insert(v52, v);
         end;
     end;
 
-    return v49;
+    return v52;
 end;
 
-function u1.GetStickersArray(p50) -- Line: 484
+function u1.GetStickersArray(p53) -- Line: 506
     -- upvalues: u1 (copy)
-    local PlayerData = u1.GetPlayerData(p50);
-    local v51 = {};
+    local PlayerData = u1.GetPlayerData(p53);
+    local v54 = {};
 
     for _, v in ipairs({ PlayerData.Book, PlayerData.Inbox }) do
         for _, v2 in ipairs(v) do
-            table.insert(v51, v2);
+            table.insert(v54, v2);
         end;
     end;
 
-    return v51;
+    return v54;
 end;
 
-function u1.PlayerHasInStack(p52, p53) -- Line: 508
-    return require(game.ReplicatedStorage.StickerStack).StickerIsInStack(p52, p53);
+function u1.PlayerHasInStack(p55, p56) -- Line: 530
+    return require(game.ReplicatedStorage.StickerStack).StickerIsInStack(p55, p56);
 end;
 
-function u1.RepairInvalidStickersInBook(p54) -- Line: 518
+function u1.RepairInvalidStickersInBook(p57) -- Line: 540
     -- upvalues: u1 (copy)
-    local PlayerData = u1.GetPlayerData(p54);
+    local PlayerData = u1.GetPlayerData(p57);
 
     if not PlayerData then
         return false;
     end;
 
     local BookSize = PlayerData.BookSize;
-    local u55 = {};
-    local u56 = {};
+    local u58 = {};
+    local u59 = {};
 
-    local function inspectSF(p57) -- Line: 531
-        -- upvalues: u55 (copy), u56 (copy), BookSize (copy)
-        local BookIndex = p57.BookIndex;
+    local function inspectSF(p60) -- Line: 553
+        -- upvalues: u58 (copy), u59 (copy), BookSize (copy)
+        local BookIndex = p60.BookIndex;
 
-        if u55[BookIndex] then
+        if u58[BookIndex] then
             warn("Stickers.RepairInvalidStickersInBook: there are multiple stickers in the same slot ", BookIndex);
-            table.insert(u56, p57);
+            table.insert(u59, p60);
 
             return;
         end;
 
         if BookIndex > 0 and BookSize >= BookIndex then
-            u55[BookIndex] = p57;
+            u58[BookIndex] = p60;
 
             return;
         end;
 
         warn("Stickers.RepairInvalidStickersInBook: a sticker has out of bounds book index");
-        table.insert(u56, p57);
+        table.insert(u59, p60);
     end;
 
     for _, v in ipairs(PlayerData.Book) do
         local BookIndex = v.BookIndex;
 
-        if u55[BookIndex] then
+        if u58[BookIndex] then
             warn("Stickers.RepairInvalidStickersInBook: there are multiple stickers in the same slot ", BookIndex);
-            table.insert(u56, v);
+            table.insert(u59, v);
         elseif BookIndex <= 0 or BookSize < BookIndex then
             warn("Stickers.RepairInvalidStickersInBook: a sticker has out of bounds book index");
-            table.insert(u56, v);
+            table.insert(u59, v);
         else
-            u55[BookIndex] = v;
+            u58[BookIndex] = v;
         end;
     end;
 
-    if #u56 <= 0 then
+    if #u59 <= 0 then
         return false;
     end;
 
-    while #u56 > 0 do
-        local v58 = u56[1];
-        local v59 = false;
+    while #u59 > 0 do
+        local v61 = u59[1];
+        local v62 = false;
 
         for i = 1, BookSize do
-            if not u55[i] then
-                v58.BookIndex = i;
-                u55[i] = v58;
-                v59 = true;
+            if not u58[i] then
+                v61.BookIndex = i;
+                u58[i] = v61;
+                v62 = true;
                 break;
             end;
 
             local _ = i;
         end;
 
-        if not v59 then
+        if not v62 then
             break;
         end;
 
-        table.remove(u56, 1);
+        table.remove(u59, 1);
     end;
 
-    print("corrupted SFs: ", #u56);
+    print("corrupted SFs: ", #u59);
 
-    for _, v in ipairs(u56) do
+    for _, v in ipairs(u59) do
         warn("Stickers.RepairInvalidStickersInBook: straggler corrupted SF");
 
-        if u1.RemoveStickerFromPlayerStats(p54, v) then
+        if u1.RemoveStickerFromPlayerStats(p57, v) then
             warn("Stickers.RepairInvalidStickersInBook: adding corrupted sticker to inbox");
-            u1.AddStickerToPlayerInbox(p54, v);
+            u1.AddStickerToPlayerInbox(p57, v);
         end;
     end;
 
     return true;
 end;
 
-function u1.GetFileFromPlayerStats(p60, p61) -- Line: 604
+function u1.GetFileFromPlayerStats(p63, p64) -- Line: 626
     -- upvalues: u1 (copy)
-    local v62 = require(script.StickerFile).FromData(p61);
+    local v65 = require(script.StickerFile).FromData(p64);
 
-    if not v62 then
+    if not v65 then
         return nil;
     end;
 
-    local v63, v64, v65 = u1.SearchPlayerStatsForFile(p60, v62);
+    local v66, v67, v68 = u1.SearchPlayerStatsForFile(p63, v65);
 
-    if v63 then
-        return u1.GetPlayerData(p60)[v64][v65], v64, v65;
+    if v66 then
+        return u1.GetPlayerData(p63)[v67][v68], v67, v68;
     end;
 
     return nil;
 end;
 
-function u1._ResolveTypeID(p66) -- Line: 622
-    local v67 = type(p66);
+function u1._ResolveTypeID(p69) -- Line: 644
+    local v70 = type(p69);
 
-    if v67 == "number" then
-        return p66;
+    if v70 == "number" then
+        return p69;
     end;
 
-    if v67 == "string" then
-        return require(script.StickerTypes).NameToID(p66);
+    if v70 == "string" then
+        return require(script.StickerTypes).NameToID(p69);
     end;
 
-    if v67 == "table" then
-        return p66.ID;
+    if v70 == "table" then
+        return p69.ID;
     end;
 
-    error("error: Invalid sticker type", p66, debug.traceback());
+    error("error: Invalid sticker type", p69, debug.traceback());
 
     return nil;
 end;
 
-function u1.SearchPlayerStatsForType(p68, p69, p70, p71) -- Line: 641
+function u1.SearchPlayerStatsForType(p71, p72, p73, p74) -- Line: 663
     -- upvalues: u1 (copy)
-    local v72 = u1._ResolveTypeID(p69);
-    local PlayerData = u1.GetPlayerData(p68);
-    local v73;
+    local v75 = u1._ResolveTypeID(p72);
+    local PlayerData = u1.GetPlayerData(p71);
+    local v76;
 
-    if p70 then
-        v73 = { PlayerData[p70] };
+    if p73 then
+        v76 = { PlayerData[p73] };
     else
-        v73 = { PlayerData.Book, PlayerData.Inbox };
+        v76 = { PlayerData.Book, PlayerData.Inbox };
     end;
 
-    for _, v in ipairs(v73) do
-        local v74 = v;
+    for _, v in ipairs(v76) do
+        local v77 = v;
 
         for i, v2 in ipairs(v) do
-            if v2.TypeID == v72 and (not p71 or v2:IsOnHive()) then
-                return true, v2, v74, i;
+            if v2.TypeID == v75 and (not p74 or v2:IsOnHive()) then
+                return true, v2, v77, i;
             end;
         end;
     end;
@@ -495,48 +520,48 @@ function u1.SearchPlayerStatsForType(p68, p69, p70, p71) -- Line: 641
     return false;
 end;
 
-function u1.GetTakablesOfType(p75, p76, p77) -- Line: 671
+function u1.GetTakablesOfType(p78, p79, p80) -- Line: 693
     -- upvalues: u1 (copy)
-    local v78 = u1._ResolveTypeID(p76);
-    local PlayerData = u1.GetPlayerData(p75);
-    local v79 = {};
-    local v80 = 0;
+    local v81 = u1._ResolveTypeID(p79);
+    local PlayerData = u1.GetPlayerData(p78);
+    local v82 = {};
+    local v83 = 0;
 
     for _, v in ipairs(PlayerData.Book) do
-        if v.TypeID == v78 then
+        if v.TypeID == v81 then
             if v:IsPlaced() then
-                table.insert(v79, v);
+                table.insert(v82, v);
             else
-                v80 = v80 + 1;
-                table.insert(v79, v80, v);
+                v83 = v83 + 1;
+                table.insert(v82, v83, v);
 
-                if p77 and p77 <= v80 then
+                if p80 and p80 <= v83 then
                     break;
                 end;
             end;
         end;
     end;
 
-    if not p77 then
-        return v79;
+    if not p80 then
+        return v82;
     end;
 
-    if #v79 <= p77 then
-        return v79;
+    if #v82 <= p80 then
+        return v82;
     end;
 
-    local table_create_ret = table.create(p77);
-    table.move(v79, 1, p77, 1, table_create_ret);
+    local table_create_ret = table.create(p80);
+    table.move(v82, 1, p80, 1, table_create_ret);
 
     return table_create_ret;
 end;
 
-function u1.GetStickerFromBookByIDs(p81, p82) -- Line: 723
+function u1.GetStickerFromBookByIDs(p84, p85) -- Line: 745
     -- upvalues: u1 (copy)
-    local PlayerData = u1.GetPlayerData(p81);
+    local PlayerData = u1.GetPlayerData(p84);
 
     for i, v in ipairs(PlayerData.Book) do
-        if v[1] == p82[1] and v[2] == p82[2] then
+        if v[1] == p85[1] and v[2] == p85[2] then
             return v, i;
         end;
     end;
@@ -544,120 +569,120 @@ function u1.GetStickerFromBookByIDs(p81, p82) -- Line: 723
     return nil;
 end;
 
-function u1.ChangeStickerBookIndex(p83, p84, p85) -- Line: 737
+function u1.ChangeStickerBookIndex(p86, p87, p88) -- Line: 759
     -- upvalues: u1 (copy)
-    local PlayerData = u1.GetPlayerData(p83);
+    local PlayerData = u1.GetPlayerData(p86);
 
-    if p85 <= 0 or PlayerData.BookSize < p85 then
-        warn("Trying to change Sticker\'s book index to invalid index ", p85);
+    if p88 <= 0 or PlayerData.BookSize < p88 then
+        warn("Trying to change Sticker\'s book index to invalid index ", p88);
 
         return false, "Invalid book index";
     end;
 
-    local v86, v87 = u1.CheckPlayerHasStickerInBook(p83, p84);
+    local v89, v90 = u1.CheckPlayerHasStickerInBook(p86, p87);
 
-    if not v86 then
+    if not v89 then
         return false, "Not in book";
     end;
 
-    if v87 == p85 then
+    if v90 == p88 then
         return false, "Already there";
     end;
 
-    local v88 = nil;
+    local v91 = nil;
 
     for _, v in ipairs(PlayerData.Book) do
-        if v.BookIndex == p85 then
-            v88 = v;
+        if v.BookIndex == p88 then
+            v91 = v;
             break;
         end;
     end;
 
-    if v88 then
-        v88.BookIndex = v87;
+    if v91 then
+        v91.BookIndex = v90;
     end;
 
-    p84.BookIndex = p85;
+    p87.BookIndex = p88;
 
     return true;
 end;
 
-function u1.GiveStickerToPlayerStats(p89, p90, p91, p92) -- Line: 779
+function u1.GiveStickerToPlayerStats(p92, p93, p94, p95) -- Line: 801
     -- upvalues: u1 (copy)
-    local v93 = require(script.StickerFile).FromData(p90);
-    local v94, v95, v96 = u1.SearchPlayerStatsForFile(p89, v93);
-
-    if v94 then
-        return false, v95, v96;
-    end;
-
-    local v97;
-
-    if p92 then
-        v97 = false;
-    else
-        v97 = u1.AddStickerToPlayerBook(p89, v93);
-    end;
-
-    local v98 = nil;
+    local v96 = require(script.StickerFile).FromData(p93);
+    local v97, v98, v99 = u1.SearchPlayerStatsForFile(p92, v96);
 
     if v97 then
-        v98 = "Book";
-    else
-        v97 = u1.AddStickerToPlayerInbox(p89, v93);
+        return false, v98, v99;
+    end;
 
-        if v97 then
-            v98 = "Inbox";
+    local v100;
+
+    if p95 then
+        v100 = false;
+    else
+        v100 = u1.AddStickerToPlayerBook(p92, v96);
+    end;
+
+    local v101 = nil;
+
+    if v100 then
+        v101 = "Book";
+    else
+        v100 = u1.AddStickerToPlayerInbox(p92, v96);
+
+        if v100 then
+            v101 = "Inbox";
         end;
     end;
 
-    if not v97 then
+    if not v100 then
         return false;
     end;
 
-    local v99 = tostring(v93.TypeID);
-    p89.Totals.Stickers.AnyReceived = (p89.Totals.Stickers.AnyReceived or 0) + 1;
-    p89.Totals.Stickers.Received[v99] = (p89.Totals.Stickers.Received[v99] or 0) + 1;
+    local v102 = tostring(v96.TypeID);
+    p92.Totals.Stickers.AnyReceived = (p92.Totals.Stickers.AnyReceived or 0) + 1;
+    p92.Totals.Stickers.Received[v102] = (p92.Totals.Stickers.Received[v102] or 0) + 1;
 
-    if p91 then
-        local ReceivedBySource = p89.Totals.Stickers.ReceivedBySource;
+    if p94 then
+        local ReceivedBySource = p92.Totals.Stickers.ReceivedBySource;
 
         if not ReceivedBySource then
             ReceivedBySource = {};
-            p89.Totals.Stickers.ReceivedBySource = ReceivedBySource;
+            p92.Totals.Stickers.ReceivedBySource = ReceivedBySource;
         end;
 
-        if type(p91) == "string" then
-            ReceivedBySource[p91] = (ReceivedBySource[p91] or 0) + 1;
+        if type(p94) == "string" then
+            ReceivedBySource[p94] = (ReceivedBySource[p94] or 0) + 1;
         else
-            for _, v in ipairs(p91) do
+            for _, v in ipairs(p94) do
                 ReceivedBySource[v] = (ReceivedBySource[v] or 0) + 1;
             end;
         end;
     end;
 
-    return true, v98;
+    return true, v101;
 end;
 
-function u1.RemoveStickerFromPlayerStats(p100, p101) -- Line: 857
+function u1.RemoveStickerFromPlayerStats(p103, p104) -- Line: 879
     -- upvalues: u1 (copy)
-    local v102, v103, v104 = u1.SearchPlayerStatsForFile(p100, p101);
+    local v105, v106, v107 = u1.SearchPlayerStatsForFile(p103, p104);
 
-    if not v102 then
+    if not v105 then
         return false;
     end;
 
-    local v105 = u1.GetPlayerData(p100)[v103];
-    table.remove(v105, v104);
-    p101:ClearLocationData();
+    local v108 = u1.GetPlayerData(p103)[v106];
+    table.remove(v108, v107);
+    p104:ClearLocationData();
 
-    return true, v103, v104;
+    return true, v106, v107;
 end;
 
-function u1.InitializePlayerStatClasses(p106) -- Line: 876
+function u1.InitializePlayerStatClasses(p109) -- Line: 898
     -- upvalues: u1 (copy)
     local script_StickerFile = require(script.StickerFile);
-    local PlayerData = u1.GetPlayerData(p106);
+    local PlayerData = u1.GetPlayerData(p109);
 
     if not PlayerData then
         warn("Cannot initialize player sticker classes, nil data", debug.traceback());
@@ -674,97 +699,97 @@ function u1.InitializePlayerStatClasses(p106) -- Line: 876
     end;
 end;
 
-function u1.MoveStickerFromInboxToBook(p107, p108, p109) -- Line: 899
+function u1.MoveStickerFromInboxToBook(p110, p111, p112) -- Line: 921
     -- upvalues: u1 (copy)
-    local PlayerData = u1.GetPlayerData(p107);
+    local PlayerData = u1.GetPlayerData(p110);
     local Inbox = PlayerData.Inbox;
-    local v110 = 0;
+    local v113 = 0;
 
     for i, v in ipairs(Inbox) do
-        if p108:Equals(v) then
-            v110 = i;
+        if p111:Equals(v) then
+            v113 = i;
             break;
         end;
     end;
 
-    if v110 == 0 then
+    if v113 == 0 then
         return false;
     end;
 
-    if u1.GetStickerAtBookIndex(p107, p109) then
+    if u1.GetStickerAtBookIndex(p110, p112) then
         return false;
     end;
 
-    local v111 = PlayerData.Inbox[v110];
-    table.remove(Inbox, v110);
-    u1.AddStickerToPlayerBook(p107, v111, p109);
+    local v114 = PlayerData.Inbox[v113];
+    table.remove(Inbox, v113);
+    u1.AddStickerToPlayerBook(p110, v114, p112);
 
     return true;
 end;
 
-function u1.UpdateStickerOnClient(p112) -- Line: 938
+function u1.UpdateStickerOnClient(p115) -- Line: 960
     -- upvalues: u1 (copy)
     local script_StickerFile = require(script.StickerFile);
-    script_StickerFile.FromData(p112);
-    local v113 = require(game.ReplicatedStorage.ClientStatCache):Get();
+    script_StickerFile.FromData(p115);
+    local v116 = require(game.ReplicatedStorage.ClientStatCache):Get();
 
-    if not v113 then
+    if not v116 then
         return;
     end;
 
-    local FileFromPlayerStats, v114, v115 = u1.GetFileFromPlayerStats(v113, p112);
+    local FileFromPlayerStats, v117, v118 = u1.GetFileFromPlayerStats(v116, p115);
 
     if not FileFromPlayerStats then
         return;
     end;
 
-    local PlayerData = u1.GetPlayerData(v113);
-    local v116 = script_StickerFile.FromData(p112);
-    local BookIndex = v116.BookIndex;
+    local PlayerData = u1.GetPlayerData(v116);
+    local v119 = script_StickerFile.FromData(p115);
+    local BookIndex = v119.BookIndex;
 
     if FileFromPlayerStats.BookIndex ~= BookIndex then
-        if v114 == "Inbox" then
-            table.remove(PlayerData.Inbox, v115);
-            u1.AddStickerToPlayerBook(v113, FileFromPlayerStats, BookIndex);
+        if v117 == "Inbox" then
+            table.remove(PlayerData.Inbox, v118);
+            u1.AddStickerToPlayerBook(v116, FileFromPlayerStats, BookIndex);
         else
-            u1.ChangeStickerBookIndex(v113, FileFromPlayerStats, BookIndex);
+            u1.ChangeStickerBookIndex(v116, FileFromPlayerStats, BookIndex);
         end;
     end;
 
-    FileFromPlayerStats:SetLocationData(v116:GetLocationData());
+    FileFromPlayerStats:SetLocationData(v119:GetLocationData());
     require(game.ReplicatedStorage.Gui.StickerMenus.StickerBookMenu).UpdateSticker(FileFromPlayerStats);
 end;
 
-function u1.InitClientListeners() -- Line: 1001
+function u1.InitClientListeners() -- Line: 1023
     -- upvalues: u1 (copy)
     local Events = require(game.ReplicatedStorage.Events);
-    Events.ClientListen("StickerPlacement", function(p117) -- Line: 1006
+    Events.ClientListen("StickerPlacement", function(p120) -- Line: 1028
         -- upvalues: u1 (ref)
-        u1.UpdateStickerOnClient(p117);
+        u1.UpdateStickerOnClient(p120);
     end);
-    Events.ClientListen("StickerPeel", function(p118) -- Line: 1019
+    Events.ClientListen("StickerPeel", function(p121) -- Line: 1041
         -- upvalues: u1 (ref)
-        u1.UpdateStickerOnClient(p118);
+        u1.UpdateStickerOnClient(p121);
     end);
     local PublicStickers = workspace:FindFirstChild("PublicStickers");
 
-    local function addPublicStickerClickDetector(p119) -- Line: 1029
+    local function addPublicStickerClickDetector(p122) -- Line: 1051
         -- upvalues: Events (copy)
-        local u120 = require(script.StickerFile).FromPart(p119);
+        local u123 = require(script.StickerFile).FromPart(p122);
 
-        if not u120 then
+        if not u123 then
             warn("invalid part added to public sticker folder");
 
             return;
         end;
 
         local ClickDetector = Instance.new("ClickDetector");
-        ClickDetector.Parent = p119;
+        ClickDetector.Parent = p122;
         ClickDetector.MaxActivationDistance = 50;
-        ClickDetector.MouseClick:Connect(function() -- Line: 1042
-            -- upvalues: u120 (copy), Events (ref)
-            print("calling StickerPublicClick for ", u120:ToString());
-            Events.ClientCall("StickerPublicClick", u120);
+        ClickDetector.MouseClick:Connect(function() -- Line: 1064
+            -- upvalues: u123 (copy), Events (ref)
+            print("calling StickerPublicClick for ", u123:ToString());
+            Events.ClientCall("StickerPublicClick", u123);
         end);
     end;
 
@@ -772,24 +797,24 @@ function u1.InitClientListeners() -- Line: 1001
         addPublicStickerClickDetector(child);
     end;
 
-    PublicStickers.ChildAdded:Connect(function(p121) -- Line: 1054
+    PublicStickers.ChildAdded:Connect(function(p124) -- Line: 1076
         -- upvalues: addPublicStickerClickDetector (copy)
         print("child added to public stickers");
 
-        if not p121:IsA("BasePart") then
+        if not p124:IsA("BasePart") then
             return;
         end;
 
-        addPublicStickerClickDetector(p121);
+        addPublicStickerClickDetector(p124);
     end);
 end;
 
-function u1.SortBook(p122) -- Line: 1068
+function u1.SortBook(p125) -- Line: 1090
     -- upvalues: u1 (copy)
-    local Book = u1.GetPlayerData(p122).Book;
-    table.sort(Book, function(p123, p124) -- Line: 1075
-        local SortID = p123:GetSortID();
-        local SortID2 = p124:GetSortID();
+    local Book = u1.GetPlayerData(p125).Book;
+    table.sort(Book, function(p126, p127) -- Line: 1097
+        local SortID = p126:GetSortID();
+        local SortID2 = p127:GetSortID();
 
         if SortID2 < SortID then
             return false;
@@ -799,32 +824,32 @@ function u1.SortBook(p122) -- Line: 1068
             return true;
         end;
 
-        local v125 = p123:IsPlaced();
+        local v128 = p126:IsPlaced();
 
-        if v125 ~= p124:IsPlaced() then
-            return v125;
+        if v128 ~= p127:IsPlaced() then
+            return v128;
         end;
 
-        if p123.CreationTime ~= p124.CreationTime then
-            return p123.CreationTime < p124.CreationTime;
+        if p126.CreationTime ~= p127.CreationTime then
+            return p126.CreationTime < p127.CreationTime;
         end;
 
-        if p123.CreatorID == p124.CreatorID then
-            return p123.CreationID < p124.CreationID;
+        if p126.CreatorID == p127.CreatorID then
+            return p126.CreationID < p127.CreationID;
         end;
 
-        return p123.CreatorID < p124.CreatorID;
+        return p126.CreatorID < p127.CreatorID;
     end);
-    local v126 = false;
+    local v129 = false;
 
     for i, v in pairs(Book) do
         if v.BookIndex ~= i then
             v.BookIndex = i;
-            v126 = true;
+            v129 = true;
         end;
     end;
 
-    return v126;
+    return v129;
 end;
 
 return u1;
