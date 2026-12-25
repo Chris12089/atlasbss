@@ -76,7 +76,7 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 			return if StateConfig.quest_goo then "Goo" else nil
 		end
 	elseif task_info.Type == "Defeat Monsters" then
-		if type(task_info.MonsterType) == "string" and string.find(task_info.MonsterType, "Ant", 1, true) then
+		if string.find(task_info.MonsterType, "Ant", 1, true) then
 			return StateConfig.quest_ants and "Ant" or nil
 		else
 			return if StateConfig.quest_mobs then "Mob" else nil
@@ -86,11 +86,7 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 			return "Duped"
 		elseif StateConfig.quest_rage_tokens and task_info.Tag == "Rage" then
 			return "Rage"
-		elseif
-			StateConfig.quest_planters
-			and type(task_info.Tag) == "string"
-			and string.find(task_info.Tag, "Planter", 1, true)
-		then
+		elseif StateConfig.quest_planters and string.find(task_info.Tag, "Planter", 1, true) then
 			return "Planter Tokens"
 		end
 	elseif task_info.Type == "Use Toy" then
@@ -193,7 +189,7 @@ const function Refresh()
 					}
 
 					if quest_type == "Farm" or quest_type == "Goo" then
-						if StateConfig.quest_tools and type(task_info.Tag) == "string" then
+						if StateConfig.quest_tools and task_info.Tag then
 							const collector = Remotes.Collectors[task_info.Tag]
 							if not collector or collector.Restricted then
 								continue
