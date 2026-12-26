@@ -1,3 +1,7 @@
 return {
-	DecorationsDestroyed = { 3263, 3264, 3265 },
+	DecorationsDestroyed = {
+		3263,
+		3264,
+		3265,
+	},
 }

@@ -3,6 +3,7 @@
 -- tabs
 require("@s/tasks/tabs/1.home")
 require("@s/tasks/tabs/2.farming")
+require("@s/tasks/tabs/9.settings")
 require("@s/tasks/tabs/10.config")
 
 -- main

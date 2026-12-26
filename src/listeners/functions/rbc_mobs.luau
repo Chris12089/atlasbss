@@ -139,7 +139,7 @@ const function get_existing()
 	end
 end
 
-return function(enabled: boolean)
+return function(enabled: Types.ConfigValue?)
 	if func_move and func_move_to_part and func_create and func_destroy then
 		const hooked = isfunctionhooked(func_move)
 

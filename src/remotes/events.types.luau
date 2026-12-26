@@ -13,6 +13,7 @@ export type Events = {
 	-- RemoteEvents
 	PlayerActivesCommand: (data: ItemData) -> (),
 	StickerPrinterActivate: (egg_name: string) -> (),
+	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
 
 	-- RemoteFunctions
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,

@@ -25,9 +25,6 @@
 						"hivehub.lua": true,
 						"rewrite.lua": true,
 						"script.lua": true
-					},
-					"search.exclude": {
-						"priv": true
 					}
 				},
 				{

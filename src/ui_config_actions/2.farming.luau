@@ -124,6 +124,8 @@ do -- Tokens
 			EnabledTasks.blooms = nil
 		end
 	end)
+
+	OnChange("hide_blooms", BloomsToggle)
 end
 
 OnChange("sprouts_enabled", SproutsToggle)

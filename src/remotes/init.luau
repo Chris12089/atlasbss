@@ -4,6 +4,7 @@ const SecureCall = require("@s/remotes/secure_call")
 
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
 const Activatables = ReplicatedStorage.Activatables
+const LocalAnimation = ReplicatedStorage.LocalAnimation
 
 const Events = ReplicatedStorage.Events
 const ClientCall = require(Events).ClientCall
@@ -161,7 +162,7 @@ return {
 	IsMobReady = IsMobReady,
 
 	--for rbc mobs
-	LocalAnimation = ReplicatedStorage.LocalAnimation,
+	LocalAnimation = LocalAnimation,
 	CreateLocalFlyingEntity = CreateLocalFlyingEntity,
 	FlyingEntitiesByID = debug.getupvalue(require(ReplicatedStorage.LocalFlyingEntity).new, 1),
 
@@ -196,4 +197,8 @@ return {
 	NPCData = debug.getupvalue(require(ReplicatedStorage.NPCs).Get, 1) :: Types.Npcs,
 	QuestData = debug.getupvalue(Quests.Get, 1) :: Types.Quests,
 	QuestProgress = QuestProgress,
+
+	--for antilag
+	LocalBees = (require(LocalAnimation.LocalBees) :: any).UpdateAppearance,
+	UpdateFieldBoostParticles = require(ReplicatedStorage.LocalFlowerTools).UpdateFieldBoostParticles,
 }
