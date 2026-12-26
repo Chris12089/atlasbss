@@ -115,8 +115,8 @@ Tasks.Add("items", function()
 
 		for _, data in fields do
 			const petals = data.Petal
-			for pos, end_time in petals do
-				const remaining = end_time - now
+			for pos, petal in petals do
+				const remaining = petal.End - now
 
 				if remaining <= 0 then
 					petals[pos] = nil
@@ -138,4 +138,16 @@ require("@s/listeners/functions/monsters")
 require("@s/listeners/functions/movement")
 require("@s/listeners/functions/particles")
 require("@s/listeners/functions/tokens")
+
+const CloudsToggle = require("@s/listeners/events/clouds")
+CloudsToggle()
+
+const MarksToggle = require("@s/listeners/functions/marks")
+MarksToggle()
+
+const PassivesToggle = require("@s/listeners/events/passives")
+PassivesToggle()
+
+const DupedToggle = require("@s/listeners/functions/duped")
+DupedToggle()
 return true

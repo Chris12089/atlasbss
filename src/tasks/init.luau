@@ -133,7 +133,7 @@ const function Start()
 						State.Task1 = nil
 						-- stylua: ignore end
 
-						if not result or Context.Cancelled then
+						if not result or result == "farm" or Context.Cancelled then
 							break
 						end
 					end

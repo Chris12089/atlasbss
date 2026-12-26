@@ -7,6 +7,8 @@ return {
 	Materials = require("@s/ui_modals/materials"),
 	Stickers = require("@s/ui_modals/stickers"),
 	Smiley = require("@s/ui_modals/smiley"),
+	Blooms = require("@s/ui_modals/blooms"),
+	Petals = require("@s/ui_modals/petals"),
 
 	Schemas = {
 		require("@s/ui_modals/schema/duped_tokens"),
@@ -14,5 +16,7 @@ return {
 		require("@s/ui_modals/schema/materials"),
 		require("@s/ui_modals/schema/stickers"),
 		require("@s/ui_modals/schema/smiley"),
+		require("@s/ui_modals/schema/blooms"),
+		require("@s/ui_modals/schema/petals"),
 	},
 }

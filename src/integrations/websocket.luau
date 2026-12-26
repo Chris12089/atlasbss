@@ -1,5 +1,5 @@
 const StateConfig = require("@s/core/config").State
-const StateFollow = require("@s/tasks/main/30.follow")
+const StateFollow = require("@s/features/follow")
 
 const Tasks = require("@s/core/tasks")
 const FieldNames = require("@s/movement/field").FieldNames

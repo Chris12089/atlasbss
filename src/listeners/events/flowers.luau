@@ -1,3 +1,4 @@
+const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
@@ -20,12 +21,14 @@ const function added(instance: Instance)
 	elseif parent:IsA("BasePart") then
 		if name == "LeafBurst" then
 			Leaves[parent] = {}
+
+			if StateConfig.leaves then
+				Manager.EnabledTasks.leaves = true
+				Manager.CancelTask2("leaves")
+			end
 		elseif name == "Sparkles" then
 			Sparkles[parent] = {}
 		end
-
-		Manager.EnabledTasks.leaves = true
-		Manager.CancelTask2("leaves")
 	end
 end
 
@@ -48,7 +51,7 @@ const function removing(instance: Instance)
 	end
 end
 
-return function(enabled: boolean)
+return function(enabled: Types.ConfigValue?)
 	if enabled and not Listeners.Get("flowers1") then
 		const flowers = workspace:FindFirstChild("Flowers")
 
@@ -56,7 +59,7 @@ return function(enabled: boolean)
 			Listeners.Add("flowers1", flowers.DescendantAdded:Connect(added))
 			Listeners.Add("flowers2", flowers.DescendantRemoving:Connect(removing))
 		end
-	else
+	elseif not enabled then
 		if not StateConfig.leaves then
 			table.clear(Leaves)
 			table.clear(Sparkles)

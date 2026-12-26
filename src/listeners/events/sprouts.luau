@@ -54,7 +54,6 @@ const function added(instance: Instance)
 		Field = field,
 	}
 
-	--todo add enable task
 	const t1 = State.Task1
 	if Items.SproutLooting or not t1 then
 		return
@@ -67,6 +66,7 @@ const function added(instance: Instance)
 		(t1.Name ~= "sprouts" or not current_rarity) and prio and prio < t1.Priority
 		or t1.Name == "sprouts" and current_rarity and rarity > current_rarity
 	then
+		Items.SproutCurrentRarity = nil
 		Context.Cancelled = true
 	end
 end
@@ -87,8 +87,8 @@ return function()
 			Listeners.Add("sprouts1", sprouts.ChildAdded:Connect(added))
 			Listeners.Add("sprouts2", sprouts.ChildRemoved:Connect(removed))
 
-			for _, child in sprouts:GetChildren() do
-				added(child)
+			for _, instance in sprouts:GetChildren() do
+				added(instance)
 			end
 		end
 	elseif not enabled then

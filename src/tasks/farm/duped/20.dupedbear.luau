@@ -3,6 +3,8 @@ const State = require("@s/state")
 
 const Bucket = require("@s/listeners/state").Items.DupedBear
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
+
+const FarmParticle = require("@s/movement").FarmParticle
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
 const GetField = require("@s/tasks/farm/get_field")
@@ -11,10 +13,11 @@ const Hit = require("@s/utils/hit")
 
 const Services = require("@s/services")
 const RunService = Services.RunService
+const WaitWhile = Services.WaitWhile
 
-const id_to_buff = {}
-for morph, id in BearMorphIcons do
-	id_to_buff[id] = morph
+const icon_to_morph = {}
+for morph, icon in BearMorphIcons do
+	icon_to_morph[icon] = morph
 end
 
 Manager.Add("dupedbear", function(context)
@@ -28,14 +31,13 @@ Manager.Add("dupedbear", function(context)
 	if not field then return false end
 	-- stylua: ignore end
 
-	const root, humanoid = State.Root, State.Humanoid
-	const start_pos = root.Position
+	const start_pos = State.Root.Position
 
 	local id
 	local nearest, nearestd
 
 	for i, data in Bucket do
-		if not data.IconId or data.End - os.clock() > 6 and GetBuffInfo(id_to_buff[data.IconId]) then
+		if data.End - os.clock() > 6 and GetBuffInfo(icon_to_morph[data.Icon]) then
 			continue
 		end
 
@@ -65,36 +67,18 @@ Manager.Add("dupedbear", function(context)
 		return true
 	end
 
-	const start = os.clock()
-	local last = start_pos
-	local stuck = 0
-
-	while true do
-		if context.Cancelled or context.Cancelled2 or id and not Bucket[id] then
-			return true
-		end
-
-		const dx = nearest.Position.X - start_pos.X
-		const dz = nearest.Position.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
-
-		if nearest.ChargeStart or distance < 16 then
-			break
-		end
-
-		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
-		const dt = RunService.PreRender:Wait()
-
-		if os.clock() - start > 0.2 and (root.Position - last).Magnitude < 0.1 then
-			stuck += dt
-			if stuck > 0.1 then
-				return true
-			end
-		else
-			last = root.Position
-			stuck = 0
-		end
+	if not FarmParticle(nearest.Position, 4, Bucket, id) then
+		return false
 	end
+
+	WaitWhile(function()
+		return not context.Cancelled
+			and not context.Cancelled2
+			and nearest ~= nil
+			and not nearest.ChargeStart
+			and id ~= nil
+			and Bucket[id] ~= nil
+	end, 1.5)
 
 	while
 		not context.Cancelled
