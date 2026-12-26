@@ -9,7 +9,7 @@ local current_aphid: Instance?
 local current_data: Types.AphidData?
 
 Manager.Add("avoidaphid", function(context)
-	if current_aphid and not current_aphid.Parent then
+	if current_aphid and current_data and (not current_aphid.Parent or current_data.Field ~= State.FieldName) then
 		current_aphid = nil
 		current_data = nil
 	end

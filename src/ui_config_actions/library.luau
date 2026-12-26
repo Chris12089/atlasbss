@@ -17,10 +17,6 @@ return function(library: Types.UI)
 		Modals.DupedTokens(library)
 	end)
 
-	OnChange("duped_tokens_open", function()
-		Modals.DupedTokens(library)
-	end)
-
 	OnChange("smiley_open", function()
 		Modals.Smiley(library)
 	end)

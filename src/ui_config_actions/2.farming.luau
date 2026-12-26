@@ -68,6 +68,15 @@ do -- Tokens
 
 	OnChange("bubbles", bubbles)
 	OnChange("pop_star", bubbles)
+
+	OnChange("balloons", BalloonsToggle)
+
+	OnChange("blooms", function(value: Types.ConfigValue?)
+		BloomsToggle(value)
+		if not value and not StateConfig.quest_near_blooms then
+			EnabledTasks.blooms = nil
+		end
+	end)
 end
 
 return true

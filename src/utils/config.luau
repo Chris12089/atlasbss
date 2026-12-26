@@ -202,7 +202,7 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 				new = import
 			end
 		elseif type(import) == "string" and type(default) == "string" then
-			if id == "field1" or id == "field2" or id == "field3" then
+			if id == "field" then
 				if FieldNames[import] then
 					new = import
 				end

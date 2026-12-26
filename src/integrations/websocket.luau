@@ -62,7 +62,7 @@ const function connect()
 					Context.Cancelled = true
 				end
 
-				if FieldNames[content.field] and StateConfig.follow_fields_bl[content.field] then
+				if FieldNames[content.field] and not StateConfig.follow_fields_bl[content.field] then
 					StateFollow.Field = content.field
 				end
 			elseif content.type == "follow_stop" then
@@ -134,8 +134,10 @@ const function connect()
 			return
 		end
 
-		task.wait(15)
-		connect()
+		Tasks.Add("websocket", function()
+			task.wait(15)
+			connect()
+		end)
 	end)
 
 	const saved = StateConfig.follow
