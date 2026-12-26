@@ -93,7 +93,7 @@ return function()
 		end
 	elseif not enabled then
 		table.clear(Sprouts)
-		EnabledTasks.sprouts = false
+		EnabledTasks.sprouts = nil
 
 		Listeners.Disconnect("sprouts1")
 		Listeners.Disconnect("sprouts2")
