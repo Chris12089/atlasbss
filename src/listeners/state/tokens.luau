@@ -23,6 +23,11 @@ export type Token = {
 }
 export type TokenBucket = { [number]: Vector3? } | { [number]: BuffToken? }
 
+export type PetalData = {
+	read End: number,
+	read Color: string?,
+}
+
 export type FieldBucket = {
 	read Token: { [number]: Vector3? },
 	read PriorityToken: { [number]: Vector3? },
@@ -31,7 +36,7 @@ export type FieldBucket = {
 	read TokenLink: { [number]: Vector3? },
 
 	read BuffToken: { [number]: BuffToken? },
-	read Petal: { [Vector3]: number? },
+	read Petal: { [Vector3]: PetalData? },
 }
 
 export type TokensState = {

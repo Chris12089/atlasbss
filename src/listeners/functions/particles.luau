@@ -109,7 +109,10 @@ const function on_event(name: string, t: unknown): ...unknown
 
 		if (StateConfig.petals or StateConfig.blooms or StateConfig.quest_petals) and FieldNames[data.ZoneName] then
 			local bucket = Fields[data.ZoneName] :: Types.FieldBucket
-			bucket.Petal[data.GoalPos] = clock() + data.Duration
+			bucket.Petal[data.GoalPos] = {
+				End = clock() + data.Duration,
+				Color = data.Color,
+			}
 
 			EnabledTasks.petals = true
 			CancelTask2("petals")

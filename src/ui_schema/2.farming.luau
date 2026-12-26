@@ -88,8 +88,8 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		UI.Folder("Farm Settings", {
 			UI.Switch("Auto Gummy Star", "gummy_star", true),
 
-			UI.Switch("Farm Blooms", "blooms", false),
-			UI.Switch("Farm Petals", "petals", true),
+			UI.Switch("Farm Blooms", "blooms", false, { Settings = "blooms_open" }),
+			UI.Switch("Farm Petals", "petals", true, { Settings = "petals_open" }),
 
 			UI.Switch("Farm Fuzz Bombs", "fuzzbombs", false),
 			UI.Switch("Farm Leaves", "leaves", false),

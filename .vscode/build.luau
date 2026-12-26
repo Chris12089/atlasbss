@@ -17,6 +17,8 @@ run("lune", {
 	"src/ui_modals/schema/materials.luau",
 	"src/ui_modals/schema/memory_match.luau",
 	"src/ui_modals/schema/smiley.luau",
+	"src/ui_modals/schema/blooms.luau",
+	"src/ui_modals/schema/petals.luau",
 	"src/ui_modals/schema/stickers.luau",
 })
 run("lune", { "run", ".vscode/gen_types.luau" })
