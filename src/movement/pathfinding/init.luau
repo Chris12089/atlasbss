@@ -4,10 +4,11 @@ const StateConfig = require("@s/core/config").State
 
 const Search = require("@s/movement/pathfinding/search")
 const Blocked = require("@s/movement/pathfinding/route_rules")
+const RunCustomPath = require("@s/movement/pathfinding/paths")
+
 const FindNodesModule = require("@s/movement/pathfinding/find_nodes")
 const FindNodes = FindNodesModule.Find
 const HasObstacle = FindNodesModule.HasObstacle
-const RunCustomPath = require("@s/movement/pathfinding/paths")
 
 const Walk = require("@s/movement/walk")
 const DistanceSq = Walk.HorizontalDistanceSquared
