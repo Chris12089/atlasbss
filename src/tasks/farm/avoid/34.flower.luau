@@ -41,7 +41,7 @@ Manager.Add("flower", function(context)
 				end
 
 				-- stylua: ignore
-				const path = GetPath(start_pos, flower, nil, mesh.Waypoints, mesh.Connections)
+				const path = GetPath(start_pos, flower, nil, nil, mesh.Waypoints, mesh.Connections)
 
 				if context.Cancelled or context.Cancelled2 then
 					return false

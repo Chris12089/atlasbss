@@ -4,8 +4,11 @@ const StateConfig = require("@s/core/config").State
 
 const Search = require("@s/movement/pathfinding/search")
 const Blocked = require("@s/movement/pathfinding/route_rules")
-const FindNodes = require("@s/movement/pathfinding/find_nodes")
 const RunCustomPath = require("@s/movement/pathfinding/paths")
+
+const FindNodesModule = require("@s/movement/pathfinding/find_nodes")
+const FindNodes = FindNodesModule.Find
+const HasObstacle = FindNodesModule.HasObstacle
 
 const Walk = require("@s/movement/walk")
 const DistanceSq = Walk.HorizontalDistanceSquared
@@ -33,8 +36,10 @@ const Connections = require("@s/movement/pathfinding/mesh_data/connections") :: 
 const EdgeRules = require("@s/movement/pathfinding/mesh_data/edge_rules") :: Types.EdgeRules
 const NodeRules = require("@s/movement/pathfinding/mesh_data/node_rules") :: Types.NodeRules
 const CannonLinks = require("@s/movement/pathfinding/mesh_data/cannonlinks") :: Connections
+const JumpLinks = require("@s/movement/pathfinding/mesh_data/jumplinks") :: Connections
 
 local cannon_enabled = false
+local jump_enabled = false
 
 const function apply_links(links: Connections, enabled: boolean)
 	for from, edges in links do
@@ -50,6 +55,7 @@ const function GetPath(
 	start: Vector3,
 	destination: Vector3,
 	cannon: boolean?,
+	jump_shortcuts: boolean?,
 	custom_waypoints: Waypoints?,
 	custom_connections: Connections?
 ): Path?
@@ -58,6 +64,12 @@ const function GetPath(
 		if cannon_enabled ~= use_cannon then
 			cannon_enabled = use_cannon
 			apply_links(CannonLinks, use_cannon)
+		end
+
+		const use_jump = jump_shortcuts == true
+		if jump_enabled ~= use_jump then
+			jump_enabled = use_jump
+			apply_links(JumpLinks, use_jump)
 		end
 	end
 
@@ -71,7 +83,13 @@ const function GetPath(
 	-- stylua: ignore end
 
 	const cannon_links = if cannon and not custom_connections then CannonLinks else nil
-	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked)
+	const start_blocked = if not custom_connections
+		then function(first_pos: Vector3): boolean
+			return HasObstacle(start, first_pos)
+		end
+		else nil
+
+	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked)
 end
 
 const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
@@ -84,7 +102,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	if Stopped(humanoid) then return false end
 	-- stylua: ignore end
 
-	const path = waypoints or GetPath(root.Position, waypoint, StateConfig.cannon)
+	const path = waypoints or GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts)
 	if not path then
 		const notify = assert(State.Notify)
 		notify("No path found", name or "<no name>", { Type = "error" })
@@ -152,6 +170,8 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			end
 		end
 	end
+
+	humanoid:Move(Vector3.zero, false)
 
 	if draw_route then
 		draw_route.Clear(overlay)

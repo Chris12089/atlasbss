@@ -70,4 +70,11 @@ const function FindNodes(
 	return start_serial, goal_serial
 end
 
-return FindNodes
+const function HasObstacle(from: Vector3, to: Vector3): boolean
+	return workspace:Raycast(from, to - from, params) ~= nil
+end
+
+return {
+	Find = FindNodes,
+	HasObstacle = HasObstacle,
+}
