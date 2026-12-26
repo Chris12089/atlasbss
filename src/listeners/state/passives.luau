@@ -8,7 +8,6 @@ export type PassivesState = {
 	XFlameActive: number?,
 
 	Scorching: number?,
-	ScorchingActive: number?,
 }
 
 return nil

@@ -31,8 +31,8 @@ do -- Features
 	end)
 
 	do -- Face
-		const balloons = function(value: Types.ConfigValue?)
-			BalloonsToggle(value)
+		const function balloons(value: Types.ConfigValue?)
+			BalloonsToggle()
 			FaceToggle(value)
 		end
 
@@ -92,8 +92,8 @@ do -- Tokens
 		EnabledTasks.overlap = StateConfig.balloons or StateConfig.marks or nil
 	end
 
-	OnChange("balloons", function(value: Types.ConfigValue?)
-		BalloonsToggle(value)
+	OnChange("balloons", function()
+		BalloonsToggle()
 		overlap()
 	end)
 

@@ -8,6 +8,7 @@ const StateConfig = require("@s/core/config").State
 const Hit = require("@s/utils/hit")
 
 const FarmParticle = require("@s/movement").FarmParticle
+const GetBuffInfo = require("@s/remotes").GetBuffInfo
 const WaitWhile = require("@s/services").WaitWhile
 
 Manager.Add("xflamelineup", function(context)
@@ -24,7 +25,7 @@ Manager.Add("xflamelineup", function(context)
 	-- stylua: ignore
 	if
 		not xflame or xflame < 18
-		or not Items.ScorchingActive and (not scorching or scorching < StateConfig.xflame_tokens)
+		or not GetBuffInfo("Scorching Star Aura") and (not scorching or scorching < StateConfig.xflame_tokens)
 	then
 		return true
 	end

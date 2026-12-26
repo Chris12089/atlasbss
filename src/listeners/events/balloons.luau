@@ -1,4 +1,3 @@
-const Types = require("@s/types")
 const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
@@ -26,22 +25,26 @@ const function removed(instance: Instance)
 	Balloons[instance] = nil
 end
 
-return function(enabled: Types.ConfigValue?)
+return function()
+	const enabled = StateConfig.balloons
+		or StateConfig.face_balloons
+		or StateConfig.face_gballoons
+		or StateConfig.hide_balloons
+
 	if enabled and not Listeners.Get("balloons1") then
 		const balloons = workspace.Balloons:FindFirstChild("FieldBalloons")
 
 		if balloons then
 			Listeners.Add("balloons1", balloons.ChildAdded:Connect(added))
 			Listeners.Add("balloons2", balloons.ChildRemoved:Connect(removed))
+
+			for _, instance in balloons:GetChildren() do
+				task.spawn(added, instance)
+			end
 		end
-	elseif
-		not enabled
-		and not StateConfig.balloons
-		and not StateConfig.face_balloons
-		and not StateConfig.face_gballoons
-		and not StateConfig.hide_balloons
-	then
+	elseif not enabled then
 		Listeners.Disconnect("balloons1")
 		Listeners.Disconnect("balloons2")
+		table.clear(Balloons)
 	end
 end

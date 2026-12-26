@@ -164,8 +164,8 @@ const function close()
 	end
 end
 
-return function(enabled: boolean)
-	if not enabled then
+return function()
+	if not StateConfig.enable_websocket then
 		Tasks.Cancel("websocket")
 		close()
 		return
