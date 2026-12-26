@@ -6,6 +6,7 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 		UI.Label("Server Uptime: 00:00:00", "server_uptime"),
 		UI.Label("Session Honey: 0?", "session_honey"),
 		UI.Label("Honey Per Hour: 0?", "honey_per_hour"),
+		UI.Label("Honey Last Hour: 0?", "honey_last_hour"),
 		UI.Button("Reset stats", "reset_stats"),
 	}, { Enabled = true }),
 
