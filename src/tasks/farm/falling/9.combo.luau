@@ -8,6 +8,7 @@ const GetField = require("@s/tasks/farm/get_field")
 const Hit = require("@s/utils/hit")
 
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
+const SpeedTimeline = require("@s/utils/speed_timeline")
 const Farm = require("@s/tasks/farm/falling/farm")
 
 Manager.Add("combo", function(context, background: boolean?)
@@ -29,8 +30,9 @@ Manager.Add("combo", function(context, background: boolean?)
 		end
 	end
 
-	const speed = State.Humanoid.WalkSpeed
+	const timeline = SpeedTimeline.Build()
 	const start_pos = State.Root.Position
+	const margin = if background then 1 else 0.55
 
 	const now = os.clock()
 	local nearest
@@ -40,18 +42,13 @@ Manager.Add("combo", function(context, background: boolean?)
 			continue
 		end
 
-		if background then
-			print("background combo", pos, data.End - now)
-			const dx = pos.X - start_pos.X
-			const dz = pos.Z - start_pos.Z
-			const distance = dx * dx + dz * dz
+		const dx = pos.X - start_pos.X
+		const dz = pos.Z - start_pos.Z
+		const walk_dist = math.max(0, math.sqrt(dx * dx + dz * dz) - 8 + 0.1)
+		const arrival = if walk_dist == 0 then now else now + timeline.TravelTime(walk_dist, 0)
 
-			const travel = math.sqrt(distance) / speed
-			const arrival = now + travel
-
-			if data.End - arrival > 1 then
-				continue
-			end
+		if arrival >= data.End or data.End - arrival > margin then
+			continue
 		end
 
 		if context.Avoid and Hit(context.Avoid, start_pos, pos) then

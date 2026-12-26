@@ -2,20 +2,27 @@ const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
-const Bucket = require("@s/listeners/state").Items.Field
+const Items = require("@s/listeners/state").Items
+const Bucket = Items.Field
+const TokensIdMap = Items.TokensIdMap
 const StateConfig = require("@s/core/config").State
 
 const CheckOverlap = require("@s/tasks/farm/avoid/31.overlap")
 const CheckRange = require("@s/tasks/farm/check_range")
 
 const FarmParticle = require("@s/movement").FarmParticle
+const SpeedTimeline = require("@s/utils/speed_timeline")
 const Hit = require("@s/utils/hit")
+
+type Timeline = typeof(SpeedTimeline.Build())
 
 const function get_token(
 	context: Types.Context,
 	field: Types.FieldBucket,
 	nearestd: number?,
-	start_pos: Vector3
+	start_pos: Vector3,
+	timeline: Timeline,
+	now: number
 ): (Types.TokenBucket?, number?, Vector3?, number?)
 	local id_bucket: Types.TokenBucket?
 	local id, nearest
@@ -45,6 +52,11 @@ const function get_token(
 				or not StateConfig.balloons and not StateConfig.marks
 				or CheckOverlap(pos)
 			then
+				const token = TokensIdMap[i]
+				if token and not timeline.CanReachSq(distance, 4, token.End - now) then
+					continue
+				end
+
 				id_bucket = bucket
 				id = i
 				nearest = pos
@@ -73,6 +85,11 @@ const function get_token(
 		end
 
 		if context.Loot or context.Avoid or not StateConfig.balloons and not StateConfig.marks or CheckOverlap(pos) then
+			const token = TokensIdMap[i]
+			if token and not timeline.CanReachSq(distance, 4, token.End - now) then
+				continue
+			end
+
 			id_bucket = bucket_buff
 			id = i
 			nearest = pos
@@ -99,6 +116,11 @@ const function get_token(
 		end
 
 		if context.Loot or context.Avoid or not StateConfig.balloons and not StateConfig.marks or CheckOverlap(pos) then
+			const token = TokensIdMap[i]
+			if token and not timeline.CanReachSq(distance, 4, token.End - now) then
+				continue
+			end
+
 			id_bucket = bucket_token
 			id = i
 			nearest = pos
@@ -125,6 +147,11 @@ const function get_token(
 					continue
 				end
 
+				const token = TokensIdMap[i]
+				if token and not timeline.CanReachSq(distance, 4, token.End - now) then
+					continue
+				end
+
 				id_bucket = bucket
 				id = i
 				nearest = pos
@@ -139,13 +166,15 @@ end
 Manager.Add("token", function(context)
 	const root = State.Root
 	const start_pos = root.Position
+	const timeline = SpeedTimeline.Build()
+	const now = os.clock()
 
 	local id_bucket
 	local id, nearest, nearestd
 
 	if context.IgnoreField then
 		for _, field in Bucket do
-			const id_bucket2, id2, nearest2, nearestd2 = get_token(context, field, nearestd, start_pos)
+			const id_bucket2, id2, nearest2, nearestd2 = get_token(context, field, nearestd, start_pos, timeline, now)
 
 			if nearest2 then
 				id_bucket, id, nearest, nearestd = id_bucket2, id2, nearest2, nearestd2
@@ -159,7 +188,7 @@ Manager.Add("token", function(context)
 			return false
 		end
 
-		id_bucket, id, nearest, nearestd = get_token(context, field, nearestd, start_pos)
+		id_bucket, id, nearest, nearestd = get_token(context, field, nearestd, start_pos, timeline, now)
 	end
 
 	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true

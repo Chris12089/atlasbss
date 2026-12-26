@@ -3,6 +3,7 @@ const State = require("@s/state")
 const Farm = require("@s/tasks/farm/falling/farm")
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
+const SpeedTimeline = require("@s/utils/speed_timeline")
 const Hit = require("@s/utils/hit")
 
 type Target = {
@@ -32,13 +33,14 @@ return function(
 	range_sq: number,
 	check_range: boolean,
 	background: boolean?,
-	priority: number?
+	priority: number?,
+	entry_margin: number?
 ): boolean
 	const range = math.sqrt(range_sq)
 
 	while not context.Cancelled and not context.Cancelled2 do
 		const start_pos = State.Root.Position
-		const walk_speed = State.Humanoid.WalkSpeed
+		const timeline = SpeedTimeline.Build()
 
 		const now = os.clock()
 		const avoid = context.Avoid
@@ -65,6 +67,7 @@ return function(
 		const catches_from = table.create(total, 1)
 		const finish_from = table.create(total, 0)
 		local best_pos: Vector3? = nil
+		local best_end_time = math.huge
 
 		for i = total, 1, -1 do
 			const target = targets[i]
@@ -73,33 +76,32 @@ return function(
 			local route_finish = target.EndTime
 			local route_catches = 1
 
-			if walk_speed > 0 then
-				for j = i + 1, total do
-					const next_stop = targets[j]
-					if next_stop.ArriveTime <= target.EndTime then
-						continue
-					end
-
-					const extended_catches = 1 + catches_from[j]
-					const extended_finish = finish_from[j]
-
-					if not better_route(extended_catches, extended_finish, route_catches, route_finish) then
-						continue
-					end
-
-					const dist = distance(pos, next_stop.Pos)
-					const arrive_time = target.EndTime + dist / walk_speed
-
-					if
-						not can_arrive(next_stop, arrive_time, background)
-						or avoid and Hit(avoid, pos, next_stop.Pos)
-					then
-						continue
-					end
-
-					route_catches = extended_catches
-					route_finish = extended_finish
+			for j = i + 1, total do
+				const next_stop = targets[j]
+				if next_stop.ArriveTime <= target.EndTime then
+					continue
 				end
+
+				const extended_catches = 1 + catches_from[j]
+				const extended_finish = finish_from[j]
+
+				if not better_route(extended_catches, extended_finish, route_catches, route_finish) then
+					continue
+				end
+
+				const dist = distance(pos, next_stop.Pos)
+				const travel = timeline.TravelTime(dist, math.max(0, target.EndTime - now))
+				const arrive_time = target.EndTime + travel
+
+				if
+					not can_arrive(next_stop, arrive_time, background)
+					or avoid and Hit(avoid, pos, next_stop.Pos)
+				then
+					continue
+				end
+
+				route_catches = extended_catches
+				route_finish = extended_finish
 			end
 
 			catches_from[i] = route_catches
@@ -111,11 +113,8 @@ return function(
 
 			const tied = best_catches == route_catches and best_finish == route_finish
 			const dist = distance(start_pos, pos)
-
-			const arrive_time = if dist < range
-				then now
-				elseif walk_speed > 0 then now + (dist - range + 0.1) / walk_speed
-				else math.huge
+			const walk_dist = math.max(0, dist - range + 0.1)
+			const arrive_time = if walk_dist == 0 then now else now + timeline.TravelTime(walk_dist, 0)
 
 			if
 				not can_arrive(target, arrive_time, background)
@@ -129,9 +128,14 @@ return function(
 			best_catches = route_catches
 			best_finish = route_finish
 			best_arrival = arrive_time
+			best_end_time = target.EndTime
 		end
 
 		if not best_pos then
+			return true
+		end
+
+		if entry_margin and not background and best_end_time - best_arrival > entry_margin then
 			return true
 		end
 
