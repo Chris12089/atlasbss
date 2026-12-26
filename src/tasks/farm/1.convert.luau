@@ -95,7 +95,8 @@ const function try_field_converter(
 	now: number,
 	root: BasePart
 ): boolean
-	if Remotes.GetBuffInfo("Festive Blessing") then
+	const field = State.FieldName
+	if not field or Remotes.GetBuffInfo("Festive Blessing") then
 		return false
 	end
 
@@ -113,8 +114,7 @@ const function try_field_converter(
 		and (eggs.Coconut or 0) > 0
 		and (not times["Coconut"] or now - times["Coconut"] > 10)
 
-	const field = State.FieldName
-	if not (snowflake or coconut) or not field or FindField(root.Position) ~= field then
+	if not (snowflake or coconut) or FindField(root.Position) ~= field then
 		return false
 	end
 
@@ -291,9 +291,7 @@ Manager.Add("convert", function(context, rbc: boolean?)
 			const now = workspace:GetServerTimeNow()
 
 			if (cache.Eggs.Snowflake or 0) > 0 and (not times["Snowflake"] or now - times["Snowflake"] > 3) then
-				Remotes.Event.PlayerActivesCommand({
-					Name = "Snowflake",
-				})
+				Remotes.Event.PlayerActivesCommand({ Name = "Snowflake" })
 				times["Snowflake"] = now
 			end
 		end
