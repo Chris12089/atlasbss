@@ -49,7 +49,6 @@ end
 
 const function added(instance: Instance)
 	if not instance:IsA("Model") then
-		warn(instance.ClassName, instance:GetFullName())
 		return
 	end
 

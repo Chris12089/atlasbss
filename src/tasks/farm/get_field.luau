@@ -6,12 +6,7 @@ return function<K, V>(pos: Vector3, data: { Field: string? }, bucket: { [K]: V? 
 	end
 
 	const field = FindField(pos)
-
 	if not field then
-		if _G.dev then
-			warn(`Failed to find field for {pos}`)
-		end
-
 		bucket[id] = nil
 	end
 

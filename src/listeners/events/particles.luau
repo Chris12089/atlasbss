@@ -20,7 +20,6 @@ local last_cancel = clock() - 10
 
 const function added(instance: Instance)
 	if not instance:IsA("BasePart") and not instance:IsA("Folder") then
-		warn(instance.ClassName, instance:GetFullName())
 		return
 	end
 
@@ -56,7 +55,6 @@ end
 
 const function removed(instance: Instance)
 	if not instance:IsA("BasePart") and not instance:IsA("Folder") then
-		warn(instance.ClassName, instance:GetFullName())
 		return
 	end
 
