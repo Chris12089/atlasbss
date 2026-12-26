@@ -31,7 +31,7 @@ Manager.Add("xflame", function(context)
 
 	-- Maintain precision if <20s left
 	const started, combo = GetBuffInfo("Precision")
-	const maintain = started and StateConfig.precise and combo == 10 and os.time() - started > 40
+	const maintain = started and StateConfig.precise and combo == 10 and workspace:GetServerTimeNow() - started > 40
 
 	if maintain then
 		-- Farm Precise Targets

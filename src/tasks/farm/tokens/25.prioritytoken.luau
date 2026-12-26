@@ -87,7 +87,10 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 		end
 
 		const bucket_buff = bucket.BuffToken
-		local nearest_time
+		local nearest_time, buff_dist
+
+		const server_time = workspace:GetServerTimeNow()
+		const prio_dist = nearestd
 
 		for i, data in bucket_buff do
 			const pos = data.Pos
@@ -99,7 +102,21 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 			const dz = pos.Z - start_pos.Z
 			const distance = dx * dx + dz * dz
 
-			if nearestd and distance >= nearestd then
+			if prio_dist and distance >= prio_dist then
+				continue
+			end
+
+			const tile = GetBuffTile(data.Name)
+			const time_left = if tile then (tile.TimerDur - (server_time - tile.TimerStart)) else 0
+			const time_left_p = if tile then (time_left / tile.TimerDur) else 0
+
+			if
+				time_left > 4
+				or nearest_time and time_left_p > nearest_time
+				or nearest_time and time_left_p == nearest_time and buff_dist and distance >= buff_dist
+				or not CheckRange(pos, context.Origin, context.Range)
+				or context.Avoid and Hit(context.Avoid, start_pos, pos)
+			then
 				continue
 			end
 
@@ -108,20 +125,9 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 				continue
 			end
 
-			const tile = GetBuffTile(data.Name)
-			local time_left = if tile then (tile.TimerDur - (os.time() - tile.TimerStart)) else 0
-			local time_left_p = if tile then (time_left / tile.TimerDur) else 0
-
-			if
-				time_left > 4
-				or nearest_time and time_left_p >= nearest_time
-				or not CheckRange(pos, context.Origin, context.Range)
-				or context.Avoid and Hit(context.Avoid, start_pos, pos)
-			then
-				continue
-			end
-
 			nearest_time = time_left_p
+			buff_dist = distance
+
 			id_bucket = bucket_buff
 			id = i
 			nearest = pos

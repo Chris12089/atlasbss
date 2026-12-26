@@ -59,7 +59,7 @@ Manager.Add("preciseavoid", function(context)
 		and not scorching_collect_all
 		and StateConfig.precise_mark
 		and combo == 10
-		and os.time() - started < 30
+		and workspace:GetServerTimeNow() - started < 30
 
 	const speed = State.Humanoid.WalkSpeed
 	const start_pos = State.Root.Position
