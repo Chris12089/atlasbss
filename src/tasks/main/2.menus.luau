@@ -20,11 +20,19 @@ const Options = Dialog.OptionFrame
 const SecureCall = require("@s/remotes/secure_call")
 const Mask = Player.PlayerGui.Camera.Controllers.NPC
 
+const DIALOG_STALL_TIMEOUT = 10
+const STALL_COOLDOWN = 15
+
+local next_dialog, next_match = 0, 0
+
 const function DoDialog(): boolean
-	--const start = os.clock()
 	const rbc = false --todo rbc:  quests.rbc and os.clock() - quests.rbc < 0.1
 	local cancel = not rbc
 	local first = rbc
+
+	local last_text = Dialog.TextBox.Text
+	local last_options = Options.Visible
+	local last_change = os.clock()
 
 	--[[ if
 		rbc
@@ -38,6 +46,19 @@ const function DoDialog(): boolean
 
 	while Dialog.Visible and RunService.Heartbeat:Wait() do
 		if Context.Cancelled then
+			return false
+		end
+
+		const text = Dialog.TextBox.Text
+		const options_visible = Options.Visible
+
+		if text ~= last_text or options_visible ~= last_options then
+			last_text = text
+			last_options = options_visible
+			last_change = os.clock()
+		elseif os.clock() - last_change >= DIALOG_STALL_TIMEOUT then
+			const console = assert(State.Console)
+			console.Warn("NPC dialog stalled")
 			return false
 		end
 
@@ -106,18 +127,28 @@ Manager.Add("menus", function(context)
 	end ]]
 
 	if Dialog.Visible then
-		--todo StateQuests.Current = nil
-		--StateQuests.LastCheck = 0
+		if os.clock() >= next_dialog then
+			--todo StateQuests.Current = nil
+			--StateQuests.LastCheck = 0
 
-		const ok = DoDialog()
-		task.wait(0.25)
+			const ok = DoDialog()
+			task.wait(0.25)
 
-		if not ok then
-			return false
+			if not ok then
+				if Context.Cancelled then
+					return false
+				end
+
+				next_dialog = os.clock() + STALL_COOLDOWN
+			end
 		end
+	else
+		next_dialog = 0
 	end
 
 	if MinigameLayer.Visible then
+		local has_match = false
+
 		for _, match_game in MinigameLayer:GetChildren() do
 			if not match_game:IsA("ImageLabel") then
 				continue
@@ -134,15 +165,26 @@ Manager.Add("menus", function(context)
 				and chances_label:IsA("TextLabel")
 				and chances_label.Text ~= "0"
 			then
-				for _, grid in ipairs(grids:GetChildren()) do
+				for _, grid in grids:GetChildren() do
 					if grid:FindFirstChild("MemoryMatchGuiSlot") then
-						MemoryMatch()
+						has_match = true
+						if os.clock() >= next_match then
+							const ok = MemoryMatch()
+							if not ok and not Context.Cancelled then
+								next_match = os.clock() + STALL_COOLDOWN
+								break
+							end
 
-						--in case there are other menus after like quests
-						return false
+							--in case there are other menus after like quests
+							return false
+						end
 					end
 				end
 			end
+		end
+
+		if not has_match then
+			next_match = 0
 		end
 	end
 

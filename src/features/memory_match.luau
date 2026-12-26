@@ -21,12 +21,30 @@ const map = {
 
 export type MemoryMatchGame = Types.MemoryMatch & {
 	Finished: boolean?,
+	LastSelectedIndex: number?,
 }
+
+const MAX_STALLS = 3
 
 const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlot }?
 	const slots = active_game.Grid.SlotArray
 	const matched = active_game.MatchedTiles
 	const revealed = active_game.RevealedTiles
+
+	const config = StateConfig[`memorymatch_bl_{active_game.GameType.Name}`]
+	assert(type(config) == "table")
+
+	const open = active_game.LastSelectedIndex
+	if open and not matched[open] then
+		const open_reward = revealed[open]
+		if open_reward and not config[open_reward] then
+			for i, slot in slots do
+				if i ~= open and not matched[i] and revealed[i] == open_reward and slot.Tile.Flipped then
+					return { slot }
+				end
+			end
+		end
+	end
 
 	for i, slot1 in slots do
 		if matched[i] then
@@ -34,14 +52,7 @@ const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlo
 		end
 
 		const reward1 = revealed[i]
-		if not reward1 then
-			continue
-		end
-
-		const config = StateConfig[`memorymatch_bl_{active_game.GameType.Name}`]
-		assert(type(config) == "table")
-
-		if config[reward1] then
+		if not reward1 or config[reward1] then
 			continue
 		end
 
@@ -76,6 +87,53 @@ const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlo
 	return nil
 end
 
+const function click_slot(
+	slot: Types.MemoryMatchSlot,
+	active_game: MemoryMatchGame
+): "ok" | "stalled" | "cancelled" | "error"
+	const button = slot.Tile.Button
+	if not button:IsA("ImageButton") then
+		const console = assert(State.Console)
+		console.Error("Invalid slot button")
+		return "error"
+	end
+
+	const grid = active_game.Grid
+	const chances = active_game.Chances
+	const last_selected = active_game.LastSelectedIndex
+	const revealed_before = active_game.RevealedTiles[slot.Index]
+
+	const conns = getconnections(button.Activated)
+	for _, conn in conns do
+		const fn = conn.Function
+		if fn then
+			SecureCall(fn, Mask)
+		end
+	end
+
+	const ready = WaitWhile(function()
+		return not Context.Cancelled and not grid.InputActive and not active_game.Finished and grid.Alive
+	end, 4)
+
+	if Context.Cancelled then
+		return "cancelled"
+	end
+
+	if
+		not ready
+		or active_game.Chances == chances
+			and active_game.LastSelectedIndex == last_selected
+			and active_game.RevealedTiles[slot.Index] == revealed_before
+			and not active_game.Finished
+			and grid.Alive
+	then
+		return "stalled"
+	end
+
+	task.wait(0.15)
+	return "ok"
+end
+
 return function(): boolean
 	const console = assert(State.Console)
 	const active_game = debug.getupvalue(Remotes.MemoryMatchManager, 2) :: MemoryMatchGame?
@@ -88,47 +146,40 @@ return function(): boolean
 
 	console.Status(true, `Doing {map[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
 
-	WaitWhile(function()
-		return not Context.Cancelled and not grid.InputActive
+	const ready = WaitWhile(function()
+		return not Context.Cancelled and not grid.InputActive and not active_game.Finished and grid.Alive
 	end, 4)
 
-	if Context.Cancelled then
+	if Context.Cancelled or not ready or active_game.Finished or not grid.Alive then
+		if not Context.Cancelled and not ready then
+			console.Error("Memory match timed out waiting for input")
+		end
 		return false
 	end
 
 	const num_tiles = active_game.NumTiles
 	const slots = grid.SlotArray
+	local stalls = 0
 
-	while not Context.Cancelled and active_game.Chances > 0 and grid.Alive do
+	while not Context.Cancelled and active_game.Chances > 0 and grid.Alive and not active_game.Finished do
 		console.Status(true, `Doing {map[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
 		const matches = get_matches(active_game)
 
 		if matches then
 			for _, slot in matches do
-				const button = slot.Tile.Button
-
-				if not button:IsA("ImageButton") then
-					console.Error("Invalid slot button")
+				const result = click_slot(slot, active_game)
+				if result == "cancelled" or result == "error" then
 					return false
-				end
-
-				const conns = getconnections(button.Activated)
-				for _, conn in conns do
-					const fn = conn.Function
-					if fn then
-						SecureCall(fn, Mask)
+				elseif result == "stalled" then
+					stalls += 1
+					if stalls >= MAX_STALLS then
+						console.Error("Memory match stalled")
+						return false
 					end
+					break
 				end
 
-				WaitWhile(function()
-					return not Context.Cancelled and not grid.InputActive and not active_game.Finished
-				end, 4)
-
-				if Context.Cancelled then
-					return false
-				end
-
-				task.wait(0.15)
+				stalls = 0
 			end
 		else
 			const matched = active_game.MatchedTiles
@@ -154,32 +205,18 @@ return function(): boolean
 			end
 
 			const index = available[math.random(#available)]
-
-			const slot = slots[index]
-			const button = slot.Tile.Button
-
-			if not button:IsA("ImageButton") then
-				console.Error("Invalid slot button")
+			const result = click_slot(slots[index], active_game)
+			if result == "cancelled" or result == "error" then
 				return false
-			end
-
-			const conns = getconnections(button.Activated)
-			for _, conn in conns do
-				const fn = conn.Function
-				if fn then
-					SecureCall(fn, Mask)
+			elseif result == "stalled" then
+				stalls += 1
+				if stalls >= MAX_STALLS then
+					console.Error("Memory match stalled")
+					return false
 				end
+			else
+				stalls = 0
 			end
-
-			WaitWhile(function()
-				return not Context.Cancelled and not grid.InputActive and not active_game.Finished
-			end, 4)
-
-			if Context.Cancelled then
-				return false
-			end
-
-			task.wait(0.15)
 		end
 	end
 
