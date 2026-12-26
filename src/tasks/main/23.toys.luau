@@ -118,7 +118,7 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 		local cost = distance
 
 		if distance > 9 and not (glue and target == toy.Position) then
-			path = GetPath(start_pos, target, StateConfig.cannon)
+			path = GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
 
 			if not path then
 				ready[name] = nil

@@ -42,7 +42,7 @@ Manager.Add("precise", function(context)
 		end
 
 		const mesh = GetMesh(field_pos, field_size, context.Avoid)
-		const waypoints = GetPath(State.Root.Position, nearest, nil, mesh.Waypoints, mesh.Connections)
+		const waypoints = GetPath(State.Root.Position, nearest, nil, nil, mesh.Waypoints, mesh.Connections)
 
 		if context.Cancelled or context.Cancelled2 then
 			return false

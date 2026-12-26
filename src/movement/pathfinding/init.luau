@@ -54,9 +54,9 @@ const function GetPath(
 	start: Vector3,
 	destination: Vector3,
 	cannon: boolean?,
+	jump_shortcuts: boolean?,
 	custom_waypoints: Waypoints?,
-	custom_connections: Connections?,
-	jump_shortcuts: boolean?
+	custom_connections: Connections?
 ): Path?
 	if not custom_connections then
 		const use_cannon = cannon == true
@@ -101,7 +101,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	if Stopped(humanoid) then return false end
 	-- stylua: ignore end
 
-	const path = waypoints or GetPath(root.Position, waypoint, StateConfig.cannon, nil, nil, StateConfig.jump_shortcuts)
+	const path = waypoints or GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts)
 	if not path then
 		const notify = assert(State.Notify)
 		notify("No path found", name or "<no name>", { Type = "error" })
