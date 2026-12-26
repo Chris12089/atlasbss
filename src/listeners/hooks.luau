@@ -6,6 +6,7 @@ const Tasks = require("@s/core/tasks")
 const CloudsToggle = require("@s/listeners/events/clouds")
 const MarksToggle = require("@s/listeners/functions/marks")
 const PassivesToggle = require("@s/listeners/events/passives")
+const DupedToggle = require("@s/listeners/functions/duped")
 
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
@@ -147,4 +148,5 @@ require("@s/listeners/functions/tokens")
 CloudsToggle(StateConfig.clouds)
 MarksToggle()
 PassivesToggle()
+DupedToggle()
 return true

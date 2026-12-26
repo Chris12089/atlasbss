@@ -13,10 +13,11 @@ const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
 
-const Services = require("@s/services")
-const RunService = Services.RunService
+const FarmParticle = require("@s/movement").FarmParticle
+const WaitWhile = require("@s/services").WaitWhile
 
 const MAP = {
+	scorching = "Scorching Star Aura",
 	inspire = "Inspire",
 	focus = "Focus",
 	red = "Red Boost",
@@ -38,23 +39,28 @@ Manager.Add("dupedsmiley", function(context)
 	if Config.State.smiley then
 		for _, condition in Smiley do
 			const value = condition.value
+			if not Config.Values[`smiley_{value}`] then
+				continue
+			end
 
 			if value == "morph" then
+				local morphed = false
 				for morph in BearMorphIcons do
 					if GetBuffInfo(morph) then
-						all_conditions_met = false
+						morphed = true
 						break
 					end
 				end
 
-				if not all_conditions_met then
+				if not morphed then
+					all_conditions_met = false
 					break
 				end
 			elseif value == "love" and not GetBuffInfo("Baby Love") then
 				all_conditions_met = false
 				break
-			elseif value == "inspire" or value == "focus" or value == "red" or value == "blue" then
-				const min = Config.Values[`{value}_min`]
+			elseif MAP[value] then
+				const min = Config.Values[`smiley_{value}_min`]
 				if type(min) ~= "number" then
 					continue
 				end
@@ -80,10 +86,8 @@ Manager.Add("dupedsmiley", function(context)
 			elseif value == "marks" then
 				local count = 0
 
-				for _, bucket in { Items.Mark, Items.PreciseMark } do
-					for _ in bucket do
-						count += 1
-					end
+				for _ in Items.Mark do
+					count += 1
 				end
 
 				if count < Config.State.smiley_marks_min then
@@ -94,8 +98,7 @@ Manager.Add("dupedsmiley", function(context)
 		end
 	end
 
-	const root, humanoid = State.Root, State.Humanoid
-	const start_pos = root.Position
+	const start_pos = State.Root.Position
 
 	local id
 	local nearest, nearestd
@@ -131,44 +134,10 @@ Manager.Add("dupedsmiley", function(context)
 		return true
 	end
 
-	const start = os.clock()
-	local last = root.Position
-	local stuck = 0
-
-	while true do
-		if context.Cancelled or context.Cancelled2 or id and not Bucket[id] then
-			return true
-		end
-
-		const dx = nearest.Position.X - start_pos.X
-		const dz = nearest.Position.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
-
-		if nearest.ChargeStart or distance < 16 then
-			break
-		end
-
-		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
-		local dt = RunService.PreRender:Wait()
-
-		if os.clock() - start > 0.2 and (root.Position - last).Magnitude < 0.1 then
-			stuck += dt
-			if stuck > 0.1 then
-				return true
-			end
-		else
-			last = root.Position
-			stuck = 0
-		end
-	end
-
-	while
-		not context.Cancelled
-		and not context.Cancelled2
-		and nearest.ChargeStart
-		and os.clock() - nearest.ChargeStart < 1
-	do
-		RunService.Heartbeat:Wait()
+	if FarmParticle(nearest.Position, 4, Bucket, id) then
+		WaitWhile(function()
+			return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
+		end, 1.5)
 	end
 
 	return true

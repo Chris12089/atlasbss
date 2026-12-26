@@ -47,7 +47,7 @@ for _, icon in BearMorphIcons do
 end
 
 const function on_create(data: Types.DupedSpawnData): ...unknown
-	if StateConfig.duped_tokens or StateConfig.quest_duped_tokens then
+	if StateConfig.duped_tokens or StateConfig.quest_duped_tokens or StateConfig.smiley then
 		const route = icon_to_bucket[data.Icon] or default_bucket
 		const bucket = route.Bucket
 
@@ -69,14 +69,21 @@ const function on_create(data: Types.DupedSpawnData): ...unknown
 
 		bucket[id] = token
 		DupedIdMap[id] = token
-		Manager.EnabledTasks[task_name] = true
 
-		if route ~= default_bucket then
-			task.delay(end_time - now - 4, function()
+		const farm = if route == smiley_bucket
+			then StateConfig.smiley
+			else StateConfig.duped_tokens or StateConfig.quest_duped_tokens
+
+		if farm then
+			Manager.EnabledTasks[task_name] = true
+
+			if route ~= default_bucket then
+				task.delay(end_time - now - 4, function()
+					Manager.CancelTask2(task_name)
+				end)
+			else
 				Manager.CancelTask2(task_name)
-			end)
-		else
-			Manager.CancelTask2(task_name)
+			end
 		end
 	end
 
@@ -121,17 +128,22 @@ const function on_uncharge(id: number): ...unknown
 	end
 end
 
-return function(enabled: boolean)
+return function()
 	if func_create and func_destroy and func_charge and func_uncharge then
 		const hooked = isfunctionhooked(func_create)
 
-		if not StateConfig.duped_tokens and not StateConfig.quest_duped_tokens then
-			Manager.EnabledTasks.dupedsmiley = nil
+		const farm = StateConfig.duped_tokens or StateConfig.quest_duped_tokens
+
+		if not farm then
 			Manager.EnabledTasks.dupedbear = nil
 			Manager.EnabledTasks.dupedtokens = nil
 		end
 
-		if not enabled then
+		if not StateConfig.smiley then
+			Manager.EnabledTasks.dupedsmiley = nil
+		end
+
+		if not farm and not StateConfig.smiley and not StateConfig.hide_duped_tokens then
 			if hooked then
 				for _, func in { func_create, func_destroy, func_charge, func_uncharge } do
 					restorefunction(func)

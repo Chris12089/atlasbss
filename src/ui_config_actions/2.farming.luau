@@ -17,6 +17,7 @@ const CloudsToggle = require("@s/listeners/events/clouds")
 const FlowersToggle = require("@s/listeners/events/flowers")
 const MarksToggle = require("@s/listeners/functions/marks")
 const PassivesToggle = require("@s/listeners/events/passives")
+const DupedToggle = require("@s/listeners/functions/duped")
 
 do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
@@ -99,6 +100,10 @@ do -- Tokens
 		MarksToggle()
 	end)
 	OnChange("xflame", PassivesToggle)
+
+	for _, name in { "smiley", "duped_tokens", "quest_duped_tokens", "hide_duped_tokens" } do
+		OnChange(name, DupedToggle)
+	end
 
 	OnChange("blooms", function(value: Types.ConfigValue?)
 		BloomsToggle(value)
