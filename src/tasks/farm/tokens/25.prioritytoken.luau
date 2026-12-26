@@ -87,10 +87,10 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 		end
 
 		const bucket_buff = bucket.BuffToken
-		const prio_dist = nearestd
-		const server_time = workspace:GetServerTimeNow()
-
 		local nearest_time, buff_dist
+
+		const server_time = workspace:GetServerTimeNow()
+		const prio_dist = nearestd
 
 		for i, data in bucket_buff do
 			const pos = data.Pos
@@ -127,6 +127,7 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 
 			nearest_time = time_left_p
 			buff_dist = distance
+
 			id_bucket = bucket_buff
 			id = i
 			nearest = pos
