@@ -51,6 +51,7 @@ const function ShiftLock(enabled: boolean): boolean
 
 	if button then
 		firesignal(button.MouseButton1Click)
+		return true
 	end
 
 	return false
