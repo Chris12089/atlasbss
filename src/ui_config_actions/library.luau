@@ -25,6 +25,14 @@ return function(library: Types.UI)
 		Modals.Smiley(library)
 	end)
 
+	OnChange("blooms_open", function()
+		Modals.Blooms(library)
+	end)
+
+	OnChange("petals_open", function()
+		Modals.Petals(library)
+	end)
+
 	OnChange("memorymatch_bl_open", function()
 		Modals.MemoryMatch(library)
 	end)
