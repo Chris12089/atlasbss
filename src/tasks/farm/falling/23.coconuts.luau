@@ -37,7 +37,8 @@ Manager.Add("coconuts", function(context)
 		64,
 		context.XFlame == true,
 		nil,
-		if convert then Manager.Priorities.preciseavoid else nil
+		if convert then Manager.Priorities.preciseavoid else nil,
+		0.55
 	)
 end, true, { "Loot", "NoWait" })
 return nil
