@@ -10,7 +10,7 @@ const FarmParticle = require("@s/movement").FarmParticle
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
 const function has_boost(): boolean
-	const now = os.time()
+	const now = workspace:GetServerTimeNow()
 	const started = GetBuffInfo("Cloud Boost")
 
 	if started and now - started < 3 then

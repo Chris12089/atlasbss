@@ -36,7 +36,7 @@ Manager.Add("flames", function(context)
 	end
 
 	if
-		(not flame or os.time() - flame <= 4)
+		(not flame or workspace:GetServerTimeNow() - flame <= 4)
 		and (not scorching or StateConfig.scorching_score ~= 0 and scorching >= StateConfig.scorching_score)
 	then
 		return true

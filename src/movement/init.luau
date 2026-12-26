@@ -200,7 +200,7 @@ const function FarmParticle<K, V>(
 
 		if distance < range_sq then
 			if cloud then
-				const now = os.time()
+				const now = workspace:GetServerTimeNow()
 				for _, v in CLOUD_BOOSTS do
 					const started = Remotes.GetBuffInfo(v)
 					if started and now - started < 1 then

@@ -24,7 +24,7 @@ Manager.Add("combo", function(context, background: boolean?)
 	if StateConfig.combo_amount < 100 then
 		const started, combo = GetBuffInfo("Coconut Combo")
 
-		if started and combo and os.time() - started < 10 and combo >= StateConfig.combo_amount then
+		if started and combo and workspace:GetServerTimeNow() - started < 10 and combo >= StateConfig.combo_amount then
 			return true
 		end
 	end

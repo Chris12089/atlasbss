@@ -8,7 +8,7 @@ Manager.Add("precisemaintain", function(context)
 	end
 
 	const started, combo = GetBuffInfo("Precision")
-	if started and combo and combo >= 10 and os.time() - started <= 40 then
+	if started and combo and combo >= 10 and workspace:GetServerTimeNow() - started <= 40 then
 		return true
 	end
 
