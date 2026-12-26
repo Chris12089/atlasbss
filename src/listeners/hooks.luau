@@ -1,6 +1,9 @@
+const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
+
+const CloudsToggle = require("@s/listeners/events/clouds")
 
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
@@ -138,4 +141,6 @@ require("@s/listeners/functions/monsters")
 require("@s/listeners/functions/movement")
 require("@s/listeners/functions/particles")
 require("@s/listeners/functions/tokens")
+
+CloudsToggle(StateConfig.clouds)
 return true

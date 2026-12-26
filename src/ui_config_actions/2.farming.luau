@@ -13,6 +13,8 @@ const EnabledTasks = Manager.EnabledTasks
 const FaceToggle = require("@s/features/face")
 const BalloonsToggle = require("@s/listeners/events/balloons")
 const BloomsToggle = require("@s/listeners/functions/blooms")
+const CloudsToggle = require("@s/listeners/events/clouds")
+const FlowersToggle = require("@s/listeners/events/flowers")
 
 do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
@@ -68,6 +70,9 @@ do -- Tokens
 
 	OnChange("bubbles", bubbles)
 	OnChange("pop_star", bubbles)
+
+	OnChange("clouds", CloudsToggle)
+	OnChange("leaves", FlowersToggle)
 
 	OnChange("balloons", BalloonsToggle)
 
