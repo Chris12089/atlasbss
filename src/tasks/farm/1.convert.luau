@@ -26,11 +26,11 @@ const function get_bag_percentage(): number
 	const percentage = pollen / capacity * 100
 
 	if StateConfig.convert_wait then
-		const honey_at = StateConfig.convert_honey_at
+		const full_at = math.min(StateConfig.convert_honey_at, 95)
 
-		if not lastfull and percentage >= math.min(honey_at, 95) then
+		if not lastfull and percentage >= full_at then
 			lastfull = os.clock()
-		elseif percentage < honey_at then
+		elseif percentage < full_at then
 			lastfull = nil
 		end
 	end
