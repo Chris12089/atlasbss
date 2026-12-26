@@ -63,7 +63,9 @@ Manager.Add("xflamelineup", function(context)
 		const dz = pos.Z - field_pos.Z
 		const distance = dx * dx + dz * dz
 
-		if instance.End - os.clock() - 0.5 < distance / (speed * speed) then
+		const travel = Vector3.new(pos.X - start_pos.X, 0, pos.Z - start_pos.Z).Magnitude
+
+		if instance.End - os.clock() - 0.5 < travel / speed then
 			continue
 		end
 

@@ -106,7 +106,7 @@ Manager.Add("precise", function(context)
 					const dz = instance.Position.Z - root.Position.Z
 					const distance = dx * dx + dz * dz
 
-					if instance.End - os.clock() - 0.5 < distance / (speed * speed) then
+					if instance.End - os.clock() - 0.5 < math.sqrt(distance) / speed then
 						continue
 					end
 
