@@ -2,6 +2,20 @@ const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
+const Services = require("@s/services")
+const Players = Services.Players
+const Player = Services.LocalPlayer
+
+const function list_players(): { string }
+	const names = {}
+	for _, player in Players:GetPlayers() do
+		if player ~= Player then
+			table.insert(names, player.Name)
+		end
+	end
+	return names
+end
+
 return UI.Tab("Farming", "rbxassetid://10723407389", {
 	UI.NavBar("Features", {
 		UI.Folder("Farming", {
@@ -48,7 +62,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Label("- Hide other players is enabled"),
 			UI.Label("- Websocket is disabled"),
 
-			UI.Dropdown("Follow Player", "follow", nil, "None", { Start = "None" }),
+			UI.Dropdown("Follow Player", "follow", nil, "None", { Start = "None", Values = list_players }),
 			UI.Dropdown(
 				"Allowed Fields",
 				"follow_fields_bl",

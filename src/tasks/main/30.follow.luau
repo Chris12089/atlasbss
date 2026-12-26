@@ -1,18 +1,17 @@
 const State = require("@s/state")
 const Manager = require("@s/core/manager")
-const StateConfig = require("@s/core/config").State
+const Config = require("@s/core/config")
+const StateConfig = Config.State
 const Field = require("@s/movement/field")
 
-const StateFollow: {
-	Field: string?,
-	Following: boolean?,
-	Followed: boolean?,
-} = {}
+const Players = require("@s/services").Players
+const StateFollow = require("@s/features/follow")
 
 Manager.Add("follow", function(context)
 	if not StateFollow.Field or not StateFollow.Following then
-		const player = workspace:FindFirstChild(StateConfig.follow)
-		const root = if player then player:FindFirstChild("HumanoidRootPart") else nil
+		const player = Players:FindFirstChild(StateConfig.follow)
+		const character = if player and player:IsA("Player") then player.Character else nil
+		const root = if character then character:FindFirstChild("HumanoidRootPart") else nil
 		const field = if root and root:IsA("BasePart") then Field.Find(root.Position) else nil
 
 		if field and field ~= StateFollow.Field and not StateConfig.follow_fields_bl[field] then
@@ -39,4 +38,15 @@ Manager.Add("follow", function(context)
 	return true
 end)
 
-return StateFollow
+const function refresh()
+	Manager.Cancel("follow", StateConfig.follow ~= "None", State.Task1, "Cancelled", true)
+end
+
+refresh()
+Config.OnChange("follow", function()
+	StateFollow.Field = nil
+	StateFollow.Following = nil
+	refresh()
+end)
+
+return nil
