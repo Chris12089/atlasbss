@@ -18,6 +18,7 @@ const FlowersToggle = require("@s/listeners/events/flowers")
 const MarksToggle = require("@s/listeners/functions/marks")
 const PassivesToggle = require("@s/listeners/events/passives")
 const DupedToggle = require("@s/listeners/functions/duped")
+const SproutsToggle = require("@s/listeners/events/sprouts")
 
 do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
@@ -112,5 +113,8 @@ do -- Tokens
 		end
 	end)
 end
+
+OnChange("sprouts_enabled", SproutsToggle)
+OnChange("sprouts_plant", SproutsToggle)
 
 return true
