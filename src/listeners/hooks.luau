@@ -115,8 +115,8 @@ Tasks.Add("items", function()
 
 		for _, data in fields do
 			const petals = data.Petal
-			for pos, end_time in petals do
-				const remaining = end_time - now
+			for pos, petal in petals do
+				const remaining = petal.End - now
 
 				if remaining <= 0 then
 					petals[pos] = nil

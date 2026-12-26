@@ -1,0 +1,15 @@
+return {
+	"Red",
+	"Blue",
+	"White",
+	"Green",
+	"Black",
+	"Yellow",
+	"Scarlet",
+	"Cyan",
+	"Grey",
+	"Violet",
+	"Pink",
+	"Merigold",
+	"Periwinkle",
+}

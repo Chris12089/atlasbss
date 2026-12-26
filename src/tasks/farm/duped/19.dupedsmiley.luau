@@ -68,7 +68,7 @@ Manager.Add("dupedsmiley", function(context)
 				local count = 0
 
 				for _, bucket in { Items.DupedBear, Items.DupedSmiley, Items.DupedTokens } do
-					for _ in pairs(bucket) do
+					for _ in bucket do
 						count += 1
 					end
 				end

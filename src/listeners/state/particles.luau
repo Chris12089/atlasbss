@@ -16,6 +16,7 @@ export type PetalEventData = {
 	read ZoneName: string,
 	read GoalPos: Vector3,
 	read Duration: number,
+	read Color: string?,
 }
 
 export type BubbleEventData = {
