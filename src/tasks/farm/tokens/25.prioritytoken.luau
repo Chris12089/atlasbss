@@ -4,9 +4,11 @@ const State = require("@s/state")
 const FarmParticle = require("@s/movement").FarmParticle
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
-
-const Bucket = require("@s/listeners/state").Items.Field
 const GetBuffTile = require("@s/remotes").GetBuffTile
+
+const Items = require("@s/listeners/state").Items
+const Bucket = Items.Field
+const TokensIdMap = Items.TokensIdMap
 
 Manager.Add("prioritytoken", function(context, loot: boolean?)
 	const field = State.FieldName
@@ -18,6 +20,9 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 
 	const root = State.Root
 	const start_pos = root.Position
+
+	const speed = State.Humanoid.WalkSpeed
+	const now = os.clock()
 
 	local id_bucket
 	local id, nearest, nearestd
@@ -37,6 +42,11 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
 			or context.Avoid and Hit(context.Avoid, start_pos, pos)
 		then
+			continue
+		end
+
+		const token = TokensIdMap[i]
+		if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
 			continue
 		end
 
@@ -65,6 +75,11 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 				continue
 			end
 
+			const token = TokensIdMap[i]
+			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				continue
+			end
+
 			id_bucket = bucket_token
 			id = i
 			nearest = pos
@@ -85,6 +100,11 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 			const distance = dx * dx + dz * dz
 
 			if nearestd and distance >= nearestd then
+				continue
+			end
+
+			const token = TokensIdMap[i]
+			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
 				continue
 			end
 

@@ -41,7 +41,6 @@ Manager.Add("combo", function(context, background: boolean?)
 		end
 
 		if background then
-			print("background combo", pos, data.End - now)
 			const dx = pos.X - start_pos.X
 			const dz = pos.Z - start_pos.Z
 			const distance = dx * dx + dz * dz
