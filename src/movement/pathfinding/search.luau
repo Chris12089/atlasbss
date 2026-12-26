@@ -70,8 +70,10 @@ end
 const function build_path(
 	nodes: SearchNodes,
 	waypoints: Types.Waypoints,
+	start_serial: number,
 	goal: number,
-	destination: Vector3
+	destination: Vector3,
+	start_blocked: ((Vector3) -> boolean)?
 ): Types.Path
 	const path: Types.Path = {}
 	local serial = goal
@@ -112,6 +114,21 @@ const function build_path(
 	end
 
 	path[count + 1] = point
+
+	const first = path[1]
+	if first and (first.Label ~= "" or (start_blocked and start_blocked(first.Position))) then
+		const start_point = {
+			Position = waypoints[start_serial],
+			Label = "",
+		}
+
+		if _G.dev then
+			start_point.Id = start_serial
+		end
+
+		table.insert(path, 1, start_point)
+	end
+
 	return path
 end
 
@@ -123,7 +140,8 @@ return function(
 	start: Vector3,
 	destination: Vector3,
 	cannon_links: Types.Connections?,
-	blocked: Types.Blocked?
+	blocked: Types.Blocked?,
+	start_blocked: ((Vector3) -> boolean)?
 ): Types.Path?
 	const blocked_edges = if blocked then blocked.Edges else nil
 	const blocked_nodes = if blocked then blocked.Nodes else nil
@@ -156,7 +174,7 @@ return function(
 		const serial = current.Serial
 
 		if serial == goal_serial then
-			return build_path(nodes, waypoints, serial, destination)
+			return build_path(nodes, waypoints, start_serial, serial, destination, start_blocked)
 		end
 
 		current.Index = 0
