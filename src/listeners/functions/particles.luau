@@ -73,7 +73,6 @@ const IGNORED = {
 	SnowballThrow = true,
 	SnowflakeBreeze = true,
 	SpotlightBeam = true,
-	StarSaw = true,
 	StarShowerGuide = true,
 	StickerTokenBeam = true,
 	SweepArch = true,
@@ -361,7 +360,11 @@ const function on_event(name: string, t: unknown): ...unknown
 		end) ]]
 	elseif name == "Triangulate" then
 		--todo triangulate
-	elseif IGNORED[name] then
+	elseif name == "StarSaw" then
+		if is_hidden("Star Saw") then
+			return
+		end
+	elseif IGNORED[name] and StateConfig.hide_particles then
 		return
 	end
 

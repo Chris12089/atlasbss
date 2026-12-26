@@ -57,7 +57,7 @@ const function DoDialog(): boolean
 				option = Options.Option2
 			end
 
-			if not first or not found_cancel then
+			if not first and not found_cancel then
 				const new_option = if Options.Option3.Visible
 					then Options.Option3
 					elseif Options.Option2.Visible then Options.Option2

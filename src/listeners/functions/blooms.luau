@@ -49,7 +49,13 @@ return function(enabled: Types.ConfigValue?)
 	if func_spawn and func_update and func_remove then
 		const hooked = isfunctionhooked(func_spawn)
 
-		if not enabled and not StateConfig.face_blooms then
+		if
+			not enabled
+			and not StateConfig.blooms
+			and not StateConfig.quest_near_blooms
+			and not StateConfig.face_blooms
+			and not StateConfig.hide_blooms
+		then
 			if hooked then
 				for _, func in { func_spawn, func_update, func_remove } do
 					restorefunction(func)

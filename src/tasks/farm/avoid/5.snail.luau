@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 const Player = require("@s/services").LocalPlayer
@@ -13,6 +14,11 @@ Manager.Add("avoidsnail", function(context)
 
 	if not snail then
 		Manager.EnabledTasks.avoidsnail = nil
+		snail_body = nil
+		return true
+	end
+
+	if State.FieldName ~= "Stump Field" then
 		snail_body = nil
 		return true
 	end
