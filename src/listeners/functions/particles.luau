@@ -233,6 +233,7 @@ const function on_event(name: string, t: unknown): ...unknown
 
 					EnabledTasks.precise = true
 					EnabledTasks.preciseavoid = true
+					EnabledTasks.precisemaintain = true
 					CancelTask2("preciseavoid")
 				end
 			end
