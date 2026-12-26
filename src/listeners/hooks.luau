@@ -150,4 +150,7 @@ PassivesToggle()
 
 const DupedToggle = require("@s/listeners/functions/duped")
 DupedToggle()
+
+const Websocket = require("@s/integrations/websocket")
+Websocket()
 return true

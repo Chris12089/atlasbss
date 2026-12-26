@@ -1,4 +1,3 @@
-const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
@@ -51,25 +50,29 @@ const function removing(instance: Instance)
 	end
 end
 
-return function(enabled: Types.ConfigValue?)
+return function()
+	if not StateConfig.leaves then
+		table.clear(Leaves)
+		table.clear(Sparkles)
+		Manager.EnabledTasks.leaves = nil
+	end
+
+	const enabled = StateConfig.leaves or StateConfig.ant or StateConfig.quest_ants
+
 	if enabled and not Listeners.Get("flowers1") then
 		const flowers = workspace:FindFirstChild("Flowers")
 
 		if flowers then
 			Listeners.Add("flowers1", flowers.DescendantAdded:Connect(added))
 			Listeners.Add("flowers2", flowers.DescendantRemoving:Connect(removing))
+
+			for _, instance in flowers:GetDescendants() do
+				added(instance)
+			end
 		end
 	elseif not enabled then
-		if not StateConfig.leaves then
-			table.clear(Leaves)
-			table.clear(Sparkles)
-			Manager.EnabledTasks.leaves = nil
-		end
-
 		--todo add table.clear for other listeners
-		if not StateConfig.leaves and not StateConfig.ant and not StateConfig.quest_ants then
-			Listeners.Disconnect("flowers1")
-			Listeners.Disconnect("flowers2")
-		end
+		Listeners.Disconnect("flowers1")
+		Listeners.Disconnect("flowers2")
 	end
 end

@@ -24,4 +24,6 @@ Manager.Add("interrupt", function(context)
 
 	return true
 end)
+
+Manager.EnabledTasks.interrupt = StateConfig.scorching or StateConfig.pop_star or StateConfig.gummy_star or nil
 return nil
