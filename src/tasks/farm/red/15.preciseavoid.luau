@@ -107,7 +107,7 @@ Manager.Add("preciseavoid", function(context)
 			const dz = pos.Z - start_pos.Z
 			const distance = dx * dx + dz * dz
 
-			if instance.End - os.clock() - 0.5 < distance / (speed * speed) then
+			if instance.End - os.clock() - 0.5 < math.sqrt(distance) / speed then
 				continue
 			end
 
