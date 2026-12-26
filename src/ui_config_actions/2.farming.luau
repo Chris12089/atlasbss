@@ -15,6 +15,7 @@ const BalloonsToggle = require("@s/listeners/events/balloons")
 const BloomsToggle = require("@s/listeners/functions/blooms")
 const CloudsToggle = require("@s/listeners/events/clouds")
 const FlowersToggle = require("@s/listeners/events/flowers")
+const MarksToggle = require("@s/listeners/functions/marks")
 
 do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
@@ -74,7 +75,23 @@ do -- Tokens
 	OnChange("clouds", CloudsToggle)
 	OnChange("leaves", FlowersToggle)
 
-	OnChange("balloons", BalloonsToggle)
+	const function overlap()
+		EnabledTasks.overlap = StateConfig.balloons or StateConfig.marks or nil
+	end
+
+	OnChange("balloons", function(value: Types.ConfigValue?)
+		BalloonsToggle(value)
+		overlap()
+	end)
+
+	OnChange("marks", function()
+		MarksToggle()
+		overlap()
+	end)
+
+	for _, name in { "hide_marks", "smiley_marks", "scorching" } do
+		OnChange(name, MarksToggle)
+	end
 
 	OnChange("blooms", function(value: Types.ConfigValue?)
 		BloomsToggle(value)

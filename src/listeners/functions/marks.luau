@@ -74,9 +74,13 @@ const function on_event(t: unknown, name: string, ...: unknown): ...unknown
 	end
 end
 
-return function(enabled: boolean)
+return function()
 	if func then
 		const hooked = isfunctionhooked(func)
+		const enabled = StateConfig.marks
+			or StateConfig.hide_marks
+			or StateConfig.smiley_marks
+			or StateConfig.scorching
 
 		if not enabled then
 			if hooked then
