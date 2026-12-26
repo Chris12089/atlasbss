@@ -89,24 +89,28 @@ const function should_convert_balloon_with_bag(): boolean
 end
 
 const function try_field_converter(
+	cache: Types.ClientStatCache,
 	times: Types.CacheNumberMap,
 	bag_percentage: number,
 	now: number,
 	root: BasePart
 ): boolean
-	if
-		not (StateConfig.convert_honey and bag_percentage >= StateConfig.convert_honey_at)
-		or Remotes.GetBuffInfo("Festive Blessing")
-	then
+	if Remotes.GetBuffInfo("Festive Blessing") then
 		return false
 	end
 
+	const eggs = cache.Eggs
+
 	const snowflake = StateConfig.convert_snowflake
 		and bag_percentage >= StateConfig.convert_snowflake_at
+		and (eggs.Snowflake or 0) > 0
 		and (not times["Snowflake"] or now - times["Snowflake"] > 3)
+		and not Remotes.GetBuffInfo("Cool Breeze")
 
 	const coconut = StateConfig.convert_coconut_stand
-		and bag_percentage >= StateConfig.convert_coconut_stand_at
+		and StateConfig.convert_coconut_use
+		and bag_percentage >= StateConfig.convert_coconut_use_at
+		and (eggs.Coconut or 0) > 0
 		and (not times["Coconut"] or now - times["Coconut"] > 10)
 
 	const field = State.FieldName
@@ -114,13 +118,15 @@ const function try_field_converter(
 		return false
 	end
 
-	if snowflake and not Remotes.GetBuffInfo("Cool Breeze") then
+	if snowflake then
 		Remotes.Event.PlayerActivesCommand({ Name = "Snowflake" })
+		times["Snowflake"] = now
 		return true
 	end
 
 	if coconut then
 		Remotes.Event.PlayerActivesCommand({ Name = "Coconut" })
+		times["Coconut"] = now
 		return true
 	end
 
@@ -152,7 +158,8 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 	end
 
 	const bag_percentage = get_bag_percentage()
-	const times = if instant then Cache().PlayerActiveTimes else nil
+	const cache = if instant then Cache() else nil
+	const times = if cache then cache.PlayerActiveTimes else nil
 	const now = workspace:GetServerTimeNow()
 
 	if times then
@@ -167,7 +174,7 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 	const character = State.Character
 	const root = State.Root
 
-	if times and try_field_converter(times, bag_percentage, now, root) then
+	if cache and times and try_field_converter(cache, times, bag_percentage, now, root) then
 		return nil
 	end
 
@@ -279,13 +286,15 @@ Manager.Add("convert", function(context, rbc: boolean?)
 		end
 
 		if StateConfig.convert_cool_breeze and not Remotes.GetBuffInfo("Cool Breeze") then
-			const times = Cache().PlayerActiveTimes
+			const cache = Cache()
+			const times = cache.PlayerActiveTimes
 			const now = workspace:GetServerTimeNow()
 
-			if not times["Snowflake"] or now - times["Snowflake"] > 3 then
+			if (cache.Eggs.Snowflake or 0) > 0 and (not times["Snowflake"] or now - times["Snowflake"] > 3) then
 				Remotes.Event.PlayerActivesCommand({
 					Name = "Snowflake",
 				})
+				times["Snowflake"] = now
 			end
 		end
 
