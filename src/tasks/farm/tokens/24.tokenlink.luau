@@ -1,11 +1,13 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
-const Bucket = require("@s/listeners/state").Items.Field
 const FarmParticle = require("@s/movement").FarmParticle
-
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
+
+const Items = require("@s/listeners/state").Items
+const Bucket = Items.Field
+const TokensIdMap = Items.TokensIdMap
 
 Manager.Add("tokenlink", function(context)
 	const field_name = State.FieldName
@@ -18,6 +20,9 @@ Manager.Add("tokenlink", function(context)
 
 	const root = State.Root
 	const start_pos = root.Position
+
+	const speed = State.Humanoid.WalkSpeed
+	const now = os.clock()
 
 	local id, nearest
 	local nearestd
@@ -36,6 +41,11 @@ Manager.Add("tokenlink", function(context)
 			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
 			or context.Avoid and Hit(context.Avoid, start_pos, pos)
 		then
+			continue
+		end
+
+		const token = TokensIdMap[i]
+		if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
 			continue
 		end
 
