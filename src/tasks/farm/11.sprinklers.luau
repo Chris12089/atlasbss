@@ -1,7 +1,7 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
-const StateFollow = require("@s/tasks/main/30.follow")
+const StateFollow = require("@s/features/follow")
 
 const Walk = require("@s/movement/walk")
 const FarmParticle = require("@s/movement").FarmParticle

@@ -54,7 +54,6 @@ const function added(instance: Instance)
 		Field = field,
 	}
 
-	--todo add enable task
 	const t1 = State.Task1
 	if Items.SproutLooting or not t1 then
 		return
@@ -67,6 +66,7 @@ const function added(instance: Instance)
 		(t1.Name ~= "sprouts" or not current_rarity) and prio and prio < t1.Priority
 		or t1.Name == "sprouts" and current_rarity and rarity > current_rarity
 	then
+		Items.SproutCurrentRarity = nil
 		Context.Cancelled = true
 	end
 end
@@ -78,7 +78,7 @@ const function removed(instance: Instance)
 end
 
 return function()
-	const enabled = StateConfig.sprouts_enabled and StateConfig.sprouts_plant
+	const enabled = StateConfig.sprouts_enabled or StateConfig.sprouts_plant
 
 	if enabled and not Listeners.Get("sprouts1") then
 		const sprouts = workspace:FindFirstChild("Sprouts")
@@ -86,6 +86,10 @@ return function()
 		if sprouts then
 			Listeners.Add("sprouts1", sprouts.ChildAdded:Connect(added))
 			Listeners.Add("sprouts2", sprouts.ChildRemoved:Connect(removed))
+
+			for _, instance in sprouts:GetChildren() do
+				added(instance)
+			end
 		end
 	elseif not enabled then
 		table.clear(Sprouts)

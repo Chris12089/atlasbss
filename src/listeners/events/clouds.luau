@@ -1,6 +1,8 @@
-const State = require("@s/state")
 const Manager = require("@s/core/manager")
 const Listeners = require("@s/core/listeners")
+
+const State = require("@s/state")
+const StateConfig = require("@s/core/config").State
 
 const Items = require("@s/listeners/state").Items
 const Clouds = Items.Cloud
@@ -23,7 +25,9 @@ const function removed(instance: Instance)
 	Clouds[instance] = nil
 end
 
-return function(enabled: boolean)
+return function()
+	const enabled = StateConfig.clouds
+
 	if enabled and not Listeners.Get("clouds1") then
 		const clouds = workspace:FindFirstChild("Clouds")
 

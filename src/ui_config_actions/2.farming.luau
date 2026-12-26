@@ -12,7 +12,14 @@ const EnabledTasks = Manager.EnabledTasks
 
 const FaceToggle = require("@s/features/face")
 const BalloonsToggle = require("@s/listeners/events/balloons")
+const CloudsToggle = require("@s/listeners/events/clouds")
+const FlowersToggle = require("@s/listeners/events/flowers")
+const PassivesToggle = require("@s/listeners/events/passives")
+const SproutsToggle = require("@s/listeners/events/sprouts")
+
 const BloomsToggle = require("@s/listeners/functions/blooms")
+const DupedToggle = require("@s/listeners/functions/duped")
+const MarksToggle = require("@s/listeners/functions/marks")
 
 do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
@@ -60,16 +67,56 @@ do -- Tokens
 		end)
 	end
 
-	const bubbles = function(value: Types.ConfigValue?)
+	const function interrupt()
+		EnabledTasks.interrupt = StateConfig.scorching or StateConfig.pop_star or StateConfig.gummy_star or nil
+	end
+
+	const function bubbles()
 		if not StateConfig.bubbles and not StateConfig.pop_star then
 			EnabledTasks.bubbles = nil
 		end
 	end
 
+	OnChange("gummy_star", interrupt)
 	OnChange("bubbles", bubbles)
-	OnChange("pop_star", bubbles)
 
-	OnChange("balloons", BalloonsToggle)
+	OnChange("pop_star", function()
+		bubbles()
+		interrupt()
+	end)
+
+	OnChange("clouds", CloudsToggle)
+	OnChange("leaves", FlowersToggle)
+
+	const function overlap()
+		EnabledTasks.overlap = StateConfig.balloons or StateConfig.marks or nil
+	end
+
+	OnChange("balloons", function(value: Types.ConfigValue?)
+		BalloonsToggle(value)
+		overlap()
+	end)
+
+	OnChange("marks", function()
+		MarksToggle()
+		overlap()
+	end)
+
+	for _, name in { "hide_marks", "smiley_marks" } do
+		OnChange(name, MarksToggle)
+	end
+
+	OnChange("scorching", function()
+		PassivesToggle()
+		MarksToggle()
+		interrupt()
+	end)
+
+	OnChange("xflame", PassivesToggle)
+
+	for _, name in { "smiley", "duped_tokens", "quest_duped_tokens", "hide_duped_tokens" } do
+		OnChange(name, DupedToggle)
+	end
 
 	OnChange("blooms", function(value: Types.ConfigValue?)
 		BloomsToggle(value)
@@ -78,5 +125,8 @@ do -- Tokens
 		end
 	end)
 end
+
+OnChange("sprouts_enabled", SproutsToggle)
+OnChange("sprouts_plant", SproutsToggle)
 
 return true

@@ -138,4 +138,16 @@ require("@s/listeners/functions/monsters")
 require("@s/listeners/functions/movement")
 require("@s/listeners/functions/particles")
 require("@s/listeners/functions/tokens")
+
+const CloudsToggle = require("@s/listeners/events/clouds")
+CloudsToggle()
+
+const MarksToggle = require("@s/listeners/functions/marks")
+MarksToggle()
+
+const PassivesToggle = require("@s/listeners/events/passives")
+PassivesToggle()
+
+const DupedToggle = require("@s/listeners/functions/duped")
+DupedToggle()
 return true

@@ -67,7 +67,7 @@ end
 const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me: boolean?): boolean
 	SetField(data.Field, true)
 
-	while not Context.Cancelled and instance.Parent and RunService.Heartbeat:Wait() do
+	while instance.Parent and RunService.Heartbeat:Wait() and not Context.Cancelled do
 		Farm()
 	end
 
@@ -213,12 +213,12 @@ const function plant_sprout(): boolean
 end
 
 Manager.Add("sprouts", function(context)
-	if not next(Sprouts) then
+	if not next(Sprouts) and not StateConfig.sprouts_plant then
 		Manager.EnabledTasks.sprouts = nil
 		return true
 	end
 
-	if current_sprout and not current_sprout.Parent then
+	if current_sprout and (not current_sprout.Parent or not Items.SproutCurrentRarity) then
 		current_sprout = nil
 		current_data = nil
 		Items.SproutCurrentRarity = nil
@@ -235,7 +235,10 @@ Manager.Add("sprouts", function(context)
 			const rarity = data.Rarity
 
 			if
-				(field == StateConfig.field or not StateConfig.sprouts_rarity_bl[data.RarityName])
+				(
+					field == StateConfig.field
+					or StateConfig.sprouts_enabled and not StateConfig.sprouts_rarity_bl[data.RarityName]
+				)
 				and not (
 					field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field]
 					or field == "Stump Field" and IsMobReady("StumpSnail")
@@ -248,7 +251,12 @@ Manager.Add("sprouts", function(context)
 				const dz = pos.Z - start_pos.Z
 				const distance = dx * dx + dz * dz
 
-				if not nearest or not nearestd or rarity > nearest.Rarity or distance < nearestd then
+				if
+					not nearest
+					or not nearestd
+					or rarity > nearest.Rarity
+					or rarity == nearest.Rarity and distance < nearestd
+				then
 					id = i
 					nearest = data
 					nearestd = distance
@@ -285,7 +293,7 @@ Manager.Add("sprouts", function(context)
 		return true
 	end
 
-	if old then
+	if not old then
 		--todo webhook.stats["Total Sprouts"] += 1
 		const console = assert(State.Console)
 		console.Status(nil, "Farming", data.RarityName, "Sprout in", data.Field)
