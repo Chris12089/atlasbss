@@ -57,6 +57,10 @@ return function()
 		Manager.EnabledTasks.leaves = nil
 	end
 
+	if not StateConfig.ant and not StateConfig.quest_ants then
+		table.clear(AntFire)
+	end
+
 	const enabled = StateConfig.leaves or StateConfig.ant or StateConfig.quest_ants
 
 	if enabled and not Listeners.Get("flowers1") then
@@ -71,7 +75,6 @@ return function()
 			end
 		end
 	elseif not enabled then
-		--todo add table.clear for other listeners
 		Listeners.Disconnect("flowers1")
 		Listeners.Disconnect("flowers2")
 	end
