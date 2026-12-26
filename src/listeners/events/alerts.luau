@@ -22,7 +22,7 @@ const function added(instance: Instance)
 	end
 
 	task.defer(function()
-		if not instance.Parent then
+		if not instance.Parent or not Listeners.Get("alerts") then
 			return
 		end
 
@@ -58,5 +58,7 @@ return function(enabled: boolean)
 		Listeners.Add("alerts", Alerts.ChildAdded:Connect(added))
 	elseif not enabled then
 		Listeners.Disconnect("alerts")
+		corrupted_end = 0
+		Items.CorruptedField = nil
 	end
 end
