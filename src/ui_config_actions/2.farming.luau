@@ -16,6 +16,7 @@ const BloomsToggle = require("@s/listeners/functions/blooms")
 const CloudsToggle = require("@s/listeners/events/clouds")
 const FlowersToggle = require("@s/listeners/events/flowers")
 const MarksToggle = require("@s/listeners/functions/marks")
+const PassivesToggle = require("@s/listeners/events/passives")
 
 do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
@@ -89,9 +90,15 @@ do -- Tokens
 		overlap()
 	end)
 
-	for _, name in { "hide_marks", "smiley_marks", "scorching" } do
+	for _, name in { "hide_marks", "smiley_marks" } do
 		OnChange(name, MarksToggle)
 	end
+
+	OnChange("scorching", function()
+		PassivesToggle()
+		MarksToggle()
+	end)
+	OnChange("xflame", PassivesToggle)
 
 	OnChange("blooms", function(value: Types.ConfigValue?)
 		BloomsToggle(value)
