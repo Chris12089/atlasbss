@@ -78,7 +78,7 @@ const function removed(instance: Instance)
 end
 
 return function()
-	const enabled = StateConfig.sprouts_enabled and StateConfig.sprouts_plant
+	const enabled = StateConfig.sprouts_enabled or StateConfig.sprouts_plant
 
 	if enabled and not Listeners.Get("sprouts1") then
 		const sprouts = workspace:FindFirstChild("Sprouts")
@@ -86,10 +86,14 @@ return function()
 		if sprouts then
 			Listeners.Add("sprouts1", sprouts.ChildAdded:Connect(added))
 			Listeners.Add("sprouts2", sprouts.ChildRemoved:Connect(removed))
+
+			for _, child in sprouts:GetChildren() do
+				added(child)
+			end
 		end
 	elseif not enabled then
 		table.clear(Sprouts)
-		EnabledTasks.sprouts = false
+		EnabledTasks.sprouts = nil
 
 		Listeners.Disconnect("sprouts1")
 		Listeners.Disconnect("sprouts2")

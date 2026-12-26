@@ -131,7 +131,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 			const last = cache.PlayerActiveTimes["Magic Bean"]
 			const amount = cache.Eggs.MagicBean
 
-			if amount and amount > 0 and (not last or os.time() - last > 5) then
+			if amount and amount > 0 and (not last or workspace:GetServerTimeNow() - last > 5) then
 				plant_amount_left -= 1
 				update_amount_label()
 				--todo webhook.stats["Total Sprouts"] += 1
@@ -175,7 +175,7 @@ const function plant_sprout(): boolean
 		end
 
 		const last = data.PlayerActiveTimes["Magic Bean"]
-		if last and os.time() - last < 5 then
+		if last and workspace:GetServerTimeNow() - last < 5 then
 			WaitWhile(function()
 				return not Context.Cancelled and get_sprout_amount() <= amount
 			end, 5)
@@ -213,7 +213,7 @@ const function plant_sprout(): boolean
 end
 
 Manager.Add("sprouts", function(context)
-	if not next(Sprouts) then
+	if not next(Sprouts) and not (StateConfig.sprouts_plant and plant_amount_left > 0) then
 		Manager.EnabledTasks.sprouts = nil
 		return true
 	end
@@ -248,7 +248,7 @@ Manager.Add("sprouts", function(context)
 				const dz = pos.Z - start_pos.Z
 				const distance = dx * dx + dz * dz
 
-				if not nearest or not nearestd or rarity > nearest.Rarity or distance < nearestd then
+				if not nearest or not nearestd or rarity > nearest.Rarity or (rarity == nearest.Rarity and distance < nearestd) then
 					id = i
 					nearest = data
 					nearestd = distance
@@ -285,7 +285,7 @@ Manager.Add("sprouts", function(context)
 		return true
 	end
 
-	if old then
+	if not old then
 		--todo webhook.stats["Total Sprouts"] += 1
 		const console = assert(State.Console)
 		console.Status(nil, "Farming", data.RarityName, "Sprout in", data.Field)
