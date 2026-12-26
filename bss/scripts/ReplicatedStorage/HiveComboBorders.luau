@@ -223,8 +223,8 @@ function u1.Build(p38, p39, u40, p41, p42, p43, p44) -- Line: 293
             });
         end;
 
-        v53[i] = v54;
-        v52[v[1] * 1000 + SlotHeight2] = i;
+        v52[i] = v54;
+        v53[v[1] * 1000 + SlotHeight2] = i;
     end;
 
     local function cornerOf(p56, p57) -- Line: 368
@@ -237,13 +237,13 @@ function u1.Build(p38, p39, u40, p41, p42, p43, p44) -- Line: 293
     local v59 = {};
     local v60 = {};
 
-    for i, v in ipairs(v53) do
+    for i, v in ipairs(v52) do
         local v61 = v;
         local v62 = i;
 
         for i2 = 1, 6 do
             local v63 = u12[i2];
-            local v64 = v52[(v61.Column + v63[1]) * 1000 + v61.Height + v63[2]];
+            local v64 = v53[(v61.Column + v63[1]) * 1000 + v61.Height + v63[2]];
             local v65 = {};
             local v66 = u11[i2];
             v65.From = v61.Middle + Vector2.new(v66[1] * u46, v66[2] * HalfRow) * math_clamp_ret;
@@ -254,11 +254,11 @@ function u1.Build(p38, p39, u40, p41, p42, p43, p44) -- Line: 293
             if v64 then
                 local v68 = (i2 + 3) % 6 + 1;
                 local v69 = u11[v68];
-                v65.To = v53[v64].Middle + Vector2.new(v69[1] * u46, v69[2] * HalfRow) * math_clamp_ret;
+                v65.To = v52[v64].Middle + Vector2.new(v69[1] * u46, v69[2] * HalfRow) * math_clamp_ret;
                 v65.End = v64 * 10 + v68;
                 v65.Wall = true;
                 v65.ToSlot = v64;
-                v67[2] = v53[v64];
+                v67[2] = v52[v64];
             else
                 local v70 = i2 % 6 + 1;
                 local v71 = u11[v70];
@@ -281,13 +281,13 @@ function u1.Build(p38, p39, u40, p41, p42, p43, p44) -- Line: 293
                 v65.Signs = v72;
             end;
 
-            table.insert(v60, v65);
-            v59[v62 * 10 + i2] = v65;
+            table.insert(v59, v65);
+            v60[v62 * 10 + i2] = v65;
         end;
     end;
 
-    for _, v in ipairs(v60) do
-        local v73 = v59[v.End];
+    for _, v in ipairs(v59) do
+        local v73 = v60[v.End];
         v.Next = v73;
 
         if v73 then
@@ -327,7 +327,7 @@ function u1.Build(p38, p39, u40, p41, p42, p43, p44) -- Line: 293
         return math.min(v83, 1.5) / 2;
     end;
 
-    for _, v in ipairs(v60) do
+    for _, v in ipairs(v59) do
         if not v.Looped then
             local v84 = v;
             local v85 = true;
@@ -523,11 +523,11 @@ function u1.Build(p38, p39, u40, p41, p42, p43, p44) -- Line: 293
 
         local Vector2_new_ret = Vector2.new(0, 0);
 
-        for _, v in ipairs(v53) do
+        for _, v in ipairs(v52) do
             Vector2_new_ret = Vector2_new_ret + v.Middle;
         end;
 
-        local v116 = Vector2_new_ret / math.max(#v53, 1);
+        local v116 = Vector2_new_ret / math.max(#v52, 1);
         local Part2 = Instance.new("Part");
         Part2.Anchored = true;
         Part2.CanCollide = false;

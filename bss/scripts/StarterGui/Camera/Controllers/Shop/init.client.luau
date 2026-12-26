@@ -26,8 +26,8 @@ local AbsoluteSize = IngredientIcons.AbsoluteSize;
 local AbsoluteSize2 = IngredientIcons:WaitForChild("Icon1").AbsoluteSize;
 local u1 = false;
 local u2 = nil;
-local u3 = nil;
-local u4 = 1;
+local u3 = 1;
+local u4 = nil;
 local u5 = 1;
 
 for i = 2, 7 do
@@ -504,8 +504,8 @@ local function updateMenuToItem(p49) -- Line: 406
     else
         ItemIngredients.Visible = false;
         v61.Text = "Not For Sale";
-        v54 = false;
         v62 = "Not For Sale";
+        v54 = false;
     end;
 
     if u18 and not ItemIngredients.Visible then
@@ -692,14 +692,14 @@ local u91 = false;
 local u92 = false;
 
 local function buyButtonPress(p93) -- Line: 845
-    -- upvalues: u92 (ref), u91 (ref), u30 (ref), u2 (ref), u3 (ref), u4 (ref), itemToPack (copy), u27 (ref), Events (copy), ItemPackages (copy), ClientStatCache (copy), Shop (copy), u33 (copy), updateMenuToItem (copy)
+    -- upvalues: u92 (ref), u91 (ref), u30 (ref), u2 (ref), u4 (ref), u3 (ref), itemToPack (copy), u27 (ref), Events (copy), ItemPackages (copy), ClientStatCache (copy), Shop (copy), u33 (copy), updateMenuToItem (copy)
     if u92 or u91 then
         return;
     end;
 
     u30:StopHold();
 
-    if u2 == nil or u3 == nil then
+    if u2 == nil or u4 == nil then
         u91 = true;
         task.wait(0.08);
         u91 = false;
@@ -708,7 +708,7 @@ local function buyButtonPress(p93) -- Line: 845
     end;
 
     local _ = game.Players.LocalPlayer;
-    local v94 = u3[u4];
+    local v94 = u4[u3];
 
     if v94 == nil then
         u91 = true;
@@ -755,7 +755,7 @@ end;
 Shop.Scroller.BuyButton.MouseButton1Click:Connect(buyButtonPress);
 
 script:WaitForChild("Init").OnInvoke = function(p97, p98) -- Line: 946, Name: OnInvoke
-    -- upvalues: LocalPlayer (ref), u2 (ref), Shop (copy), u1 (ref), u3 (ref), CFrameValue (copy), CameraTools (copy), u4 (ref), u5 (ref), u31 (ref), updateMenuToItem (copy), ActivateButton (copy), ScreenGui (copy), LeftButton (copy), Position (copy), RightButton (copy), Position2 (copy), buyButtonPress (copy), u7 (ref)
+    -- upvalues: LocalPlayer (ref), u2 (ref), Shop (copy), u1 (ref), u4 (ref), CFrameValue (copy), CameraTools (copy), u3 (ref), u5 (ref), u31 (ref), updateMenuToItem (copy), ActivateButton (copy), ScreenGui (copy), LeftButton (copy), Position (copy), RightButton (copy), Position2 (copy), buyButtonPress (copy), u7 (ref)
     LocalPlayer = p97;
     u2 = script.ActiveShop.Value;
 
@@ -767,14 +767,14 @@ script:WaitForChild("Init").OnInvoke = function(p97, p98) -- Line: 946, Name: On
     u1 = false;
     local Children = u2.Items:GetChildren();
     local v99 = #Children;
-    u3 = {};
+    u4 = {};
 
     for i = 1, v99 do
         local v100 = i;
 
         for _, v in ipairs(Children) do
             if v:WaitForChild("Order").Value == v100 then
-                table.insert(u3, v);
+                table.insert(u4, v);
                 break;
             end;
         end;
@@ -783,13 +783,13 @@ script:WaitForChild("Init").OnInvoke = function(p97, p98) -- Line: 946, Name: On
     local v101 = v99 > 1;
     Shop.Scroller.LeftButton.Visible = v101;
     Shop.Scroller.RightButton.Visible = v101;
-    local v102 = u3[1];
+    local v102 = u4[1];
     CFrameValue.Value = CFrame.new(v102.View.WorldPosition, v102.Position);
     CameraTools.CameraType = "Scriptable";
-    u4 = 1;
+    u3 = 1;
     u5 = 1;
     u31 = nil;
-    updateMenuToItem(u3[1]);
+    updateMenuToItem(u4[1]);
     ActivateButton.TextBox.Text = "Leave Shop";
     ActivateButton.BackgroundColor3 = ScreenGui:FindFirstChild("BoxColorRed").Value;
     ActivateButton.BorderColor3 = ScreenGui:FindFirstChild("BorderColorRed").Value;
@@ -932,8 +932,8 @@ end;
 local u119 = nil;
 
 script:WaitForChild("Update").OnInvoke = function(p120, p121) -- Line: 1152, Name: OnInvoke
-    -- upvalues: u1 (ref), u3 (ref), LocalPlayer (ref), u5 (ref), u4 (ref), u119 (ref), TweenService (copy), CFrameValue (copy), TweenInfo_new_ret (copy), updateMenuToItem (copy), CameraTools (copy)
-    if u1 or not u3 then
+    -- upvalues: u1 (ref), u4 (ref), LocalPlayer (ref), u5 (ref), u3 (ref), u119 (ref), TweenService (copy), CFrameValue (copy), TweenInfo_new_ret (copy), updateMenuToItem (copy), CameraTools (copy)
+    if u1 or not u4 then
         script.ActiveShop.Value = nil;
 
         return "Default";
@@ -953,19 +953,19 @@ script:WaitForChild("Update").OnInvoke = function(p120, p121) -- Line: 1152, Nam
 
     LocalPlayer = p120;
 
-    if u3 then
-        u5 = math.floor((u5 - 1) % #u3) + 1;
+    if u4 then
+        u5 = math.floor((u5 - 1) % #u4) + 1;
 
-        if u5 ~= u4 then
-            u4 = u5;
-            local v122 = u3[u4];
+        if u5 ~= u3 then
+            u3 = u5;
+            local v122 = u4[u3];
             u119 = TweenService:Create(CFrameValue, TweenInfo_new_ret, {
                 Value = CFrame.new(v122.View.WorldPosition, v122.Position)
             });
             u119:Play();
         end;
 
-        updateMenuToItem(u3[u4]);
+        updateMenuToItem(u4[u3]);
     end;
 
     CameraTools.CFrame = CFrameValue.Value;

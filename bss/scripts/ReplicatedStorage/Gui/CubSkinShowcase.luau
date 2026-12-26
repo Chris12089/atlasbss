@@ -264,8 +264,8 @@ local function addFaces(p69, p70) -- Line: 364
                 local v77 = v.Position.Y.Scale + (0.5 - v.AnchorPoint.Y) * Scale2;
 
                 if Scale > 1 then
-                    v76 = 0.5;
                     Scale = 1;
+                    v76 = 0.5;
                 end;
 
                 if Scale2 > 1 then

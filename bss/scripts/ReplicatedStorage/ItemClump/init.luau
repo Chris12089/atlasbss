@@ -213,12 +213,12 @@ local function measureOf(p22) -- Line: 250
 
     local v30 = Y;
     local v31 = X;
-    local v32 = 0;
-    local v33 = -1;
+    local v32 = -1;
+    local v33 = 0;
     local v34 = 0;
-    local v35 = 0;
+    local v35 = -1;
     local v36 = 0;
-    local v37 = -1;
+    local v37 = 0;
 
     for i = 0, Y - 1, math_max_ret do
         local v38 = i;
@@ -239,16 +239,16 @@ local function measureOf(p22) -- Line: 250
                     v31 = i2;
                 end;
 
-                if v33 < i2 then
-                    v33 = i2;
+                if v32 < i2 then
+                    v32 = i2;
                 end;
 
                 if v38 < v30 then
                     v30 = v38;
                 end;
 
-                if v37 < v38 then
-                    v37 = v38;
+                if v35 < v38 then
+                    v35 = v38;
                 end;
 
                 local v41 = i2 - math_max_ret;
@@ -296,10 +296,10 @@ local function measureOf(p22) -- Line: 250
                                 v40 = i2;
                             else
                                 v43 = (v38 * X + i2) * 4;
-                                v32 = v32 + buffer.readu8(u23, v43);
-                                v34 = v34 + buffer.readu8(u23, v43 + 1);
-                                v35 = v35 + buffer.readu8(u23, v43 + 2);
-                                v36 = v36 + 1;
+                                v37 = v37 + buffer.readu8(u23, v43);
+                                v36 = v36 + buffer.readu8(u23, v43 + 1);
+                                v33 = v33 + buffer.readu8(u23, v43 + 2);
+                                v34 = v34 + 1;
                                 v44 = i2 + 0.5 - X / 2;
                                 v45 = v38 + 0.5 - Y / 2;
                                 v40 = i2;
@@ -317,10 +317,10 @@ local function measureOf(p22) -- Line: 250
                             end;
                         else
                             v43 = (v38 * X + i2) * 4;
-                            v32 = v32 + buffer.readu8(u23, v43);
-                            v34 = v34 + buffer.readu8(u23, v43 + 1);
-                            v35 = v35 + buffer.readu8(u23, v43 + 2);
-                            v36 = v36 + 1;
+                            v37 = v37 + buffer.readu8(u23, v43);
+                            v36 = v36 + buffer.readu8(u23, v43 + 1);
+                            v33 = v33 + buffer.readu8(u23, v43 + 2);
+                            v34 = v34 + 1;
                             v44 = i2 + 0.5 - X / 2;
                             v45 = v38 + 0.5 - Y / 2;
                             v40 = i2;
@@ -338,10 +338,10 @@ local function measureOf(p22) -- Line: 250
                         end;
                     else
                         v43 = (v38 * X + i2) * 4;
-                        v32 = v32 + buffer.readu8(u23, v43);
-                        v34 = v34 + buffer.readu8(u23, v43 + 1);
-                        v35 = v35 + buffer.readu8(u23, v43 + 2);
-                        v36 = v36 + 1;
+                        v37 = v37 + buffer.readu8(u23, v43);
+                        v36 = v36 + buffer.readu8(u23, v43 + 1);
+                        v33 = v33 + buffer.readu8(u23, v43 + 2);
+                        v34 = v34 + 1;
                         v44 = i2 + 0.5 - X / 2;
                         v45 = v38 + 0.5 - Y / 2;
                         v40 = i2;
@@ -359,10 +359,10 @@ local function measureOf(p22) -- Line: 250
                     end;
                 else
                     v43 = (v38 * X + i2) * 4;
-                    v32 = v32 + buffer.readu8(u23, v43);
-                    v34 = v34 + buffer.readu8(u23, v43 + 1);
-                    v35 = v35 + buffer.readu8(u23, v43 + 2);
-                    v36 = v36 + 1;
+                    v37 = v37 + buffer.readu8(u23, v43);
+                    v36 = v36 + buffer.readu8(u23, v43 + 1);
+                    v33 = v33 + buffer.readu8(u23, v43 + 2);
+                    v34 = v34 + 1;
                     v44 = i2 + 0.5 - X / 2;
                     v45 = v38 + 0.5 - Y / 2;
                     v40 = i2;
@@ -384,9 +384,9 @@ local function measureOf(p22) -- Line: 250
         end;
     end;
 
-    if v33 < v31 then
-        v33 = X - math_max_ret;
-        v37 = Y - math_max_ret;
+    if v32 < v31 then
+        v32 = X - math_max_ret;
+        v35 = Y - math_max_ret;
         v31 = 0;
         v30 = 0;
     end;
@@ -396,11 +396,11 @@ local function measureOf(p22) -- Line: 250
         local _ = i;
     end;
 
-    local v54 = v31 + v33;
+    local v54 = v31 + v32;
     local v55 = 0;
     local v56 = 0;
 
-    for i = v30, v37, math_max_ret do
+    for i = v30, v35, math_max_ret do
         local v57 = i;
 
         for i2 = v31, math.floor(v54 / 2), math_max_ret do
@@ -443,11 +443,11 @@ local function measureOf(p22) -- Line: 250
         Height = Y,
         Left = v31 / X,
         Top = v30 / Y,
-        Right = math.min(1, (v33 + math_max_ret) / X),
-        Bottom = math.min(1, (v37 + math_max_ret) / Y),
+        Right = math.min(1, (v32 + math_max_ret) / X),
+        Bottom = math.min(1, (v35 + math_max_ret) / Y),
         Symmetry = v56 > 0 and v55 / v56 or 0.8,
         Reach = v29,
-        Rim = v36 > 0 and { math.floor(v32 / v36 + 0.5), math.floor(v34 / v36 + 0.5), (math.floor(v35 / v36 + 0.5)) } or nil
+        Rim = v34 > 0 and { math.floor(v37 / v34 + 0.5), math.floor(v36 / v34 + 0.5), (math.floor(v33 / v34 + 0.5)) } or nil
     };
 end;
 

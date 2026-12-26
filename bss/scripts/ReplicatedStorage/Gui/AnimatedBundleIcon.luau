@@ -818,13 +818,13 @@ local function groupItems(p127, p128, p129, u130) -- Line: 746
                 end;
             end;
 
-            table.insert(v133, v146);
+            table.insert(v134, v146);
 
             if v142 then
-                table.insert(v135, v142);
+                table.insert(v133, v142);
             end;
 
-            table.insert(v134, v141);
+            table.insert(v135, v141);
         end;
     end;
 
@@ -832,15 +832,15 @@ local function groupItems(p127, p128, p129, u130) -- Line: 746
         child:Destroy();
     end;
 
+    for _, v in ipairs(v133) do
+        v.Parent = p127;
+    end;
+
     for _, v in ipairs(v135) do
         v.Parent = p127;
     end;
 
-    for _, v in ipairs(v134) do
-        v.Parent = p127;
-    end;
-
-    return v133;
+    return v134;
 end;
 
 local function reachIn(p148, p149) -- Line: 888

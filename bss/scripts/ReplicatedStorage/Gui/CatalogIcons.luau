@@ -821,7 +821,7 @@ local function drawBundle(p161, u162) -- Line: 784
                 v175:SetAttribute("EggType", v173.Type);
             end;
 
-            table.insert(v169, {
+            table.insert(v170, {
                 Order = 0,
                 Index = v174,
                 Key = v182,
@@ -837,7 +837,7 @@ local function drawBundle(p161, u162) -- Line: 784
             });
 
             if v178 then
-                table.insert(v170, v178);
+                table.insert(v169, v178);
             end;
 
             table.insert(v171, v177);
@@ -848,19 +848,19 @@ local function drawBundle(p161, u162) -- Line: 784
         child:Destroy();
     end;
 
-    for i, v in ipairs(v170) do
+    for i, v in ipairs(v169) do
         v.ZIndex = i;
         v.Parent = v164;
     end;
 
     for i, v in ipairs(v171) do
-        v.ZIndex = #v170 + i;
+        v.ZIndex = #v169 + i;
         v.Parent = v164;
     end;
 
     local v186 = nil;
 
-    for _, v in ipairs(v169) do
+    for _, v in ipairs(v170) do
         if v.Center then
             v186 = v;
         end;
@@ -869,7 +869,7 @@ local function drawBundle(p161, u162) -- Line: 784
     if v186 then
         local v187 = {};
 
-        for _, v in ipairs(v169) do
+        for _, v in ipairs(v170) do
             if not v.Center then
                 local math_atan2_ret = math.atan2(v.Y - v186.Y, v.X - v186.X);
                 v.Around = (math.deg(math_atan2_ret) - 180) % 360;
@@ -894,7 +894,7 @@ local function drawBundle(p161, u162) -- Line: 784
     v164.AnchorPoint = Vector2.new(0.5, 0.5);
     v164.Position = UDim2.fromScale(0.5, 0.5);
 
-    return v164, v169;
+    return v164, v170;
 end;
 
 local function showBundle(p190, p191) -- Line: 970

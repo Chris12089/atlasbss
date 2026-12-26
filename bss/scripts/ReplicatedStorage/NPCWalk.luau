@@ -152,8 +152,8 @@ local function bind(p14, p15) -- Line: 147
             local v27, v28, v29;
 
             if v24 then
-                v27 = v2;
-                v28 = i;
+                v27 = i;
+                v28 = v2;
                 v29 = nil;
             else
                 v29 = firstLine(v2);
@@ -161,8 +161,8 @@ local function bind(p14, p15) -- Line: 147
 
                 if type(v30) == "table" then
                     v20[v23] = v20[v23] or {};
-                    v27 = v2;
-                    v28 = i;
+                    v27 = i;
+                    v28 = v2;
 
                     for i2, v3 in ipairs(v30) do
                         if type(v3) == "table" and (not v20[v23][i2] and v3.Text == v29) then
@@ -172,8 +172,8 @@ local function bind(p14, p15) -- Line: 147
                         end;
                     end;
                 else
-                    v27 = v2;
-                    v28 = i;
+                    v27 = i;
+                    v28 = v2;
                 end;
 
                 if not v26 then
@@ -201,16 +201,16 @@ local function bind(p14, p15) -- Line: 147
 
             local v34 = {
                 Id = v32,
-                Event = v27,
+                Event = v28,
                 List = v19[1],
-                Index = v28,
+                Index = v27,
                 Kind = v22,
                 Group = v23,
                 Number = v26,
                 Text = v29,
                 Unregistered = v25
             };
-            v17.ByEvent[v27] = v34;
+            v17.ByEvent[v28] = v34;
             v17.ById[v32] = v34;
             table.insert(v17.List, v34);
 

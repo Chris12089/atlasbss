@@ -1433,9 +1433,9 @@ local function slotsSpot(p176, u177) -- Line: 822
 
                                 if v187 then
                                     v179 = math.min(v179 or v186.X, v186.X);
-                                    v182 = math.min(v182 or v186.Y, v186.Y);
-                                    v180 = math.max(v180 or v186.X, v186.X);
-                                    v181 = math.max(v181 or v186.Y, v186.Y);
+                                    v181 = math.min(v181 or v186.Y, v186.Y);
+                                    v182 = math.max(v182 or v186.X, v186.X);
+                                    v180 = math.max(v180 or v186.Y, v186.Y);
                                     v188 = i3;
                                 else
                                     v188 = i3;
@@ -1447,7 +1447,7 @@ local function slotsSpot(p176, u177) -- Line: 822
             end;
 
             if v179 then
-                return v179, v182, v180 - v179, v181 - v182;
+                return v179, v181, v182 - v179, v180 - v181;
             end;
 
             return nil;
@@ -1512,8 +1512,8 @@ function u41.HiveSlotsSpot() -- Line: 856
                                 if v202 then
                                     v194 = math.min(v194 or v201.X, v201.X);
                                     v197 = math.min(v197 or v201.Y, v201.Y);
-                                    v196 = math.max(v196 or v201.X, v201.X);
-                                    v195 = math.max(v195 or v201.Y, v201.Y);
+                                    v195 = math.max(v195 or v201.X, v201.X);
+                                    v196 = math.max(v196 or v201.Y, v201.Y);
                                     v203 = i3;
                                 else
                                     v203 = i3;
@@ -1525,7 +1525,7 @@ function u41.HiveSlotsSpot() -- Line: 856
             end;
 
             if v194 then
-                return v194, v197, v196 - v194, v195 - v197;
+                return v194, v197, v195 - v194, v196 - v197;
             end;
 
             return nil;

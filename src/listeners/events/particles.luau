@@ -40,7 +40,7 @@ const function added(instance: Instance)
 	elseif name == "Guiding Star" then
 		guiding[instance] = {}
 		Cancel("guiding", StateConfig.guiding, State.Task1, "Cancelled", true)
-	elseif name == "DustBunnyInstance" and StateConfig.fuzzbombs then
+	elseif name == "DustBunnyInstance" and StateConfig.fuzzbombs and instance:IsA("BasePart") then
 		const plane = instance:WaitForChild("Plane", 2)
 
 		if plane and plane:IsA("BasePart") and instance.Parent and State.Active then
