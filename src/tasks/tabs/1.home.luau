@@ -25,8 +25,10 @@ const server_time = workspace.ServerTime
 const HOUR_SECONDS = 3600
 const history_time: { number } = {}
 const history_gain: { number } = {}
+
 local head = 1
 local tail = 0
+
 local last_hour_honey = 0
 local last_honey = honey.Value
 
@@ -37,8 +39,10 @@ Tasks.Add("home", function()
 	while true do
 		const now = os.clock()
 		const elapsed = now - start
+
 		const current_honey = honey.Value
 		const gained = current_honey - honey_start
+
 		const delta = current_honey - last_honey
 		last_honey = current_honey
 
@@ -52,8 +56,8 @@ Tasks.Add("home", function()
 		const cutoff = now - HOUR_SECONDS
 		while head <= tail and history_time[head] <= cutoff do
 			last_hour_honey -= history_gain[head]
-			history_time[head] = nil :: any
-			history_gain[head] = nil :: any
+			history_time[head] = nil
+			history_gain[head] = nil
 			head += 1
 		end
 
@@ -77,11 +81,13 @@ OnChange("reset_stats", function()
 	const current_honey = honey.Value
 	honey_start = current_honey
 	last_honey = current_honey
+	last_hour_honey = 0
+
 	table.clear(history_time)
 	table.clear(history_gain)
+
 	head = 1
 	tail = 0
-	last_hour_honey = 0
 end)
 
 return true
