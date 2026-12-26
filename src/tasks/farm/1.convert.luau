@@ -197,7 +197,7 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 		return "honey"
 	end
 
-	const balloon = if StateConfig.convert_balloon then Cache("HiveBalloon") else nil
+	const balloon = if StateConfig.convert_balloon then Cache().HiveBalloon else nil
 
 	if converting and balloon and should_convert_balloon_with_bag() then
 		return "balloon"
@@ -274,7 +274,7 @@ Manager.Add("convert", function(context, rbc: boolean?)
 			webhook.laststatus = 2
 		end ]]
 
-		if StateConfig.convert_balloon and StateConfig.convert_enzymes and Cache("HiveBalloon") then
+		if StateConfig.convert_balloon and StateConfig.convert_enzymes and Cache().HiveBalloon then
 			Materials(context, { Skip = true, Enzymes = true })
 		end
 
