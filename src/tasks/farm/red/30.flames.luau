@@ -80,12 +80,6 @@ Manager.Add("flames", function(context)
 				end
 			end
 
-			if count > best_count or best_dist and count == best_count and count > 0 and dist < best_dist then
-				best_dist = dist
-				best_count = count
-				best_pos = Vector3.new(x, 0, z)
-			end
-
 			if
 				(count > best_count or best_dist and count == best_count and count > 0 and dist < best_dist)
 				and not (context.Avoid and Hit(context.Avoid, start_pos, Vector3.new(x, start_pos_y, z)))
