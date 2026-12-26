@@ -46,9 +46,7 @@ return function(library: Types.UI)
 		group.Parent = box
 
 		if i == 1 then
-			const label = CreateLabel(group, "Higher priority is farmed first. Disable a type to skip it.")
-			label.AutomaticSize = Enum.AutomaticSize.Y
-			label.TextWrapped = true
+			CreateLabel(group, "Higher priority is farmed first.")
 		end
 
 		for _, item in children do

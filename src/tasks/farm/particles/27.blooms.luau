@@ -10,7 +10,7 @@ const GetBuffInfo = require("@s/remotes").GetBuffInfo
 const GetField = require("@s/tasks/farm/get_field")
 const Hit = require("@s/utils/hit")
 
-const function get_bloom_priority(petals: { string }?): number?
+const function get_bloom_prio(petals: { string }?): number?
 	if not petals or #petals == 0 then
 		return 0
 	end
@@ -18,12 +18,13 @@ const function get_bloom_priority(petals: { string }?): number?
 	local best: number? = nil
 	for _, petal in petals do
 		const key = string.lower(petal)
-		if ConfigValues[`blooms_type_{key}`] == false then
+		if not ConfigValues[`blooms_{key}`] then
 			continue
 		end
 
-		const raw_prio = ConfigValues[`blooms_prio_{key}`]
+		const raw_prio = ConfigValues[`blooms_{key}_prio`]
 		const prio = if type(raw_prio) == "number" then raw_prio else 1
+
 		if not best or prio > best then
 			best = prio
 		end
@@ -53,9 +54,8 @@ Manager.Add("blooms", function(context)
 
 	const root = State.Root
 	const start_pos = root.Position
-	local nearest: Vector3?
+	local nearest, nearestd
 	local best_prio = -1
-	local nearestd = math.huge
 
 	for i, data in Bucket do
 		const pos = data.Position
@@ -64,7 +64,7 @@ Manager.Add("blooms", function(context)
 			continue
 		end
 
-		const prio = get_bloom_priority(data.Petals)
+		const prio = get_bloom_prio(data.Petals)
 		if not prio then
 			continue
 		end
@@ -75,7 +75,7 @@ Manager.Add("blooms", function(context)
 
 		if
 			prio < best_prio
-			or (prio == best_prio and distance >= nearestd)
+			or (prio == best_prio and nearestd and distance >= nearestd)
 			or context.Avoid and Hit(context.Avoid, start_pos, pos)
 		then
 			continue

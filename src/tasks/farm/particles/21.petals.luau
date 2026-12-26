@@ -1,5 +1,5 @@
 const Manager = require("@s/core/manager")
-const ConfigValues = require("@s/core/config").Values
+const StateConfig = require("@s/core/config").Values
 const State = require("@s/state")
 
 const Bucket = require("@s/listeners/state").Items.Field
@@ -20,18 +20,17 @@ Manager.Add("petals", function(context)
 	const root = State.Root
 	const start_pos = root.Position
 
-	local id: Vector3?
-	local nearest: Vector3?
+	local id
+	local nearest, nearestd
 	local best_prio = -1
-	local nearestd = math.huge
 
-	for pos, data in pairs(bucket) do
+	for pos, data in bucket do
 		const color = if data.Color then string.lower(data.Color) else nil
-		if color and ConfigValues[`petals_type_{color}`] == false then
+		if color and not StateConfig[`petals_{color}`] then
 			continue
 		end
 
-		const raw_prio = if color then ConfigValues[`petals_prio_{color}`] else nil
+		const raw_prio = if color then StateConfig[`petals_{color}_prio`] else nil
 		const prio = if type(raw_prio) == "number" then raw_prio else 0
 
 		const dx = pos.X - start_pos.X
@@ -40,7 +39,7 @@ Manager.Add("petals", function(context)
 
 		if
 			prio < best_prio
-			or (prio == best_prio and distance >= nearestd)
+			or (prio == best_prio and nearestd and distance >= nearestd)
 			or not CheckRange(pos, context.Origin, context.Range)
 			or context.Avoid and Hit(context.Avoid, start_pos, pos)
 		then
