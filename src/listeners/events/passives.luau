@@ -1,9 +1,9 @@
 const Types = require("@s/types")
-const StateConfig = require("@s/core/config").State
 const Events = require("@s/remotes").Events
-
-const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
+
+const StateConfig = require("@s/core/config").State
+const Items = require("@s/listeners/state").Items
 
 const Manager = require("@s/core/manager")
 const CancelTask2 = Manager.CancelTask2

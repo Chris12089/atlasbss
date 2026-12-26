@@ -1,8 +1,9 @@
 const State = require("@s/state")
 const Manager = require("@s/core/manager")
+const Field = require("@s/movement/field")
+
 const Config = require("@s/core/config")
 const StateConfig = Config.State
-const Field = require("@s/movement/field")
 
 const Players = require("@s/services").Players
 const StateFollow = require("@s/features/follow")

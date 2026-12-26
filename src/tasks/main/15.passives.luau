@@ -24,6 +24,4 @@ Manager.Add("interrupt", function(context)
 
 	return true
 end)
-
-Manager.EnabledTasks.interrupt = true
 return nil

@@ -2,15 +2,18 @@ const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
 const Bucket = require("@s/listeners/state").Items.DupedTokens
-const StateConfig = require("@s/core/config").State
 const Tokens = require("@s/utils/constants/duped_tokens")
+
+const FarmParticle = require("@s/movement").FarmParticle
+const StateConfig = require("@s/core/config").State
 
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
 
-const FarmParticle = require("@s/movement").FarmParticle
-const WaitWhile = require("@s/services").WaitWhile
+const Services = require("@s/services")
+const RunService = Services.RunService
+const WaitWhile = Services.WaitWhile
 
 const id_to_name: { [string]: string? } = {}
 for _, token in Tokens do
@@ -66,10 +69,26 @@ Manager.Add("dupedtokens", function(context)
 		return true
 	end
 
-	if FarmParticle(nearest.Position, 4, Bucket, id) then
-		WaitWhile(function()
-			return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
-		end, 1.5)
+	if not FarmParticle(nearest.Position, 4, Bucket, id) then
+		return false
+	end
+
+	WaitWhile(function()
+		return not context.Cancelled
+			and not context.Cancelled2
+			and nearest ~= nil
+			and not nearest.ChargeStart
+			and id ~= nil
+			and Bucket[id] ~= nil
+	end, 1.5)
+
+	while
+		not context.Cancelled
+		and not context.Cancelled2
+		and nearest.ChargeStart
+		and os.clock() - nearest.ChargeStart < 1
+	do
+		RunService.Heartbeat:Wait()
 	end
 
 	return true

@@ -77,12 +77,13 @@ end
 return function()
 	if func then
 		const hooked = isfunctionhooked(func)
-		const enabled = StateConfig.marks
-			or StateConfig.hide_marks
-			or StateConfig.smiley_marks
-			or StateConfig.scorching
 
-		if not enabled then
+		if
+			not StateConfig.marks
+			and not StateConfig.hide_marks
+			and not StateConfig.smiley_marks
+			and not StateConfig.scorching
+		then
 			if hooked then
 				restorefunction(func)
 				Hooks[func] = nil

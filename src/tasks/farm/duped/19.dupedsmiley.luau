@@ -7,14 +7,17 @@ const Bucket = Items.DupedSmiley
 const Config = require("@s/core/config")
 const Smiley = require("@s/utils/constants/smiley")
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
+
+const FarmParticle = require("@s/movement").FarmParticle
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
 
-const FarmParticle = require("@s/movement").FarmParticle
-const WaitWhile = require("@s/services").WaitWhile
+const Services = require("@s/services")
+const RunService = Services.RunService
+const WaitWhile = Services.WaitWhile
 
 const MAP = {
 	scorching = "Scorching Star Aura",
@@ -44,16 +47,14 @@ Manager.Add("dupedsmiley", function(context)
 			end
 
 			if value == "morph" then
-				local morphed = false
 				for morph in BearMorphIcons do
 					if GetBuffInfo(morph) then
-						morphed = true
+						all_conditions_met = false
 						break
 					end
 				end
 
-				if not morphed then
-					all_conditions_met = false
+				if not all_conditions_met then
 					break
 				end
 			elseif value == "love" and not GetBuffInfo("Baby Love") then
@@ -134,12 +135,28 @@ Manager.Add("dupedsmiley", function(context)
 		return true
 	end
 
-	if FarmParticle(nearest.Position, 4, Bucket, id) then
-		WaitWhile(function()
-			return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
-		end, 1.5)
+	if not FarmParticle(nearest.Position, 4, Bucket, id) then
+		return false
 	end
 
-	return true
+	WaitWhile(function()
+		return not context.Cancelled
+			and not context.Cancelled2
+			and nearest ~= nil
+			and not nearest.ChargeStart
+			and id ~= nil
+			and Bucket[id] ~= nil
+	end, 1.5)
+
+	while
+		not context.Cancelled
+		and not context.Cancelled2
+		and nearest.ChargeStart
+		and os.clock() - nearest.ChargeStart < 1
+	do
+		RunService.Heartbeat:Wait()
+	end
+
+	return not context.Cancelled and not context.Cancelled2
 end, true, { "Loot" })
 return nil

@@ -3,18 +3,21 @@ const State = require("@s/state")
 
 const Bucket = require("@s/listeners/state").Items.DupedBear
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
+
+const FarmParticle = require("@s/movement").FarmParticle
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
 
-const FarmParticle = require("@s/movement").FarmParticle
-const WaitWhile = require("@s/services").WaitWhile
+const Services = require("@s/services")
+const RunService = Services.RunService
+const WaitWhile = Services.WaitWhile
 
-const icon_to_buff = {}
+const icon_to_morph = {}
 for morph, icon in BearMorphIcons do
-	icon_to_buff[icon] = morph
+	icon_to_morph[icon] = morph
 end
 
 Manager.Add("dupedbear", function(context)
@@ -34,7 +37,7 @@ Manager.Add("dupedbear", function(context)
 	local nearest, nearestd
 
 	for i, data in Bucket do
-		if data.End - os.clock() > 6 and GetBuffInfo(icon_to_buff[data.Icon]) then
+		if data.End - os.clock() > 6 and GetBuffInfo(icon_to_morph[data.Icon]) then
 			continue
 		end
 
@@ -64,10 +67,26 @@ Manager.Add("dupedbear", function(context)
 		return true
 	end
 
-	if FarmParticle(nearest.Position, 4, Bucket, id) then
-		WaitWhile(function()
-			return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
-		end, 1.5)
+	if not FarmParticle(nearest.Position, 4, Bucket, id) then
+		return false
+	end
+
+	WaitWhile(function()
+		return not context.Cancelled
+			and not context.Cancelled2
+			and nearest ~= nil
+			and not nearest.ChargeStart
+			and id ~= nil
+			and Bucket[id] ~= nil
+	end, 1.5)
+
+	while
+		not context.Cancelled
+		and not context.Cancelled2
+		and nearest.ChargeStart
+		and os.clock() - nearest.ChargeStart < 1
+	do
+		RunService.Heartbeat:Wait()
 	end
 
 	return true
