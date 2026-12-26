@@ -76,10 +76,10 @@ const function whirligig(times: Types.CacheNumberMap): boolean
 end
 
 const function should_convert_balloon_with_bag(): boolean
-	if StateConfig.convert_balloon_bag then
-		return true
-	elseif not StateConfig.convert_balloon_bloat then
+	if not StateConfig.convert_balloon_bag then
 		return false
+	elseif not StateConfig.convert_balloon_bloat then
+		return true
 	end
 
 	const tile = Remotes.GetBuffTile("Bubble Bloat")
