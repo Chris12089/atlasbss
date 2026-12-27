@@ -4,7 +4,8 @@
   </h1>
 
   <p>
-    <a href="https://github.com/Chris12089/orca"><img src="https://img.shields.io/github/stars/Chris12089/atlasbss?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
+    <a href="https://github.com/Chris12089/atlasbss"><img src="https://img.shields.io/github/stars/Chris12089/atlasbss?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
+     <a href="https://github.com/Chris12089/atlasbss/releases"><img src="https://img.shields.io/github/downloads/Chris12089/atlasbss/total" alt="GitHub total downloads" /></a>
     <a href="https://github.com/Chris12089/atlasbss/LICENSE"> <img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg" alt="License: AGPL-3.0-only" /></a>
     <a href="https://discord.gg/KevBAZ3SE9"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Join the Discord" /></a>
   </p>

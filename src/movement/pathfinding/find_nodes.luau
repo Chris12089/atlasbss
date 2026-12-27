@@ -19,6 +19,7 @@ end
 const params = RaycastParams.new()
 params.FilterDescendantsInstances = filter
 params.FilterType = Enum.RaycastFilterType.Include
+params.RespectCanCollide = true
 
 const START_LIMIT = 100
 const START_LIMIT_SQ = START_LIMIT * START_LIMIT
