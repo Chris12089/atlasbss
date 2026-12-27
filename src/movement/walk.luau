@@ -70,6 +70,9 @@ const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3
 	return false
 end
 
+-- At a low frame rate 0.1 seconds is one or two frames, too few to call the character stuck.
+const STUCK_FRAMES = 6
+
 const function WalkTo(
 	humanoid: Humanoid,
 	root: BasePart,
@@ -83,7 +86,7 @@ const function WalkTo(
 	const limit = radius * radius
 	const bounded = not route_start_y and not farm_path
 	const x, y, z = target.X, target.Y, target.Z
-	local elapsed, stuck = 0, 0
+	local elapsed, stuck, stuck_frames = 0, 0, 0
 	local last = root.Position
 	local pos = last
 
@@ -102,7 +105,7 @@ const function WalkTo(
 			end
 		end
 
-		if (bounded and elapsed >= 6) or stuck > 0.1 or horizontal == 0 then
+		if (bounded and elapsed >= 6) or (stuck > 0.1 and stuck_frames >= STUCK_FRAMES) or horizontal == 0 then
 			break
 		end
 
@@ -113,16 +116,44 @@ const function WalkTo(
 		pos = root.Position
 		if elapsed > 0.2 and (pos - last).Magnitude < 0.1 then
 			stuck += dt
-			if not bounded and stuck > 0.1 then
+			stuck_frames += 1
+
+			if not bounded and stuck > 0.1 and stuck_frames >= STUCK_FRAMES then
 				break
 			end
 		else
 			last = pos
-			stuck = 0
+			stuck, stuck_frames = 0, 0
 		end
 	end
 
 	return false
+end
+
+-- At low fps, walking into a ladder doesn't start a climb unless the character is in the air,
+-- so a blocked step that goes up is retried with a jump.
+const function WalkRoute(
+	humanoid: Humanoid,
+	root: BasePart,
+	target: Vector3,
+	next_target: Vector3?,
+	route_start_y: number
+): boolean
+	local reached = WalkTo(humanoid, root, target, 4, false, next_target, route_start_y)
+	local misses = 0
+
+	for _ = 1, 12 do
+		const y = root.Position.Y
+		if reached or misses >= 3 or Stopped(humanoid) or target.Y < y + 3 then
+			break
+		end
+
+		Jump()
+		reached = WalkTo(humanoid, root, target, 4, false, next_target, route_start_y)
+		misses = if root.Position.Y > y + 1 then 0 else misses + 1
+	end
+
+	return reached
 end
 
 return {
@@ -134,4 +165,5 @@ return {
 
 	MoveTowardFor = MoveTowardFor,
 	WalkTo = WalkTo,
+	WalkRoute = WalkRoute,
 }
