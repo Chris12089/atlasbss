@@ -178,14 +178,12 @@ return function(): boolean
 	const slots = grid.SlotArray
 	local stalls = 0
 
-	--a click can report "ok" without real progress, so watch the game state
-	--itself instead: no change for STUCK_TIMEOUT means the game is stuck
 	local last_chances = active_game.Chances
 	local last_matched = count(active_game.MatchedTiles)
 	local last_revealed = count(active_game.RevealedTiles)
 	local last_change = os.clock()
 
-	const function check_stuck(): boolean
+	const function is_stuck(): boolean
 		const chances = active_game.Chances
 		const matched = count(active_game.MatchedTiles)
 		const revealed = count(active_game.RevealedTiles)
@@ -205,7 +203,7 @@ return function(): boolean
 	end
 
 	while not Context.Cancelled and active_game.Chances > 0 and grid.Alive and not active_game.Finished do
-		if check_stuck() then
+		if is_stuck() then
 			return false
 		end
 
@@ -220,7 +218,7 @@ return function(): boolean
 					return false
 				end
 
-				if check_stuck() then
+				if is_stuck() then
 					return false
 				end
 
@@ -265,7 +263,7 @@ return function(): boolean
 				return false
 			end
 
-			if check_stuck() then
+			if is_stuck() then
 				return false
 			end
 
