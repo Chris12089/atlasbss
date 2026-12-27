@@ -2,7 +2,7 @@ const UI = require("@s/ui_schema/builder")
 
 return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	UI.Folder("Webhook", {
-		UI.Label("Periodic updates: uptime, honey and pollen."),
+		UI.Label("Periodic embeds: player, uptime, honey and pollen."),
 		UI.Switch("Enable Webhook", "webhook", false),
 		UI.TextBox("Webhook URL", "webhook_url", ""), --todo add guide with images on how to get webhook url
 		UI.Slider("Webhook Interval (minutes)", "webhook_interval", 1, 60, 5),

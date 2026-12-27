@@ -43,6 +43,7 @@ jobs:
       - name: Test utilities
         run: |
           lune run tests/webhook_transport.luau
+          lune run tests/webhook_payload.luau
           lune run tests/autoload_store.luau
 
       - name: Build

@@ -6,6 +6,8 @@ const HttpService = Services.HttpService
 const Player = Services.LocalPlayer
 
 const Transport = require("@s/integrations/webhook_transport")
+const Payload = require("@s/integrations/webhook_payload")
+const GetUrl = require("@s/integrations").GetUrl
 const Format = require("@s/utils/format")
 
 const request_fn = request or http_request
@@ -20,32 +22,32 @@ const function notify(title: string, message: string, success: boolean)
 	end
 end
 
-const function send(message: string): (boolean, string?)
-	const body = HttpService:JSONEncode({
-		username = "Atlas BSS",
-		content = message,
-	})
-
-	return Transport.Send(request_fn, StateConfig.webhook_url, body)
-end
-
-const function status_message(): string
-	const lines = {
-		"Atlas BSS is running.",
-		`Uptime: {Format.FormatTime(os.clock() - started)}`,
-	}
-
-	const stats = Player:FindFirstChild("CoreStats")
-	if stats then
-		for _, name in { "Honey", "Pollen" } do
-			const stat = stats:FindFirstChild(name)
-			if stat and (stat:IsA("NumberValue") or stat:IsA("IntValue")) then
-				table.insert(lines, `{name}: {Format.FormatNum(stat.Value)}`)
-			end
+const function get_stat(stats: Instance?, name: string): string?
+	const stat = if stats then stats:FindFirstChild(name) else nil
+	if stat and (stat:IsA("NumberValue") or stat:IsA("IntValue")) then
+		const value = stat.Value
+		if value == value and math.abs(value) < math.huge then
+			return Format.FormatNum(value)
 		end
 	end
+	return nil
+end
 
-	return table.concat(lines, "\n")
+const function send(is_test: boolean): (boolean, string?)
+	const stats = Player:FindFirstChild("CoreStats")
+	const payload = Payload.Build({
+		Player = Player.Name,
+		Uptime = Format.FormatTime(os.clock() - started),
+		Honey = get_stat(stats, "Honey"),
+		Pollen = get_stat(stats, "Pollen"),
+		Capacity = get_stat(stats, "Capacity"),
+		Field = State.FieldName,
+		Timestamp = DateTime.now():ToIsoDate(),
+		Icon = GetUrl("icon.png"),
+		Test = is_test,
+	})
+
+	return Transport.Send(request_fn, StateConfig.webhook_url, HttpService:JSONEncode(payload))
 end
 
 const function Refresh()
@@ -71,7 +73,7 @@ const function Refresh()
 				break
 			end
 
-			const ok, err = send(status_message())
+			const ok, err = send(false)
 			if ok then
 				failures = 0
 			else
@@ -103,7 +105,7 @@ const function Test()
 	last_test = now
 
 	Tasks.Add("webhook_test", function()
-		const ok, err = send("Atlas BSS webhook test.")
+		const ok, err = send(true)
 		if State.Active then
 			notify("Webhook test", if ok then "Test message sent." else err or "Webhook request failed.", ok)
 		end
