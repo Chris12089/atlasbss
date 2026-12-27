@@ -38,16 +38,18 @@ export type LobData = {
 }
 
 export type BubbleEventData = {
-	read Action: string,
+	read Action: string?,
 	read ID: number,
 	read Pos: Vector3,
 	read Gold: boolean?,
+	read Dur: number?,
 }
 
 export type BubbleData = {
 	Field: string?,
 	read Position: Vector3,
-	read Gold: boolean?,
+	read End: number,
+	Gold: boolean?,
 }
 
 export type CogSawEventData = {
