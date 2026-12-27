@@ -1,4 +1,6 @@
 const Types = require("@s/types")
+const State = require("@s/state")
+const ShortcutCost = require("@s/movement/pathfinding/shortcut_cost")
 
 type SearchNode = {
 	Serial: number,
@@ -140,7 +142,6 @@ return function(
 	start: Vector3,
 	destination: Vector3,
 	shortcuts: Types.Connections?,
-	shortcut_cost: ((string, number) -> number)?,
 	blocked: Types.Blocked?,
 	start_blocked: ((Vector3) -> boolean)?
 ): Types.Path?
@@ -152,7 +153,7 @@ return function(
 	end
 
 	const goal = waypoints[goal_serial]
-	const has_shortcuts = shortcuts ~= nil and shortcut_cost ~= nil
+	const walk_speed = if shortcuts and State.Humanoid then math.max(State.Humanoid.WalkSpeed, 16) else 16
 
 	const first: SearchNode = {
 		Serial = start_serial,
@@ -183,7 +184,7 @@ return function(
 		end
 
 		const position = waypoints[serial]
-		const links = if shortcuts then shortcuts[serial] else nil
+		const shortcuts_links = if shortcuts then shortcuts[serial] else nil
 
 		for neighbor, label in neighbors do
 			if (blocked_neighbors and blocked_neighbors[neighbor]) or (blocked_nodes and blocked_nodes[neighbor]) then
@@ -198,8 +199,8 @@ return function(
 			end
 
 			local edge_cost = (target - position).Magnitude
-			if shortcut_cost and links and links[neighbor] == label then
-				edge_cost = shortcut_cost(label, edge_cost)
+			if shortcuts_links and shortcuts_links[neighbor] == label then
+				edge_cost = ShortcutCost(label, edge_cost, walk_speed)
 			end
 
 			const cost = current.Cost + edge_cost
@@ -215,7 +216,7 @@ return function(
 				known.Label = label
 				move_up(open_set, known)
 			else
-				const heuristic = if has_shortcuts then 0 else (target - goal).Magnitude
+				const heuristic = if shortcuts then 0 else (target - goal).Magnitude
 
 				const node: SearchNode = {
 					Serial = neighbor,

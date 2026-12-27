@@ -3,7 +3,6 @@ const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
 const Search = require("@s/movement/pathfinding/search")
-const ShortcutCost = require("@s/movement/pathfinding/shortcut_cost")
 const Blocked = require("@s/movement/pathfinding/route_rules")
 const RunCustomPath = require("@s/movement/pathfinding/paths")
 const GetGliderRoute = require("@s/movement/pathfinding/glide").GetRoute
@@ -91,13 +90,7 @@ const function GetPath(
 		end
 		else nil
 
-	const walk_speed = if State.Humanoid then math.max(State.Humanoid.WalkSpeed, 16) else 16
-	const function shortcut_cost(label: string, distance: number): number
-		return ShortcutCost(label, distance, walk_speed)
-	end
-
-	-- stylua: ignore
-	return Search(waypoints, connections, from, to, start, destination, cannon_links, shortcut_cost, blocked, start_blocked)
+	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked)
 end
 
 const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
