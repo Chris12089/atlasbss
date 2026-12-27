@@ -3,17 +3,12 @@ const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 
 export type _G = {
-	read atlas: ScreenGui?,
-	read folder: Folder?,
+	atlas: ScreenGui?,
+	loading: boolean?,
 
-	read loading: boolean?,
 	read dev: boolean?,
-
 	read hive: number?,
 	read disable_hive: boolean?,
-
-	--- The game's own memory match handler, kept across reloads.
-	atlas_match_handler: ((any) -> ())?,
 }
 
 export type RootPart = BasePart & {
@@ -119,9 +114,6 @@ export type State = {
 
 	Console: Types.Console?,
 	Notify: Types.Notify?,
-
-	--- Set by the websocket integration; called on unload.
-	CloseSocket: (() -> ())?,
 }
 
 const character = Player.Character or Player.CharacterAdded:Wait() :: Model

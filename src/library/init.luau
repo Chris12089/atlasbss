@@ -9,6 +9,7 @@ const WaitWhile = Services.WaitWhile
 const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
 const Hooks = require("@s/listeners/state").List
+const CloseWebsocket = require("@s/integrations/websocket").Close
 
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
@@ -149,11 +150,10 @@ return function(title_text: string): Types.UI
 
 	screen.Destroying:Connect(function()
 		State.Active = false
+		CloseWebsocket()
+
 		Listeners.DisconnectAll()
 		Tasks.CancelAll()
-		if State.CloseSocket then
-			State.CloseSocket()
-		end
 
 		if _G.dev then
 			require("@s/movement/pathfinding/draw_route").Destroy()

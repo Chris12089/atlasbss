@@ -156,7 +156,7 @@ const function connect()
 	return true
 end
 
-const function close()
+const function Close()
 	if socket then
 		closing = true
 		socket:Close()
@@ -164,16 +164,16 @@ const function close()
 	end
 end
 
-State.CloseSocket = close
-
-return function()
-	if not StateConfig.enable_websocket then
-		Tasks.Cancel("websocket")
-		close()
-		return
-	end
-
-	close()
+const function Refresh()
 	Tasks.Cancel("websocket")
-	Tasks.Add("websocket", connect)
+	Close()
+
+	if StateConfig.enable_websocket then
+		Tasks.Add("websocket", connect)
+	end
 end
+
+return {
+	Close = Close,
+	Connect = Refresh,
+}
