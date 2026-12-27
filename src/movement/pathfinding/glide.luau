@@ -1,0 +1,503 @@
+const Types = require("@s/types")
+const State = require("@s/state")
+const Remotes = require("@s/remotes")
+const PreRender = require("@s/services").RunService.PreRender
+
+const Walk = require("@s/movement/walk")
+const DistanceSq = Walk.HorizontalDistanceSquared
+const Stopped = Walk.Stopped
+
+type PlayerStats = {
+	WalkSpeed: number,
+	JumpSpeed: number,
+	Gravity: number,
+	RootHeight: number,
+}
+
+type Flight = {
+	Time: number,
+	OpenTime: number,
+	CoastDistance: number,
+	CloseHeight: number,
+}
+
+type GroundPoint = {
+	Position: Vector3,
+	Usable: boolean,
+	PathIndex: number?,
+	WalkTime: number,
+}
+
+type Candidate = {
+	Landing: number,
+	TotalTime: number,
+	Flight: Flight,
+}
+
+const GLIDE_SPEED = 70
+const GLIDE_FALL_SPEED = 24
+
+--game blocks opening until 0.2s after falling
+const MIN_OPEN_TIME = 0.24
+
+--game waits 0.1s before moving you
+const HOVER_TIME = 0.11
+
+--deceleration after closing the glider, measured in game
+const COAST_DECELERATION = 145
+
+--smaller drops count as slopes or steps
+const LEDGE_HEIGHT = 3
+
+const params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
+params.RespectCanCollide = true
+
+--if game lags out and cant open glider
+local disabled_until = 0
+
+const function horizontal_distance(from: Vector3, to: Vector3): number
+	return math.sqrt(DistanceSq(from, to))
+end
+
+const function get_player_stats(): PlayerStats?
+	if Remotes.Cache().EquippedParachute ~= "Glider" then
+		return nil
+	end
+
+	const humanoid = State.Humanoid
+	const gravity = workspace.Gravity
+
+	return {
+		WalkSpeed = humanoid.WalkSpeed,
+		JumpSpeed = if humanoid.UseJumpPower then humanoid.JumpPower else math.sqrt(2 * gravity * humanoid.JumpHeight),
+		Gravity = gravity,
+		RootHeight = humanoid.HipHeight + State.Root.Size.Y / 2,
+	}
+end
+
+const function coast_distance(player: PlayerStats, time: number): number
+	const slowing = math.min(time, math.max(GLIDE_SPEED - player.WalkSpeed, 0) / COAST_DECELERATION)
+	return GLIDE_SPEED * slowing - COAST_DECELERATION / 2 * slowing * slowing + player.WalkSpeed * (time - slowing)
+end
+
+const function fall_time(player: PlayerStats, height: number): number
+	const sink, gravity = GLIDE_FALL_SPEED, player.Gravity
+	return (math.sqrt(sink * sink + 2 * gravity * math.max(height, 0)) - sink) / gravity
+end
+
+const function calculate_flight(player: PlayerStats, distance: number, rise: number): Flight?
+	const walk_speed, jump_speed, gravity = player.WalkSpeed, player.JumpSpeed, player.Gravity
+
+	const peak_time = jump_speed / gravity
+	const slope = GLIDE_FALL_SPEED / GLIDE_SPEED
+	const slowing = (GLIDE_SPEED - walk_speed) / COAST_DECELERATION
+
+	local open = MIN_OPEN_TIME
+	while true do
+		const remaining = distance - walk_speed * open
+		if remaining <= 0 then
+			return nil
+		end
+
+		const height = jump_speed * open - gravity / 2 * open * open - rise
+		const height_left = height - remaining * slope - 3
+
+		if height_left >= 0 then
+			local fall = math.sqrt(height_left / (gravity / 2 + slope * COAST_DECELERATION / 2))
+
+			if fall > slowing then
+				const lost = GLIDE_FALL_SPEED - slope * walk_speed
+				const slowed = coast_distance(player, slowing) - walk_speed * slowing
+
+				const left = height_left + slope * slowed
+				fall = (math.sqrt(lost * lost + 2 * gravity * left) - lost) / gravity
+			end
+
+			const coast = coast_distance(player, fall)
+			if coast < remaining then
+				const glide = remaining - coast
+
+				return {
+					Time = open + HOVER_TIME + glide / GLIDE_SPEED + fall,
+					OpenTime = open,
+					CoastDistance = coast,
+					CloseHeight = height - glide * slope,
+				}
+			end
+
+			return nil
+		end
+
+		if open >= peak_time then
+			return nil
+		end
+
+		open = math.min(open + 0.04, peak_time)
+	end
+end
+
+const function find_ground(position: Vector3, depth: number, root_height: number): Vector3?
+	const hit = workspace:Raycast(position + Vector3.new(0, 3, 0), Vector3.new(0, -depth - root_height - 3, 0), params)
+	return if hit then Vector3.new(position.X, hit.Position.Y + root_height, position.Z) else nil
+end
+
+const function is_flight_clear(from: Vector3, to: Vector3, flight: Flight, player: PlayerStats): boolean
+	const direction = Vector3.new(to.X - from.X, 0, to.Z - from.Z).Unit
+
+	if not find_ground(to + direction * 6, LEDGE_HEIGHT, player.RootHeight) then
+		return false
+	end
+
+	const function jump_position(time: number): Vector3
+		const height = player.JumpSpeed * time - player.Gravity / 2 * time * time
+		return from + direction * player.WalkSpeed * time + Vector3.new(0, height, 0)
+	end
+
+	const points = {
+		jump_position(flight.OpenTime / 2),
+		jump_position(flight.OpenTime),
+		to - direction * flight.CoastDistance + Vector3.new(0, flight.CloseHeight, 0),
+		to + Vector3.yAxis,
+	}
+
+	const rotation = CFrame.lookAlong(Vector3.zero, direction)
+	local last = from
+
+	for _, point in points do
+		if workspace:Blockcast(rotation + last, Vector3.new(3, 4, 3), point - last, params) then
+			return false
+		end
+
+		last = point
+	end
+
+	return true
+end
+
+const function find_ledge(high: Vector3, low: Vector3, player: PlayerStats): Vector3
+	const depth = high.Y - low.Y + LEDGE_HEIGHT
+	const low_point = Vector3.new(low.X, high.Y, low.Z)
+	local safe, unsafe = 0, 1
+
+	for _ = 1, 4 do
+		const middle = (safe + unsafe) / 2
+		const ground = find_ground(high:Lerp(low_point, middle), depth, player.RootHeight)
+
+		if ground and high.Y - ground.Y < LEDGE_HEIGHT then
+			safe = middle
+		else
+			unsafe = middle
+		end
+	end
+
+	return high:Lerp(low_point, safe)
+end
+
+const function add_ground_point(
+	ground_points: { GroundPoint },
+	position: Vector3,
+	usable: boolean,
+	index: number?,
+	player: PlayerStats
+)
+	const last = ground_points[#ground_points]
+	if last then
+		const from = last.Position
+		const falling = from.Y - position.Y > LEDGE_HEIGHT
+		const distance = if falling then horizontal_distance(from, position) else (position - from).Magnitude
+		last.WalkTime = distance / player.WalkSpeed
+	end
+
+	table.insert(ground_points, {
+		Position = position,
+		Usable = usable,
+		PathIndex = index,
+		WalkTime = 0,
+	})
+end
+
+const function add_ground_between(ground_points: { GroundPoint }, from: Vector3, to: Vector3, player: PlayerStats)
+	const highest_y = math.max(from.Y, to.Y)
+	const depth = math.abs(from.Y - to.Y) + LEDGE_HEIGHT
+
+	const step_count = math.ceil(horizontal_distance(from, to) / 5)
+	local last = from
+
+	for i = 1, step_count do
+		const flat = from:Lerp(to, i / step_count)
+		const above = Vector3.new(flat.X, highest_y, flat.Z)
+		const ground = if i == step_count then to else find_ground(above, depth, player.RootHeight)
+
+		if ground and last.Y - ground.Y > LEDGE_HEIGHT then
+			const edge = find_ledge(last, ground, player)
+
+			if horizontal_distance(last, edge) > 1 then
+				add_ground_point(ground_points, edge, true, nil, player)
+			end
+		end
+
+		if i < step_count then
+			add_ground_point(ground_points, ground or flat, ground ~= nil, nil, player)
+			last = ground or last
+		end
+	end
+end
+
+const function find_fastest_flights(ground_points: { GroundPoint }, player: PlayerStats): { [number]: number? }
+	const count = #ground_points
+	const flights: { [number]: number? } = {}
+
+	const best: { [number]: number } = {
+		[count] = 0,
+	}
+
+	for i = count - 1, 1, -1 do
+		const ground_point = ground_points[i]
+		const from = ground_point.Position
+		local best_time = ground_point.WalkTime + best[i + 1]
+
+		if ground_point.Usable then
+			const candidates: { Candidate } = {}
+			local travelled = 0
+
+			for j = i + 1, count do
+				travelled += ground_points[j - 1].WalkTime * player.WalkSpeed
+				if travelled > 400 then
+					break
+				end
+
+				if not ground_points[j].Usable then
+					continue
+				end
+
+				const to = ground_points[j].Position
+				const distance = horizontal_distance(from, to)
+				const after = best[j] + 0.15
+
+				if distance / GLIDE_SPEED + MIN_OPEN_TIME + HOVER_TIME + after >= best_time then
+					continue
+				end
+
+				const flight = calculate_flight(player, distance, to.Y - from.Y)
+				if flight and flight.Time + after < best_time then
+					table.insert(candidates, { Landing = j, TotalTime = flight.Time + after, Flight = flight })
+				end
+			end
+
+			table.sort(candidates, function(a: Candidate, b: Candidate): boolean
+				return a.TotalTime < b.TotalTime
+			end)
+
+			for k = 1, math.min(#candidates, 12) do
+				const candidate = candidates[k]
+
+				if is_flight_clear(from, ground_points[candidate.Landing].Position, candidate.Flight, player) then
+					best_time = candidate.TotalTime
+					flights[i] = candidate.Landing
+					break
+				end
+			end
+		end
+
+		best[i] = best_time
+	end
+
+	return flights
+end
+
+const function add_route_section(
+	result: Types.Path,
+	path: Types.Path,
+	ground_points: { GroundPoint },
+	player: PlayerStats
+)
+	const flights = find_fastest_flights(ground_points, player)
+	local i = 1
+
+	while i <= #ground_points do
+		const landing = flights[i]
+
+		if landing then
+			table.insert(result, { Position = ground_points[i].Position, Label = "" })
+			table.insert(result, { Position = ground_points[landing].Position, Label = "Glide" })
+			i = landing
+		else
+			i += 1
+			const ground_point = ground_points[i]
+
+			if ground_point and ground_point.PathIndex then
+				table.insert(result, path[ground_point.PathIndex])
+			end
+		end
+	end
+end
+
+const function GetRoute(start: Vector3, path: Types.Path): Types.Path
+	const player = get_player_stats()
+	if not player or player.WalkSpeed <= 0 or GLIDE_SPEED <= player.WalkSpeed or os.clock() < disabled_until then
+		return path
+	end
+
+	params.FilterDescendantsInstances = { State.Character }
+	params.CollisionGroup = State.Root.CollisionGroup
+
+	const result: Types.Path = {}
+	local ground_points: { GroundPoint } = {}
+
+	const function add_path_point(position: Vector3, index: number?): Vector3
+		const ground = find_ground(position, LEDGE_HEIGHT, player.RootHeight)
+		const point = ground or position
+
+		add_ground_point(ground_points, point, ground ~= nil, index, player)
+		return point
+	end
+
+	local last = add_path_point(start)
+
+	for i, point in path do
+		const label = point.Label
+
+		if label == "" then
+			const ground = find_ground(point.Position, LEDGE_HEIGHT, player.RootHeight)
+			add_ground_between(ground_points, last, ground or point.Position, player)
+			last = add_path_point(point.Position, i)
+		elseif label == "Jump" or label == "Jump1" then
+			last = add_path_point(point.Position, i)
+		else
+			add_route_section(result, path, ground_points, player)
+			table.insert(result, point)
+
+			ground_points = {}
+			last = add_path_point(point.Position)
+		end
+	end
+
+	add_route_section(result, path, ground_points, player)
+	return result
+end
+
+const function wait_until_can_jump(humanoid: Humanoid, timeout: number): boolean
+	const end_time = os.clock() + timeout
+
+	while not Stopped(humanoid) and os.clock() < end_time do
+		if humanoid:GetState() == Enum.HumanoidStateType.Running then
+			return true
+		end
+		PreRender:Wait()
+	end
+
+	return false
+end
+
+const function toggle_glider(humanoid: Humanoid, root: BasePart, opened: boolean): boolean
+	if (root:FindFirstChild("SteeringVelocity") ~= nil) == opened then
+		humanoid.Jump = false
+		return true
+	end
+
+	humanoid.Jump = not humanoid.Jump
+	return false
+end
+
+const function walk_to_takeoff(humanoid: Humanoid, root: BasePart, target: Vector3, player: PlayerStats): Flight?
+	const start = root.Position
+	const end_time = os.clock() + 1
+
+	while not Stopped(humanoid) and os.clock() < end_time and DistanceSq(start, root.Position) < 36 do
+		const position = root.Position
+		const flight = calculate_flight(player, horizontal_distance(position, target), target.Y - position.Y)
+
+		if flight and is_flight_clear(position, target, flight, player) then
+			return flight
+		end
+
+		const offset = Vector3.new(target.X - position.X, 0, target.Z - position.Z)
+		if offset.Magnitude < 4 then
+			break
+		end
+
+		humanoid:Move(offset.Unit, false)
+		PreRender:Wait()
+	end
+
+	return nil
+end
+
+const function Glide(target: Vector3): boolean
+	const humanoid, root = State.Humanoid, State.Root
+	const player = get_player_stats()
+
+	if not wait_until_can_jump(humanoid, 2) then
+		return false
+	end
+
+	const flight = if player then walk_to_takeoff(humanoid, root, target, player) else nil
+	if not player or not flight then
+		return Walk.WalkTo(humanoid, root, target, 4, false)
+	end
+
+	const started = os.clock()
+	const end_time = started + flight.Time + 2
+
+	const start = root.Position
+	const direction = Vector3.new(target.X - start.X, 0, target.Z - start.Z).Unit
+
+	const open_time = flight.OpenTime
+	local opening, opened, closing, closed = false, false, false, false
+	Walk.Jump()
+
+	while os.clock() < end_time do
+		if Stopped(humanoid) then
+			humanoid.Jump = false
+			return false
+		end
+
+		const position = root.Position
+		const offset = Vector3.new(target.X - position.X, 0, target.Z - position.Z)
+
+		const remaining = offset:Dot(direction)
+		const elapsed = os.clock() - started
+
+		if elapsed > MIN_OPEN_TIME and humanoid.FloorMaterial ~= Enum.Material.Air then
+			break
+		end
+
+		if offset.Magnitude > 1 then
+			humanoid:Move(offset.Unit, false)
+		else
+			humanoid:Move(Vector3.zero, false)
+		end
+
+		if not opened then
+			const facing = root.CFrame.LookVector:Dot(offset.Unit) > 0.97
+			opening = opening or (elapsed >= open_time and facing)
+
+			if opening then
+				opened = toggle_glider(humanoid, root, true)
+			end
+		elseif not closed then
+			const fall = fall_time(player, position.Y - target.Y)
+			closing = closing or remaining <= coast_distance(player, fall)
+
+			if closing then
+				closed = toggle_glider(humanoid, root, false)
+			end
+		end
+
+		PreRender:Wait()
+	end
+
+	humanoid.Jump = false
+
+	if not opened and os.clock() - started > open_time + 0.5 then
+		disabled_until = os.clock() + 30
+	end
+
+	return wait_until_can_jump(humanoid, 2) and Walk.WalkTo(humanoid, root, target, 4, false)
+end
+
+return {
+	GetRoute = GetRoute,
+	Glide = Glide,
+}

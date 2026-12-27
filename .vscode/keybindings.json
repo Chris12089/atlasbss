@@ -25,6 +25,10 @@
 						"hivehub.lua": true,
 						"rewrite.lua": true,
 						"script.lua": true
+					},
+					"search.exclude": {
+						"priv/backup/": true,
+						"priv/types_gen/": true
 					}
 				},
 				{

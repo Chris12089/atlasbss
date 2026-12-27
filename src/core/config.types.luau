@@ -458,6 +458,7 @@ export type StateConfig = {
 	dashboard_key: string,
 	cannon: boolean,
 	jump_shortcuts: boolean,
+	glider: boolean,
 	anonymous: boolean,
 	auto_rejoin: boolean,
 	enable_websocket: boolean,

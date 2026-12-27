@@ -5,6 +5,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 	UI.Folder("Movement", {
 		UI.Switch("Use Red Cannon", "cannon", false),
 		UI.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
+		UI.Switch("Use Glider", "glider", false),
 	}, { Enabled = true }),
 
 	UI.Folder("Settings", {
