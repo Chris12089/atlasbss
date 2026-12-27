@@ -15,7 +15,7 @@ const function update_config_labels()
 
 	if loaded and profile_current then
 		loaded(`Loaded config: {State.ActiveConfig}`)
-		profile_current(`Autoload profile: {State.SelectedProfile.Autoload}`)
+		profile_current(`Config to autoload: {State.SelectedProfile.Autoload}`)
 	end
 end
 

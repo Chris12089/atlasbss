@@ -30,7 +30,7 @@ return UI.Tab("Config", "rbxassetid://10747372167", {
 	UI.Folder("Autoload", {
 		UI.Label("Autoload profile: ?", "profile_current"),
 		UI.Dropdown("Select profile", "profile_select", nil, nil, { Values = Autoload.GetMap }),
-		UI.TextBox("Add profile", "profile_add", nil, { Clear = true }),
+		UI.TextBox("Add profile (username)", "profile_add", nil, { Clear = true }),
 		UI.Button("Set config for profile", "profile_set"),
 		UI.Button("Delete profile", "profile_delete", {
 			Confirm = function()
