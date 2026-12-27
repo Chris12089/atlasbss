@@ -32,6 +32,15 @@ export type MemoryMatchGame = Types.MemoryMatch & {
 }
 
 const MAX_STALLS = 3
+const STUCK_TIMEOUT = 10
+
+const function count(t: { [any]: any }): number
+	local total = 0
+	for _ in t do
+		total += 1
+	end
+	return total
+end
 
 const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlot }?
 	const slots = active_game.Grid.SlotArray
@@ -169,7 +178,35 @@ return function(): boolean
 	const slots = grid.SlotArray
 	local stalls = 0
 
+	local last_chances = active_game.Chances
+	local last_matched = count(active_game.MatchedTiles)
+	local last_revealed = count(active_game.RevealedTiles)
+	local last_change = os.clock()
+
+	const function is_stuck(): boolean
+		const chances = active_game.Chances
+		const matched = count(active_game.MatchedTiles)
+		const revealed = count(active_game.RevealedTiles)
+
+		if chances ~= last_chances or matched ~= last_matched or revealed ~= last_revealed then
+			last_chances, last_matched, last_revealed = chances, matched, revealed
+			last_change = os.clock()
+			return false
+		end
+
+		if os.clock() - last_change >= STUCK_TIMEOUT then
+			console.Error("Memory match made no progress")
+			return true
+		end
+
+		return false
+	end
+
 	while not Context.Cancelled and active_game.Chances > 0 and grid.Alive and not active_game.Finished do
+		if is_stuck() then
+			return false
+		end
+
 		console.Status(true, `Doing {map[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
 		const matches = get_matches(active_game)
 
@@ -179,7 +216,13 @@ return function(): boolean
 
 				if result == "cancelled" or result == "error" then
 					return false
-				elseif result == "stalled" then
+				end
+
+				if is_stuck() then
+					return false
+				end
+
+				if result == "stalled" then
 					stalls += 1
 					if stalls >= MAX_STALLS then
 						console.Error("Memory match stalled")
@@ -218,7 +261,13 @@ return function(): boolean
 
 			if result == "cancelled" or result == "error" then
 				return false
-			elseif result == "stalled" then
+			end
+
+			if is_stuck() then
+				return false
+			end
+
+			if result == "stalled" then
 				stalls += 1
 				if stalls >= MAX_STALLS then
 					console.Error("Memory match stalled")
