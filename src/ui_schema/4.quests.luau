@@ -52,6 +52,7 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 
 		UI.Switch("Do Xmas Quests", "quest_xmas", false, { ShowIf = { Id = IsBeesmas } }),
 		UI.Switch("Prioritise Xmas Quests", "quest_xmas_prio", false, { ShowIf = { Id = IsBeesmas } }),
+		UI.Switch("Prioritise Boosted Quest Fields", "quest_boosted_fields", false),
 		UI.Switch("Farm Pollen", "quest_pollen", true),
 		UI.Switch("Farm Goo", "quest_goo", true),
 		UI.Switch("Farm Mobs", "quest_mobs", true),
