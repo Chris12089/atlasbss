@@ -15,8 +15,6 @@ const Toys = require("@s/features/toys")
 local next_wake, next_wealth_wake = 0, 0
 local gummy_platform: BasePart?
 
--- A toy that could not be reached or used waits longer after each failure, so it cannot keep
--- the account from farming.
 const failures: { [string]: number } = {}
 const retry_at: { [string]: number } = {}
 
@@ -24,11 +22,6 @@ const function toy_failed(name: string)
 	const times = (failures[name] or 0) + 1
 	failures[name] = times
 	retry_at[name] = os.clock() + math.min(60 * 2 ^ (times - 1), 1800)
-end
-
-const function reset_failures()
-	table.clear(failures)
-	table.clear(retry_at)
 end
 
 type Route = {
@@ -92,7 +85,9 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 		const platform = if p and p:IsA("BasePart") then p else nil
 
 		if toy and platform then
-			const remaining = math.max(Toys.GetCooldown(name, toy, data), (retry_at[name] or 0) - os.clock())
+			const retry_cooldown = (retry_at[name] or 0) - os.clock()
+			const remaining = math.max(Toys.GetCooldown(name, toy, data), retry_cooldown)
+
 			if remaining > 0 then
 				cooldown = math.min(cooldown, remaining)
 			else
@@ -228,7 +223,9 @@ const function refresh(value: Types.ConfigValue?, _old: Types.ConfigValue?, load
 		Config.Set("toys_enabled", true, true)
 	end
 
-	reset_failures()
+	table.clear(failures)
+	table.clear(retry_at)
+
 	next_wake, next_wealth_wake = 0, 0
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
 end
