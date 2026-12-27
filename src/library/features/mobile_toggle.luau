@@ -1,24 +1,36 @@
 const Utils = require("@s/library/utils")
 
---- Button that shows and hides the window, for devices without a keyboard
 return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
-	const button = Instance.new("TextButton")
-	button.Name = "MobileToggle"
-	button.AnchorPoint = Vector2.new(0.5, 0)
-	button.BorderSizePixel = 0
-	button.Font = Enum.Font.GothamBold
-	button.Text = "Atlas"
-	button.TextColor3 = Color3.new(1, 1, 1)
-	button.TextSize = 14
-	button.Position = UDim2.new(0.5, 0, 0, 8)
-	button.Size = UDim2.fromOffset(70, 30)
+	const button = Instance.new("ImageButton")
+	button.BackgroundTransparency = 1
+	button.Image = "rbxasset://textures/ui/TopBar/iconBase.png"
+	button.Position = UDim2.new(0.5, -22, 0, 12)
+	button.Size = UDim2.fromOffset(44, 44)
 	button.Visible = false
-	button.ZIndex = 10
-	Utils.AddCorner(button, 5)
-	Utils.BindMainColor(button)
+	Utils.AddCorner(button, 6)
 
-	button.Activated:Connect(function()
-		main.Visible = not main.Visible
+	const icon = Instance.new("ImageLabel")
+	icon.BackgroundTransparency = 1
+	icon.Image = "rbxassetid://120901539385431"
+	icon.Position = UDim2.fromOffset(8, 8)
+	icon.Size = UDim2.fromOffset(28, 28)
+	icon.Parent = button
+
+	const drag = Instance.new("UIDragDetector")
+	drag.Parent = button
+
+	local drag_start: Vector2?
+
+	drag.DragStart:Connect(function(position: Vector2)
+		drag_start = position
+	end)
+
+	drag.DragEnd:Connect(function(position: Vector2)
+		if drag_start and (position - drag_start).Magnitude < 4 then
+			main.Visible = not main.Visible
+		end
+
+		drag_start = nil
 	end)
 
 	button.Parent = parent

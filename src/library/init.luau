@@ -108,6 +108,7 @@ return function(title_text: string): Types.UI
 	end
 
 	main.Position = Utils.CenteredPosition(screen.AbsoluteSize, window.GetExpandedSize())
+	const SetMobileToggle = CreateMobileToggle(screen, main)
 
 	State.Notify = CreateNotification(screen)
 	local search: Types.Search?
@@ -116,7 +117,6 @@ return function(title_text: string): Types.UI
 	const console_btn = CreateBarButton(title_bar, "Console", UDim2.new(1, -90, 0.1, 0))
 	console_btn.Activated:Connect(console.Toggle)
 	State.Console = console
-	const SetMobileToggle = CreateMobileToggle(screen, main)
 
 	-- stylua: ignore
 	Listeners.Add("keybinds", UserInputService.InputBegan:Connect(function(input: InputObject)
