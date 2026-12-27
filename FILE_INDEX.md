@@ -19,7 +19,7 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
 - Source stub modules: **3**
 - Files containing TODO/FIXME markers: **21**
 - Exact duplicate content groups: **62**
-- Total bytes: **31,366,313**
+- Total bytes: **31,366,315**
 
 ## Top-level groups
 - `.github`: 7 files
@@ -107,7 +107,7 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - image: 128x128.
 - `.github/pull_request_template.md` — Repository metadata or contribution template: pull request template. **5 lines / 195 bytes**; review: static; flags: none; SHA: `53ab148e1087`.
 - `.github/release-drafter.yml` — Repository metadata or contribution template: release-drafter. **28 lines / 588 bytes**; review: static; flags: none; SHA: `aabf48cea9da`.
-- `.github/workflows/ci.yml` — GitHub Actions workflow for CI checks, build artifacts and latest live release publication. **122 lines / 4,569 bytes**; review: manual; flags: none; SHA: `f5aa6af43826`.
+- `.github/workflows/ci.yml` — GitHub Actions workflow for CI checks, build artifacts and latest live release publication. **122 lines / 4,571 bytes**; review: manual; flags: none; SHA: `c4869dc8dbeb`.
 - `.github/workflows/release-drafter.yml` — GitHub Actions workflow for manual release drafting and labeling. **16 lines / 277 bytes**; review: static; flags: none; SHA: `bc4092cd2519`.
 ### root
 

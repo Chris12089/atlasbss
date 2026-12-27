@@ -51,7 +51,7 @@ jobs:
           id=${SHA:0:7}
           echo "artifact=${PR_NUM:+pr-$PR_NUM-}$id" >> "$GITHUB_OUTPUT"
 
-          printf 'return "Atlas #%s"' "$id" > src/build_title.luau
+          printf 'return "Atlas #%s"\n' "$id" > src/build_title.luau
           lune run .vscode/build.luau
           test -s dist/dev.luau && test -s dist/script.luau
           test -s dist/dev.lua && test -s dist/script.lua
