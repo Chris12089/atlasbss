@@ -63,4 +63,14 @@ assert(#test.fields == 4)
 assert(test.fields[3].value == "Unavailable")
 assert(test.fields[4].value == "Unavailable")
 
+
+assert(Payload.Completed(nil, { "Old" }) == nil)
+assert(Payload.Completed({ "Old" }, { "Old" }) == nil)
+assert(Payload.Completed({ "Old" }, { "Other", "New" }) == nil)
+assert(Payload.Completed({ "Old" }, { "Old", "New" }) == "New")
+assert(Payload.Completed({}, { "A", "B", "C", "D", "E", "F" }) == "A\nB\nC\nD\nE\n+1 more")
+data.Extra = { { name = "Session Honey", value = "125M", inline = true } }
+local extended = Payload.Build(data).embeds[1]
+assert(extended.fields[7].value == "125M")
+assert(extended.fields[7].name == "Session Honey")
 print("Webhook payload tests passed")

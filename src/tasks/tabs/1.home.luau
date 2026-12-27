@@ -1,3 +1,4 @@
+const Snapshot = require("@s/features/session_stats")
 const Player = require("@s/services").LocalPlayer
 const Tasks = require("@s/core/tasks")
 
@@ -67,11 +68,16 @@ Tasks.Add("home", function()
 			last_hour_honey = 0
 		end
 
-		uptime(`Uptime: {FormatTime(elapsed)}`)
-		server_uptime(`Server Uptime: {FormatTime(server_time.Value)}`)
-		session_honey(`Session Honey: {FormatNum(gained)}`)
-		honey_per_hour(`Honey Per Hour: {FormatNum(gained / math.max(elapsed, 1) * 3600)}`)
-		honey_last_hour(`Honey Last Hour: {FormatNum(math.max(0, last_hour_honey))}`)
+		Snapshot.Uptime = FormatTime(elapsed)
+		Snapshot.Server = FormatTime(server_time.Value)
+		Snapshot.Gain = FormatNum(gained)
+		Snapshot.Rate = FormatNum(gained / math.max(elapsed, 1) * 3600)
+		Snapshot.Hour = FormatNum(math.max(0, last_hour_honey))
+		uptime("Uptime: " .. Snapshot.Uptime)
+		server_uptime("Server Uptime: " .. Snapshot.Server)
+		session_honey("Session Honey: " .. Snapshot.Gain)
+		honey_per_hour("Honey Per Hour: " .. Snapshot.Rate)
+		honey_last_hour("Honey Last Hour: " .. Snapshot.Hour)
 		task.wait(1)
 	end
 end)
@@ -83,6 +89,8 @@ OnChange("reset_stats", function()
 	last_honey = current_honey
 	last_hour_honey = 0
 
+	table.clear(Snapshot)
+	Snapshot.Uptime = FormatTime(0)
 	table.clear(history_time)
 	table.clear(history_gain)
 

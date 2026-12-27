@@ -10,13 +10,13 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	}, { Enabled = true }),
 
 	UI.Folder("Webhook Settings", {
-		UI.Label("Additional metrics are not implemented yet."),
+		UI.Label("Balloon, nectars and completed quests are available."),
 		UI.Switch("Send Balloon Pollen", "webhook_balloon", true),
 		UI.Switch("Send Nectars", "webhook_nectars", true),
 		UI.Switch("Send Planters", "webhook_planters", true),
 		UI.Switch("Send Items", "webhook_items", true),
 		UI.Switch("Send Console", "webhook_console", false),
-		UI.Switch("Send Quest Done", "webhook_quest_done", false),
+		UI.Switch("Include Completed Quests", "webhook_quest_done", false),
 		UI.Switch("Send Stickers", "webhook_stickers", false),
 		UI.Switch("Send Beequips", "webhook_beequips", false),
 		UI.Switch("Send Digital Bee Drives", "webhook_drives", true),
