@@ -45,7 +45,7 @@ do -- Features
 		end
 
 		OnChange("face_blooms", function(value: Types.ConfigValue?)
-			BloomsToggle(value)
+			BloomsToggle()
 			FaceToggle(value)
 		end)
 	end
@@ -119,7 +119,7 @@ do -- Tokens
 	end
 
 	OnChange("blooms", function(value: Types.ConfigValue?)
-		BloomsToggle(value)
+		BloomsToggle()
 		if not value and not StateConfig.quest_near_blooms then
 			EnabledTasks.blooms = nil
 		end

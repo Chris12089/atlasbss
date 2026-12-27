@@ -5,7 +5,16 @@ const State = require("@s/state")
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
-Manager.Add("materials", Materials, true, { "IgnoreMats" })
+Manager.Add("materials", function(context)
+	if not StateConfig.materials and not context.Gumdrops then
+		Manager.EnabledTasks.materials = nil
+		return true
+	end
+
+	return Materials(context, {
+		Gumdrops = context.Gumdrops,
+	})
+end, true, { "IgnoreMats" })
 
 const function refresh()
 	Manager.Cancel("materials", StateConfig.materials, State.Task2, "Cancelled2", true)

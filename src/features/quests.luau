@@ -34,13 +34,24 @@ export type StateQuests = {
 	Priority: { QuestData },
 	Planters: { QuestData },
 	Puffshrooms: { QuestData },
+
+	Current: QuestData?,
+	Tasks: {
+		DupedTokens: boolean?,
+		Petals: boolean?,
+		Blooms: boolean?,
+	},
 }
+
+const REFRESH_INTERVAL = 0.25
+local last_refresh = 0
 
 const StateQuests: StateQuests = {
 	List = {},
 	Priority = {},
 	Planters = {},
 	Puffshrooms = {},
+	Tasks = {},
 }
 
 const function npc_enabled(npc: string, repeatable: boolean)
@@ -103,8 +114,8 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 		return if StateConfig.quest_puffs then "Puffshrooms" else nil
 	elseif task_info.Type == "Have Total" then
 		const tag = task_info.Tag
-		if StateConfig.quest_near_blooms and type(tag) == "table" and tag[1] == "Petals" then
-			return "Blooms"
+		if StateConfig.quest_petals and type(tag) == "table" and tag[1] == "Petals" then
+			return "Petals"
 		end
 	elseif task_info.Type == "Use Items" then
 		if task_info.Item == "RoyalJelly" then
@@ -123,7 +134,54 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 	return nil
 end
 
+const function is_current(quest: QuestData): boolean
+	const current = StateQuests.Current
+	return current ~= nil and quest.Title == current.Title and quest.Description == current.Description
+end
+
+const function get_score(quest: QuestData): number
+	local score = 0
+
+	if quest.Type == "Duped" then
+		score += 20
+	elseif quest.Type2 == "Field" then
+		score += 2
+	elseif quest.Type2 == "Color" then
+		score += 1
+	end
+
+	if quest.Type == "Goo" then
+		score += 5
+	end
+
+	if StateConfig.quest_xmas_prio and quest.Theme == "Xmas" then
+		score += 10
+	end
+
+	return score
+end
+
+const function compare(a: QuestData, b: QuestData): boolean
+	--finish the current quest first
+	const current_a, current_b = is_current(a), is_current(b)
+	if current_a ~= current_b then
+		return current_a
+	end
+
+	--todo quest_bear_priority
+	const score_a, score_b = get_score(a), get_score(b)
+	if score_a ~= score_b then
+		return score_a > score_b
+	end
+
+	return (a.Amount or math.huge) < (b.Amount or math.huge)
+end
+
 const function Refresh()
+	if os.clock() - last_refresh < REFRESH_INTERVAL then
+		return
+	end
+
 	const data = Cache()
 	const list, priority = StateQuests.List, StateQuests.Priority
 	const planters, puffshrooms = StateQuests.Planters, StateQuests.Puffshrooms
@@ -237,7 +295,7 @@ const function Refresh()
 						quest.NPC = quest_data.NPC
 						quest.Field = field
 						table.insert(list, quest)
-					elseif quest_type == "Blooms" then
+					elseif quest_type == "Petals" then
 						const field = if (task_info.Tag[3] == "InByColor" or task_info.Tag[3] == "In")
 							then task_info.Tag[4]
 							else nil
@@ -299,9 +357,19 @@ const function Refresh()
 			end
 		end
 	end
+
+	table.sort(list, compare)
+	last_refresh = os.clock()
+end
+
+const function Reset()
+	last_refresh = 0
+	StateQuests.Current = nil
+	table.clear(StateQuests.Tasks)
 end
 
 return {
 	State = StateQuests,
 	Refresh = Refresh,
+	Reset = Reset,
 }

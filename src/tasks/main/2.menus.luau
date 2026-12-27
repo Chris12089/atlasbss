@@ -1,8 +1,8 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
-const StateQuests = require("@s/features/quests").State
 const Field = require("@s/movement/field")
+const Quests = require("@s/features/quests")
 
 const State = require("@s/state")
 const Context = State.Context
@@ -128,10 +128,9 @@ Manager.Add("menus", function(context)
 
 	if Dialog.Visible then
 		if os.clock() >= next_dialog then
-			--todo StateQuests.Current = nil
-			--StateQuests.LastCheck = 0
-
+			Quests.Reset()
 			const ok = DoDialog()
+
 			if Context.Cancelled then
 				return false
 			end

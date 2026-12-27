@@ -1,6 +1,7 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
+const QuestTasks = require("@s/features/quests").State.Tasks
 const Bucket = require("@s/listeners/state").Items.Bloom
 const StateConfig = require("@s/core/config").Values
 
@@ -33,6 +34,10 @@ end
 Manager.Add("blooms", function(context)
 	if not next(Bucket) then
 		Manager.EnabledTasks.blooms = nil
+		return true
+	end
+
+	if not StateConfig.blooms and not QuestTasks.Blooms then
 		return true
 	end
 

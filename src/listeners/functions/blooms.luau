@@ -46,13 +46,12 @@ const function on_remove(id: number, ...: unknown): ...unknown
 	return orig_remove(id, ...)
 end
 
-return function(enabled: Types.ConfigValue?)
+return function()
 	if func_spawn and func_update and func_remove then
 		const hooked = isfunctionhooked(func_spawn)
 
 		if
-			not enabled
-			and not StateConfig.blooms
+			not StateConfig.blooms
 			and not StateConfig.quest_near_blooms
 			and not StateConfig.face_blooms
 			and not StateConfig.hide_blooms

@@ -2,6 +2,7 @@ const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").Values
 const State = require("@s/state")
 
+const QuestTasks = require("@s/features/quests").State.Tasks
 const Bucket = require("@s/listeners/state").Items.Field
 const FarmParticle = require("@s/movement").FarmParticle
 
@@ -9,6 +10,11 @@ const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
 
 Manager.Add("petals", function(context)
+	const quest = QuestTasks.Petals
+	if not StateConfig.petals and not quest then
+		return true
+	end
+
 	const field_name = State.FieldName
 	const field = if field_name then Bucket[field_name] else nil
 	const bucket = if field then field.Petal else nil
@@ -26,7 +32,7 @@ Manager.Add("petals", function(context)
 
 	for pos, data in bucket do
 		const color = if data.Color then string.lower(data.Color) else nil
-		if color and not StateConfig[`petals_{color}`] then
+		if color and not quest and not StateConfig[`petals_{color}`] then
 			continue
 		end
 

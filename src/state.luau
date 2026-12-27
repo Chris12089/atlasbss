@@ -49,6 +49,7 @@ export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
 	Priority: number?,
 
+	Gumdrops: boolean?,
 	IgnoreHeight: boolean?,
 	OneSprinkler: boolean?,
 	XFlame: boolean?,
