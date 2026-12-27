@@ -20,6 +20,7 @@ const CreateBarButton = require("@s/library/elements/button_bar")
 const CreateNotification = require("@s/library/features/notification")
 const CreateConsole = require("@s/library/features/console")
 const CreateSearch = require("@s/library/features/search")
+const CreateMobileToggle = require("@s/library/features/mobile_toggle")
 
 const SetupWindow = require("@s/library/elements/window")
 const RenderSchema = require("@s/library/render_schema")
@@ -115,6 +116,7 @@ return function(title_text: string): Types.UI
 	const console_btn = CreateBarButton(title_bar, "Console", UDim2.new(1, -90, 0.1, 0))
 	console_btn.Activated:Connect(console.Toggle)
 	State.Console = console
+	const SetMobileToggle = CreateMobileToggle(screen, main)
 
 	-- stylua: ignore
 	Listeners.Add("keybinds", UserInputService.InputBegan:Connect(function(input: InputObject)
@@ -185,6 +187,7 @@ return function(title_text: string): Types.UI
 		read TabButtons: ScrollingFrame,
 		read Tabs: { Types.Tab? },
 		read SetTitle: (string?) -> (),
+		read SetMobileToggle: (boolean) -> (),
 		read Load: (self: UI, schema: Types.Schema) -> (),
 	}
 
@@ -204,6 +207,7 @@ return function(title_text: string): Types.UI
 		Tabs = tabs,
 
 		SetTitle = SetTitle,
+		SetMobileToggle = SetMobileToggle,
 		Load = Load,
 	}
 end
