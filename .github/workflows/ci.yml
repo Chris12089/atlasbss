@@ -57,6 +57,7 @@ jobs:
           printf 'return "Atlas #%s"' "$id" > src/build_title.luau
           lune run .vscode/build.luau
           test -s dist/dev.luau && test -s dist/script.luau
+          lune run tests/build_syntax.luau
 
       - uses: actions/upload-artifact@v4
         with:
