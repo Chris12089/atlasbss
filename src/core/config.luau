@@ -100,13 +100,28 @@ const function GenerateDefaults(schema: Types.Schema)
 	end
 end
 
-const function Export()
+const local_fields: { [string]: boolean? } = {
+	webhook = true,
+	webhook_url = true,
+	webhook_interval = true,
+	webhook_graph = true,
+	webhook_graph_url = true,
+	webhook_disconnect_id = true,
+	dashboard = true,
+	dashboard_key = true,
+}
+
+const function IsLocal(id: string): boolean
+	return local_fields[id] == true
+end
+
+const function Export(include_local: boolean?)
 	const config = {}
 
 	for id, default in Defaults do
 		const current = StateConfig[id]
 
-		if not values_equal(current, default) then
+		if (include_local or not IsLocal(id)) and not values_equal(current, default) then
 			config[id] = current
 		end
 	end
@@ -118,7 +133,7 @@ const function WriteConfig(name: string, contents: string?): (boolean, string?)
 	const ok, err = pcall(function()
 		-- stylua: ignore
 		if not isfolder("atlas") then makefolder("atlas") end
-		writefile(`atlas/{name}.json`, contents or Export())
+		writefile(`atlas/{name}.json`, contents or Export(true))
 	end)
 
 	return ok, if ok then nil else tostring(err)
@@ -272,6 +287,7 @@ return {
 	SaveConfig = SaveConfig,
 	WriteConfig = WriteConfig,
 	Export = Export,
+	IsLocal = IsLocal,
 
 	RunAction = RunAction,
 	RunLoadedAction = RunLoadedAction,

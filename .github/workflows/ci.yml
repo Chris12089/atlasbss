@@ -40,6 +40,12 @@ jobs:
       # todo - name: Check types
       #  run: luau-lsp analyze src/
 
+      - name: Test utilities
+        run: |
+          lune run tests/webhook_transport.luau
+          lune run tests/webhook_payload.luau
+          lune run tests/autoload_store.luau
+
       - name: Build
         id: build
         env:
@@ -52,6 +58,7 @@ jobs:
           printf 'return "Atlas #%s"' "$id" > src/build_title.luau
           lune run .vscode/build.luau
           test -s dist/dev.luau && test -s dist/script.luau
+          lune run tests/build_syntax.luau
 
       - uses: actions/upload-artifact@v4
         with:

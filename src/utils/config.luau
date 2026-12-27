@@ -179,6 +179,10 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 	} = {}
 
 	for id, default in Defaults do
+		if not loaded_name and Config.IsLocal(id) then
+			continue
+		end
+
 		const old = StateConfig[id]
 		const import: unknown = content[id]
 		local new = default
