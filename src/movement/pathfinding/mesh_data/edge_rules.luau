@@ -1,4 +1,30 @@
 return {
+	NotDecorationsDestroyed = {
+		{
+			From = 1301,
+			To = 2441,
+		},
+		{
+			From = 1301,
+			To = 2432,
+		},
+		{
+			From = 1301,
+			To = 2423,
+		},
+		{
+			From = 1290,
+			To = 2432,
+		},
+		{
+			From = 1290,
+			To = 2423,
+		},
+		{
+			From = 1290,
+			To = 2414,
+		},
+	},
 	Requires35Bees = {
 		{
 			From = 2048,
