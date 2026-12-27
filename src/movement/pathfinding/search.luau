@@ -139,7 +139,8 @@ return function(
 	goal_serial: number,
 	start: Vector3,
 	destination: Vector3,
-	cannon_links: Types.Connections?,
+	shortcuts: Types.Connections?,
+	shortcut_cost: ((string, number) -> number)?,
 	blocked: Types.Blocked?,
 	start_blocked: ((Vector3) -> boolean)?
 ): Types.Path?
@@ -151,11 +152,7 @@ return function(
 	end
 
 	const goal = waypoints[goal_serial]
-	const discounted_links = if cannon_links
-			and next(cannon_links)
-			and (destination - start).Magnitude >= 300
-		then cannon_links
-		else nil
+	const has_shortcuts = shortcuts ~= nil and shortcut_cost ~= nil
 
 	const first: SearchNode = {
 		Serial = start_serial,
@@ -186,8 +183,7 @@ return function(
 		end
 
 		const position = waypoints[serial]
-		const shortcuts = if discounted_links then discounted_links[serial] else nil
-		local cannon_cost: number?
+		const links = if shortcuts then shortcuts[serial] else nil
 
 		for neighbor, label in neighbors do
 			if (blocked_neighbors and blocked_neighbors[neighbor]) or (blocked_nodes and blocked_nodes[neighbor]) then
@@ -201,12 +197,9 @@ return function(
 				continue
 			end
 
-			local edge_cost: number?
-			if shortcuts and shortcuts[neighbor] == label then
-				edge_cost = cannon_cost or (start - position).Magnitude * 0.7
-				cannon_cost = edge_cost
-			else
-				edge_cost = (target - position).Magnitude
+			local edge_cost = (target - position).Magnitude
+			if shortcut_cost and links and links[neighbor] == label then
+				edge_cost = shortcut_cost(label, edge_cost)
 			end
 
 			const cost = current.Cost + edge_cost
@@ -222,7 +215,7 @@ return function(
 				known.Label = label
 				move_up(open_set, known)
 			else
-				const heuristic = if discounted_links then 0 else (target - goal).Magnitude
+				const heuristic = if has_shortcuts then 0 else (target - goal).Magnitude
 
 				const node: SearchNode = {
 					Serial = neighbor,
