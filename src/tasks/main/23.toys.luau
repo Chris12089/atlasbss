@@ -15,6 +15,15 @@ const Toys = require("@s/features/toys")
 local next_wake, next_wealth_wake = 0, 0
 local gummy_platform: BasePart?
 
+const failures: { [string]: number } = {}
+const retry_at: { [string]: number } = {}
+
+const function toy_failed(name: string)
+	const times = (failures[name] or 0) + 1
+	failures[name] = times
+	retry_at[name] = os.clock() + math.min(60 * 2 ^ (times - 1), 1800)
+end
+
 type Route = {
 	Name: string,
 	Waypoints: Types.Path?,
@@ -77,7 +86,9 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 		const platform = if p and p:IsA("BasePart") then p else nil
 
 		if toy and platform then
-			const remaining = Toys.GetCooldown(name, toy, data)
+			const retry_cooldown = (retry_at[name] or 0) - os.clock()
+			const remaining = math.max(Toys.GetCooldown(name, toy, data), retry_cooldown)
+
 			if remaining > 0 then
 				cooldown = math.min(cooldown, remaining)
 			else
@@ -123,6 +134,7 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 				GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts, nil, nil, StateConfig.glider)
 
 			if not path then
+				toy_failed(name)
 				ready[name] = nil
 				continue
 			end
@@ -197,8 +209,12 @@ Manager.Add("toys", function(context, rbc)
 		ready[name] = nil
 
 		if not Toys.DoToy(name, toy, route.Waypoints) then
+			if not context.Cancelled then
+				toy_failed(name)
+			end
 			return false
 		end
+		failures[name] = nil
 	end
 
 	if context.Cancelled then
@@ -218,6 +234,9 @@ const function refresh(value: Types.ConfigValue?, _old: Types.ConfigValue?, load
 	if value == true and not loaded then
 		Config.Set("toys_enabled", true, true)
 	end
+
+	table.clear(failures)
+	table.clear(retry_at)
 
 	next_wake, next_wealth_wake = 0, 0
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)

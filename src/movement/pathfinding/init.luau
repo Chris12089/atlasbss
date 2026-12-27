@@ -16,7 +16,7 @@ const DistanceSq = Walk.HorizontalDistanceSquared
 const Stopped = Walk.Stopped
 const InAir = Walk.InAir
 const Jump = Walk.Jump
-const WalkTo = Walk.WalkTo
+const WalkRoute = Walk.WalkRoute
 
 const Services = require("@s/services")
 const WaitWhile = Services.WaitWhile
@@ -291,7 +291,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?, allo
 			end
 
 			const next_point = path[i + 1]
-			if not WalkTo(humanoid, root, target, 4, false, next_point and next_point.Position, start_y) then
+			if not WalkRoute(humanoid, root, target, next_point and next_point.Position, start_y) then
 				success = false
 				break
 			end

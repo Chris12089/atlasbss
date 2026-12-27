@@ -201,22 +201,25 @@ const function connect()
 	end
 end
 
-const function close()
+const function Close()
 	const connection = socket
-	if not connection then
-		return
-	end
-
 	socket = nil
 	clear_follow()
-	pcall(connection.Close, connection)
+	if connection then
+		pcall(connection.Close, connection)
+	end
 end
 
-return function()
+const function Refresh()
 	Tasks.Cancel("websocket")
-	close()
+	Close()
 
 	if StateConfig.enable_websocket then
 		Tasks.Add("websocket", connect)
 	end
 end
+
+return {
+	Close = Close,
+	Connect = Refresh,
+}
