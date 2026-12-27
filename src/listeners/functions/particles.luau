@@ -138,7 +138,6 @@ const function on_event(name: string, t: unknown): ...unknown
 			Bubbles[data.ID] = {
 				Position = data.Pos,
 				Gold = data.Gold,
-				-- The game removes a bubble after Dur (4 by default) without sending an event
 				End = clock() + (data.Dur or 4),
 			}
 
