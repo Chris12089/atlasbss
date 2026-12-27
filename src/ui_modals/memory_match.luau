@@ -44,7 +44,6 @@ return function(library: Types.UI)
 	const search = box.TextBox
 
 	const switches: { [GuiObject]: string } = {}
-	const updates: { [string]: (Types.ConfigValue) -> () } = {}
 	const unsubscribes: { () -> () } = {}
 
 	for name: string, data: typeof(GameTypes.Basic) in GameTypes do
@@ -72,6 +71,7 @@ return function(library: Types.UI)
 
 		const id = `memorymatch_bl_{name}`
 		const saved = Config.Values[id]
+		const updates: { [string]: (Types.ConfigValue) -> () } = {}
 
 		for _, pool in data.Pool do
 			const item_name = pool.Name
@@ -108,8 +108,11 @@ return function(library: Types.UI)
 				label.Position = UDim2.fromOffset(50, 0)
 			end
 
-			switches[switch] = string.lower(pool.Prize.Type) .. string.lower(name)
-			updates[item_name] = Config.GetUpdateEvent(item_id)
+			switches[switch] = string.lower(`{item_name} {pool.Prize.Type} {display_name} {name}`)
+			const update = Config.GetUpdateEvent(item_id)
+			if update then
+				updates[item_name] = update
+			end
 		end
 
 		const unsubscribe = Config.Subscribe(id, function(value)

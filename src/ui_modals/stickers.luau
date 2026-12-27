@@ -141,20 +141,11 @@ return function(library: Types.UI, mode: "stacker" | "discard"): Frame
 		end
 	end, { Width = 150 })
 
-	for name, data in StickerTypes do
-		if
-			data.CosmeticType ~= "Sticker"
-			or data.Test
-			or data.System
-			or data.HiddenFromIndex
-			or string.find(name, "Star Sign", 1, true)
-		then
-			continue
-		end
-
+	for index, name in names do
+		const data = StickerTypes[name]
 		const button = Instance.new("ImageButton")
 		button.BackgroundTransparency = 1
-		button.LayoutOrder = data.SortID
+		button.LayoutOrder = index
 
 		const icon = Instance.new("ImageLabel")
 		icon.AnchorPoint = Vector2.new(0.5, 0.5)

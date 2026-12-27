@@ -10,6 +10,7 @@ const Queue = Manager.Queue
 const Fallback = Manager.Fallback
 
 const IsPlayerFrozen = require("@s/remotes").IsPlayerFrozen
+const RBC = require("@s/features/rbc")
 const Tasks = require("@s/core/tasks")
 
 const Services = require("@s/services")
@@ -34,7 +35,9 @@ const function running(): boolean
 end
 
 const function run_task(data: Types.Task, fallback: boolean): (boolean | string)?
-	Context.Cancelled = nil
+	if not fallback then
+		Context.Cancelled = nil
+	end
 	Context.Cancelled2 = nil
 
 	if fallback then
@@ -69,8 +72,12 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 	if not last or now - last >= TASK_ERROR_INTERVAL then
 		last_task_error[data.Name] = now
 
-		const notify = assert(State.Notify)
-		notify(`Task Error: {data.Name}`, tostring(result), { Type = "error", Persistent = true })
+		const notify = State.Notify
+		if notify then
+			notify(`Task Error: {data.Name}`, tostring(result), { Type = "error", Persistent = true })
+		else
+			warn(`Task Error: {data.Name}: {result}`)
+		end
 	end
 
 	return nil
@@ -94,6 +101,10 @@ const function run_fallback(): boolean
 end
 
 const function Farm(task_context: Types.Context?): boolean
+	if Context.Cancelled then
+		return false
+	end
+
 	table.clear(Context)
 
 	if task_context then
@@ -108,7 +119,7 @@ end
 const function Start()
 	Tasks.Add("farm", function()
 		while RunService.Heartbeat:Wait() do
-			if State.Humanoid.Health == 0 then
+			if State.Humanoid.Health <= 0 then
 				Player.CharacterAdded:Wait()
 				task.wait(1)
 				continue
@@ -124,7 +135,7 @@ const function Start()
 
 					if
 						EnabledTasks[data.Name]
-						and (data.Name == "menus" or not IsPlayerFrozen())
+						and (data.Name == "menus" or not IsPlayerFrozen() or data.Name == "rbc" and (RBC.State.Phase ~= nil or RBC.State.Starting == true))
 						and not (data.SkipConditions and should_skip(data.SkipConditions))
 					then
 						-- stylua: ignore start

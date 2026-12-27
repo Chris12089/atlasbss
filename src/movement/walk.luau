@@ -23,19 +23,34 @@ const function HorizontalDistanceSquared(from: Vector3, to: Vector3): number
 end
 
 const function Stopped(humanoid: Humanoid): boolean
-	return humanoid.Health == 0 or Context.Cancelled == true
+	return humanoid.Health <= 0 or Context.Cancelled == true
 end
 
 const function Jump()
-	const disabled: { ConnectionGarbage? } = {}
-	for _, v in getconnections(UserInputService.JumpRequest) do
-		table.insert(disabled, v)
-		v:Disable()
+	const disabled: { ConnectionGarbage } = {}
+	const available, connections = pcall(getconnections, UserInputService.JumpRequest)
+	if available and type(connections) == "table" then
+		for _, connection in connections do
+			const ok = pcall(function()
+				connection:Disable()
+			end)
+			if ok then
+				table.insert(disabled, connection)
+			end
+		end
 	end
 
-	-- stylua: ignore start
-	State.Humanoid.Jump = true
-	for _, v in disabled do v:Enable() end
+	const ok, err = pcall(function()
+		State.Humanoid.Jump = true
+	end)
+	for _, connection in disabled do
+		pcall(function()
+			connection:Enable()
+		end)
+	end
+	if not ok then
+		error(err, 2)
+	end
 end
 
 const function WaitUntilLanded(character: Model, humanoid: Humanoid): boolean

@@ -20,7 +20,7 @@ const function find_priority_index(list: { Task }, target_prio: number, high: nu
 	local low = 1
 
 	while low <= high do
-		const mid = bit32.rshift(low + high, 1)
+		const mid = math.floor((low + high) / 2)
 		const mid_prio = list[mid].Priority
 
 		if mid_prio < target_prio or (inclusive and mid_prio == target_prio) then
@@ -33,20 +33,71 @@ const function find_priority_index(list: { Task }, target_prio: number, high: nu
 	return low
 end
 
+const function remove_from(list: { Task }, name: string): boolean
+	local removed = false
+
+	for index = #list, 1, -1 do
+		if list[index].Name == name then
+			table.remove(list, index)
+			removed = true
+		end
+	end
+
+	return removed
+end
+
+const function find_in(list: { Task }, name: string): Task?
+	for _, entry in list do
+		if entry.Name == name then
+			return entry
+		end
+	end
+
+	return nil
+end
+
+const function Get(name: string): Task?
+	return find_in(Queue, name) or find_in(Fallback, name)
+end
+
+const function Remove(name: string, fallback: boolean?): boolean
+	const first = if fallback then Fallback else Queue
+	const second = if fallback then Queue else Fallback
+	local removed = remove_from(first, name)
+
+	if remove_from(second, name) then
+		removed = true
+	end
+
+	Priorities[name] = nil
+	return removed
+end
+
 const function Add(
 	name: string,
 	fn: (Types.Context, ...any) -> boolean | string,
 	fallback: boolean?,
 	skip_conditions: { Types.TaskSkipCondition? }?,
 	priority: number?
-)
+): Task
+	if name == "" then
+		error("Task name cannot be empty", 2)
+	end
+	if type(fn) ~= "function" then
+		error("Task callback must be a function", 2)
+	end
+	if priority and (priority ~= priority or priority == math.huge or priority == -math.huge) then
+		error("Task priority must be finite", 2)
+	end
+
+	Remove(name)
+
 	const target_queue = if fallback then Fallback else Queue
 	const next_prio = priority or (last_priority + 2)
-
+	last_priority = math.max(last_priority, next_prio)
 	Priorities[name] = next_prio
-	last_priority = next_prio
 
-	const entry = {
+	const entry: Task = {
 		Name = name,
 		SkipConditions = skip_conditions,
 		Priority = next_prio,
@@ -56,34 +107,12 @@ const function Add(
 	const count = #target_queue
 	if count == 0 or target_queue[count].Priority <= next_prio then
 		target_queue[count + 1] = entry
-		return
+	else
+		const index = find_priority_index(target_queue, next_prio, count - 1, true)
+		table.insert(target_queue, index, entry)
 	end
 
-	const index = find_priority_index(target_queue, next_prio, count - 1, true)
-	table.insert(target_queue, index, entry)
-end
-
-const function Remove(name: string, fallback: boolean?)
-	-- stylua: ignore start
-	const prio = Priorities[name]
-	if not prio then return end
-	-- stylua: ignore end
-
-	Priorities[name] = nil
-	const target_queue: { Task } = if fallback then Fallback else Queue
-	const start_index = find_priority_index(target_queue, prio, #target_queue, false)
-
-	for i = start_index, #target_queue do
-		const entry = target_queue[i]
-		if entry.Priority ~= prio then
-			break
-		end
-
-		if entry.Name == name then
-			table.remove(target_queue, i)
-			break
-		end
-	end
+	return entry
 end
 
 const function Cancel(name: string, bool: boolean?, task: Task?, cancel_key: Types.TaskCancelKey, set_value: boolean?)
@@ -134,6 +163,7 @@ return {
 
 	Add = Add,
 	Remove = Remove,
+	Get = Get,
 	Cancel = Cancel,
 	CancelTask1 = CancelTask1,
 	CancelTask2 = CancelTask2,

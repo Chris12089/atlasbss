@@ -79,6 +79,7 @@ export type SwitchOptions = {
 	read Settings: string?,
 	read Indent: boolean?,
 	read Cannon: boolean?,
+	read Glider: boolean?,
 	read Bee: boolean?,
 	read Group: boolean?,
 	read ShowIf: ShowIf?,

@@ -40,9 +40,14 @@ const function values_equal(a: ConfigValue?, b: ConfigValue?): boolean
 	return true
 end
 
+const function copy_value(value: ConfigValue?): ConfigValue?
+	return if type(value) == "table" then table.clone(value) else value
+end
+
 const function GetSliderValue(value: number, min: number, max: number, step: number?): number
 	const clamped = math.clamp(value, min, max)
-	const rounded = if step then math.floor(clamped / step + 0.5) * step else math.floor(clamped)
+	const interval = if step and step > 0 and step < math.huge then step else nil
+	const rounded = if interval then math.floor(clamped / interval + 0.5) * interval else math.floor(clamped)
 	return math.clamp(rounded, min, max)
 end
 
@@ -92,8 +97,8 @@ const function GenerateDefaults(schema: Types.Schema)
 
 				if default ~= nil then
 					assert(Defaults[id] == nil, `Duplicate ID: {id}`)
-					StateConfig[id] = default
-					Defaults[id] = default
+					StateConfig[id] = copy_value(default)
+					Defaults[id] = copy_value(default)
 				end
 			end
 		end
@@ -195,7 +200,7 @@ const function Set(id: string, value: ConfigValue, silent: boolean?): boolean
 		return false
 	end
 
-	StateConfig[id] = value
+	StateConfig[id] = copy_value(value)
 	const events_map = Events[id]
 
 	if events_map then
@@ -204,7 +209,7 @@ const function Set(id: string, value: ConfigValue, silent: boolean?): boolean
 		if update then update(value) end
 		-- stylua: ignore end
 
-		for _, listener in events_map.Listeners do
+		for _, listener in table.clone(events_map.Listeners) do
 			listener(value)
 		end
 	end
@@ -240,7 +245,9 @@ const function BindUpdate(instance: Instance, id: string, update: (ConfigValue) 
 	events.Update = update
 
 	instance.Destroying:Once(function()
-		events.Update = nil
+		if events.Update == update then
+			events.Update = nil
+		end
 	end)
 end
 

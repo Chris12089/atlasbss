@@ -58,7 +58,7 @@ const function create_search_item(
 		Path = path,
 		Kind = kind,
 		ID = id,
-		SearchText = string.lower(`{title}{id or ""}`),
+		SearchText = string.lower(`{title} {id or ""} {path}`),
 		IsAvailable = is_available,
 		NavigateTo = navigate_to,
 	}

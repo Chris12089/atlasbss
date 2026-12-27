@@ -122,9 +122,9 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 	}, { Enabled = true }),
 
 	UI.Folder("Planter Timers", {
-		UI.Label("Planter 1: 0?"),
-		UI.Label("Planter 2: 0?"),
-		UI.Label("Planter 3: 0?"),
+		UI.Label("Planter 1: None", "planter_timer1"),
+		UI.Label("Planter 2: None", "planter_timer2"),
+		UI.Label("Planter 3: None", "planter_timer3"),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder(
@@ -170,7 +170,7 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 	),
 
 	UI.Folder("Monthly Rewards", {
-		UI.Label("This is not done yet"),
+		UI.Label("Timers track full harvests; configure other rewards below."),
 		UI.Switch("Auto Monthly Rewards", "planters_rewards_enabled", false),
 		UI.Switch("Farm Swirled Wax", "planters_rewards_swirled", false),
 		UI.Dropdown("Swirled Wax Planters", "planters_rewards_swirled_p", PLANTERS_WAX, nil, {

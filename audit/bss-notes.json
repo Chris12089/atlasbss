@@ -1,0 +1,18 @@
+{
+  "bss/scripts/ReplicatedStorage/Events/init.luau": "Game remote-event facade: creates remotes and exposes ClientCall/ServerCall, broadcast and listener helpers, including safe client invocation.",
+  "bss/scripts/ReplicatedStorage/ClientStatCache.luau": "Client stat cache: update/get/set, refresh listeners, buffered updates, interval backups and daily-total helpers backed by Events and StatTools.",
+  "bss/scripts/ReplicatedStorage/StatTools.luau": "Game stat utilities: cooldowns, flags, requirements, badges, cub buddies, bee discovery, playtime and totals; used by Atlas remotes and features.",
+  "bss/scripts/ReplicatedStorage/Quests/init.luau": "Quest registry and progression engine: loads quest extensions, resolves requirements/tasks, tracks active/repeatable quests and pool state.",
+  "bss/scripts/ReplicatedStorage/NPCs/init.luau": "NPC registry and interaction logic: loads NPC definitions, quest/event state and client/server handlers used by Atlas quest and dialog features.",
+  "bss/scripts/ReplicatedStorage/LocalPlanters/init.luau": "Client planter state and behavior: tracks nearby/harvestable planters and integrates with planter UI and game events.",
+  "bss/scripts/ReplicatedStorage/LocalFlyingEntity/init.luau": "Client flying-entity system: creates and tracks entities, movement interpolation, facing, collision and animation handlers for RBC mobs and other entities.",
+  "bss/scripts/ReplicatedStorage/CameraTools/init.luau": "Camera and cutscene tools: active camera state, player movement locks, blur and cutscene dispatch; Atlas hooks DisablePlayerMovement.",
+  "bss/scripts/ReplicatedStorage/MemoryMatchManager.luau": "Memory Match manager: stores the active game and listens for reveal events to update tile state.",
+  "bss/scripts/ReplicatedStorage/MemoryMatchGameTypes.luau": "Large static Memory Match game-type and prize-pool data, including game variants and item package rewards.",
+  "bss/scripts/ReplicatedStorage/Gui/MemoryMatch/init.luau": "Memory Match game controller: grid creation, tile selection/reveal, pair resolution, chances, rewards, completion and UI lifecycle.",
+  "bss/scripts/ReplicatedStorage/Gui/MemoryMatchGui/MemoryMatchGuiGrid/init.luau": "Memory Match grid implementation: slot creation/indexing, input state and tile lookup; used by the game controller.",
+  "bss/scripts/ReplicatedStorage/Gui/MemoryMatchGui/MemoryMatchGuiTile/init.luau": "Memory Match tile UI: click/input state, flip animations, hover/pop effects and content/image rendering.",
+  "bss/scripts/ReplicatedStorage/Accessories/init.luau": "Accessory definitions and model preparation; exposes slot names, lookup, stat access and accessory construction.",
+  "bss/scripts/ReplicatedStorage/Items.luau": "Decompiled game-reference module that currently returns an empty table; no item data is present in this snapshot.",
+  "bss/scripts/ReplicatedStorage/PlayerStatsCodec.luau": "Decompiled game-reference module that currently returns an empty table; no codec implementation is present in this snapshot."
+}

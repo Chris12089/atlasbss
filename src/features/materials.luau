@@ -83,6 +83,7 @@ end
 
 type Options = {
 	Skip: boolean?,
+	UseConfig: boolean?,
 	Gumdrops: boolean?,
 	Stingers: boolean?,
 	Enzymes: boolean?,
@@ -99,7 +100,7 @@ const function Run(
 	const data = cache or Remotes.Cache()
 	const times = data.PlayerActiveTimes
 
-	const use_config = StateConfig.materials and not (options and options.Skip)
+	const use_config = (options and options.UseConfig) or StateConfig.materials and not (options and options.Skip)
 	const has_star_saw = data.Abilities and data.Abilities["Star Saw"] ~= nil
 
 	const now = workspace:GetServerTimeNow()

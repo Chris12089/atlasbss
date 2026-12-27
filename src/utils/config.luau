@@ -46,20 +46,24 @@ const function validate_name(name: string): (boolean, string?)
 		return false, "Config name cannot end with .json"
 	elseif name == "" then
 		return false, "Config name cannot be empty"
+	elseif name == "." or name == ".." or name:match("%c") then
+		return false, "Config name contains invalid characters"
 	end
 
 	return true, nil
 end
 
 const function CreateConfig(name: string): (boolean, string?)
+	const valid, validation_error = validate_name(name)
+	if not valid then
+		return false, validation_error
+	end
+
 	if isfile(`atlas/{name}.json`) then
 		return false, "Config already exists"
 	end
 
 	-- stylua: ignore start
-	const ok, err = validate_name(name)
-	if not ok then return false, err end
-
 	const ok2, err2 = WriteConfig(name, "{}")
 	if not ok2 then return false, err2 end
 
@@ -68,6 +72,11 @@ const function CreateConfig(name: string): (boolean, string?)
 end
 
 const function DeleteConfig(name: string): (boolean, string?)
+	const valid, validation_error = validate_name(name)
+	if not valid then
+		return false, validation_error
+	end
+
 	if name == State.ActiveConfig then
 		return false, "Cannot delete the active config"
 	end
@@ -114,6 +123,11 @@ const function copy_config(name: string, new_name: string): (boolean, string?)
 end
 
 const function DuplicateConfig(name: string): (boolean, string?)
+	const valid, validation_error = validate_name(name)
+	if not valid then
+		return false, validation_error
+	end
+
 	local new_name = `{name}_copy`
 	while isfile(`atlas/{new_name}.json`) do
 		new_name = `{new_name}_copy`
@@ -128,14 +142,21 @@ const function DuplicateConfig(name: string): (boolean, string?)
 end
 
 const function RenameConfig(old_name: string, new_name: string): (boolean, string?)
+	const valid_old, old_error = validate_name(old_name)
+	if not valid_old then
+		return false, old_error
+	end
+
+	const valid_new, new_error = validate_name(new_name)
+	if not valid_new then
+		return false, new_error
+	end
+
 	if isfile(`atlas/{new_name}.json`) then
 		return false, "Config already exists"
 	end
 
 	-- stylua: ignore start
-	const ok, err = validate_name(new_name)
-	if not ok then return false, err end
-
 	const ok2, err2 = copy_config(old_name, new_name)
 	if not ok2 then return false, err2 end
 
@@ -151,6 +172,11 @@ const function RenameConfig(old_name: string, new_name: string): (boolean, strin
 end
 
 const function SaveToConfig(name: string): (boolean, string?)
+	const valid, validation_error = validate_name(name)
+	if not valid then
+		return false, validation_error
+	end
+
 	if not isfile(`atlas/{name}.json`) then
 		return false, "Config file not found"
 	end
@@ -193,7 +219,13 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 			end
 
 			new = selected
-		elseif type(import) == "number" and type(default) == "number" and import == import then
+		elseif
+			type(import) == "number"
+			and type(default) == "number"
+			and import == import
+			and import ~= math.huge
+			and import ~= -math.huge
+		then
 			const slider = Sliders[id]
 			if slider then
 				const step = if slider.Options then slider.Options.Step else nil
@@ -234,6 +266,11 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 end
 
 const function LoadConfig(name: string): (boolean, string?)
+	const valid, validation_error = validate_name(name)
+	if not valid then
+		return false, validation_error
+	end
+
 	const raw, err = read_config(name, true)
 
 	if raw == nil then

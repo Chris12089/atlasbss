@@ -536,15 +536,25 @@ return function(
 	end)
 
 	const events_map = Config.GetEvents(id)
-
-	events_map.Update = function(new_value)
+	const update = function(new_value: Types.ConfigValue)
 		if not clear then
 			set_value(new_value)
 		end
 	end
-	events_map.DropdownClose = function()
+	const close = function()
 		set_open(false)
 	end
+
+	events_map.Update = update
+	events_map.DropdownClose = close
+	instance.Destroying:Once(function()
+		if events_map.Update == update then
+			events_map.Update = nil
+		end
+		if events_map.DropdownClose == close then
+			events_map.DropdownClose = nil
+		end
+	end)
 
 	instance.Parent = parent
 	return instance

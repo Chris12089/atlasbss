@@ -71,17 +71,14 @@ return function(parent: ScreenGui, main_window: GuiObject?, title: string, min_s
 
 	const size = Vector2.new(300, if main_window then main_window.AbsoluteSize.Y else 520)
 	const window = SetupWindow(main, title, parent, size, min_size or Vector2.new(300, 200))
-	const width = window.GetExpandedSize().X
+	const expanded = window.GetExpandedSize()
 
 	-- clamp within viewport
 	const viewport = parent.AbsoluteSize
-	local x = if main_window then main_window.AbsolutePosition.X + main_window.AbsoluteSize.X + GAP else GAP
-
-	if x + width > viewport.X then
-		x = math.max(8, viewport.X - width - GAP)
-	end
-
-	const y = if main_window then main_window.AbsolutePosition.Y + GuiService:GetGuiInset().Y else GAP
+	const preferred_x = if main_window then main_window.AbsolutePosition.X + main_window.AbsoluteSize.X + GAP else GAP
+	const x = math.clamp(preferred_x, GAP, math.max(GAP, viewport.X - expanded.X - GAP))
+	const preferred_y = if main_window then main_window.AbsolutePosition.Y + GuiService:GetGuiInset().Y else GAP
+	const y = math.clamp(preferred_y, GAP, math.max(GAP, viewport.Y - expanded.Y - GAP))
 	main.Position = UDim2.fromOffset(x, y)
 	main.Parent = parent
 

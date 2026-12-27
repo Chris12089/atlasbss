@@ -20,7 +20,10 @@ run("lune", {
 	"src/ui_modals/schema/blooms.luau",
 	"src/ui_modals/schema/petals.luau",
 	"src/ui_modals/schema/stickers.luau",
+	"src/ui_modals/schema/amulets.luau",
+	"src/ui_modals/schema/planter_rewards.luau",
 })
+run("stylua", { "src/core/config.types.luau" })
 run("lune", { "run", ".vscode/gen_types.luau" })
 run("lune", { "run", ".vscode/gen_task_requires.luau" })
 

@@ -17,33 +17,60 @@ end
 const request_fn = request or http_request
 const State = require("@s/state")
 
+const function log_error(message: string, detail: unknown)
+	const console = State.Console
+	if console then
+		console.Error(message, detail)
+	else
+		warn(message, detail)
+	end
+end
+
+const function content_type(headers: { [string]: any }?): string?
+	if type(headers) ~= "table" then
+		return nil
+	end
+
+	for name, value in headers do
+		if type(name) == "string" and string.lower(name) == "content-type" and type(value) == "string" then
+			return string.lower(value)
+		end
+	end
+
+	return nil
+end
+
 const function HttpRequest(data: { [string]: any }, message: string): (string?, number?)
 	if not State.Active then
 		return nil, nil
 	end
 
-	const ok, req = pcall(request_fn, data)
-	if not ok or not req then
-		const console = assert(State.Console)
-		console.Error(message, req)
+	if type(request_fn) ~= "function" then
+		log_error(message, "HTTP request API is unavailable")
 		return nil, nil
 	end
 
-	if not req.Success or (req.StatusCode ~= 200 and req.StatusCode ~= 204) then
-		const console = assert(State.Console)
-		console.Error(message, req.StatusCode)
+	const ok, req = pcall(request_fn, data)
+	if not ok or type(req) ~= "table" then
+		log_error(message, req)
+		return nil, nil
+	end
+
+	const status = req.StatusCode
+	if req.Success == false or type(status) ~= "number" or status < 200 or status >= 300 then
+		log_error(message, status or req.StatusMessage)
 
 		-- print body if not html
-		const content_type: string? = if req.Headers then req.Headers["Content-Type"] else nil
-
-		if not content_type or not content_type:find("text/html", 1, true) then
-			warn(req.Body or req.StatusMessage)
+		const header = content_type(req.Headers)
+		const detail = req.Body or req.StatusMessage
+		if detail and (not header or not header:find("text/html", 1, true)) then
+			warn(detail)
 		end
 
 		return nil, nil
 	end
 
-	return req.Body, req.StatusCode
+	return req.Body, status
 end
 
 return {

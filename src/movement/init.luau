@@ -31,8 +31,6 @@ local GummyLeave: () -> boolean
 local MoveToGlueDispenser: (Vector3) -> boolean
 
 --todo pathfinding to glue dispenser > use cannon
---todo if glider is active, disable it
---todo use glider for movement
 
 const function Move(waypoint: Vector3, name: string?, waypoints: { Types.Waypoint }?, skip_cave_exit: boolean?): boolean
 	if name == "Glue Dispenser" or name == "Gummy Mask" or name == "Gummyballer" then

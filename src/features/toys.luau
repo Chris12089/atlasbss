@@ -8,6 +8,7 @@ const StateConfig = require("@s/core/config").State
 const Remotes = require("@s/remotes")
 const Movement = require("@s/movement")
 const Field = require("@s/movement/field")
+const Glider = require("@s/movement/pathfinding/glider")
 const Farm = require("@s/tasks").Farm
 
 const Services = require("@s/services")
@@ -23,6 +24,12 @@ export type Toy = {
 
 const toy_cooldowns: { [string]: number } = {}
 const toy_playtime_cooldowns: { [string]: number } = {}
+const toy_failures: { [string]: number? } = {}
+const FAILURE_COOLDOWN = 30
+local condenser_used: number?
+const CONDENSER_COST = 43200
+const CONDENSER_COOLDOWN = 5
+const NECTARS = { "Comforting", "Motivating", "Satisfying", "Refreshing", "Invigorating" }
 
 const bee_reqs: { [string]: number? } = {
 	Samovar = 10,
@@ -72,6 +79,7 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 	elseif
 		(name == "Mythic Meteor Shower" or name == "Free Royal Jelly Dispenser" or name == "Gummy Beacon")
 		and not StateConfig.cannon
+		and not (StateConfig.glider and Glider.Available(State.Character, data))
 	then
 		return false
 	end
@@ -101,13 +109,51 @@ const function get_printer_egg(data: Types.ClientStatCache): string?
 	return nil
 end
 
+const function nectar_remaining(name: string): number
+	const tile = Remotes.GetBuffTile(name .. " Nectar")
+	if not tile or type(tile.TimerStart) ~= "number" or type(tile.TimerDur) ~= "number" then
+		return 0
+	end
+	return math.max(0, tile.TimerStart + tile.TimerDur - workspace:GetServerTimeNow())
+end
+
+const function condenser_nectar(data: Types.ClientStatCache): string?
+	const selected = StateConfig.condenser_nectars
+	if not selected then
+		return nil
+	end
+	for _, name in NECTARS do
+		if selected[name] and (data.Eggs[name .. "Vial"] or 0) < 10 and nectar_remaining(name) >= CONDENSER_COST then
+			return name
+		end
+	end
+	return nil
+end
+
 const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCache): number
+	const failed_at = toy_failures[name]
+	if failed_at then
+		const remaining = FAILURE_COOLDOWN - (os.clock() - failed_at)
+		if remaining > 0 then
+			return remaining
+		end
+		toy_failures[name] = nil
+	end
+
 	if not checks(name, data) or name == "Glue Dispenser" and (data.Eggs.Gumdrops or 0) <= 0 then
 		return 30
 	end
 
 	const now = workspace:GetServerTimeNow()
-	if name == "Sticker Printer" then
+	if name == "Nectar Condenser" then
+		if condenser_used then
+			const cooldown = CONDENSER_COOLDOWN - (os.clock() - condenser_used)
+			if cooldown > 0 then
+				return cooldown
+			end
+		end
+		return if condenser_nectar(data) then 0 else 30
+	elseif name == "Sticker Printer" then
 		const last = data.SystemTimes.StickerPrinter
 		if last and now - last < 3600 then
 			return 3600 - (now - last)
@@ -205,17 +251,20 @@ const function collect_loot(name: string): boolean
 		Heartbeat:Wait()
 	end
 
-	if Context.Cancelled then
-		return false
-	end
-
+	const cancelled, cancelled2 = Context.Cancelled, Context.Cancelled2
 	table.clear(Context)
 
 	for key, value in old do
 		Context[key] = value
 	end
+	if cancelled then
+		Context.Cancelled = true
+	end
+	if cancelled2 then
+		Context.Cancelled2 = true
+	end
 
-	return true
+	return not cancelled
 end
 
 const function wait_for_loot(name: string)
@@ -248,8 +297,10 @@ const function wait_for_loot(name: string)
 end
 
 const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
-	const console = assert(State.Console)
-	console.Status(true, "Doing", name)
+	const console = State.Console
+	if console then
+		console.Status(true, "Doing", name)
+	end
 
 	if not Movement.Move(toy.Position, name, waypoints, true) then
 		return false
@@ -262,17 +313,47 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		return true
 	end
 
+	if name == "Nectar Condenser" then
+		const nectar = condenser_nectar(data)
+		if not nectar then
+			return true
+		end
+		if console then
+			console.Status(nil, "Doing", name, `({nectar})`)
+		end
+		const before = nectar_remaining(nectar)
+		const vials = data.Eggs[nectar .. "Vial"] or 0
+		Remotes.Event.NectarCondenser(nectar)
+		const changed = WaitWhile(function()
+			return not Context.Cancelled
+				and (Remotes.Cache().Eggs[nectar .. "Vial"] or 0) <= vials
+				and nectar_remaining(nectar) > before - CONDENSER_COST + 1
+		end, 5)
+		if not Context.Cancelled then
+			condenser_used = os.clock()
+			if not changed then
+				toy_failures[name] = os.clock()
+			end
+		end
+		return not Context.Cancelled
+	end
+
 	if name == "Sticker Printer" then
 		const egg = get_printer_egg(data)
 		const animator = Remotes.StickerPrinterAnimator
 
 		if egg and not animator.IsAnimating then
-			console.Status(nil, "Doing", name, `({egg})`)
+			if console then
+				console.Status(nil, "Doing", name, `({egg})`)
+			end
 			Remotes.Event.StickerPrinterActivate(egg)
 
-			WaitWhile(function()
+			const started = WaitWhile(function()
 				return not Context.Cancelled and not animator.IsAnimating
 			end, 5)
+			if not started and not Context.Cancelled then
+				toy_failures[name] = os.clock()
+			end
 		end
 
 		return not Context.Cancelled
@@ -287,7 +368,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		end
 	end
 
-	console.Status(nil, "Doing", name)
+	if console then
+		console.Status(nil, "Doing", name)
+	end
 	Remotes.Button("Toys", false, Player, instance)
 
 	const activated = WaitWhile(function()
@@ -304,10 +387,11 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 	end
 
 	if not activated then
-		--todo add a cooldown for individual toys
+		toy_failures[name] = os.clock()
 		return true
 	end
 
+	toy_failures[name] = nil
 	if toy_loot[name] then
 		wait_for_loot(name)
 		return not Context.Cancelled and collect_loot(name)

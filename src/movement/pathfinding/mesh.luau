@@ -11,11 +11,6 @@ export type AvoidZone = {
 	RadiusSquared: number,
 }
 
-const function connect_waypoints(connections: Types.Connections, serial1: number, serial2: number)
-	connections[serial1][serial2] = ""
-	connections[serial2][serial1] = ""
-end
-
 const function get_axis_bounds(center: number, size: number): (number, number)
 	const span = if size > SPACING then size - SPACING else size
 	const steps = math.floor(span / SPACING)
@@ -37,6 +32,41 @@ const function hit(zones: { AvoidZone }, point: Vector3): boolean
 	end
 
 	return false
+end
+
+const function segment_hit(zones: { AvoidZone }, from: Vector3, to: Vector3): boolean
+	const dx, dy, dz = to.X - from.X, to.Y - from.Y, to.Z - from.Z
+	const length_squared = dx * dx + dy * dy + dz * dz
+	if length_squared == 0 then
+		return hit(zones, from)
+	end
+
+	for _, zone in zones do
+		const ox, oy, oz = zone.X - from.X, zone.Y - from.Y, zone.Z - from.Z
+		const projection = ox * dx + oy * dy + oz * dz
+		const scale = math.clamp(projection / length_squared, 0, 1)
+		const rx, ry, rz = ox - dx * scale, oy - dy * scale, oz - dz * scale
+		if rx * rx + ry * ry + rz * rz < zone.RadiusSquared then
+			return true
+		end
+	end
+
+	return false
+end
+
+const function connect_waypoints(
+	waypoints: Types.Waypoints,
+	connections: Types.Connections,
+	zones: { AvoidZone },
+	serial1: number,
+	serial2: number
+)
+	if #zones > 0 and segment_hit(zones, waypoints[serial1], waypoints[serial2]) then
+		return
+	end
+
+	connections[serial1][serial2] = ""
+	connections[serial2][serial1] = ""
 end
 
 return function(field_pos: Vector3, field_size: Vector3, avoid: Types.AvoidMap?)
@@ -100,25 +130,25 @@ return function(field_pos: Vector3, field_size: Vector3, avoid: Types.AvoidMap?)
 
 			const bottom = col[z + 1]
 			if bottom then
-				connect_waypoints(connections, serial, bottom)
+				connect_waypoints(waypoints, connections, avoid_zones, serial, bottom)
 			end
 
 			if next_col then
 				const right = next_col[z]
 				if right then
-					connect_waypoints(connections, serial, right)
+					connect_waypoints(waypoints, connections, avoid_zones, serial, right)
 				end
 
 				const right_bottom = next_col[z + 1]
 				if right_bottom then
-					connect_waypoints(connections, serial, right_bottom)
+					connect_waypoints(waypoints, connections, avoid_zones, serial, right_bottom)
 				end
 			end
 
 			if prev_col then
 				const left_bottom = prev_col[z + 1]
 				if left_bottom then
-					connect_waypoints(connections, serial, left_bottom)
+					connect_waypoints(waypoints, connections, avoid_zones, serial, left_bottom)
 				end
 			end
 		end
@@ -163,7 +193,7 @@ return function(field_pos: Vector3, field_size: Vector3, avoid: Types.AvoidMap?)
 				const dz = pos_b.Z - az
 
 				if dx * dx + dy * dy + dz * dz < BOUNDARY_DIST_SQUARED then
-					connect_waypoints(connections, serial_a, serial_b)
+					connect_waypoints(waypoints, connections, avoid_zones, serial_a, serial_b)
 				end
 			end
 		end

@@ -21,15 +21,16 @@ const ShopMap = {
 	["Petal Wand"] = Shops["Petal Shop"],
 }
 
-local failed_end_time: number?
+const failed_until: { [string]: number? } = {}
 --- Returns false if context is cancelled. Retries are already handled
 const function Equip(item: string, silent: boolean?): boolean
-	if failed_end_time then
-		if os.clock() < failed_end_time then
+	const retry_at = failed_until[item]
+	if retry_at then
+		if os.clock() < retry_at then
 			return true
 		end
 
-		failed_end_time = nil
+		failed_until[item] = nil
 	end
 
 	const shop = ShopMap[item]
@@ -42,6 +43,9 @@ const function Equip(item: string, silent: boolean?): boolean
 	const cache = Remotes.Cache()
 	const mask = string.find(item, "Mask") ~= nil
 	const items = if mask then cache.Accessories else cache.Collectors
+	if type(items) ~= "table" then
+		return true
+	end
 
 	for _, v in items do
 		if v == item then
@@ -54,9 +58,8 @@ const function Equip(item: string, silent: boolean?): boolean
 		return true
 	end
 
-	if not silent then
-		const console = assert(State.Console)
-		console.Status(nil, "Equiping", item)
+	if not silent and State.Console then
+		State.Console.Status(nil, "Equiping", item)
 	end
 
 	for i = 1, 4 do
@@ -70,7 +73,7 @@ const function Equip(item: string, silent: boolean?): boolean
 		end
 
 		if i == 4 then
-			failed_end_time = os.clock() + 60
+			failed_until[item] = os.clock() + 60
 			return true
 		end
 	end
@@ -84,10 +87,14 @@ const function Equip(item: string, silent: boolean?): boolean
 		task.wait(0.25)
 		return true
 	else
-		const console = assert(State.Console)
-		console.Error("Failed to equip", item)
+		const console = State.Console
+		if console then
+			console.Error("Failed to equip", item)
+		else
+			warn(`Failed to equip {item}`)
+		end
 
-		failed_end_time = os.clock() + 60
+		failed_until[item] = os.clock() + 60
 		return true
 	end
 end

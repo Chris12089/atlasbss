@@ -6,24 +6,27 @@ const Context = State.Context
 
 const Services = require("@s/services")
 const WaitWhile = Services.WaitWhile
-const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const ReplicatedStorage = Services.ReplicatedStorage
 const Mask = ReplicatedStorage.Gui.MemoryMatchGui.MemoryMatchGuiTile
 
 const Remotes = require("@s/remotes")
 const SecureCall = require("@s/remotes/secure_call")
 
---the game connects this when starting game so it runs at identity 8
-require(ReplicatedStorage.MemoryMatchManager).InitListeners()
-const MatchEvent = Remotes.Events.MemoryMatchEvent.OnClientEvent
-
-for _, conn in getconnections(MatchEvent) do
-	const fn = conn.Function
-	if fn then
-		conn:Disconnect()
-		MatchEvent:Connect(function(data)
-			setthreadidentity(2)
-			fn(data)
-		end)
+-- The game connects this when starting, at identity 8. Run its callbacks at identity 2.
+if Remotes.MemoryMatchModule then
+	Remotes.MemoryMatchModule.InitListeners()
+end
+if Remotes.Events and Remotes.Events.MemoryMatchEvent then
+	const event = Remotes.Events.MemoryMatchEvent.OnClientEvent
+	for _, conn in getconnections(event) do
+		const fn = conn.Function
+		if fn then
+			conn:Disconnect()
+			event:Connect(function(data)
+				setthreadidentity(2)
+				fn(data)
+			end)
+		end
 	end
 end
 
@@ -46,8 +49,8 @@ const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlo
 	const matched = active_game.MatchedTiles
 	const revealed = active_game.RevealedTiles
 
-	const blacklist = StateConfig[`memorymatch_bl_{active_game.GameType.Name}`]
-	assert(type(blacklist) == "table")
+	const configured = StateConfig[`memorymatch_bl_{active_game.GameType.Name}`]
+	const blacklist = if type(configured) == "table" then configured else {}
 
 	const flipped = active_game.LastSelectedIndex
 	if flipped and not matched[flipped] then
@@ -120,11 +123,19 @@ const function click_slot(
 	const revealed_before = active_game.RevealedTiles[slot.Index]
 
 	const conns = getconnections(button.Activated)
+	local called = false
 	for _, conn in conns do
 		const fn = conn.Function
 		if fn then
 			SecureCall(fn, Mask)
+			called = true
 		end
+	end
+
+	if not called then
+		const console = assert(State.Console)
+		console.Error("No slot button connection found")
+		return "error"
 	end
 
 	const ready = WaitWhile(function()
@@ -160,17 +171,21 @@ return function(): boolean
 		return false
 	end
 
-	console.Status(true, `Doing {map[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
+	const game_name = map[active_game.GameType.Name] or active_game.GameType.Name
+	console.Status(true, `Doing {game_name}: {active_game.Chances} chances remaining`)
 
 	const ready = WaitWhile(function()
 		return not Context.Cancelled and not grid.InputActive and not active_game.Finished and grid.Alive
 	end, 4)
 
-	if Context.Cancelled or not ready or active_game.Finished or not grid.Alive then
+	if Context.Cancelled or not ready then
 		if not Context.Cancelled and not ready then
-			console.Error("Memory match timed out waiting for input")
+			console.Error("Memory match input timed out")
 		end
 		return false
+	end
+	if active_game.Finished or not grid.Alive then
+		return true
 	end
 
 	const num_tiles = active_game.NumTiles
@@ -178,7 +193,7 @@ return function(): boolean
 	local stalls = 0
 
 	while not Context.Cancelled and active_game.Chances > 0 and grid.Alive and not active_game.Finished do
-		console.Status(true, `Doing {map[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
+		console.Status(true, `Doing {game_name}: {active_game.Chances} chances remaining`)
 		const matches = get_matches(active_game)
 
 		if matches then
@@ -243,17 +258,19 @@ return function(): boolean
 	end
 
 	const rewards = {}
-	const rewards_list = table.create(#active_game.MatchedTiles / 2)
+	const rewards_list = table.create(math.floor(num_tiles / 2))
 
 	for i in active_game.MatchedTiles do
 		const reward = active_game.RevealedTiles[i]
-		rewards[reward] = true
+		if reward then
+			rewards[reward] = true
+		end
 	end
 
 	for reward in rewards do
 		table.insert(rewards_list, reward)
 	end
 
-	console.Status(true, `{map[active_game.GameType.Name]} Rewards: {table.concat(rewards_list, ", ")}`)
+	console.Status(true, `{game_name} Rewards: {table.concat(rewards_list, ", ")}`)
 	return true
 end

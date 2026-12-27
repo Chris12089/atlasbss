@@ -50,6 +50,7 @@ const toy_configs: { [string]: string } = {
 	["Extreme Memory Match"] = "memorymatch_extreme",
 	["Winter Memory Match"] = "memorymatch_winter",
 	["Sticker Printer"] = "printer",
+	["Nectar Condenser"] = "condenser",
 
 	--["Gummy Beacon"] = "gummy_beacon_activate",
 	--["Sticker Stack"] = "stacker",
@@ -118,7 +119,8 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 		local cost = distance
 
 		if distance > 9 and not (glue and target == toy.Position) then
-			path = GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
+			path =
+				GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts, nil, nil, StateConfig.glider)
 
 			if not path then
 				ready[name] = nil
@@ -164,6 +166,16 @@ Manager.Add("toys", function(context, rbc)
 	end
 
 	const data = Remotes.Cache()
+	const rbc_challenge = if data.RoboChallenges then data.RoboChallenges.ActiveChallenge else nil
+	if
+		StateConfig.rbc_enabled
+		and rbc_challenge
+		and rbc_challenge.RoundState
+		and rbc_challenge.RoundState ~= "Complete"
+		and rbc_challenge.RoundState ~= "Lost"
+	then
+		return true
+	end
 	const ready, cooldown = get_ready(data, wealth_only)
 
 	while next(ready) and not context.Cancelled do
@@ -218,9 +230,12 @@ for _, key in toy_configs do
 	Config.OnChange(key, refresh)
 end
 
-Config.OnChange("printer_eggs", function()
+const function refresh_selection()
 	next_wake, next_wealth_wake = 0, 0
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
-end)
+end
+
+Config.OnChange("printer_eggs", refresh_selection)
+Config.OnChange("condenser_nectars", refresh_selection)
 
 return nil
