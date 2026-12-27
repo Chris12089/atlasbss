@@ -3,12 +3,10 @@ const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 
 export type _G = {
-	read atlas: ScreenGui?,
-	read folder: Folder?,
+	atlas: ScreenGui?,
+	loading: boolean?,
 
-	read loading: boolean?,
 	read dev: boolean?,
-
 	read hive: number?,
 	read disable_hive: boolean?,
 }

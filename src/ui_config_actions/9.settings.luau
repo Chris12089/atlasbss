@@ -12,7 +12,7 @@ const Remotes = require("@s/remotes")
 const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/functions/rbc_mobs")
 
-OnChange("enable_websocket", Websocket)
+OnChange("enable_websocket", Websocket.Connect)
 
 OnChange("color", function(value)
 	if type(value) == "string" then

@@ -12,20 +12,12 @@ const Mask = ReplicatedStorage.Gui.MemoryMatchGui.MemoryMatchGuiTile
 const Remotes = require("@s/remotes")
 const SecureCall = require("@s/remotes/secure_call")
 
---the game connects this when starting game so it runs at identity 8
-require(ReplicatedStorage.MemoryMatchManager).InitListeners()
-const MatchEvent = Remotes.Events.MemoryMatchEvent.OnClientEvent
-
-for _, conn in getconnections(MatchEvent) do
-	const fn = conn.Function
-	if fn then
-		conn:Disconnect()
-		MatchEvent:Connect(function(data)
-			setthreadidentity(2)
-			fn(data)
-		end)
-	end
-end
+--connect the listeners at identity 2 before a match connects at 8
+task.spawn(function()
+	const MemoryMatchManager = require(ReplicatedStorage.MemoryMatchManager)
+	setthreadidentity(2)
+	MemoryMatchManager.InitListeners()
+end)
 
 const map = {
 	Basic = "Memory Match",
