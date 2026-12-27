@@ -2,6 +2,7 @@ const UI = require("@s/ui_schema/builder")
 
 return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	UI.Folder("Webhook", {
+		UI.Label("Periodic updates: uptime, honey and pollen."),
 		UI.Switch("Enable Webhook", "webhook", false),
 		UI.TextBox("Webhook URL", "webhook_url", ""), --todo add guide with images on how to get webhook url
 		UI.Slider("Webhook Interval (minutes)", "webhook_interval", 1, 60, 5),
@@ -9,6 +10,7 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	}, { Enabled = true }),
 
 	UI.Folder("Webhook Settings", {
+		UI.Label("Additional metrics are not implemented yet."),
 		UI.Switch("Send Balloon Pollen", "webhook_balloon", true),
 		UI.Switch("Send Nectars", "webhook_nectars", true),
 		UI.Switch("Send Planters", "webhook_planters", true),
