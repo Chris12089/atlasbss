@@ -1,5 +1,6 @@
 const Types = require("@s/types")
-const StateConfig = require("@s/core/config").State
+const Config = require("@s/core/config")
+const StateConfig = Config.State
 const FieldNames = require("@s/movement/field").FieldNames
 const Items = require("@s/listeners/state").Items
 
@@ -27,6 +28,9 @@ export type QuestData = {
 	Planter: string?,
 	Item: string?,
 	NectarType: string?,
+	Rarity: string?,
+	Level: number?,
+	BeeType: string?,
 }
 
 export type StateQuests = {
@@ -54,6 +58,123 @@ const COLOR_FIELDS: { [string]: { string } } = {
 	Red = { "Strawberry Field", "Rose Field", "Mushroom Field", "Pepper Patch" },
 	White = { "Sunflower Field", "Dandelion Field", "Spider Field", "Pineapple Patch", "Pumpkin Patch" },
 }
+
+const TREATS =
+	{ "Treat", "SunflowerSeed", "Blueberry", "Strawberry", "Pineapple", "Bitterberry", "MoonCharm", "GingerbreadBear" }
+const RECIPES = { "Gumdrops", "MoonCharm", "Oil", "Enzymes", "RedExtract", "BlueExtract", "Glue" }
+const RJ_BEES = { "Basic", "Bomber", "Brave", "Bumble", "Cool", "Hasty", "Looker", "Rad", "Rascal", "Stubborn" }
+
+const function remaining(quest: QuestData): number
+	const progress = quest.Progress
+	if progress and type(progress[2]) == "number" and type(progress[3]) == "number" then
+		return math.max(0, math.ceil(progress[3] - progress[2]))
+	end
+	return if type(quest.Amount) == "number" then math.max(0, math.ceil(quest.Amount)) else 1
+end
+
+const function treat(item: string?): boolean
+	if not item then
+		return false
+	end
+	for _, name in TREATS do
+		if name == item then
+			return true
+		end
+	end
+	return item == "StarTreat" or item == "AtomicTreat" or item == "Neonberry" or item == "AgedGingerbreadBear"
+end
+
+const function feed_item(item: string?, inventory: { [string]: number? }): string?
+	if item then
+		return if (inventory[item] or 0) > 0 then item else nil
+	end
+	for _, name in TREATS do
+		if (inventory[name] or 0) > 0 then
+			return name
+		end
+	end
+	return nil
+end
+
+const function bee_target(
+	honeycomb: { [string]: { [string]: Types.BeeFile? }? }?,
+	level: number?,
+	kind: string?,
+	blacklist: { [string]: boolean? }?,
+	rj: boolean?
+): (number?, number?)
+	if not honeycomb then
+		return nil, nil
+	end
+	local best_x: number?
+	local best_y: number?
+	local best_level = math.huge
+	for x = 1, 5 do
+		const column = honeycomb["x" .. x]
+		if not column then
+			continue
+		end
+		for y = 1, 10 do
+			const bee = column["y" .. y]
+			if not bee or type(bee.Type) ~= "string" or (kind and bee.Type ~= kind) then
+				continue
+			end
+			const current = if type(bee.Lvl) == "number" then bee.Lvl else 1
+			if level and current >= level then
+				continue
+			end
+			if rj then
+				if bee.Gifted or (bee.Traits and table.find(bee.Traits, "Gifted")) then
+					continue
+				end
+				if
+					not table.find(RJ_BEES, bee.Type)
+					or (blacklist and (blacklist[bee.Type .. "Bee"] or blacklist[bee.Type]))
+				then
+					continue
+				end
+			end
+			if current < best_level then
+				best_x, best_y, best_level = x, y, current
+			end
+		end
+	end
+	return best_x, best_y
+end
+
+const function treat_cost(purchases: number, amount: number): number
+	local cost = 0
+	for index = 1, amount do
+		cost += math.min(10000, 100 * (purchases + index))
+	end
+	return cost
+end
+
+const function recipe(
+	get: (string) -> { Ingredients: { { Category: string, Type: string, Amount: number } } }?,
+	inventory: { [string]: number? },
+	wanted: number,
+	eligible: (string) -> boolean
+): (string?, number)
+	for _, name in RECIPES do
+		const data = get(name)
+		if not data or not eligible(name) then
+			continue
+		end
+		local amount = wanted
+		for _, item in data.Ingredients do
+			if item.Category ~= "Eggs" or type(item.Amount) ~= "number" or item.Amount <= 0 then
+				amount = 0
+				break
+			end
+			amount = math.min(amount, math.floor((inventory[item.Type] or 0) / item.Amount))
+		end
+		if amount > 0 then
+			return name, amount
+		end
+	end
+	return nil, 0
+end
 
 const function npc_enabled(npc: string, repeatable: boolean)
 	return npc == "Black Bear" and not repeatable and StateConfig.quest_blackbear
@@ -121,9 +242,13 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 	elseif task_info.Type == "Use Items" then
 		if task_info.Item == "RoyalJelly" then
 			return if StateConfig.quest_rj then "RJ" else nil
+		elseif treat(task_info.Item) then
+			return if StateConfig.quest_feed_bees or StateConfig.quest_items then "Feed" else nil
 		else
 			return if StateConfig.quest_items then "Items" else nil
 		end
+	elseif task_info.Type == "Feed Treats" then
+		return if StateConfig.quest_feed_bees then "Feed" else nil
 	elseif task_info.Type == "Have Bees" then
 		return if StateConfig.quest_level_bees and task_info.Level then "Level" else nil
 	elseif task_info.Type == "Collect Items" then
@@ -159,6 +284,64 @@ const function field_for(quest: QuestData): string?
 		end
 	end
 	return nil
+end
+
+const BEARS = {
+	"Bee Bear",
+	"Black Bear",
+	"Brown Bear",
+	"Bucko Bee",
+	"Dapper Bear",
+	"Gummy Bear",
+	"Honey Bee",
+	"Mother Bear",
+	"Onett",
+	"Panda Bear",
+	"Polar Bear",
+	"Riley Bee",
+	"Science Bear",
+	"Spirit Bear",
+}
+
+const function BearKey(name: string): string
+	if name:find("Bee Bear", 1, true) then
+		name = "Bee Bear"
+	elseif name:find("Gummy Bear", 1, true) then
+		name = "Gummy Bear"
+	end
+	return "quest_priority_" .. name:lower():gsub(" ", "_")
+end
+
+const function rank(quest: QuestData): number
+	if StateConfig.quest_xmas_prio and quest.Theme == "Xmas" then
+		return 0
+	end
+	if not StateConfig.quest_bear_priority then
+		return 1
+	end
+	const npc = quest.NPC
+	if not npc then
+		return 100
+	end
+	const value = Config.Values[BearKey(npc)]
+	if type(value) == "number" then
+		return value
+	end
+	for index, name in BEARS do
+		if npc:find(name, 1, true) then
+			return index
+		end
+	end
+	return 100
+end
+
+const function sort(list: { QuestData })
+	if not StateConfig.quest_bear_priority and not StateConfig.quest_xmas_prio then
+		return
+	end
+	table.sort(list, function(a, b)
+		return rank(a) < rank(b)
+	end)
 end
 
 const function Field(): string?
@@ -329,6 +512,7 @@ const function Refresh()
 						Title = display_name or quest_data.Name,
 						Description = description,
 						Theme = quest_data.Theme,
+						NPC = quest_data.NPC,
 					}
 
 					if quest_type == "Farm" or quest_type == "Goo" then
@@ -396,20 +580,27 @@ const function Refresh()
 							quest.NPC = quest_data.NPC
 							table.insert(list, quest)
 						end
-					elseif quest_type == "Items" and string.find(quest.Description, "Feed", 1, true) then
-						quest.Type = "Feed"
-						quest.Progress = task_prog
-						table.insert(priority, quest)
 					elseif
-						quest_type == "Craft"
-						or quest_type == "Share"
+						quest_type == "Feed"
+						or quest_type == "Items"
 						or quest_type == "RJ"
 						or quest_type == "Donate"
 					then
+						quest.Item = task_info.Item
+						quest.Progress = task_prog
+						table.insert(priority, quest)
+					elseif quest_type == "Level" then
+						quest.Level = task_info.Level
+						quest.BeeType = task_info.BeeType
+						quest.Progress = task_prog
+						table.insert(priority, quest)
+					elseif quest_type == "Craft" or quest_type == "Share" then
 						quest.Progress = task_prog
 						table.insert(priority, quest)
 					elseif quest_type == "Puffshrooms" then
 						quest.Field = task_info.Zone
+						quest.Rarity = task_info.Rarity
+						quest.Level = task_info.Level
 						table.insert(puffshrooms, quest)
 					elseif quest_type == "Ant" or quest_type == "Rage" or quest_type == "Match" then
 						table.insert(priority, quest)
@@ -442,13 +633,27 @@ const function Refresh()
 			end
 		end
 	end
+	sort(list)
+	sort(priority)
+	sort(planters)
+	sort(puffshrooms)
 	StateQuests.Field = Field()
 end
 
 return {
+	Bears = BEARS,
+	BearKey = BearKey,
+	Rank = rank,
+	Sort = sort,
 	State = StateQuests,
 	Refresh = Refresh,
 	Field = Field,
 	Acceptable = Acceptable,
 	Claimable = Claimable,
+	Remaining = remaining,
+	Treat = treat,
+	FeedItem = feed_item,
+	BeeTarget = bee_target,
+	TreatCost = treat_cost,
+	Recipe = recipe,
 }

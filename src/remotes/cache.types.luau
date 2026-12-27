@@ -97,11 +97,21 @@ export type RBCChallenge = {
 	ActiveBees: { [string]: { [string]: boolean? } }?,
 }
 
+export type BeeFile = {
+	Type: string,
+	Lvl: number?,
+	Traits: { string }?,
+	Gifted: boolean?,
+}
+
 export type ClientStatCache = {
 	RoboChallenges: { ActiveChallenge: RBCChallenge?, HighestRound: number? }?,
 	Amulets: { [string]: AmuletData? }?,
 	Honey: number?,
-	Totals: { Bundles: CacheNumberMap? }?,
+	Honeycomb: { [string]: { [string]: BeeFile? }? }?,
+	BlenderState: { Recipe: string, Count: number, StartTime: number? }?,
+	WindShrine: { Donations: CacheNumberMap? }?,
+	Totals: { Bundles: CacheNumberMap?, Purchases: { Eggs: CacheNumberMap? }?, EggUses: CacheNumberMap? }?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Collectors: { string },
@@ -124,6 +134,10 @@ export type ClientStatCache = {
 		RollToGifted: boolean?,
 		RollToLegendary: boolean?,
 		RollToMythic: boolean?,
+		RollToMutation: boolean?,
+		RollToBeeType: unknown?,
+		RollToRarity: unknown?,
+		RollToMutationType: unknown?,
 		MusicMuted: boolean?,
 		PollenPopUps: boolean?,
 		PollenTextLarge: boolean?,

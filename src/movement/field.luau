@@ -137,6 +137,11 @@ const function Load()
 			max = pos + half,
 		})
 	end
+	const ant = flower_zones["Ant Field"]
+	if ant then
+		const half = ant.Size * 0.5 + (HALF["Ant Field"] or DEFAULT_HALF)
+		table.insert(FieldSearch, { name = "Ant Field", min = ant.Position - half, max = ant.Position + half })
+	end
 end
 
 return {

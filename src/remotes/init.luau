@@ -169,6 +169,20 @@ const function QuestProgress(
 	)
 end
 
+const Badges = require(ReplicatedStorage.Badges) :: {
+	read GetOrderedSets: () -> { { Name: string, Count: number?, Task: { Type: string?, Zone: string? }? } },
+	read GetSetData: (
+		name: string,
+		data: Types.ClientStatCache
+	) -> {
+		Collectible: boolean?,
+		LastTier: number?,
+		NextTier: number?,
+		CurrentAmount: number?,
+		GoalAmount: number?,
+	}?,
+}
+
 const function CreateLocalFlyingEntity(
 	id: number,
 	pos: Vector3?,
@@ -190,6 +204,7 @@ return {
 
 	GetBuffInfo = GetBuffInfo,
 	GetBuffTile = GetBuffTile,
+	Badges = Badges,
 
 	IsPlayerFrozen = IsPlayerFrozen,
 	CloseRBCPrompt = CloseRBCPrompt,
@@ -198,7 +213,13 @@ return {
 
 	--for rbc
 	BeeTypes = require(ReplicatedStorage.BeeTypes) :: {
-		read Get: (self: any, name: string) -> { ColorType: string? }?,
+		read Get: (self: any, name: string) -> { ColorType: string?, Tastes: { Treats: { Likes: { string }? }? }? }?,
+	},
+	AutoJellyTools = require(ReplicatedStorage.AutoJellyTools) :: {
+		read GetSettings: (
+			data: Types.ClientStatCache
+		) -> { BeeType: string?, Gifted: boolean?, Legendary: boolean?, Mythic: boolean?, Mutation: boolean? },
+		read IsOn: (settings: any) -> boolean,
 	},
 	RBCUpgrades = require(ReplicatedStorage.RBCUpgrades) :: {
 		read GetUpgrades: (
@@ -241,7 +262,26 @@ return {
 		read FromData: (raw: { number }) -> Types.StickerFile,
 	},
 	GetBeequipType = require(ReplicatedStorage.Beequips.BeequipTypes).Get :: (string) -> { DisplayName: string? }?,
-	GetEggType = require(ReplicatedStorage.EggTypes).Get :: (string) -> { DisplayName: string?, Title: string? }?,
+	GetEggType = require(ReplicatedStorage.EggTypes).Get :: (
+		string
+	) -> {
+		DisplayName: string?,
+		Title: string?,
+		TreatValue: number?,
+		AlwaysUse1: boolean?,
+		Usable: boolean?,
+		UseCooldown: number?,
+		DonatableToWindShrine: boolean?,
+		ValidBees: { string }?,
+	}?,
+	BlenderRecipe = require(ReplicatedStorage.BlenderRecipes).Get :: (
+		string
+	) -> {
+		Ingredients: { { Category: string, Type: string, Amount: number } },
+		Requirements: { Types.StatReq }?,
+		Time: number?,
+	}?,
+	HiveNear = require(ReplicatedStorage.HiveReach).IsNear :: (Player, number?) -> boolean,
 	StickerStack = require(ReplicatedStorage.StickerStack) :: {
 		read GetDonatableStickerFiles: (data: Types.ClientStatCache) -> { Types.StickerFile },
 		read IsOffCooldown: (data: Types.ClientStatCache) -> boolean,

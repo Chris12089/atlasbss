@@ -5,6 +5,10 @@ const Field = require("@s/movement/field")
 const Rotation = require("@s/features/field_rotation").New()
 const Planters = require("@s/features/planters")
 const Quests = require("@s/features/quests")
+const Badges = require("@s/features/badges")
+const Boosters = require("@s/features/boosters")
+const Guiding = require("@s/features/guiding")
+const Items = require("@s/listeners/state").Items
 const RBC = require("@s/features/rbc")
 const Remotes = require("@s/remotes")
 const State = require("@s/state")
@@ -20,7 +24,30 @@ Manager.Add("setfield", function()
 		then Planters.FarmField(Config.Values, Remotes.GetPlanters(), Field.Find, Field.FieldNames)
 		else nil
 	const quest_field = if StateConfig.quest_enabled and not RBC.Running(challenge) then Quests.Field() else nil
-	const field = rbc_field or planter_field or quest_field or Rotation.Get(StateConfig, Field.FieldNames, os.clock())
+	const badge_field = if StateConfig.badges and not RBC.Running(challenge)
+		then Badges.Field(StateConfig, Remotes.Badges.GetOrderedSets(), function(name)
+			return Remotes.Badges.GetSetData(name, Remotes.Cache())
+		end, Field.FieldNames)
+		else nil
+	const boost_field = if StateConfig.boosters_enabled and not RBC.Running(challenge)
+		then Boosters.Field(
+			StateConfig,
+			Field.FieldNames,
+			Remotes.GetBuffTile,
+			workspace:GetServerTimeNow(),
+			State.FieldName
+		)
+		else nil
+	const guiding_field = if StateConfig.guiding and not RBC.Running(challenge)
+		then Guiding.Field(StateConfig, Items.Guiding, Field.FieldNames, State.FieldName, State.Root.Position)
+		else nil
+	const field = rbc_field
+		or planter_field
+		or quest_field
+		or guiding_field
+		or boost_field
+		or badge_field
+		or Rotation.Get(StateConfig, Field.FieldNames, os.clock())
 	if not field then
 		return false
 	end

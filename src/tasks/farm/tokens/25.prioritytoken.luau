@@ -1,5 +1,6 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
+const Config = require("@s/core/config").State
 
 const FarmParticle = require("@s/movement").FarmParticle
 const CheckRange = require("@s/tasks/farm/check_range")
@@ -11,6 +12,7 @@ const Bucket = Items.Field
 const TokensIdMap = Items.TokensIdMap
 
 Manager.Add("prioritytoken", function(context, loot: boolean?)
+	loot = loot == true or context.Loot == true
 	const field = State.FieldName
 	const bucket = if field then Bucket[field] else nil
 
@@ -29,6 +31,13 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 
 	const bucket_loot = bucket.PriorityTokenLoot
 	for i, pos in bucket_loot do
+		if not loot then
+			continue
+		end
+		const token = TokensIdMap[i]
+		if Config.ignore_honey_tokens and token and token.Honey then
+			continue
+		end
 		if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
 			continue
 		end
@@ -45,7 +54,6 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 			continue
 		end
 
-		const token = TokensIdMap[i]
 		if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
 			continue
 		end
@@ -59,6 +67,10 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 	if not loot then
 		const bucket_token = bucket.PriorityToken
 		for i, pos in bucket_token do
+			const token = TokensIdMap[i]
+			if Config.ignore_honey_tokens and token and token.Honey then
+				continue
+			end
 			if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
 				continue
 			end
@@ -75,7 +87,6 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 				continue
 			end
 
-			const token = TokensIdMap[i]
 			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
 				continue
 			end

@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.build.outputs.artifact }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,13 +31,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/bin
-          gh release download -R lune-org/lune -p '*linux-x86_64.zip' -D /tmp
-          gh release download -R seaofvoices/darklua -p '*linux-x86_64.zip' -D /tmp
-          gh release download -R JohnnyMorganz/StyLua -p '*linux-x86_64*.zip' -D /tmp
-          gh release download -R JohnnyMorganz/luau-lsp -p '*linux-x86_64.zip' -D /tmp
-          unzip -o '/tmp/*.zip' -d /tmp/bin
-          lsp_tag=$(gh release view -R JohnnyMorganz/luau-lsp --json tagName -q .tagName)
-          curl -fsSL "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/${lsp_tag}/scripts/globalTypes.d.luau" -o /tmp/bin/globalTypes.d.luau
+          gh release download v0.11.2 -R lune-org/lune -p 'lune-0.11.2-linux-x86_64.zip' -D /tmp
+          gh release download v0.19.0 -R seaofvoices/darklua -p 'darklua-linux-x86_64.zip' -D /tmp
+          gh release download v2.7.0 -R JohnnyMorganz/StyLua -p 'stylua-linux-x86_64-musl.zip' -D /tmp
+          gh release download 1.71.0 -R JohnnyMorganz/luau-lsp -p 'luau-lsp-linux-x86_64.zip' -D /tmp
+          for archive in /tmp/*.zip; do unzip -o "$archive" -d /tmp/bin; done
+          curl -fsSL 'https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau' -o /tmp/bin/globalTypes.d.luau
           echo "/tmp/bin" >> "$GITHUB_PATH"
 
       - name: Check repository index
@@ -51,6 +54,9 @@ jobs:
           printf 'return "Atlas #%s"' "$id" > src/build_title.luau
           lune run .vscode/build.luau
           test -s dist/dev.luau && test -s dist/script.luau
+          test -s dist/dev.lua && test -s dist/script.lua
+          cmp dist/dev.luau dist/dev.lua
+          cmp dist/script.luau dist/script.lua
 
       - name: Check formatting
         run: stylua --check src/ tests/
@@ -69,7 +75,48 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.build.outputs.artifact }}
-          path: |
-            dist/dev.luau
-            dist/script.luau
+          path: dist/
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: dist
+
+      - name: Publish latest live build
+        run: |
+          set -euo pipefail
+          test -s dist/script.lua && test -s dist/dev.lua
+          (cd dist && sha256sum script.lua dev.lua > SHA256SUMS.txt)
+          tag="v1.3.${GITHUB_RUN_NUMBER}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/script.lua dist/dev.lua dist/SHA256SUMS.txt --clobber
+            gh release edit "$tag" --draft=false --latest
+          else
+            gh release create "$tag" dist/script.lua dist/dev.lua dist/SHA256SUMS.txt \
+              --target "$GITHUB_SHA" \
+              --title "Atlas live #${GITHUB_RUN_NUMBER}" \
+              --notes "Automated Atlas live build from ${GITHUB_SHA}. Loader: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/script.lua" \
+              --latest
+          fi
+
+      - name: Verify public latest asset
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 3 \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/script.lua" -o /tmp/atlas-live-script.lua
+          cmp dist/script.lua /tmp/atlas-live-script.lua
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 3 \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/SHA256SUMS.txt" -o /tmp/atlas-live-SHA256SUMS.txt
+          (cd dist && sha256sum -c /tmp/atlas-live-SHA256SUMS.txt)

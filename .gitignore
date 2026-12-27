@@ -1,2 +1,4 @@
 src/types.luau
 dist/
+/audit/DRIVE_BACKUPS.md
+/audit/pr/*.tar.gz

@@ -1,7 +1,7 @@
 {
   "commit": "c9158ed55dbb77761b9732458a048967cfe75916",
   "branch": "main",
-  "file_count": 2407,
+  "file_count": 2421,
   "files": [
     {
       "path": ".gitattributes",
@@ -123,11 +123,11 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 2444,
-      "lines": 75,
-      "sha256": "a79594346dcec6f5b883d5b6bdf022e145d6804a859a0e2aae80380a2cf74f7f",
+      "bytes": 4569,
+      "lines": 122,
+      "sha256": "f5aa6af4382631f8452d32d064e06ba3e199753d6697e90c68efbf03d4f5a9c8",
       "kind": "text",
-      "summary": "GitHub Actions workflow for build and artifact upload.",
+      "summary": "GitHub Actions workflow for CI checks, build artifacts and latest live release publication.",
       "review": "manual",
       "functions": [],
       "types": [],
@@ -141,11 +141,11 @@
     },
     {
       "path": ".github/workflows/release-drafter.yml",
-      "bytes": 291,
-      "lines": 18,
-      "sha256": "8221e6f91f8d36cbd57c713e9e336dab5a1808fafa168d73a3576275b356cac0",
+      "bytes": 277,
+      "lines": 16,
+      "sha256": "bc4092cd25198fa64d47824a61e0162c93d3ac6dc3255c4646978983314327bb",
       "kind": "text",
-      "summary": "GitHub Actions workflow for release drafting and labeling.",
+      "summary": "GitHub Actions workflow for manual release drafting and labeling.",
       "review": "static",
       "functions": [],
       "types": [],
@@ -159,11 +159,11 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 21,
-      "lines": 2,
-      "sha256": "20d9b2134084b598c32e78c8547fc72f9c4cf42d99770e0756d72d2ba0483703",
+      "bytes": 64,
+      "lines": 4,
+      "sha256": "f33fed4c3dab067016cd5c738463be2d2fb908defa7aac12945280f9be42b37d",
       "kind": "text",
-      "summary": "Ignores generated types, build output and private mesh-editor sources.",
+      "summary": "Ignores generated types/build output and local backup archives so private Drive records are not published.",
       "review": "manual",
       "functions": [],
       "types": [],
@@ -213,26 +213,40 @@
     },
     {
       "path": ".vscode/build.luau",
-      "bytes": 1668,
-      "lines": 48,
-      "sha256": "c1b3b5b3b145f64cae828017eb098e03aa70b1a9bc56b746a1f5793b3fd19264",
+      "bytes": 5774,
+      "lines": 162,
+      "sha256": "91ae1031eb55f50b80e9c371aa4021458c8ab980cab256abb48139b40d81b87f",
       "kind": "text",
-      "summary": "Lune build orchestrator: generates types/task imports and produces dev and production Darklua bundles.",
+      "summary": "Lune build orchestrator: generates types/task imports, compiles executor-compatible dev/production Darklua bundles and publishes .lua aliases.",
       "review": "manual",
       "functions": [
+        "executor_locals",
+        "long_end",
+        "quoted_end",
+        "statement_start",
         "run"
       ],
       "types": [],
       "requires": [
         "@lune/fs",
+        "@lune/luau",
         "@lune/process"
       ],
-      "services": [],
+      "services": [
+        "ReplicatedStorage"
+      ],
       "exports": [],
-      "executor_apis": [],
+      "executor_apis": [
+        "cloneref"
+      ],
       "table_entries": 0,
-      "flags": [],
-      "comments": []
+      "flags": [
+        "executor-api"
+      ],
+      "comments": [
+        "const is a newer contextual Luau keyword; publish equivalent local bindings",
+        "so executors that understand the rest of Luau can still compile the bundle."
+      ]
     },
     {
       "path": ".vscode/exploit.types.luau",
@@ -553,9 +567,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 2048,
-      "lines": 57,
-      "sha256": "335a6e14c2846d5c1adaa52f51895bf95abc5a754ad36620ed844abbfc5e6884",
+      "bytes": 2611,
+      "lines": 62,
+      "sha256": "3bb0cbc30207ab6d719658a365779173c4840afc629cbf7a783ceca9a9a3699f",
       "kind": "text",
       "summary": "Project overview, loader snippet, screenshots, contribution link and AGPL-3.0-only license notice.",
       "review": "manual",
@@ -65991,11 +66005,11 @@
     },
     {
       "path": "darklua.dev.json",
-      "bytes": 851,
-      "lines": 36,
-      "sha256": "7c3eefd80c79cd61ff60ea828f885a818b4949a57a76f4442b377cfcf7a6abfe",
+      "bytes": 883,
+      "lines": 37,
+      "sha256": "b4be7b79de8d0ded3f7a5a4d4388e065c693f9e4518a9e1dbc190db8812a37b4",
       "kind": "text",
-      "summary": "Development Darklua bundle configuration: source aliases, dev=true and non-renaming optimization rules.",
+      "summary": "Development Darklua bundle configuration: source aliases, dev=true, non-renaming optimization and executor-compatible interpolation rules.",
       "review": "manual",
       "functions": [],
       "types": [],
@@ -66009,11 +66023,11 @@
     },
     {
       "path": "darklua.json",
-      "bytes": 1007,
-      "lines": 45,
-      "sha256": "846b9569f1cf9ac45a07329aea257ccfe21b1b61f591ecc0c5f3e5ff443baa71",
+      "bytes": 1039,
+      "lines": 46,
+      "sha256": "1e67f9f5e2baa54dca623a488362c15ce57fa1f353641eb95bda658958f6cd87",
       "kind": "text",
-      "summary": "Production Darklua bundle configuration: source aliases, dev=false, variable renaming and optimization rules.",
+      "summary": "Production Darklua bundle configuration: source aliases, dev=false, variable renaming and executor-compatible interpolation/optimization rules.",
       "review": "manual",
       "functions": [],
       "types": [],
@@ -66236,11 +66250,11 @@
     },
     {
       "path": "src/core/config.types.luau",
-      "bytes": 27091,
-      "lines": 906,
-      "sha256": "4a699d99e404855b981cfd30d8fd22b151b0fd2a940c8665eb98089683555f3a",
+      "bytes": 27696,
+      "lines": 923,
+      "sha256": "dd0453cafaecd002876e0546a4c33e3684dbd99769e4756534f68cb46468583b",
       "kind": "text",
-      "summary": "Generated strict StateConfig table with 654 keys from UI and modal schemas; do not edit manually.",
+      "summary": "Generated strict StateConfig table with 671 keys from UI and modal schemas; do not edit manually.",
       "review": "documented",
       "functions": [],
       "types": [
@@ -66431,6 +66445,42 @@
       "comments": []
     },
     {
+      "path": "src/features/badges.luau",
+      "bytes": 3240,
+      "lines": 128,
+      "sha256": "2b76b237334b635487e53572d6598387e42fd98de4b6291fe6d4788a5e40df3e",
+      "kind": "text",
+      "summary": "Maps BSS badge names to fields, selects progression by level or pollen remaining, honors blacklists and identifies collectible badges.",
+      "review": "documented",
+      "functions": [
+        "field_name",
+        "allowed",
+        "tier",
+        "remaining",
+        "Field",
+        "Claimable"
+      ],
+      "types": [
+        "Config",
+        "Set",
+        "Data"
+      ],
+      "requires": [],
+      "services": [],
+      "exports": [
+        "FieldName",
+        "Allowed",
+        "Field",
+        "Claimable"
+      ],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
       "path": "src/features/balloon_pollen.luau",
       "bytes": 2125,
       "lines": 70,
@@ -66453,6 +66503,79 @@
         "Hive",
         "Same"
       ],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/features/boosters.luau",
+      "bytes": 5545,
+      "lines": 215,
+      "sha256": "3d9c77939968ee0fe085b3fd8064dc12842b3897c4422091d1826afb7e394792",
+      "kind": "text",
+      "summary": "Selects boosted fields and toys, checks stack duration and inventory/cooldowns, and gates dice/Glitter usage by configured thresholds.",
+      "review": "documented",
+      "functions": [
+        "allowed",
+        "field_allowed",
+        "stack",
+        "limit",
+        "Field",
+        "toy_for",
+        "required_met",
+        "Dice",
+        "Glitter"
+      ],
+      "types": [
+        "Config",
+        "Tile",
+        "Candidate"
+      ],
+      "requires": [],
+      "services": [],
+      "exports": [
+        "Toys",
+        "Allowed",
+        "FieldAllowed",
+        "Stack",
+        "Field",
+        "Toy",
+        "Required",
+        "Dice",
+        "Glitter"
+      ],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/features/combat.luau",
+      "bytes": 2805,
+      "lines": 104,
+      "sha256": "48a69cb7875e14c31465e7c434ff0be816d2059bfcd9159bbde7e697abf26206",
+      "kind": "text",
+      "summary": "Defines boss spawners, matches quest mobs/Ants, and applies Vicious level, gifted and daily-reward filters.",
+      "review": "documented",
+      "functions": [
+        "mob_config",
+        "quest_mob",
+        "quest_ant",
+        "vicious"
+      ],
+      "types": [
+        "Config",
+        "Boss",
+        "CombatQuest"
+      ],
+      "requires": [],
+      "services": [],
+      "exports": [],
       "executor_apis": [],
       "table_entries": 0,
       "flags": [
@@ -66568,6 +66691,31 @@
       "review": "manual",
       "functions": [],
       "types": [],
+      "requires": [],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/features/guiding.luau",
+      "bytes": 973,
+      "lines": 48,
+      "sha256": "741e887a6530dc4827a31c12c71391bb306b4dce00f4d5176fda0a6711b755d3",
+      "kind": "text",
+      "summary": "Selects a current or nearest unlocked Guiding Star field while honoring the configured blacklist.",
+      "review": "documented",
+      "functions": [
+        "Field"
+      ],
+      "types": [
+        "Config",
+        "Star"
+      ],
       "requires": [],
       "services": [],
       "exports": [],
@@ -66889,17 +67037,68 @@
       "comments": []
     },
     {
-      "path": "src/features/quests.luau",
-      "bytes": 14234,
-      "lines": 454,
-      "sha256": "5faf8e1fd76511e431281f23b1a73857ce638457ed683a4b05ae029b0e17f6a3",
+      "path": "src/features/puffshrooms.luau",
+      "bytes": 4507,
+      "lines": 156,
+      "sha256": "b5308dc533812a2de2860538900d0ec4316fb72d145bb0c9317a3335fe6b954c",
       "kind": "text",
-      "summary": "Refreshes NPC quest state; classifies quest task types, supports planter source lists, skips missing task entries and tracks progression data.",
+      "summary": "Parses Puffshroom rarity/level/time, applies global filters, prioritizes fields/levels and permits matching quest overrides.",
+      "review": "documented",
+      "functions": [
+        "rarity",
+        "rank",
+        "number",
+        "time",
+        "level",
+        "quest_match",
+        "global_match",
+        "Select"
+      ],
+      "types": [
+        "Config",
+        "Puff",
+        "PuffQuest"
+      ],
+      "requires": [],
+      "services": [],
+      "exports": [
+        "Rarity",
+        "Rank",
+        "Number",
+        "Time",
+        "Level",
+        "QuestMatch",
+        "GlobalMatch",
+        "Select"
+      ],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/features/quests.luau",
+      "bytes": 19341,
+      "lines": 659,
+      "sha256": "95a10060e6010f812340cd8326a59ea7aa3547e8be2f426b1fc6c36f96e50b52",
+      "kind": "text",
+      "summary": "Refreshes NPC quest state; classifies tasks, Puffshroom rarity/level and quest actions, supports planter source lists, sorts bear/Xmas priority, and selects safe treats, hive targets and affordable Blender recipes.",
       "review": "manual",
       "functions": [
+        "remaining",
+        "treat",
+        "feed_item",
+        "bee_target",
+        "treat_cost",
+        "recipe",
         "npc_enabled",
         "get_quest_type",
         "field_for",
+        "BearKey",
+        "rank",
+        "sort",
         "Field",
         "claim_selected",
         "available_quest",
@@ -66923,11 +67122,21 @@
       ],
       "services": [],
       "exports": [
+        "Bears",
+        "BearKey",
+        "Rank",
+        "Sort",
         "State",
         "Refresh",
         "Field",
         "Acceptable",
-        "Claimable"
+        "Claimable",
+        "Remaining",
+        "Treat",
+        "FeedItem",
+        "BeeTarget",
+        "TreatCost",
+        "Recipe"
       ],
       "executor_apis": [],
       "table_entries": 0,
@@ -67047,10 +67256,36 @@
       "comments": []
     },
     {
+      "path": "src/features/token_priority.luau",
+      "bytes": 1285,
+      "lines": 53,
+      "sha256": "4ec6b6ea67148eb4ef5d3e2aa18a71bdd18dfeef02a8371920172629b8733ba1",
+      "kind": "text",
+      "summary": "Classifies token icons into priority categories and separates auto/loot selection from honey-token handling.",
+      "review": "documented",
+      "functions": [
+        "category",
+        "selected",
+        "honey"
+      ],
+      "types": [
+        "Config"
+      ],
+      "requires": [],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
       "path": "src/features/toys.luau",
-      "bytes": 10984,
-      "lines": 436,
-      "sha256": "6227ecbfbb8e44c8bed4bda63551b453841673cddf6c0bfba47c6d40ae576aa8",
+      "bytes": 11201,
+      "lines": 438,
+      "sha256": "b3089c46e7515f51d88319646fc5388174408523d19e24fe1ab070bdf6f6639c",
       "kind": "text",
       "summary": "Computes per-toy cooldowns and retry backoff, checks Glider access, activates toys through remotes and farms loot while preserving the previous task context and cancellation flags.",
       "review": "manual",
@@ -68267,9 +68502,9 @@
     },
     {
       "path": "src/listeners/events/monsters.luau",
-      "bytes": 5337,
+      "bytes": 5400,
       "lines": 214,
-      "sha256": "05350fbb6bca430ac72176c104e06fd0954f381624bab2c28f30ad6f847141c6",
+      "sha256": "a2908c9d411b1ac96d874065dabb010b1b7b05a6038e693a75473f61a38e321c",
       "kind": "text",
       "summary": "Tracks monsters and bosses in workspace, populates per-field buckets, and watches generic mob targets so farming cancels when a mob targets the player.",
       "review": "manual",
@@ -68306,11 +68541,11 @@
     },
     {
       "path": "src/listeners/events/particles.luau",
-      "bytes": 2092,
-      "lines": 79,
-      "sha256": "11c692c92053fd23477caee1b3100f9008d3706cb740d44aa2d27b4d7a39b99a",
+      "bytes": 2400,
+      "lines": 86,
+      "sha256": "118c83483c610b9a1524f9473e6525b4085b2ca525ded52c065db965a15b294c",
       "kind": "text",
-      "summary": "Tracks particle instances (including guiding stars and fuzzbombs), and enables/cancels related farming tasks.",
+      "summary": "Tracks particle instances, captures existing/new Guiding Star positions and fields, and enables/cancels related farming tasks.",
       "review": "documented",
       "functions": [
         "added",
@@ -68321,6 +68556,7 @@
         "@s/core/config",
         "@s/listeners/state",
         "@s/core/listeners",
+        "@s/movement/field",
         "@s/state",
         "@s/core/manager"
       ],
@@ -68711,11 +68947,11 @@
     },
     {
       "path": "src/listeners/functions/particles.luau",
-      "bytes": 9563,
-      "lines": 382,
-      "sha256": "5c0c2e8b781178ccffdc5c12bc97c3f0a9ce05e8b8a26ec480a852b60eb7edf1",
+      "bytes": 10216,
+      "lines": 401,
+      "sha256": "2905e5304513b1b34e876fc6b7c938c10b2b135c5aedb55fc171235fc5cb0844",
       "kind": "text",
-      "summary": "Hooks particle FX and event creation; tracks showers, petals, bubbles, coconuts, precise marks, flames and other effects. Puffs/meteors remain TODO.",
+      "summary": "Hooks particle FX and tracks showers, petals, bubbles, coconuts, precise marks, flames and explicit Guiding Star field events. Meteor handling remains TODO.",
       "review": "documented",
       "functions": [
         "is_hidden",
@@ -68788,11 +69024,11 @@
     },
     {
       "path": "src/listeners/functions/tokens.luau",
-      "bytes": 3819,
-      "lines": 135,
-      "sha256": "37651ec26a02bf93057542d126aaa7ac6dae1f73bfbb285c3db0bf7ac2353671",
+      "bytes": 3497,
+      "lines": 126,
+      "sha256": "1f5510708e9f36d540a7b58d93384de4df97e7644e5d6e45ef32670139dee5a2",
       "kind": "text",
-      "summary": "Hooks token creation/collection, classifies token names and updates per-field token buckets and task flags.",
+      "summary": "Hooks token creation/collection, classifies icons and updates independent auto/loot priority buckets plus honey and Token Link cleanup.",
       "review": "documented",
       "functions": [
         "on_event"
@@ -68801,6 +69037,7 @@
       "requires": [
         "@s/types",
         "@s/core/config",
+        "@s/features/token_priority",
         "@s/movement/field",
         "@s/listeners/state",
         "@s/remotes"
@@ -68813,14 +69050,10 @@
       ],
       "table_entries": 0,
       "flags": [
-        "todo",
         "atlas-source",
         "executor-api"
       ],
-      "comments": [
-        "todo const autofarm_prio = StateConfig.priority",
-        "const loot_prio = StateConfig.priority_loot"
-      ]
+      "comments": []
     },
     {
       "path": "src/listeners/hooks.luau",
@@ -69114,11 +69347,11 @@
     },
     {
       "path": "src/listeners/state/particles.luau",
-      "bytes": 2718,
-      "lines": 153,
-      "sha256": "81d42aa1ee991246ab6383287f39a7d70737f389f320e43caa0fa7222da58044",
+      "bytes": 2912,
+      "lines": 161,
+      "sha256": "5075906a3a6fd0cde64c32e148f26b50862c8c4eaf48a823ffc8870b7760e1c9",
       "kind": "text",
-      "summary": "Defines particle FX/event data types and initializes particle state buckets.",
+      "summary": "Defines particle FX/event data and initializes buckets, including Guiding Star field/position and explicit event types.",
       "review": "documented",
       "functions": [],
       "types": [
@@ -69137,6 +69370,7 @@
         "FlameEventData",
         "FlameData",
         "GuidingStarData",
+        "GuidingStarEventData",
         "FuzzbombData",
         "ParticlesState"
       ],
@@ -69233,11 +69467,11 @@
     },
     {
       "path": "src/listeners/state/tokens.luau",
-      "bytes": 1468,
-      "lines": 70,
-      "sha256": "f9b7a6272cd173df949c9f45fbef7785df4945b10331b28181b0fafcac2d2456",
+      "bytes": 1520,
+      "lines": 72,
+      "sha256": "3688e24b105b6dc0d06f2072e79830378c899fdcf69b001bd7bb880b944723ab",
       "kind": "text",
-      "summary": "Defines token and field-bucket types and initializes per-field token state.",
+      "summary": "Defines token and field-bucket types and initializes independent auto/loot priority buckets, honey tracking and token cleanup references.",
       "review": "documented",
       "functions": [
         "create_field_bucket"
@@ -69337,11 +69571,11 @@
     },
     {
       "path": "src/movement/field.luau",
-      "bytes": 4316,
-      "lines": 156,
-      "sha256": "a0313e2758e963a48f4e834452a21df36b54c5af4ec3f9ffb46c64caa12cb834",
+      "bytes": 4547,
+      "lines": 161,
+      "sha256": "d0da67555b3ebb23d42b591e7aa958a333e2b1e8d99477cc3c373429f8973f57",
       "kind": "text",
-      "summary": "Defines field names/sizes, selects current/farming fields, finds field from position and reloads unlocked fields from bee count without stale entries.",
+      "summary": "Defines field names/sizes, selects current/farming fields, finds positions including Ant Field, and reloads unlocked fields from bee count without stale entries.",
       "review": "manual",
       "functions": [
         "Set",
@@ -70262,11 +70496,11 @@
     },
     {
       "path": "src/remotes/cache.types.luau",
-      "bytes": 3342,
-      "lines": 155,
-      "sha256": "65340da519771fe06db70216e3289d35d3332fe832e4519b45c42f0ac13f39e0",
+      "bytes": 3787,
+      "lines": 169,
+      "sha256": "584d0829ee75ecda405467c1a0f5f533647407ea2b97f842b1042fcb0e058d4a",
       "kind": "text",
-      "summary": "Types for client stat cache, balloons, abilities, inventory, equipped parachutes and BSS planter records/definitions.",
+      "summary": "Types for client stat cache, balloons, abilities, inventory, hive/bee records, Blender/Wind Shrine data and BSS planter records/definitions.",
       "review": "documented",
       "functions": [],
       "types": [
@@ -70283,6 +70517,7 @@
         "RBCQuestTask",
         "RBCQuest",
         "RBCChallenge",
+        "BeeFile",
         "ClientStatCache"
       ],
       "requires": [],
@@ -70321,11 +70556,11 @@
     },
     {
       "path": "src/remotes/events.types.luau",
-      "bytes": 1500,
-      "lines": 44,
-      "sha256": "57120e90770c9b203b3a689b1df5caa84acb2bc6a1876f464a71418252cb0345",
+      "bytes": 2199,
+      "lines": 69,
+      "sha256": "d65cc4dc8adb9ff79e86301881d3785c9b1c3537ab4fb1e06084f2840f66e269",
       "kind": "text",
-      "summary": "Types for remote events/functions and game event payloads, including planter item names and collection.",
+      "summary": "Types for remote events/functions and game event payloads, including planter collection, hive feeding/RJ, Blender orders and Wind Shrine donations.",
       "review": "documented",
       "functions": [],
       "types": [
@@ -70344,17 +70579,15 @@
       "flags": [
         "atlas-source"
       ],
-      "comments": [
-        "RemoteEvents"
-      ]
+      "comments": []
     },
     {
       "path": "src/remotes/init.luau",
-      "bytes": 8938,
-      "lines": 280,
-      "sha256": "b0ff0e6af4fba42b2673a99093f73f8508754b1488b46cc5568b7ef85bf4ee24",
+      "bytes": 10096,
+      "lines": 320,
+      "sha256": "dd4cbdc26294e8bcf817446b2e21450ddaeedc082e9ceb26c7e0b64e9f78ca6e",
       "kind": "text",
-      "summary": "Facade for game remotes, client cache, buffs, gate/mob readiness, quests, local flying entities and own planter records/definitions; wraps secure calls.",
+      "summary": "Facade for game remotes, client cache, buffs, gate/mob readiness, quests, hive/egg/Blender access, local flying entities and own planter records/definitions; wraps secure calls and bundles clone ReplicatedStorage when available.",
       "review": "documented",
       "functions": [
         "Cache",
@@ -70389,11 +70622,13 @@
         "Event",
         "GetBuffInfo",
         "GetBuffTile",
+        "Badges",
         "IsPlayerFrozen",
         "CloseRBCPrompt",
         "IsGateOpen",
         "IsMobReady",
         "BeeTypes",
+        "AutoJellyTools",
         "RBCUpgrades",
         "LocalAnimation",
         "CreateLocalFlyingEntity",
@@ -70413,13 +70648,11 @@
         "StickerFile",
         "GetBeequipType",
         "GetEggType",
+        "BlenderRecipe",
+        "HiveNear",
         "StickerStack",
         "StickerStackMachine",
-        "StickerPrinterAnimator",
-        "Amulets",
-        "RewardsPopUp",
-        "Collectors",
-        "NPCData"
+        "StickerPrinterAnimator"
       ],
       "executor_apis": [],
       "table_entries": 0,
@@ -71774,17 +72007,18 @@
     },
     {
       "path": "src/tasks/farm/tokens/25.prioritytoken.luau",
-      "bytes": 3586,
-      "lines": 142,
-      "sha256": "9c0f00ee6073ed56b6a2a079f4c99ee0a531649783598cdf56bc12d66c58f3df",
+      "bytes": 3880,
+      "lines": 153,
+      "sha256": "30a19ac6f04a8097e06df6cbd2356b5096833f8d4776bdaa81e7cc465730bfa8",
       "kind": "text",
-      "summary": "Farms configured priority tokens and loot targets from per-field token buckets.",
+      "summary": "Farms configured auto/loot priority tokens, separates loot context and skips honey when explicitly ignored.",
       "review": "documented",
       "functions": [],
       "types": [],
       "requires": [
         "@s/core/manager",
         "@s/state",
+        "@s/core/config",
         "@s/movement",
         "@s/tasks/farm/check_range",
         "@s/utils/hit",
@@ -71802,11 +72036,11 @@
     },
     {
       "path": "src/tasks/farm/tokens/32.token.luau",
-      "bytes": 4912,
-      "lines": 195,
-      "sha256": "aa7eefa1a72f4d82beabd8f6a29ee4a0e30df2a1c4ad166a3b2ce5f6142d199d",
+      "bytes": 5046,
+      "lines": 198,
+      "sha256": "1ce9d9f94b726a6ef44f7e32895c9d77457b54f98d835879cdfbf4238f732601",
       "kind": "text",
-      "summary": "Selects and farms regular tokens, considering overlap, range, obstacle and token priority.",
+      "summary": "Selects regular tokens with overlap/range/obstacle checks and respects the ignore-honey setting even when priority fallback is enabled.",
       "review": "documented",
       "functions": [
         "get_token"
@@ -71911,6 +72145,42 @@
       "comments": []
     },
     {
+      "path": "src/tasks/main/14.puffshrooms.luau",
+      "bytes": 5424,
+      "lines": 205,
+      "sha256": "b4b0c4322d66a93e1bfda0c10da27e6108fe48570699890c6ffb2c029a21bd9e",
+      "kind": "text",
+      "summary": "Scans BSS Puffshroom models and GUI/attributes, selects quest/global targets, and farms near the selected Puffshroom with Blessing maintenance.",
+      "review": "documented",
+      "functions": [
+        "attribute",
+        "read",
+        "blessing",
+        "scan",
+        "refresh"
+      ],
+      "types": [],
+      "requires": [
+        "@s/core/manager",
+        "@s/core/config",
+        "@s/state",
+        "@s/movement/field",
+        "@s/movement",
+        "@s/tasks",
+        "@s/features/puffshrooms",
+        "@s/features/quests",
+        "@s/remotes"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
       "path": "src/tasks/main/15.passives.luau",
       "bytes": 882,
       "lines": 29,
@@ -71925,6 +72195,50 @@
         "@s/state",
         "@s/core/config",
         "@s/listeners/state",
+        "@s/remotes"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/tasks/main/16.combat.luau",
+      "bytes": 9450,
+      "lines": 318,
+      "sha256": "6e3c2303395e8f53d0906e341d93123607af36f08e345e1b91c6411c5683380a",
+      "kind": "text",
+      "summary": "Schedules configured and quest-requested bosses/mobs/Vicious, Ant Challenge and pass purchasing with field farming and combat materials.",
+      "review": "documented",
+      "functions": [
+        "alive",
+        "root",
+        "mob_name",
+        "move",
+        "fight",
+        "toy",
+        "button",
+        "ant",
+        "refresh"
+      ],
+      "types": [],
+      "requires": [
+        "@s/types",
+        "@s/core/manager",
+        "@s/core/config",
+        "@s/state",
+        "@s/listeners/state",
+        "@s/movement/field",
+        "@s/movement",
+        "@s/tasks",
+        "@s/services",
+        "@s/features/combat",
+        "@s/features/quests",
+        "@s/features/materials",
         "@s/remotes"
       ],
       "services": [],
@@ -71978,16 +72292,27 @@
     },
     {
       "path": "src/tasks/main/20.quests.luau",
-      "bytes": 3087,
-      "lines": 122,
-      "sha256": "4a2b8fca5b3b97834fac1a1a9614440572b119928feaad84cd07bbd2aedc0ff7",
+      "bytes": 14539,
+      "lines": 484,
+      "sha256": "4036acf6b19958e5f39e115a5a43035cc67c2e889269d4c5ff9ea61972dd3886",
       "kind": "text",
-      "summary": "Schedules quest refresh, configured NPC auto-accept/claim and Gumdrops usage while respecting quest field selection and cooldowns.",
+      "summary": "Schedules quest refresh, configured NPC auto-accept/claim, Gumdrops, toys/Memory Match, feeding/leveling/RJ, Blender crafting, Wind Shrine donations and Jelly Beans sharing with cooldowns and inventory guards.",
       "review": "documented",
       "functions": [
         "claim",
         "accept",
         "goo",
+        "toy_action",
+        "cooldown",
+        "mark",
+        "platform",
+        "use_item",
+        "sharing",
+        "donation",
+        "craft",
+        "auto_jelly",
+        "feed",
+        "action",
         "refresh"
       ],
       "types": [],
@@ -71997,8 +72322,71 @@
         "@s/core/config",
         "@s/state",
         "@s/movement/field",
+        "@s/movement",
+        "@s/services",
         "@s/features/quests",
+        "@s/remotes",
+        "@s/features/toys"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/tasks/main/21.badges.luau",
+      "bytes": 1157,
+      "lines": 43,
+      "sha256": "8fe1d69b48ee15d48d92d07065d35810327d81cc89516c790d9f1e0954e50449",
+      "kind": "text",
+      "summary": "Claims collectible BSS badges on a cooldown and reports claims to the console when available.",
+      "review": "documented",
+      "functions": [
+        "refresh"
+      ],
+      "types": [],
+      "requires": [
+        "@s/core/manager",
+        "@s/core/config",
+        "@s/state",
+        "@s/features/badges",
         "@s/remotes"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/tasks/main/22.boosters.luau",
+      "bytes": 3246,
+      "lines": 102,
+      "sha256": "ba6d6d612bf0226656ff1fb34b82570432abeda914334b919089465e9c37b462",
+      "kind": "text",
+      "summary": "Uses allowed field boosters, dice and Glitter in the current/configured field with cooldowns and RBC/field gating.",
+      "review": "documented",
+      "functions": [
+        "field",
+        "tile",
+        "refresh"
+      ],
+      "types": [],
+      "requires": [
+        "@s/core/manager",
+        "@s/core/config",
+        "@s/state",
+        "@s/movement/field",
+        "@s/features/boosters",
+        "@s/remotes",
+        "@s/features/toys"
       ],
       "services": [],
       "exports": [],
@@ -72247,11 +72635,11 @@
     },
     {
       "path": "src/tasks/main/39.setfield.luau",
-      "bytes": 1509,
-      "lines": 46,
-      "sha256": "3edca5d92fbac7e574d5d9592180d9c9ab12fb99581403e686ee71c7a28fde57",
+      "bytes": 2437,
+      "lines": 73,
+      "sha256": "d42654542f5f18187d7e89534ccaa56cfe089faa7d613891f24d20a746d75ccd",
       "kind": "text",
-      "summary": "Sets the active farming field, prioritizing configured planter farming before interval rotation across up to three unlocked fields; resets when autofarm is disabled.",
+      "summary": "Sets the farming field in RBC/planter/quest/Guiding/booster/badge/rotation precedence and resets interval rotation when autofarm is disabled.",
       "review": "manual",
       "functions": [],
       "types": [],
@@ -72262,6 +72650,10 @@
         "@s/features/field_rotation",
         "@s/features/planters",
         "@s/features/quests",
+        "@s/features/badges",
+        "@s/features/boosters",
+        "@s/features/guiding",
+        "@s/listeners/state",
         "@s/features/rbc",
         "@s/remotes",
         "@s/state"
@@ -72277,9 +72669,9 @@
     },
     {
       "path": "src/tasks/setup.luau",
-      "bytes": 2026,
-      "lines": 57,
-      "sha256": "85712f1fcb274c8ff29bfc5a3053bf7ccfd2e49dd93315726e04da411828a222",
+      "bytes": 2173,
+      "lines": 61,
+      "sha256": "6f253f74b6938e47887c74626bfb581318551f570f24b5ac066d2c66813d1d7f",
       "kind": "text",
       "summary": "Generated task import loader; preserves priority/group order from numbered task modules.",
       "review": "manual",
@@ -72292,8 +72684,12 @@
         "@s/tasks/tabs/10.config",
         "@s/tasks/main/2.menus",
         "@s/tasks/main/13.sprouts",
+        "@s/tasks/main/14.puffshrooms",
         "@s/tasks/main/15.passives",
+        "@s/tasks/main/16.combat",
         "@s/tasks/main/20.quests",
+        "@s/tasks/main/21.badges",
+        "@s/tasks/main/22.boosters",
         "@s/tasks/main/23.toys",
         "@s/tasks/main/24.stickers",
         "@s/tasks/main/25.planters",
@@ -72345,8 +72741,7 @@
       ],
       "comments": [
         "tabs",
-        "main",
-        "farm"
+        "main"
       ]
     },
     {
@@ -72801,11 +73196,11 @@
     },
     {
       "path": "src/ui_config_actions/library.luau",
-      "bytes": 1612,
-      "lines": 69,
-      "sha256": "b9fc4289174aa05c754c5b960aefa66fa5f73a430d57406942f3b778811e5ecb",
+      "bytes": 1784,
+      "lines": 77,
+      "sha256": "d03beb1111c6653742b1e8ccd82a3b4d654d65a79c0b045442ed607e93e6bf62",
       "kind": "text",
-      "summary": "Binds library-level actions such as title updates and modal opening to config state.",
+      "summary": "Binds library-level actions and opens token-priority, bear-priority and other modals from configuration actions.",
       "review": "documented",
       "functions": [
         "update_title"
@@ -72945,11 +73340,11 @@
     },
     {
       "path": "src/ui_modals/init.luau",
-      "bytes": 921,
-      "lines": 26,
-      "sha256": "32234d4f608ff789c1be4649bd36f03c8e2cf41d0d949a9674e5348c50675961",
+      "bytes": 1133,
+      "lines": 30,
+      "sha256": "603e129f116f75c8f0f767edd225de31b8d4f9868131b54d270e49ffa2223fd0",
       "kind": "text",
-      "summary": "Aggregates modal controllers and schemas for UI/library loading.",
+      "summary": "Aggregates modal controllers and schemas, including token priority and bear priority, for UI/library loading.",
       "review": "documented",
       "functions": [],
       "types": [],
@@ -72964,6 +73359,8 @@
         "@s/ui_modals/smiley",
         "@s/ui_modals/blooms",
         "@s/ui_modals/petals",
+        "@s/ui_modals/token_priority",
+        "@s/ui_modals/quest_priority",
         "@s/ui_modals/schema/duped_tokens",
         "@s/ui_modals/schema/memory_match",
         "@s/ui_modals/schema/materials",
@@ -72972,7 +73369,9 @@
         "@s/ui_modals/schema/planter_rewards",
         "@s/ui_modals/schema/smiley",
         "@s/ui_modals/schema/blooms",
-        "@s/ui_modals/schema/petals"
+        "@s/ui_modals/schema/petals",
+        "@s/ui_modals/schema/token_priority",
+        "@s/ui_modals/schema/quest_priority"
       ],
       "services": [],
       "exports": [
@@ -72985,7 +73384,9 @@
         "PlanterRewards",
         "Smiley",
         "Blooms",
-        "Petals"
+        "Petals",
+        "TokenPriority",
+        "QuestPriority"
       ],
       "executor_apis": [],
       "table_entries": 0,
@@ -73117,6 +73518,34 @@
         "@s/library/utils",
         "@s/library/elements/modal",
         "@s/library/elements/dropdown"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/ui_modals/quest_priority.luau",
+      "bytes": 1495,
+      "lines": 52,
+      "sha256": "c277e58f366619d74c9ebde8e70783b2c8ad71f28e60ad4a33932c1046c13d6b",
+      "kind": "text",
+      "summary": "Builds the bear-priority modal with per-NPC sliders bound to saved config values.",
+      "review": "documented",
+      "functions": [],
+      "types": [],
+      "requires": [
+        "@s/types",
+        "@s/core/config",
+        "@s/ui_modals/schema/quest_priority",
+        "@s/library/elements/modal",
+        "@s/library/elements/slider",
+        "@s/library/elements/label",
+        "@s/library/utils"
       ],
       "services": [],
       "exports": [],
@@ -73314,6 +73743,29 @@
       "comments": []
     },
     {
+      "path": "src/ui_modals/schema/quest_priority.luau",
+      "bytes": 597,
+      "lines": 25,
+      "sha256": "4032a4a0a1e11b8a1bbb3ff42641e6965b35d59af670b3f67a713d0d5c0517a4",
+      "kind": "text",
+      "summary": "Declares per-bear quest priority sliders and defaults for the configuration generator.",
+      "review": "documented",
+      "functions": [],
+      "types": [],
+      "requires": [
+        "@s/types",
+        "@s/ui_schema/builder"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
       "path": "src/ui_modals/schema/smiley.luau",
       "bytes": 897,
       "lines": 32,
@@ -73349,6 +73801,29 @@
       "types": [],
       "requires": [
         "@s/ui_schema/builder"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/ui_modals/schema/token_priority.luau",
+      "bytes": 453,
+      "lines": 10,
+      "sha256": "cdd6e2020140156f2365e667a2c351615708b623925f2c476a3ba112c006d1cc",
+      "kind": "text",
+      "summary": "Declares auto/loot token-priority dropdowns and the ignore-honey switch for the configuration generator.",
+      "review": "documented",
+      "functions": [],
+      "types": [],
+      "requires": [
+        "@s/ui_schema/builder",
+        "@s/features/token_priority"
       ],
       "services": [],
       "exports": [],
@@ -73417,6 +73892,37 @@
         "@s/library/elements/modal",
         "@s/library/elements/dropdown",
         "@s/services"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/ui_modals/token_priority.luau",
+      "bytes": 1842,
+      "lines": 51,
+      "sha256": "eb77acb974cd32d2d7c3305137adf4acbd6665e5c658575ea3acbb86dd31f021",
+      "kind": "text",
+      "summary": "Builds separate auto/loot token-priority dropdowns and the ignore-honey switch, with saved values and safe cleanup.",
+      "review": "documented",
+      "functions": [
+        "set_value"
+      ],
+      "types": [],
+      "requires": [
+        "@s/types",
+        "@s/core/config",
+        "@s/ui_modals/schema/token_priority",
+        "@s/library/elements/modal",
+        "@s/library/elements/dropdown",
+        "@s/library/elements/switch",
+        "@s/library/elements/label",
+        "@s/library/utils"
       ],
       "services": [],
       "exports": [],

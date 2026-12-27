@@ -23,7 +23,7 @@ const function get_token(
 	local id_bucket: Types.TokenBucket?
 	local id, nearest
 
-	if context.Loot2 or not context.Loot and StateConfig.honey_tokens then
+	if not StateConfig.ignore_honey_tokens and (context.Loot2 or not context.Loot and StateConfig.honey_tokens) then
 		const bucket = field.TreatToken
 		for i, pos in bucket do
 			if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
@@ -127,6 +127,10 @@ const function get_token(
 	if context.IgnorePrio then
 		for _, bucket in { field.PriorityToken, field.PriorityTokenLoot, field.TokenLink } do
 			for i, pos in bucket do
+				const token = TokensIdMap[i]
+				if StateConfig.ignore_honey_tokens and token and token.Honey then
+					continue
+				end
 				if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
 					continue
 				end
@@ -143,7 +147,6 @@ const function get_token(
 					continue
 				end
 
-				const token = TokensIdMap[i]
 				if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
 					continue
 				end

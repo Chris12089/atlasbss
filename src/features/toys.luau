@@ -178,13 +178,12 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 				const val = playtime_cooldown2.Value
 				playtime_cooldown = val
 				toy_playtime_cooldowns[name] = val
-			else
-				return 300
 			end
 		end
 
 		if not cooldown and not playtime_cooldown then
-			return 300
+			const text, color = Remotes.Button("Toys", true, Player, toy)
+			return if text and color ~= "Red" then 0 else 30
 		end
 
 		const last = data.ToyTimes[name]
@@ -372,6 +371,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		console.Status(nil, "Doing", name)
 	end
 	Remotes.Button("Toys", false, Player, instance)
+	if not instance:FindFirstChild("Cooldown") and not instance:FindFirstChild("PlaytimeCooldown") then
+		return not Context.Cancelled
+	end
 
 	const activated = WaitWhile(function()
 		if Context.Cancelled then

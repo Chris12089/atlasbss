@@ -116,7 +116,7 @@ const function added(instance: Instance)
 	const aphid = not vicious and string.find(name, "Aphid", 1, true) ~= nil
 
 	if vicious or aphid then
-		if aphid and not StateConfig.aphid then
+		if aphid and not StateConfig.aphid and not (StateConfig.quest_enabled and StateConfig.quest_mobs) then
 			return
 		end
 

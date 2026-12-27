@@ -166,7 +166,7 @@ def summary_for(path: str, text: str, flags: list[str], symbols: list[str], note
     if path == ".gitattributes":
         return "Git attributes for repository text and line-ending handling."
     if path == ".gitignore":
-        return "Ignores generated types, build output and private mesh-editor sources."
+        return "Ignores generated types/build output and local backup archives so private Drive records are not published."
     if path == ".luaurc":
         return "Luau strict-mode and source alias configuration for @s and @m."
     if path == "stylua.toml":
@@ -174,9 +174,9 @@ def summary_for(path: str, text: str, flags: list[str], symbols: list[str], note
     if path == "watch.fish":
         return "Fish-shell file watcher that invokes the build when source files change."
     if path == "darklua.json":
-        return "Production Darklua bundle configuration: source aliases, dev=false, variable renaming and optimization rules."
+        return "Production Darklua bundle configuration: source aliases, dev=false, variable renaming and executor-compatible interpolation/optimization rules."
     if path == "darklua.dev.json":
-        return "Development Darklua bundle configuration: source aliases, dev=true and non-renaming optimization rules."
+        return "Development Darklua bundle configuration: source aliases, dev=true, non-renaming optimization and executor-compatible interpolation rules."
     if path in {"script.lua", "rewrite.lua"}:
         return "Legacy obfuscated release artifact (Luraph-protected); not a maintainable source file. The readable implementation is under src/."
     if path == "bss/sourcemap.json":
@@ -184,12 +184,12 @@ def summary_for(path: str, text: str, flags: list[str], symbols: list[str], note
     if path.startswith(".github/assets/"):
         return "Repository documentation image asset used by README screenshots or branding."
     if path.startswith(".github/workflows/"):
-        return "GitHub Actions workflow for " + ("build and artifact upload" if path.endswith("ci.yml") else "release drafting and labeling") + "."
+        return "GitHub Actions workflow for " + ("CI checks, build artifacts and latest live release publication" if path.endswith("ci.yml") else "manual release drafting and labeling") + "."
     if path.startswith(".github/"):
         return "Repository metadata or contribution template: " + human_name(Path(path).stem) + "."
     if path.startswith(".vscode/"):
         vscode = {
-            "build.luau": "Lune build orchestrator: generates types/task imports and produces dev and production Darklua bundles.",
+            "build.luau": "Lune build orchestrator: generates types/task imports, compiles executor-compatible dev/production Darklua bundles and publishes .lua aliases.",
             "gen_config_types.luau": "Generates strict configuration types by evaluating UI schemas with safe proxies.",
             "gen_task_requires.luau": "Generates deterministic task imports from numbered task filenames and rejects duplicate priorities.",
             "gen_types.luau": "Collects exported Luau types from src into the ignored generated src/types.luau module.",

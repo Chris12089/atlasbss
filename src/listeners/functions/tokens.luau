@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
+const Priority = require("@s/features/token_priority")
 
 const FindField = require("@s/movement/field").Find
 
@@ -11,14 +12,6 @@ const Fields = Items.Field
 const TokensIdMap = Items.TokensIdMap
 
 const clock = os.clock
-const strmatch = string.match
-
---todo const autofarm_prio = StateConfig.priority
---const loot_prio = StateConfig.priority_loot
-
-const icon_id_cache: {
-	[string]: number | false,
-} = {}
 
 const buff_tokens: { read [string]: string? } = {
 	["rbxassetid://1629649299"] = "Focus",
@@ -51,60 +44,54 @@ const function on_event(name: string, t: unknown): ...unknown
 		if field_bucket then
 			local bucket1: Types.TokenBucket
 			local bucket2: Types.TokenBucket?
+			local bucket3: Types.TokenBucket?
+			const category = Priority.Category(icon, rainbow)
+			const auto = rainbow or Priority.Selected(StateConfig, category)
+			const loot = rainbow or Priority.Selected(StateConfig, category, true)
 
-			if icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353" then
+			if Priority.Honey(icon) then
 				const target_bucket = field_bucket.TreatToken
 				target_bucket[id] = pos
 				bucket1 = target_bucket
-			elseif icon == "rbxassetid://1629547638" then
+			elseif category == "Token Link" then
 				const target_bucket = field_bucket.TokenLink
 				target_bucket[id] = pos
 				bucket1 = target_bucket
 			else
 				const buff_name = buff_tokens[icon]
+					or if category ~= "Other Tokens" and category ~= "Rainbow Tokens" then category else nil
 				if buff_name then
 					const target_bucket = field_bucket.BuffToken
 					target_bucket[id] = { Pos = pos, Name = buff_name }
 					bucket1 = target_bucket
 				else
-					local asset_id = icon_id_cache[icon]
-					if asset_id == nil then
-						const match = strmatch(icon, "%d+")
-						asset_id = if match then tonumber(match) else nil
-						icon_id_cache[icon] = asset_id
-					end
-
-					if rainbow then
-						const prio_bucket = field_bucket.PriorityToken
-						const loot_bucket = field_bucket.PriorityTokenLoot
-						prio_bucket[id] = pos
-						loot_bucket[id] = pos
-						bucket1 = prio_bucket
-						bucket2 = loot_bucket
-					--[[ elseif asset_id and autofarm_prio[asset_id] then
-						const prio_bucket = field_bucket.PriorityToken
-						prio_bucket[id] = pos
-						bucket1 = prio_bucket
-					elseif asset_id and loot_prio[asset_id] then
-						const loot_bucket = field_bucket.PriorityTokenLoot
-						loot_bucket[id] = pos
-						bucket1 = loot_bucket ]]
-					else
-						const token_bucket = field_bucket.Token
-						token_bucket[id] = pos
-						bucket1 = token_bucket
-					end
+					const token_bucket = field_bucket.Token
+					token_bucket[id] = pos
+					bucket1 = token_bucket
 				end
+			end
+
+			if auto then
+				const target = field_bucket.PriorityToken
+				target[id] = pos
+				bucket2 = target
+			end
+			if loot then
+				const target = field_bucket.PriorityTokenLoot
+				target[id] = pos
+				bucket3 = target
 			end
 
 			TokensIdMap[id] = {
 				End = clock() + dur,
+				Honey = Priority.Honey(icon),
 				Bucket1 = bucket1,
 				Bucket2 = bucket2,
+				Bucket3 = bucket3,
 			}
 		end
 
-		if not StateConfig.hide_tokens or StateConfig.hide_honey_tokens and icon ~= "rbxassetid://1472135114" then
+		if not StateConfig.hide_tokens or StateConfig.hide_honey_tokens and not Priority.Honey(icon) then
 			return original(name, data)
 		end
 	elseif name == "Collect" then
@@ -119,6 +106,10 @@ const function on_event(name: string, t: unknown): ...unknown
 			const bucket2 = token.Bucket2
 			if bucket2 then
 				bucket2[id] = nil
+			end
+			const bucket3 = token.Bucket3
+			if bucket3 then
+				bucket3[id] = nil
 			end
 		end
 	end

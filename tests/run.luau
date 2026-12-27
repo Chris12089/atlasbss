@@ -1864,7 +1864,7 @@ test("quests: scheduler refreshes, claims completed quests and uses gumdrops in 
 	local data = { Eggs = { Gumdrops = 2 }, PlayerActiveTimes = {} }
 	local claims, items = {}, {}
 	local quest = {
-		State = { List = { { Type = "Goo", Field = "A" } } },
+		State = { List = { { Type = "Goo", Field = "A" } }, Priority = {} },
 		Field = function()
 			return "A"
 		end,
@@ -1882,12 +1882,15 @@ test("quests: scheduler refreshes, claims completed quests and uses gumdrops in 
 		["@s/core/manager"] = manager,
 		["@s/core/config"] = { State = config, OnChange = function() end },
 		["@s/state"] = { Root = { Position = Vector3.zero } },
+		["@s/movement"] = {},
+		["@s/services"] = {},
 		["@s/movement/field"] = {
 			Find = function()
 				return "A"
 			end,
 		},
 		["@s/features/quests"] = quest,
+		["@s/features/toys"] = {},
 		["@s/remotes"] = {
 			Cache = function()
 				return data
@@ -2146,6 +2149,10 @@ test("farming: setfield rotates using the scheduler and tolerates missing consol
 		},
 		["@s/features/field_rotation"] = rotation,
 		["@s/features/planters"] = planters,
+		["@s/features/badges"] = {},
+		["@s/features/boosters"] = {},
+		["@s/features/guiding"] = {},
+		["@s/listeners/state"] = { Items = {} },
 		["@s/features/rbc"] = load("src/features/rbc.luau"),
 		["@s/features/quests"] = {
 			Field = function()
@@ -4368,6 +4375,862 @@ test("webhook: field and hive pollen deltas are inferred without double-counting
 	now = 12
 	heartbeat:Fire()
 	equal(stats["Balloon Pollen"], 270)
+end)
+
+test("badges: field progression and collectible claims honor settings", function()
+	local badges = load("src/features/badges.luau")
+	local sets = {
+		{ Name = "Sunflower", Task = { Type = "Collect Pollen", Zone = "Sunflower Field" } },
+		{ Name = "Pine Tree", Task = { Type = "Collect Pollen", Zone = "Pine Tree Forest" } },
+		{ Name = "Other", Task = { Type = "Collect Tokens" } },
+	}
+	local data = {
+		Sunflower = { LastTier = 2, NextTier = 3, CurrentAmount = 80, GoalAmount = 100 },
+		["Pine Tree"] = { LastTier = 1, NextTier = 2, CurrentAmount = 10, GoalAmount = 100 },
+		Other = { Collectible = true },
+	}
+	local function get(name)
+		return data[name]
+	end
+	local config = { badges = true, badges_claim = true, badges_prio = "Lowest Pollen Needed" }
+	local fields = { ["Sunflower Field"] = true, ["Pine Tree Forest"] = true }
+	equal(badges.Field(config, sets, get, fields), "Sunflower Field")
+	config.badges_prio = "Lowest Level"
+	equal(badges.Field(config, sets, get, fields), "Pine Tree Forest")
+	config.badges_bl = { ["Sunflower Field"] = true }
+	config.badges_prio = "Highest Level"
+	equal(badges.Field(config, sets, get, fields), "Pine Tree Forest")
+	equal(badges.Claimable(config, sets, get)[1], "Other")
+	config.badges_claim = false
+	equal(#badges.Claimable(config, sets, get), 0)
+end)
+
+test("boosters: stack selection, cooldowns and dice/glitter requirements", function()
+	local boosters = load("src/features/boosters.luau")
+	local config = {
+		boosters_enabled = true,
+		boosters_min = 2,
+		boosters_wanted = 3,
+		boosters_dice_time = 90,
+		boosters_allowed = {
+			["Field Booster"] = true,
+			["Blue Field Booster"] = true,
+			["Loaded Dice"] = true,
+			Glitter = true,
+		},
+	}
+	local tiles = {
+		["Sunflower Field Boost"] = { TimerStart = 100, TimerDur = 900, Combo = 2 },
+		["Blue Flower Field Boost"] = { TimerStart = 100, TimerDur = 900, Combo = 3 },
+	}
+	local function tile(name)
+		return tiles[name]
+	end
+	local fields = { ["Sunflower Field"] = true, ["Blue Flower Field"] = true }
+	equal(boosters.Field(config, fields, tile, 150, "Sunflower Field"), "Blue Flower Field")
+	local stack, remaining = boosters.Stack(tiles["Sunflower Field Boost"], 150)
+	equal(stack, 2)
+	equal(remaining, 850)
+	equal(boosters.Stack(tiles["Sunflower Field Boost"], 1100), 0)
+	equal(boosters.Toy(config, "Sunflower Field", {}, 150), "Field Booster")
+	equal(boosters.Toy(config, "Sunflower Field", { ["Field Booster"] = 150 }, 160), nil)
+	equal(boosters.Dice(config, "Sunflower Field", tiles["Sunflower Field Boost"], { LoadedDice = 1 }, {}, 150), nil)
+	equal(
+		boosters.Dice(config, "Sunflower Field", tiles["Sunflower Field Boost"], { LoadedDice = 1 }, {}, 950),
+		"Loaded Dice"
+	)
+	equal(boosters.Glitter(config, "Sunflower Field", tiles["Sunflower Field Boost"], { Glitter = 1 }, {}, 150), true)
+	config.boosters_required = true
+	equal(boosters.Required(config, "Sunflower Field", {}, tile, 150), false)
+	equal(boosters.Required(config, "Sunflower Field", { ["Field Booster"] = 140 }, tile, 150), true)
+end)
+
+test("puffshrooms: rarity, levels, time and quest overrides", function()
+	local puffs = load("src/features/puffshrooms.luau")
+	equal(puffs.Rarity("PuffballMushroomModelRare"), "Rare")
+	equal(puffs.Time("2:05"), 125)
+	equal(puffs.Time("45s"), 45)
+	equal(puffs.Level("Mythic (Lvl 17)"), 17)
+	local config =
+		{ puffs_enabled = true, puffs_min_lvl = 2, puffs_max_lvl = 10, puffs_min_time = 20, puffs_min_rarity = "Rare" }
+	local common = { Field = "A", Position = Vector3.new(0, 0, 0), Rarity = "Common", Level = 3, Remaining = 60 }
+	local rare = { Field = "B", Position = Vector3.new(20, 0, 0), Rarity = "Rare", Level = 8, Remaining = 60 }
+	local high = { Field = "C", Position = Vector3.new(10, 0, 0), Rarity = "Epic", Level = 15, Remaining = 60 }
+	equal(puffs.GlobalMatch(config, common), false)
+	equal(puffs.GlobalMatch(config, rare), true)
+	equal(puffs.Select(config, { common, rare, high }, nil, Vector3.zero), rare)
+	config.puffs_high_lvl_priority = true
+	equal(puffs.Select(config, { common, rare }, nil, Vector3.zero), rare)
+	equal(
+		puffs.Select(config, { common, rare, high }, { { Field = "C", Rarity = "Epic", Level = 15 } }, Vector3.zero),
+		high
+	)
+	config.puffs_maintain = true
+	equal(puffs.Select(config, { rare }, nil, Vector3.zero, 100), nil)
+	equal(puffs.Select(config, { high }, { { Field = "C", Level = 15 } }, Vector3.zero, 100), high)
+end)
+
+test("guiding: current field, blacklist and nearest available star", function()
+	local guiding = load("src/features/guiding.luau")
+	local stars =
+		{ { Field = "A", Position = Vector3.new(20, 0, 0) }, { Field = "B", Position = Vector3.new(5, 0, 0) } }
+	local config = { guiding = true }
+	local fields = { A = true, B = true }
+	equal(guiding.Field(config, stars, fields, nil, Vector3.zero), "B")
+	equal(guiding.Field(config, stars, fields, "A", Vector3.zero), "A")
+	config.guidingfieldsbl = { B = true }
+	equal(guiding.Field(config, stars, fields, nil, Vector3.zero), "A")
+	config.guiding = false
+	equal(guiding.Field(config, stars, fields, nil, Vector3.zero), nil)
+end)
+
+test("tokens: categories, auto/loot selections and honey recognition", function()
+	local priority = load("src/features/token_priority.luau")
+	equal(priority.Category("rbxassetid://1629649299"), "Focus")
+	equal(priority.Category("http://www.roblox.com/asset/?id=253828517"), "Melody")
+	equal(priority.Category("rbxassetid://1472135114"), "Honey")
+	equal(priority.Honey("rbxassetid://2028574353"), true)
+	equal(priority.Category("rbxassetid://123", true), "Rainbow Tokens")
+	equal(priority.Category("rbxassetid://123"), "Other Tokens")
+	local config = { priority = { Focus = true }, priority_loot = { Honey = true } }
+	equal(priority.Selected(config, "Focus"), true)
+	equal(priority.Selected(config, "Focus", true), false)
+	equal(priority.Selected(config, "Honey", true), true)
+end)
+
+test("tokens: listener buckets prioritize independently and clean up", function()
+	local config = { priority = { Focus = true }, priority_loot = { Honey = true } }
+	local field =
+		{ Token = {}, PriorityToken = {}, PriorityTokenLoot = {}, TreatToken = {}, TokenLink = {}, BuffToken = {} }
+	local items = { Field = { A = field }, TokensIdMap = {} }
+	local hooked, original_calls = nil, 0
+	local original = function()
+		original_calls += 1
+	end
+	local event = {}
+	load("src/listeners/functions/tokens.luau", {
+		["@s/core/config"] = { State = config },
+		["@s/features/token_priority"] = load("src/features/token_priority.luau"),
+		["@s/movement/field"] = {
+			Find = function()
+				return "A"
+			end,
+		},
+		["@s/listeners/state"] = { Items = items, List = {} },
+		["@s/remotes"] = { Events = { CollectibleEvent = { OnClientEvent = event } } },
+	}, {
+		getconnections = function()
+			return { { Function = original } }
+		end,
+		hookfunction = function(_, fn)
+			hooked = fn
+			return original
+		end,
+		newcclosure = function(fn)
+			return fn
+		end,
+		os = {
+			clock = function()
+				return 10
+			end,
+		},
+	})
+	local pos = Vector3.new(2, 0, 3)
+	hooked("Spawn", { ID = 1, Pos = pos, Dur = 30, Icon = "rbxassetid://1629649299" })
+	hooked("Spawn", { ID = 2, Pos = pos, Dur = 30, Icon = "rbxassetid://1472135114" })
+	hooked("Spawn", { ID = 3, Pos = pos, Dur = 30, Icon = "rbxassetid://1629547638" })
+	equal(field.PriorityToken[1], pos)
+	equal(field.PriorityTokenLoot[1], nil)
+	equal(field.TreatToken[2], pos)
+	equal(field.PriorityTokenLoot[2], pos)
+	equal(field.TokenLink[3], pos)
+	equal(items.TokensIdMap[2].Honey, true)
+	hooked("Collect", { ID = 2 })
+	equal(field.TreatToken[2], nil)
+	equal(field.PriorityTokenLoot[2], nil)
+	equal(items.TokensIdMap[2], nil)
+	equal(original_calls, 4)
+end)
+
+test("tokens: priority and fallback respect ignore honey during loot", function()
+	local field = {
+		Token = {},
+		PriorityToken = { [1] = Vector3.zero },
+		PriorityTokenLoot = { [2] = Vector3.zero },
+		TreatToken = {},
+		TokenLink = {},
+		BuffToken = {},
+	}
+	local ids = { [1] = { Honey = true, End = 100 }, [2] = { Honey = true, End = 100 } }
+	local config = { ignore_honey_tokens = true, honey_tokens = true }
+	local state = { FieldName = "A", Root = { Position = Vector3.zero }, Humanoid = { WalkSpeed = 16 } }
+	local calls = {}
+	local manager = { EnabledTasks = {} }
+	manager.Add = function(name, fn)
+		manager[name] = fn
+	end
+	local mocks = {
+		["@s/core/manager"] = manager,
+		["@s/state"] = state,
+		["@s/core/config"] = { State = config },
+		["@s/listeners/state"] = { Items = { Field = { A = field }, TokensIdMap = ids } },
+		["@s/tasks/farm/check_range"] = function()
+			return true
+		end,
+		["@s/tasks/farm/avoid/31.overlap"] = function()
+			return true
+		end,
+		["@s/utils/hit"] = function()
+			return false
+		end,
+		["@s/movement"] = {
+			FarmParticle = function(_, _, _, id)
+				table.insert(calls, id)
+				return true
+			end,
+		},
+		["@s/remotes"] = { GetBuffTile = function() end },
+	}
+	local overrides = {
+		os = {
+			clock = function()
+				return 0
+			end,
+		},
+		workspace = {
+			GetServerTimeNow = function()
+				return 0
+			end,
+		},
+	}
+	load("src/tasks/farm/tokens/25.prioritytoken.luau", mocks, overrides)
+	load("src/tasks/farm/tokens/32.token.luau", mocks, overrides)
+	manager.prioritytoken({ Loot = true })
+	manager.prioritytoken({})
+	manager.token({ IgnorePrio = true })
+	equal(#calls, 0)
+	config.ignore_honey_tokens = false
+	manager.prioritytoken({ Loot = true })
+	equal(calls[1], 2)
+	manager.token({ IgnorePrio = true })
+	equal(calls[2], 1)
+end)
+
+test("quests: bear priority sorting and names normalize for settings", function()
+	local config = { quest_bear_priority = true, quest_xmas_prio = true }
+	local values = { quest_priority_bee_bear = 4, quest_priority_black_bear = 3, quest_priority_panda_bear = 1 }
+	local quests = load("src/features/quests.luau", {
+		["@s/core/config"] = { State = config, Values = values },
+		["@s/movement/field"] = { FieldNames = {} },
+		["@s/listeners/state"] = { Items = {} },
+		["@s/remotes/secure_call"] = function() end,
+		["@s/services"] = { ReplicatedStorage = {} },
+		["@s/remotes"] = {},
+	})
+	equal(quests.BearKey("Bee Bear 2026"), "quest_priority_bee_bear")
+	equal(quests.BearKey("Gummy Bear 2025"), "quest_priority_gummy_bear")
+	local list = { { NPC = "Black Bear" }, { NPC = "Panda Bear" }, { NPC = "Bee Bear 2026", Theme = "Xmas" } }
+	quests.Sort(list)
+	equal(list[1].NPC, "Bee Bear 2026")
+	equal(list[2].NPC, "Panda Bear")
+	config.quest_xmas_prio = false
+	quests.Sort(list)
+	equal(list[1].NPC, "Panda Bear")
+end)
+
+test("quests: toy actions use exact quest toy and respect paid costs", function()
+	local config = { quest_enabled = true, quest_toys = true }
+	local manager = { EnabledTasks = {} }
+	manager.Add = function(_, fn)
+		manager.fn = fn
+	end
+	manager.Cancel = function() end
+	local data = { Eggs = { Ticket = 0 } }
+	local quests = {
+		State = { List = {}, Priority = { { Type = "Toy", Toy = "Royal Jelly Dispenser" } } },
+		Refresh = function() end,
+		Claimable = function()
+			return {}
+		end,
+		Acceptable = function()
+			return {}
+		end,
+	}
+	local calls = {}
+	local platform = {
+		Position = Vector3.zero,
+		IsA = function(_, kind)
+			return kind == "BasePart"
+		end,
+	}
+	local toy = {
+		FindFirstChild = function(_, name)
+			if name == "Platform" then
+				return platform
+			end
+			if name == "CostAmount" then
+				return {
+					Value = 1,
+					IsA = function(_, kind)
+						return kind == "IntValue"
+					end,
+				}
+			end
+		end,
+	}
+	load("src/tasks/main/20.quests.luau", {
+		["@s/core/manager"] = manager,
+		["@s/core/config"] = { State = config, OnChange = function() end },
+		["@s/state"] = {},
+		["@s/movement"] = {},
+		["@s/services"] = {},
+		["@s/movement/field"] = {},
+		["@s/features/quests"] = quests,
+		["@s/features/toys"] = {
+			GetCooldown = function()
+				return 0
+			end,
+			DoToy = function(name)
+				table.insert(calls, name)
+				return true
+			end,
+		},
+		["@s/remotes"] = {
+			Cache = function()
+				return data
+			end,
+		},
+	}, {
+		os = {
+			clock = function()
+				return 100
+			end,
+		},
+		workspace = {
+			Toys = {
+				FindFirstChild = function(_, name)
+					if name == "Royal Jelly Dispenser" then
+						return toy
+					end
+				end,
+			},
+		},
+	})
+	equal(manager.fn({}), true)
+	equal(#calls, 0)
+	data.Eggs.Ticket = 2
+	equal(manager.fn({}), false)
+	equal(calls[1], "Royal Jelly Dispenser")
+end)
+
+test("quests: remaining, safe treat selection, bee targets and blender recipes", function()
+	local quests = load("src/features/quests.luau", {
+		["@s/core/config"] = { State = {}, Values = {} },
+		["@s/movement/field"] = { FieldNames = {} },
+		["@s/listeners/state"] = { Items = {} },
+		["@s/remotes/secure_call"] = function() end,
+		["@s/services"] = { ReplicatedStorage = {} },
+		["@s/remotes"] = {},
+	})
+	equal(quests.Remaining({ Progress = { 0.3, 3, 10 } }), 7)
+	equal(quests.Remaining({ Amount = 4 }), 4)
+	equal(quests.Treat("Blueberry"), true)
+	equal(quests.Treat("RoyalJelly"), false)
+	equal(quests.FeedItem(nil, { StarTreat = 5, Treat = 2 }), "Treat")
+	equal(quests.FeedItem("MoonCharm", { Treat = 2 }), nil)
+	local hive = {
+		x1 = { y1 = { Type = "Basic", Lvl = 1, Traits = { "Gifted" } }, y2 = { Type = "Basic", Lvl = 3 } },
+		x2 = { y1 = { Type = "Bomber", Lvl = 2 }, y2 = { Type = "Photon", Lvl = 1 } },
+	}
+	local x, y = quests.BeeTarget(hive, nil, nil, { BomberBee = true }, true)
+	equal(x, 1)
+	equal(y, 2)
+	x, y = quests.BeeTarget(hive, 4, nil, nil, false)
+	equal(x, 1)
+	equal(y, 1)
+	x, y = quests.BeeTarget(hive, 3, "Basic", nil, false)
+	equal(x, 1)
+	equal(y, 1)
+	local recipes = {
+		Gumdrops = { Ingredients = { { Category = "Eggs", Type = "Blueberry", Amount = 3 } } },
+		MoonCharm = { Ingredients = { { Category = "Eggs", Type = "Pineapple", Amount = 5 } } },
+	}
+	local name, amount = quests.Recipe(
+		function(key)
+			return recipes[key]
+		end,
+		{ Blueberry = 6, Pineapple = 25 },
+		10,
+		function(key)
+			return key ~= "Gumdrops"
+		end
+	)
+	equal(name, "MoonCharm")
+	equal(amount, 5)
+	equal(quests.TreatCost(0, 2), 300)
+	equal(quests.TreatCost(99, 2), 20000)
+end)
+
+test("quests: feeding, leveling and royal jelly respect inventory and auto-jelly", function()
+	local feature = load("src/features/quests.luau", {
+		["@s/core/config"] = { State = {}, Values = {} },
+		["@s/movement/field"] = { FieldNames = {} },
+		["@s/listeners/state"] = { Items = {} },
+		["@s/remotes/secure_call"] = function() end,
+		["@s/services"] = { ReplicatedStorage = {} },
+		["@s/remotes"] = {},
+	})
+	feature.Refresh = function() end
+	feature.Claimable = function()
+		return {}
+	end
+	feature.Acceptable = function()
+		return {}
+	end
+	local config = { quest_enabled = true, quest_feed_bees = true, quest_level_bees = true, quest_rj = true }
+	local manager = {}
+	manager.Add = function(_, fn)
+		manager.fn = fn
+	end
+	manager.Cancel = function() end
+	local data = {
+		Eggs = { Treat = 20, RoyalJelly = 1 },
+		PlayerActiveTimes = {},
+		Settings = {},
+		Totals = { EggUses = {} },
+		Honeycomb = { x1 = { y1 = { Type = "Basic", Lvl = 1 } } },
+	}
+	local calls = {}
+	local now = 100
+	local favorite = false
+	load("src/tasks/main/20.quests.luau", {
+		["@s/core/manager"] = manager,
+		["@s/core/config"] = { State = config, OnChange = function() end },
+		["@s/state"] = {},
+		["@s/movement"] = {},
+		["@s/services"] = { LocalPlayer = { Honeycomb = { Value = {} } } },
+		["@s/movement/field"] = {},
+		["@s/features/quests"] = feature,
+		["@s/features/toys"] = {},
+		["@s/remotes"] = {
+			Cache = function()
+				return data
+			end,
+			HiveNear = function()
+				return true
+			end,
+			GetEggType = function(item)
+				if item == "Treat" then
+					return { TreatValue = 10 }
+				end
+				if item == "StarTreat" then
+					return { TreatValue = 1000, AlwaysUse1 = true }
+				end
+				return { DisplayName = "Royal Jelly" }
+			end,
+			BeeTypes = {
+				Get = function()
+					return { Tastes = { Treats = { Likes = if favorite then { "Treat" } else {} } } }
+				end,
+			},
+			Event = {
+				GetBondToLevel = function()
+					return 25, 1
+				end,
+				ConstructHiveCellFromEgg = function(x, y, item, amount)
+					table.insert(calls, { x, y, item, amount })
+					data.Eggs[item] -= amount
+					return data.Eggs[item], true
+				end,
+			},
+		},
+	}, { os = {
+		clock = function()
+			return now
+		end,
+	} })
+	feature.State.Priority = { { Type = "Feed", Item = "Treat", Progress = { 0.4, 2, 5 } } }
+	equal(manager.fn({}), false)
+	equal(calls[1][3], "Treat")
+	equal(calls[1][4], 3)
+	now += 3
+	feature.State.Priority = { { Type = "Level", Level = 4, Progress = { 0, 0, 2 } } }
+	equal(manager.fn({}), false)
+	equal(calls[2][4], 3)
+	now += 3
+	data.Eggs.RoyalJelly = 2
+	data.Settings.RollToGifted = true
+	feature.State.Priority = { { Type = "RJ", Item = "RoyalJelly" } }
+	equal(manager.fn({}), true)
+	equal(#calls, 2)
+	data.Settings.RollToGifted = false
+	data.Settings.RollToMutationType = "Attack"
+	data.Settings.RollToRarity = "Any"
+	data.Eggs.RoyalJelly = 1
+	equal(manager.fn({}), false)
+	equal(calls[3][3], "RoyalJelly")
+	equal(calls[3][4], 1)
+	now += 3
+	favorite = true
+	feature.State.Priority = { { Type = "Level", Level = 4 } }
+	equal(manager.fn({}), false)
+	equal(calls[4][4], 2)
+	now += 3
+	data.Eggs.StarTreat = 3
+	feature.State.Priority = { { Type = "Feed", Item = "StarTreat", Progress = { 0, 0, 3 } } }
+	equal(manager.fn({}), false)
+	equal(calls[5][3], "StarTreat")
+	equal(calls[5][4], 1)
+end)
+
+test("quests: treat purchases and generic item use respect honey and inventory", function()
+	local feature = load("src/features/quests.luau", {
+		["@s/core/config"] = { State = {}, Values = {} },
+		["@s/movement/field"] = { FieldNames = {} },
+		["@s/listeners/state"] = { Items = {} },
+		["@s/remotes/secure_call"] = function() end,
+		["@s/services"] = { ReplicatedStorage = {} },
+		["@s/remotes"] = {},
+	})
+	feature.Refresh = function() end
+	feature.Claimable = function()
+		return {}
+	end
+	feature.Acceptable = function()
+		return {}
+	end
+	local config = { quest_enabled = true, quest_level_bees = true, quest_treats = true, quest_items = true }
+	local manager = {}
+	manager.Add = function(_, fn)
+		manager.fn = fn
+	end
+	manager.Cancel = function() end
+	local data = {
+		Honey = 5499,
+		Eggs = { Coconut = 1 },
+		PlayerActiveTimes = {},
+		Totals = { Purchases = { Eggs = {} } },
+		Honeycomb = { x1 = { y1 = { Type = "Basic", Lvl = 1 } } },
+	}
+	local calls = {}
+	load("src/tasks/main/20.quests.luau", {
+		["@s/core/manager"] = manager,
+		["@s/core/config"] = { State = config, OnChange = function() end },
+		["@s/state"] = { Root = { Position = Vector3.zero } },
+		["@s/movement"] = {},
+		["@s/services"] = {},
+		["@s/movement/field"] = {
+			Find = function()
+				return "A"
+			end,
+		},
+		["@s/features/quests"] = feature,
+		["@s/features/toys"] = {},
+		["@s/remotes"] = {
+			Cache = function()
+				return data
+			end,
+			GetEggType = function(item)
+				if item == "Coconut" then
+					return { DisplayName = "Coconut", Usable = true, UseCooldown = 10 }
+				end
+			end,
+			Event = {
+				ItemPackageEvent = function(action, value)
+					table.insert(calls, { action, value.Category, value.Type, value.Amount })
+					return true
+				end,
+				PlayerActivesCommand = function(value)
+					table.insert(calls, { value.Name })
+				end,
+			},
+		},
+	}, {
+		os = {
+			clock = function()
+				return 100
+			end,
+		},
+		workspace = {
+			GetServerTimeNow = function()
+				return 1000
+			end,
+		},
+	})
+	feature.State.Priority = { { Type = "Level", Level = 4 } }
+	equal(manager.fn({}), true)
+	equal(#calls, 0)
+	data.Honey = 5500
+	equal(manager.fn({}), false)
+	equal(calls[1][1], "Purchase")
+	equal(calls[1][2], "Eggs")
+	equal(calls[1][3], "Treat")
+	equal(calls[1][4], 10)
+	equal(data.Eggs.Treat, 10)
+	equal(data.Totals.Purchases.Eggs.Treat, 10)
+	feature.State.Priority = { { Type = "Items", Item = "Coconut" } }
+	equal(manager.fn({}), false)
+	equal(calls[2][1], "Coconut")
+	equal(manager.fn({}), true)
+end)
+
+test("quests: crafting, donations and sharing respect availability and cooldowns", function()
+	local feature = load("src/features/quests.luau", {
+		["@s/core/config"] = { State = {}, Values = {} },
+		["@s/movement/field"] = { FieldNames = {} },
+		["@s/listeners/state"] = { Items = {} },
+		["@s/remotes/secure_call"] = function() end,
+		["@s/services"] = { ReplicatedStorage = {} },
+		["@s/remotes"] = {},
+	})
+	feature.Refresh = function() end
+	feature.Claimable = function()
+		return {}
+	end
+	feature.Acceptable = function()
+		return {}
+	end
+	local config = { quest_enabled = true, quest_craft = true, quest_windshrine = true, quest_share_beans = true }
+	local manager = {}
+	manager.Add = function(_, fn)
+		manager.fn = fn
+	end
+	manager.Cancel = function() end
+	local data = {
+		Eggs = { Blueberry = 6, Strawberry = 6, Pineapple = 6, SunflowerSeed = 10, JellyBeans = 1 },
+		PlayerActiveTimes = {},
+		SystemTimes = {},
+	}
+	local now, playtime = 100, 1000
+	local calls = {}
+	local self = {}
+	local others = {}
+	local spot = {
+		Position = Vector3.zero,
+		IsA = function(_, kind)
+			return kind == "BasePart"
+		end,
+	}
+	local folder = {
+		FindFirstChild = function()
+			return {
+				FindFirstChild = function()
+					return spot
+				end,
+			}
+		end,
+	}
+	load("src/tasks/main/20.quests.luau", {
+		["@s/core/manager"] = manager,
+		["@s/core/config"] = { State = config, OnChange = function() end },
+		["@s/state"] = { Root = { Position = Vector3.zero } },
+		["@s/movement"] = {
+			Move = function()
+				return true
+			end,
+		},
+		["@s/services"] = {
+			LocalPlayer = self,
+			Players = {
+				GetPlayers = function()
+					return others
+				end,
+			},
+			ReplicatedStorage = {
+				FindFirstChild = function()
+					return {
+						Value = 3600,
+						IsA = function()
+							return true
+						end,
+					}
+				end,
+			},
+		},
+		["@s/movement/field"] = {
+			Find = function()
+				return "A"
+			end,
+		},
+		["@s/features/quests"] = feature,
+		["@s/features/toys"] = {},
+		["@s/remotes"] = {
+			Cache = function()
+				return data
+			end,
+			BlenderRecipe = function(key)
+				if key == "Gumdrops" then
+					return {
+						Time = 300,
+						Requirements = {},
+						Ingredients = {
+							{ Category = "Eggs", Type = "Blueberry", Amount = 3 },
+							{ Category = "Eggs", Type = "Strawberry", Amount = 3 },
+							{ Category = "Eggs", Type = "Pineapple", Amount = 3 },
+						},
+					}
+				end
+			end,
+			StatTools = {
+				CheckReqs = function()
+					return true
+				end,
+				GetTotalPlaytime = function()
+					return playtime
+				end,
+			},
+			GetEggType = function(key)
+				if key == "SunflowerSeed" then
+					return { DonatableToWindShrine = true }
+				end
+				if key == "JellyBeans" then
+					return { DisplayName = "Jelly Beans", Usable = true, UseCooldown = 30 }
+				end
+			end,
+			Event = {
+				BlenderCommand = function(action, value)
+					table.insert(calls, { action, if value then value.Count else nil })
+					if action == "PlaceOrder" then
+						return { Recipe = value.Recipe, Count = value.Count, StartTime = 1000 }
+					end
+				end,
+				WindShrineDonation = function(item, amount)
+					table.insert(calls, { item, amount })
+					return { "Thanks" }
+				end,
+				WindShrineTrigger = function()
+					table.insert(calls, { "WindShrineTrigger" })
+				end,
+				PlayerActivesCommand = function(item)
+					table.insert(calls, { item.Name })
+				end,
+			},
+		},
+	}, {
+		os = {
+			clock = function()
+				return now
+			end,
+		},
+		workspace = {
+			FindFirstChild = function()
+				return folder
+			end,
+			GetServerTimeNow = function()
+				return 1000
+			end,
+		},
+	})
+	feature.State.Priority = { { Type = "Craft", Progress = { 0, 0, 2 } } }
+	equal(manager.fn({}), false)
+	equal(calls[1][1], "PlaceOrder")
+	equal(calls[1][2], 2)
+	equal(manager.fn({}), true)
+	playtime = 1600
+	now += 16
+	equal(manager.fn({}), false)
+	equal(calls[2][1], "StopOrder")
+	feature.State.Priority = { { Type = "Donate", Item = "SunflowerSeed", Progress = { 0, 0, 5 } } }
+	equal(manager.fn({}), false)
+	equal(calls[3][1], "SunflowerSeed")
+	equal(calls[3][2], 5)
+	equal(calls[4][1], "WindShrineTrigger")
+	equal(manager.fn({}), true)
+	feature.State.Priority = { { Type = "Share" } }
+	others = { self }
+	equal(manager.fn({}), true)
+	equal(#calls, 4)
+	others = { { Character = { PrimaryPart = { Position = Vector3.zero } } } }
+	equal(manager.fn({}), false)
+	equal(calls[5][1], "Jelly Beans")
+	equal(manager.fn({}), true)
+end)
+
+test("combat: mob matching and Vicious filters", function()
+	local combat = load("src/features/combat.luau")
+	equal(combat.MobConfig("Rhino Beetle (Lvl 3)"), "beetle")
+	equal(combat.QuestMob("Gifted Vicious Bee", { { Type = "Mob", MonsterType = "Vicious Bee" } }), true)
+	equal(combat.QuestAnt({ { Type = "Ant" } }), true)
+	local config = {
+		vicious = true,
+		vicious_min = 5,
+		vicious_max = 10,
+		vicious_daily = true,
+		vicious_gifted = true,
+		vicious_ignore = true,
+	}
+	equal(combat.Vicious(config, 4, true, nil, 100000), false)
+	equal(combat.Vicious(config, 6, false, nil, 100000), false)
+	equal(combat.Vicious(config, 6, true, 99999, 100000), true)
+	config.vicious_ignore = false
+	equal(combat.Vicious(config, 6, true, 99999, 100000), false)
+	equal(combat.Vicious({}, 6, false, 99999, 100000, true), true)
+end)
+
+test("combat: quest mobs are farmed without global combat switches", function()
+	local config = { quest_enabled = true, quest_mobs = true }
+	local manager = { EnabledTasks = {} }
+	manager.Add = function(_, fn)
+		manager.fn = fn
+	end
+	manager.Cancel = function(name, value)
+		manager.EnabledTasks[name] = value
+	end
+	local root = {
+		Position = Vector3.zero,
+		IsA = function(_, kind)
+			return kind == "BasePart"
+		end,
+	}
+	local model = {
+		Parent = {},
+		Name = "Spider (Lvl 1)",
+		IsA = function(_, kind)
+			return kind == "Model"
+		end,
+		FindFirstChild = function(_, name)
+			if name == "HumanoidRootPart" then
+				return root
+			end
+		end,
+	}
+	local items = { Mob = { [model] = true }, Aphid = {}, KillTime = {} }
+	local calls = {}
+	load("src/tasks/main/16.combat.luau", {
+		["@s/core/manager"] = manager,
+		["@s/core/config"] = { State = config, Values = config, OnChange = function() end },
+		["@s/state"] = { Root = root, Humanoid = { WalkSpeed = 16 }, FieldName = "A" },
+		["@s/listeners/state"] = { Items = items },
+		["@s/movement/field"] = {
+			Find = function()
+				return "A"
+			end,
+			Set = function() end,
+		},
+		["@s/movement"] = {
+			Move = function()
+				return true
+			end,
+		},
+		["@s/tasks"] = {
+			Farm = function(context)
+				table.insert(calls, context)
+			end,
+		},
+		["@s/services"] = {},
+		["@s/features/combat"] = load("src/features/combat.luau"),
+		["@s/features/quests"] = { State = { Priority = { { Type = "Mob", MonsterType = "Spider" } } } },
+		["@s/features/materials"] = {},
+		["@s/remotes"] = {
+			Cache = function()
+				return {}
+			end,
+		},
+	})
+	equal(manager.EnabledTasks.combat, true)
+	equal(manager.fn({}), false)
+	equal(#calls, 1)
+	equal(calls[1].IgnoreAvoidMobs, true)
 end)
 
 test("hit: start escape and segment intersection", function()

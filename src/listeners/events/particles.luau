@@ -1,6 +1,7 @@
 const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
+const Field = require("@s/movement/field")
 
 const State = require("@s/state")
 const Context = State.Context
@@ -37,8 +38,9 @@ const function added(instance: Instance)
 			end
 		end
 	elseif name == "Guiding Star" then
-		guiding[instance] = {}
-		Cancel("guiding", StateConfig.guiding, State.Task1, "Cancelled", true)
+		const position = if instance:IsA("BasePart") then instance.Position else nil
+		guiding[instance] = { Field = if position then Field.Find(position) else nil, Position = position }
+		Cancel("setfield", StateConfig.guiding, State.Task1, "Cancelled")
 	elseif name == "DustBunnyInstance" and StateConfig.fuzzbombs and instance:IsA("BasePart") then
 		const plane = instance:WaitForChild("Plane", 2)
 
@@ -76,4 +78,9 @@ end
 const particles = workspace.Particles
 Listeners.Add("particles1", particles.ChildAdded:Connect(added))
 Listeners.Add("particles2", particles.ChildRemoved:Connect(removed))
+for _, instance in particles:GetChildren() do
+	if instance.Name == "Guiding Star" then
+		added(instance)
+	end
+end
 return true

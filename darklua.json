@@ -29,6 +29,7 @@
 		"filter_after_early_return",
 		"remove_comments",
 		"remove_empty_do",
+		"remove_interpolated_string",
 		"remove_function_call_parens",
 		"remove_method_definition",
 		"remove_nil_declaration",

@@ -1,6 +1,6 @@
 # Atlas BSS — Complete File Index
 
-Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers **2407 Git-tracked or new nonignored project files**; Git metadata, audit tooling and tests are excluded.
+Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers **2421 Git-tracked or new nonignored project files**; Git metadata, audit tooling and tests are excluded.
 
 ## How to use this file
 - Search for a path with `grep -n 'src/core/manager.luau' FILE_INDEX.md`.
@@ -11,22 +11,22 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
 - Regenerate with `python3 tools/index_repository.py`; check freshness with `python3 tools/index_repository.py --check`.
 
 ## Inventory
-- Atlas source files: **249**
+- Atlas source files: **263**
 - BSS reference files: **2130**
 - Decompilation placeholders: **624**
 - Decompilation empty-table modules: **17**
 - Empty source modules: **0**
 - Source stub modules: **3**
-- Files containing TODO/FIXME markers: **22**
+- Files containing TODO/FIXME markers: **21**
 - Exact duplicate content groups: **62**
-- Total bytes: **31,294,658**
+- Total bytes: **31,366,313**
 
 ## Top-level groups
 - `.github`: 7 files
 - `.vscode`: 8 files
 - `bss`: 2130 files
 - `root`: 13 files
-- `src`: 249 files
+- `src`: 263 files
 
 ## Duplicate groups
 
@@ -107,17 +107,17 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - image: 128x128.
 - `.github/pull_request_template.md` — Repository metadata or contribution template: pull request template. **5 lines / 195 bytes**; review: static; flags: none; SHA: `53ab148e1087`.
 - `.github/release-drafter.yml` — Repository metadata or contribution template: release-drafter. **28 lines / 588 bytes**; review: static; flags: none; SHA: `aabf48cea9da`.
-- `.github/workflows/ci.yml` — GitHub Actions workflow for build and artifact upload. **75 lines / 2,444 bytes**; review: manual; flags: none; SHA: `a79594346dce`.
-- `.github/workflows/release-drafter.yml` — GitHub Actions workflow for release drafting and labeling. **18 lines / 291 bytes**; review: static; flags: none; SHA: `8221e6f91f8d`.
+- `.github/workflows/ci.yml` — GitHub Actions workflow for CI checks, build artifacts and latest live release publication. **122 lines / 4,569 bytes**; review: manual; flags: none; SHA: `f5aa6af43826`.
+- `.github/workflows/release-drafter.yml` — GitHub Actions workflow for manual release drafting and labeling. **16 lines / 277 bytes**; review: static; flags: none; SHA: `bc4092cd2519`.
 ### root
 
-- `.gitignore` — Ignores generated types, build output and private mesh-editor sources. **2 lines / 21 bytes**; review: manual; flags: none; SHA: `20d9b2134084`.
+- `.gitignore` — Ignores generated types/build output and local backup archives so private Drive records are not published. **4 lines / 64 bytes**; review: manual; flags: none; SHA: `f33fed4c3dab`.
 - `.gitmodules` — Repository file for .gitmodules. **3 lines / 80 bytes**; review: static; flags: none; SHA: `7054210b7891`.
 - `.luaurc` — Luau strict-mode and source alias configuration for @s and @m. **7 lines / 91 bytes**; review: manual; flags: none; SHA: `37bba08bef25`.
 ### .vscode
 
-- `.vscode/build.luau` — Lune build orchestrator: generates types/task imports and produces dev and production Darklua bundles. **48 lines / 1,668 bytes**; review: manual; flags: none; SHA: `c1b3b5b3b145`.
-  - functions: run; requires: @lune/fs, @lune/process.
+- `.vscode/build.luau` — Lune build orchestrator: generates types/task imports, compiles executor-compatible dev/production Darklua bundles and publishes .lua aliases. **162 lines / 5,774 bytes**; review: manual; flags: executor-api; SHA: `91ae1031eb55`.
+  - functions: executor_locals, long_end, quoted_end, statement_start, run; requires: @lune/fs, @lune/luau, @lune/process; services: ReplicatedStorage; executor APIs: cloneref.
 - `.vscode/exploit.types.luau` — Executor API type declarations for editor/type-checking support. **522 lines / 23,623 bytes**; review: static; flags: executor-api, network, filesystem, global-state; SHA: `7cab27e01f93`.
   - functions: BindToClose, DefineFastFlag, DefineFastInt, DefineFastString, GetEngineFeature, GetFastFlag, GetFastInt, GetFastString; types: Function, ContentId, ProtectedString, BinaryString, QDir, QFont, FloatCurveKey, RotationCurveKey; executor APIs: getgenv, getrenv, getfenv, getsenv, getthreadidentity, setthreadidentity, hookfunction, hookmetamethod, getgc, getconnections.
 - `.vscode/extensions.json` — Recommended VS Code extensions. **8 lines / 129 bytes**; review: static; flags: none; SHA: `f92668ca1c9e`.
@@ -134,7 +134,7 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
 - `CONTRIBUTING.md` — Contribution policy, including rules for AI-generated pull requests and credit. **7 lines / 380 bytes**; review: manual; flags: executor-api, network; SHA: `ce81f9f962ae`.
   - executor APIs: request.
 - `LICENSE` — Full GNU AGPL version 3 license text used by the project. **661 lines / 34,523 bytes**; review: static; flags: none; SHA: `0d96a4ff68ad`.
-- `README.md` — Project overview, loader snippet, screenshots, contribution link and AGPL-3.0-only license notice. **57 lines / 2,048 bytes**; review: manual; flags: executor-api, network; SHA: `335a6e14c284`.
+- `README.md` — Project overview, loader snippet, screenshots, contribution link and AGPL-3.0-only license notice. **62 lines / 2,611 bytes**; review: manual; flags: executor-api, network; SHA: `3bb0cbc30207`.
   - executor APIs: loadstring.
 ### bss
 
@@ -4261,8 +4261,8 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - sourcemap: 98049 nodes, 2129 file paths.
 ### root
 
-- `darklua.dev.json` — Development Darklua bundle configuration: source aliases, dev=true and non-renaming optimization rules. **36 lines / 851 bytes**; review: manual; flags: none; SHA: `7c3eefd80c79`.
-- `darklua.json` — Production Darklua bundle configuration: source aliases, dev=false, variable renaming and optimization rules. **45 lines / 1,007 bytes**; review: manual; flags: none; SHA: `846b9569f1cf`.
+- `darklua.dev.json` — Development Darklua bundle configuration: source aliases, dev=true, non-renaming optimization and executor-compatible interpolation rules. **37 lines / 883 bytes**; review: manual; flags: none; SHA: `b4be7b79de8d`.
+- `darklua.json` — Production Darklua bundle configuration: source aliases, dev=false, variable renaming and executor-compatible interpolation/optimization rules. **46 lines / 1,039 bytes**; review: manual; flags: none; SHA: `1e67f9f5e2ba`.
 - `rewrite.lua` — Legacy obfuscated release artifact (Luraph-protected); not a maintainable source file. The readable implementation is under src/. **6 lines / 1,835,850 bytes**; review: static; flags: obfuscated, large, executor-api, global-state; SHA: `07375239e078`.
   - executor APIs: getthreadidentity, cloneref.
 - `script.lua` — Legacy obfuscated release artifact (Luraph-protected); not a maintainable source file. The readable implementation is under src/. **6 lines / 2,235,129 bytes**; review: static; flags: obfuscated, large, executor-api, global-state; SHA: `90dd80c4304d`.
@@ -4276,7 +4276,7 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: claimhive; types: Hive; requires: @s/state, @s/services, @s/remotes, @s/movement.
 - `src/core/config.luau` — Owns config state, defaults, slider normalization, deep comparison of boolean maps, UI binding/subscription, action dispatch and debounced file saving; now clones table values and protects replacement UI bindings. **292 lines / 7,096 bytes**; review: manual; flags: atlas-source, executor-api, filesystem; SHA: `7498e8f49885`.
   - functions: values_equal, copy_value, GetSliderValue, GenerateDefaults, Export, WriteConfig, SaveConfig, run_action; types: ConfigValue, ActionCallback, ConfigEvents; requires: @s/types, @s/state, @s/services; exports: State, Values, Defaults, Sliders, Events, GenerateDefaults, GetSliderValue, SaveConfig, WriteConfig, Export; executor APIs: writefile, isfolder, makefolder.
-- `src/core/config.types.luau` — Generated strict StateConfig table with 654 keys from UI and modal schemas; do not edit manually. **906 lines / 27,091 bytes**; review: documented; flags: generated, atlas-source; SHA: `4a699d99e404`.
+- `src/core/config.types.luau` — Generated strict StateConfig table with 671 keys from UI and modal schemas; do not edit manually. **923 lines / 27,696 bytes**; review: documented; flags: generated, atlas-source; SHA: `dd0453cafaec`.
   - types: StateConfig.
 - `src/core/listeners.luau` — Named RBXScriptConnection registry; replacement disconnects the previous listener, registering the same listener is idempotent, and cleanup snapshots names before disconnecting. **47 lines / 782 bytes**; review: manual; flags: atlas-source; SHA: `90a334c95e4b`.
   - functions: Add, Get, Disconnect, DisconnectAll; exports: Add, Get, Disconnect, DisconnectAll.
@@ -4286,8 +4286,14 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: Cancel, Add, Get, CancelAll; requires: @s/state; exports: Add, Get, Cancel, CancelAll.
 - `src/features/amulets.luau` — Scores amulet stats and passives, preserves old amulets, evaluates tier upgrades and selects Star generator options and double-passive cost. **331 lines / 8,933 bytes**; review: documented; flags: atlas-source; SHA: `6b4912e4eaf7`.
   - functions: Tier, group_for, selected, stat_value, passives, criteria, stat_minimum, HasCriteria; types: Generator; requires: @s/types, @s/core/config, @s/utils/constants/amulets; exports: Decision, Group, HasCriteria, Tier, StatValue, Passives, ChooseGenerator, GeneratorCost, Generators, Honey.
+- `src/features/badges.luau` — Maps BSS badge names to fields, selects progression by level or pollen remaining, honors blacklists and identifies collectible badges. **128 lines / 3,240 bytes**; review: documented; flags: atlas-source; SHA: `2b76b237334b`.
+  - functions: field_name, allowed, tier, remaining, Field, Claimable; types: Config, Set, Data; exports: FieldName, Allowed, Field, Claimable.
 - `src/features/balloon_pollen.luau` — Parses field balloon pollen labels, distinguishes zero and invalid values, and matches nearby explicit and inferred pollen amounts conservatively. **70 lines / 2,125 bytes**; review: documented; flags: atlas-source; SHA: `b463980e0af2`.
   - functions: Positive, Parse, Hive, Same; exports: Positive, Parse, Hive, Same.
+- `src/features/boosters.luau` — Selects boosted fields and toys, checks stack duration and inventory/cooldowns, and gates dice/Glitter usage by configured thresholds. **215 lines / 5,545 bytes**; review: documented; flags: atlas-source; SHA: `3d9c77939968`.
+  - functions: allowed, field_allowed, stack, limit, Field, toy_for, required_met, Dice; types: Config, Tile, Candidate; exports: Toys, Allowed, FieldAllowed, Stack, Field, Toy, Required, Dice, Glitter.
+- `src/features/combat.luau` — Defines boss spawners, matches quest mobs/Ants, and applies Vicious level, gifted and daily-reward filters. **104 lines / 2,805 bytes**; review: documented; flags: atlas-source; SHA: `48a69cb7875e`.
+  - functions: mob_config, quest_mob, quest_ant, vicious; types: Config, Boss, CombatQuest.
 - `src/features/equipment.luau` — Equips configured equipment through game remotes; isolates retry cooldowns per item, tolerates missing console state and checks task cancellation. Demon mask implementation is commented out. **113 lines / 2,466 bytes**; review: manual; flags: atlas-source; SHA: `89ebe98a724c`.
   - functions: Equip; requires: @s/types, @s/core/config, @s/state, @s/remotes, @s/movement/shops, @s/movement; exports: Equip.
 - `src/features/face.luau` — Runs a named face-targeting task; manages gyro/AutoRotate, camera/shift lock, target selection, buff and field checks, and StopDig state. **269 lines / 6,809 bytes**; review: documented; flags: atlas-source; SHA: `9cd85584ddda`.
@@ -4295,6 +4301,8 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
 - `src/features/field_rotation.luau` — Rotates up to three unlocked farming fields by a configurable interval, deduplicates choices and resets when configuration or autofarm changes. **86 lines / 1,785 bytes**; review: manual; flags: atlas-source; SHA: `7ad0ca81e8b5`.
   - functions: fields, interval, New, Reset, Get; types: Config, Available; exports: Fields, Interval, New.
 - `src/features/follow.luau` — Shared follow state: optional Field, Following and Followed flags; populated and cleared by the websocket integration. **7 lines / 108 bytes**; review: manual; flags: atlas-source; SHA: `6705b1d56a4e`.
+- `src/features/guiding.luau` — Selects a current or nearest unlocked Guiding Star field while honoring the configured blacklist. **48 lines / 973 bytes**; review: documented; flags: atlas-source; SHA: `741e887a6530`.
+  - functions: Field; types: Config, Star.
 - `src/features/materials.luau` — Collects configured materials and eggs through game remotes; classifies item types, respects inventory/buff conditions, and returns a farming-task-compatible result. **181 lines / 5,027 bytes**; review: documented; flags: atlas-source; SHA: `cfa2362192b4`.
   - functions: EggType, ConfigPrefix, has_item_buff, Run; types: Material, MaterialData, Options; requires: @s/types, @s/state, @s/core/config, @s/remotes; exports: List, EggType, ConfigPrefix, Run.
 - `src/features/memory_match.luau` — Solves BSS Memory Match by recording tiles and known pairs; now handles missing blacklists, input timeouts, absent button connections and finished games safely. **276 lines / 6,729 bytes**; review: manual; flags: atlas-source, executor-api; SHA: `b217b43ee102`.
@@ -4307,13 +4315,17 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: path, Now, Load, Save, Timers, History, Mark, Reset; types: Snapshot; requires: @s/features/planter_rewards, @s/services; exports: Now, Timers, History, Mark, Reset, Observe, Has, Finish, Unload; executor APIs: writefile, readfile, isfile, isfolder, makefolder.
 - `src/features/planters.luau` — Pure planter definitions and planning: inventory keys, manual/cycle slots, harvest thresholds, smoking detection, nectar presets/priorities/fields and farm-field selection. **333 lines / 11,367 bytes**; review: documented; flags: atlas-source; SHA: `b01dbcee0203`.
   - functions: Definition, InventoryKey, DisplayName, Matches, Active, Smoking, Field, Ready; types: ConfigValue, PlanterConfig, Config, Definition, Slot, NectarChoice; requires: @s/types; exports: Definitions, Nectars, Definition, InventoryKey, DisplayName, Matches, Active, Smoking, Field, Ready.
-- `src/features/quests.luau` — Refreshes NPC quest state; classifies quest task types, supports planter source lists, skips missing task entries and tracks progression data. **454 lines / 14,234 bytes**; review: manual; flags: atlas-source; SHA: `5faf8e1fd765`.
-  - functions: npc_enabled, get_quest_type, field_for, Field, claim_selected, available_quest, Acceptable, Claimable; types: QuestData, StateQuests, Claim; requires: @s/types, @s/core/config, @s/movement/field, @s/listeners/state, @s/remotes/secure_call, @s/services; exports: State, Refresh, Field, Acceptable, Claimable.
+- `src/features/puffshrooms.luau` — Parses Puffshroom rarity/level/time, applies global filters, prioritizes fields/levels and permits matching quest overrides. **156 lines / 4,507 bytes**; review: documented; flags: atlas-source; SHA: `b5308dc53381`.
+  - functions: rarity, rank, number, time, level, quest_match, global_match, Select; types: Config, Puff, PuffQuest; exports: Rarity, Rank, Number, Time, Level, QuestMatch, GlobalMatch, Select.
+- `src/features/quests.luau` — Refreshes NPC quest state; classifies tasks, Puffshroom rarity/level and quest actions, supports planter source lists, sorts bear/Xmas priority, and selects safe treats, hive targets and affordable Blender recipes. **659 lines / 19,341 bytes**; review: manual; flags: atlas-source; SHA: `95a10060e601`.
+  - functions: remaining, treat, feed_item, bee_target, treat_cost, recipe, npc_enabled, get_quest_type; types: QuestData, StateQuests, Claim; requires: @s/types, @s/core/config, @s/movement/field, @s/listeners/state, @s/remotes/secure_call, @s/services; exports: Bears, BearKey, Rank, Sort, State, Refresh, Field, Acceptable, Claimable, Remaining.
 - `src/features/rbc.luau` — RBC state and pure selection helpers for quests, bees, upgrades, Cog scoring, field choice, drive requirements and purchase costs. **425 lines / 11,441 bytes**; review: documented; flags: atlas-source; SHA: `8714ba62fce9`.
   - functions: Reset, SetRound, SetOptions, Active, Running, HasPass, Unlocked, color; types: QuestTask, Quest, Bee, Option, Upgrade, Config, State; requires: @s/types; exports: State, Reset, SetRound, SetOptions, Active, Running, HasPass, Unlocked, Color, QuestColor.
 - `src/features/stickers.luau` — Filters stackable sticker tiles and selected unplaced discard candidates, with deterministic sorting and duplicate/placed guards. **63 lines / 1,874 bytes**; review: documented; flags: atlas-source; SHA: `126054be6f79`.
   - functions: file, definition, StackChoice, DiscardChoice; requires: @s/types, @s/core/config, @s/remotes; exports: StackChoice, DiscardChoice.
-- `src/features/toys.luau` — Computes per-toy cooldowns and retry backoff, checks Glider access, activates toys through remotes and farms loot while preserving the previous task context and cancellation flags. **436 lines / 10,984 bytes**; review: manual; flags: todo, atlas-source; SHA: `6227ecbfbb8e`.
+- `src/features/token_priority.luau` — Classifies token icons into priority categories and separates auto/loot selection from honey-token handling. **53 lines / 1,285 bytes**; review: documented; flags: atlas-source; SHA: `4ec6b6ea6714`.
+  - functions: category, selected, honey; types: Config.
+- `src/features/toys.luau` — Computes per-toy cooldowns and retry backoff, checks Glider access, activates toys through remotes and farms loot while preserving the previous task context and cancellation flags. **438 lines / 11,201 bytes**; review: manual; flags: todo, atlas-source; SHA: `b3089c46e751`.
   - functions: checks, get_printer_egg, nectar_remaining, condenser_nectar, GetCooldown, collect_loot, wait_for_loot, DoToy; types: Toy; requires: @s/types, @s/listeners/state, @s/state, @s/core/config, @s/remotes, @s/movement; exports: DoToy, GetCooldown.
 - `src/integrations/init.luau` — Constructs Atlas service URLs and wraps HTTP requests with 2xx status handling, case-insensitive content types and console/warn fallback. **79 lines / 2,059 bytes**; review: manual; flags: atlas-source, executor-api, network; SHA: `8f69e0dd44e1`.
   - functions: GetUrl, log_error, content_type, HttpRequest; requires: @s/state; exports: GetUrl, Req; executor APIs: request, http_request.
@@ -4384,10 +4396,10 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: added, removed; requires: @s/core/manager, @s/core/listeners, @s/state, @s/core/config, @s/listeners/state.
 - `src/listeners/events/flowers.luau` — Tracks flower effect instances and enables/cancels leaves farming when the configured effect appears. **81 lines / 1,880 bytes**; review: documented; flags: atlas-source; SHA: `1d1f0a730b2f`.
   - functions: added, removing; requires: @s/core/config, @s/listeners/state, @s/core/listeners, @s/core/manager.
-- `src/listeners/events/monsters.luau` — Tracks monsters and bosses in workspace, populates per-field buckets, and watches generic mob targets so farming cancels when a mob targets the player. **214 lines / 5,337 bytes**; review: manual; flags: atlas-source; SHA: `05350fbb6bca`.
+- `src/listeners/events/monsters.luau` — Tracks monsters and bosses in workspace, populates per-field buckets, and watches generic mob targets so farming cancels when a mob targets the player. **214 lines / 5,400 bytes**; review: manual; flags: atlas-source; SHA: `a2908c9d411b`.
   - functions: find_bucket, set_boss, watch_target, changed, added, removed; types: BossKey; requires: @s/types, @s/core/config, @s/listeners/state, @s/state, @s/core/manager, @s/services.
-- `src/listeners/events/particles.luau` — Tracks particle instances (including guiding stars and fuzzbombs), and enables/cancels related farming tasks. **79 lines / 2,092 bytes**; review: documented; flags: atlas-source; SHA: `11c692c92053`.
-  - functions: added, removed; requires: @s/core/config, @s/listeners/state, @s/core/listeners, @s/state, @s/core/manager.
+- `src/listeners/events/particles.luau` — Tracks particle instances, captures existing/new Guiding Star positions and fields, and enables/cancels related farming tasks. **86 lines / 2,400 bytes**; review: documented; flags: atlas-source; SHA: `118c83483c61`.
+  - functions: added, removed; requires: @s/core/config, @s/listeners/state, @s/core/listeners, @s/movement/field, @s/state, @s/core/manager.
 - `src/listeners/events/passives.luau` — Tracks passive ability events and toggles x-flame/lineup task state and cancellation. **62 lines / 1,614 bytes**; review: documented; flags: atlas-source; SHA: `1b4922258abb`.
   - functions: cancel_lineup, on_event; requires: @s/types, @s/remotes, @s/core/listeners, @s/core/config, @s/listeners/state, @s/core/manager.
 - `src/listeners/events/planter_rewards.luau` — Tracks owned planter load/growth/collect/unload events and forwards full harvests to the monthly reward store. **51 lines / 1,743 bytes**; review: documented; flags: atlas-source; SHA: `b94c4ed634ba`.
@@ -4410,12 +4422,12 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: on_event; requires: @s/types, @s/core/config, @s/listeners/state, @s/remotes, @s/integrations/webhook; executor APIs: hookfunction, getconnections.
 - `src/listeners/functions/movement.luau` — Hooks DisablePlayerMovement and marks the current task context cancelled. **16 lines / 386 bytes**; review: documented; flags: atlas-source, executor-api; SHA: `c0c1f96cb3c7`.
   - functions: on_event; requires: @s/state, @s/listeners/state, @s/remotes; executor APIs: hookfunction.
-- `src/listeners/functions/particles.luau` — Hooks particle FX and event creation; tracks showers, petals, bubbles, coconuts, precise marks, flames and other effects. Puffs/meteors remain TODO. **382 lines / 9,563 bytes**; review: documented; flags: todo, atlas-source, executor-api; SHA: `5c0c2e8b7811`.
+- `src/listeners/functions/particles.luau` — Hooks particle FX and tracks showers, petals, bubbles, coconuts, precise marks, flames and explicit Guiding Star field events. Meteor handling remains TODO. **401 lines / 10,216 bytes**; review: documented; flags: todo, atlas-source, executor-api; SHA: `2905e5304513`.
   - functions: is_hidden, on_event; types: SporeFXData, PuffshroomData, PuffshroomSporeData; requires: @s/types, @s/core/manager, @s/core/config, @s/services, @s/state, @s/movement/field; executor APIs: hookfunction, getconnections.
 - `src/listeners/functions/rbc_mobs.luau` — Hooks Robo Bear mob creation/movement/destruction and maintains a weak-reference mob cache with cancellation when needed. **182 lines / 5,288 bytes**; review: documented; flags: atlas-source, executor-api; SHA: `806c3dcff0f3`.
   - functions: on_move, on_move_to_part, on_create, on_destroy, get_existing; requires: @s/types, @s/core/config, @s/state, @s/remotes, @s/listeners/state; executor APIs: hookfunction, getconnections.
-- `src/listeners/functions/tokens.luau` — Hooks token creation/collection, classifies token names and updates per-field token buckets and task flags. **135 lines / 3,819 bytes**; review: documented; flags: todo, atlas-source, executor-api; SHA: `37651ec26a02`.
-  - functions: on_event; requires: @s/types, @s/core/config, @s/movement/field, @s/listeners/state, @s/remotes; executor APIs: hookfunction, getconnections.
+- `src/listeners/functions/tokens.luau` — Hooks token creation/collection, classifies icons and updates independent auto/loot priority buckets plus honey and Token Link cleanup. **126 lines / 3,497 bytes**; review: documented; flags: atlas-source, executor-api; SHA: `1f5510708e9f`.
+  - functions: on_event; requires: @s/types, @s/core/config, @s/features/token_priority, @s/movement/field, @s/listeners/state, @s/remotes; executor APIs: hookfunction, getconnections.
 - `src/listeners/hooks.luau` — Installs anti-AFK, item cleanup, and event/function hooks; exposes toggles for clouds, marks, passives, duplicated tokens and websocket. **160 lines / 3,514 bytes**; review: documented; flags: atlas-source, infinite-loop; SHA: `e1cd5959cd3c`.
   - requires: @s/listeners/state, @s/core/listeners, @s/core/tasks, @s/services, @s/listeners/events/amulets, @s/listeners/events/rbc.
 - `src/listeners/state/alerts.luau` — Defines the alert state shape for field and Science Bear corruption alerts. **6 lines / 88 bytes**; review: documented; flags: atlas-source; SHA: `e63bfbb554b3`.
@@ -4436,7 +4448,7 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - types: MarkSpawnData, MarkCollectData, MarkData, MarksState; requires: @s/types.
 - `src/listeners/state/monsters.luau` — Defines monster event data and initializes monster/boss state buckets. **56 lines / 996 bytes**; review: documented; flags: atlas-source; SHA: `6c1a2272395b`.
   - types: MonsterEventData, MonsterBucket, ViciousData, AphidData, MonstersState; requires: @s/types.
-- `src/listeners/state/particles.luau` — Defines particle FX/event data types and initializes particle state buckets. **153 lines / 2,718 bytes**; review: documented; flags: atlas-source; SHA: `81d42aa1ee99`.
+- `src/listeners/state/particles.luau` — Defines particle FX/event data and initializes buckets, including Guiding Star field/position and explicit event types. **161 lines / 2,912 bytes**; review: documented; flags: atlas-source; SHA: `5075906a3a6f`.
   - types: ShowerEventData, ShowerData, PetalEventData, BubbleEventData, BubbleData, CogSawEventData, CogSawData, CoconutEventData; requires: @s/types.
 - `src/listeners/state/passives.luau` — Defines passive-event data and the passive state shape. **13 lines / 178 bytes**; review: documented; flags: atlas-source; SHA: `e5c3b8004130`.
   - types: PassiveData, PassivesState.
@@ -4444,13 +4456,13 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: weak_values; types: Entity, EntityData, RbcMobsBucket, RbcMobsState; requires: @s/types.
 - `src/listeners/state/sprouts.luau` — Defines sprout data and initializes sprout state buckets. **19 lines / 352 bytes**; review: documented; flags: atlas-source; SHA: `e989dc4b3fb3`.
   - types: Sprout, SproutsState; requires: @s/types.
-- `src/listeners/state/tokens.luau` — Defines token and field-bucket types and initializes per-field token state. **70 lines / 1,468 bytes**; review: documented; flags: atlas-source; SHA: `f9b7a6272cd1`.
+- `src/listeners/state/tokens.luau` — Defines token and field-bucket types and initializes independent auto/loot priority buckets, honey tracking and token cleanup references. **72 lines / 1,520 bytes**; review: documented; flags: atlas-source; SHA: `3688e24b105b`.
   - functions: create_field_bucket; types: TokenSpawnData, TokenCollectData, BuffToken, Token, TokenBucket, PetalData, FieldBucket, TokensState; requires: @s/types.
 - `src/main.luau` — Application entry point: waits for game/loading readiness, checks executor support, loads config/UI, claims a hive, installs hooks and starts the scheduler. **46 lines / 1,285 bytes**; review: manual; flags: atlas-source, global-state; SHA: `9c6a03387f5c`.
   - requires: @s/services, @s/checks/executor_support, @s/ui_config_actions, @s/movement/field, @s/ui_schema, @s/core/config.
 - `src/movement/face.luau` — Finds and toggles Roblox shift-lock through optional mobile/desktop UI buttons and movement state. **64 lines / 1,552 bytes**; review: manual; flags: atlas-source; SHA: `b8bf400dbad1`.
   - functions: is_enabled, lock_button, ShiftLock; requires: @s/state, @s/movement/walk, @s/services; exports: ShiftLock.
-- `src/movement/field.luau` — Defines field names/sizes, selects current/farming fields, finds field from position and reloads unlocked fields from bee count without stale entries. **156 lines / 4,316 bytes**; review: manual; flags: atlas-source; SHA: `a0313e2758e9`.
+- `src/movement/field.luau` — Defines field names/sizes, selects current/farming fields, finds positions including Ant Field, and reloads unlocked fields from bee count without stale entries. **161 lines / 4,547 bytes**; review: manual; flags: atlas-source; SHA: `d0da67555b3e`.
   - functions: Set, Find, Load; requires: @s/state, @s/remotes; exports: FieldSearch, FieldNames, AllFields, Set, Find, Load, List, ListBlue, ListRed, ListWhite.
 - `src/movement/init.luau` — Movement facade: handles cave entry/exit, glue-dispenser navigation, optional Glider pathfinding and farming particles with cancellation/range checks. **246 lines / 5,810 bytes**; review: documented; flags: todo, atlas-source, infinite-loop; SHA: `3c5dc9c78bad`.
   - functions: Move, FarmParticle; requires: @s/types, @s/listeners/state, @s/state, @s/services, @s/remotes, @s/movement/shops; exports: Move, GummyLeave, FarmParticle.
@@ -4509,14 +4521,14 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - types: ButtonColor, Activatable, ButtonFn.
 - `src/remotes/buff_tile.types.luau` — Types for buff tile display data. **10 lines / 143 bytes**; review: documented; flags: atlas-source; SHA: `2f8048ec0895`.
   - types: BuffTile.
-- `src/remotes/cache.types.luau` — Types for client stat cache, balloons, abilities, inventory, equipped parachutes and BSS planter records/definitions. **155 lines / 3,342 bytes**; review: documented; flags: atlas-source; SHA: `65340da51977`.
+- `src/remotes/cache.types.luau` — Types for client stat cache, balloons, abilities, inventory, hive/bee records, Blender/Wind Shrine data and BSS planter records/definitions. **169 lines / 3,787 bytes**; review: documented; flags: atlas-source; SHA: `584d0829ee75`.
   - types: CacheNumberMap, CacheNumberMaps, HiveBalloonData, AbilityData, PlanterName, PlanterData, PlanterType, StickerFile.
 - `src/remotes/collectors.types.luau` — Types for collector definitions and collector name unions. **38 lines / 637 bytes**; review: documented; flags: atlas-source; SHA: `060e39241054`.
   - types: Collector, CollectorName, Collectors.
-- `src/remotes/events.types.luau` — Types for remote events/functions and game event payloads, including planter item names and collection. **44 lines / 1,500 bytes**; review: documented; flags: atlas-source; SHA: `57120e90770c`.
+- `src/remotes/events.types.luau` — Types for remote events/functions and game event payloads, including planter collection, hive feeding/RJ, Blender orders and Wind Shrine donations. **69 lines / 2,199 bytes**; review: documented; flags: atlas-source; SHA: `d65cc4dc8adb`.
   - types: ItemData, EquipData, PurchaseData, Events; requires: @s/types.
-- `src/remotes/init.luau` — Facade for game remotes, client cache, buffs, gate/mob readiness, quests, local flying entities and own planter records/definitions; wraps secure calls. **280 lines / 8,938 bytes**; review: documented; flags: atlas-source; SHA: `b0ff0e6af4fb`.
-  - functions: Cache, GetBuffInfo, GetBuffTile, IsPlayerFrozen, CloseRBCPrompt, IsGateOpen, GetPlanters, IsMobReady; requires: @s/types, @s/services, @s/remotes/secure_call; services: ReplicatedStorage; exports: SecureCall, IsBeesmas, Events, Button, Cache, StatTools, Event, GetBuffInfo, GetBuffTile, IsPlayerFrozen.
+- `src/remotes/init.luau` — Facade for game remotes, client cache, buffs, gate/mob readiness, quests, hive/egg/Blender access, local flying entities and own planter records/definitions; wraps secure calls and bundles clone ReplicatedStorage when available. **320 lines / 10,096 bytes**; review: documented; flags: atlas-source; SHA: `dd4cbdc26294`.
+  - functions: Cache, GetBuffInfo, GetBuffTile, IsPlayerFrozen, CloseRBCPrompt, IsGateOpen, GetPlanters, IsMobReady; requires: @s/types, @s/services, @s/remotes/secure_call; services: ReplicatedStorage; exports: SecureCall, IsBeesmas, Events, Button, Cache, StatTools, Event, GetBuffInfo, GetBuffTile, Badges.
 - `src/remotes/secure_call.luau` — Executor-specific secure invocation wrapper using masked LuaSourceContainer upvalues and temporary thread identity/environment restoration. **86 lines / 2,638 bytes**; review: manual; flags: atlas-source, executor-api, global-state; SHA: `e9beb5d3371f`.
   - functions: buildArtifacts; executor APIs: getrenv, getfenv, setfenv, getsenv, getthreadidentity, setthreadidentity, getupvalues, setupvalue, loadstring.
 - `src/remotes/stat_tools.types.luau` — Types for stat tool lookups, stat requirements and RBC round state. **15 lines / 683 bytes**; review: documented; flags: atlas-source; SHA: `021ac80cd15c`.
@@ -4606,20 +4618,28 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - requires: @s/core/manager, @s/state, @s/listeners/state, @s/core/config, @s/tasks/farm/get_field, @s/tasks/farm/check_range.
 - `src/tasks/farm/tokens/24.tokenlink.luau` — Farms token-link targets from listener state with range/obstacle checks. **61 lines / 1,504 bytes**; review: documented; flags: atlas-source; SHA: `12c76f126a9b`.
   - requires: @s/core/manager, @s/state, @s/movement, @s/tasks/farm/check_range, @s/utils/hit, @s/listeners/state.
-- `src/tasks/farm/tokens/25.prioritytoken.luau` — Farms configured priority tokens and loot targets from per-field token buckets. **142 lines / 3,586 bytes**; review: documented; flags: atlas-source; SHA: `9c0f00ee6073`.
-  - requires: @s/core/manager, @s/state, @s/movement, @s/tasks/farm/check_range, @s/utils/hit, @s/remotes.
-- `src/tasks/farm/tokens/32.token.luau` — Selects and farms regular tokens, considering overlap, range, obstacle and token priority. **195 lines / 4,912 bytes**; review: documented; flags: atlas-source; SHA: `aa7eefa1a72f`.
+- `src/tasks/farm/tokens/25.prioritytoken.luau` — Farms configured auto/loot priority tokens, separates loot context and skips honey when explicitly ignored. **153 lines / 3,880 bytes**; review: documented; flags: atlas-source; SHA: `30a19ac6f04a`.
+  - requires: @s/core/manager, @s/state, @s/core/config, @s/movement, @s/tasks/farm/check_range, @s/utils/hit.
+- `src/tasks/farm/tokens/32.token.luau` — Selects regular tokens with overlap/range/obstacle checks and respects the ignore-honey setting even when priority fallback is enabled. **198 lines / 5,046 bytes**; review: documented; flags: atlas-source; SHA: `1ce9d9f94b72`.
   - functions: get_token; requires: @s/types, @s/core/manager, @s/state, @s/core/config, @s/tasks/farm/avoid/31.overlap, @s/tasks/farm/check_range.
 - `src/tasks/init.luau` — Task scheduler: priority queue and fallback execution, skip flags, context resets, error throttling and farm heartbeat; nested fallback no longer clears main cancellation. **162 lines / 3,444 bytes**; review: manual; flags: atlas-source; SHA: `b4f4cd820293`.
   - functions: should_skip, running, run_task, run_fallback, Farm, Start; requires: @s/types, @s/core/config, @s/state, @s/core/manager, @s/remotes, @s/features/rbc; exports: Farm, Start.
 - `src/tasks/main/13.sprouts.luau` — Finds and farms/ plants sprouts, selects rarity/field priorities, tracks planting counts and coordinates webhook TODOs. **306 lines / 7,745 bytes**; review: documented; flags: atlas-source; SHA: `2fa753329740`.
   - functions: update_amount_label, get_sprout_amount, sprout_in_field, farm_sprout, plant_sprout; requires: @s/types, @s/core/manager, @s/core/config, @s/state, @s/listeners/state, @s/services.
+- `src/tasks/main/14.puffshrooms.luau` — Scans BSS Puffshroom models and GUI/attributes, selects quest/global targets, and farms near the selected Puffshroom with Blessing maintenance. **205 lines / 5,424 bytes**; review: documented; flags: atlas-source; SHA: `b4b0c4322d66`.
+  - functions: attribute, read, blessing, scan, refresh; requires: @s/core/manager, @s/core/config, @s/state, @s/movement/field, @s/movement, @s/tasks.
 - `src/tasks/main/15.passives.luau` — Registers passive-interrupt behavior for scorching/pop/gummy star and checks active buffs. **29 lines / 882 bytes**; review: documented; flags: atlas-source; SHA: `44db76a3e542`.
   - requires: @s/core/manager, @s/state, @s/core/config, @s/listeners/state, @s/remotes.
+- `src/tasks/main/16.combat.luau` — Schedules configured and quest-requested bosses/mobs/Vicious, Ant Challenge and pass purchasing with field farming and combat materials. **318 lines / 9,450 bytes**; review: documented; flags: atlas-source; SHA: `6e3c2303395e`.
+  - functions: alive, root, mob_name, move, fight, toy, button, ant; requires: @s/types, @s/core/manager, @s/core/config, @s/state, @s/listeners/state, @s/movement/field.
 - `src/tasks/main/2.menus.luau` — Handles NPC dialogs and memory-match minigame menus; keeps menu task enabled and exposes dialog helpers. **210 lines / 5,032 bytes**; review: manual; flags: todo, atlas-source, executor-api; SHA: `4d25d3a0c6c5`.
   - functions: DoDialog; requires: @s/types, @s/core/manager, @s/core/config, @s/features/quests, @s/features/rbc, @s/movement/field; exports: Dialog, DoDialog; executor APIs: getconnections.
-- `src/tasks/main/20.quests.luau` — Schedules quest refresh, configured NPC auto-accept/claim and Gumdrops usage while respecting quest field selection and cooldowns. **122 lines / 3,087 bytes**; review: documented; flags: atlas-source; SHA: `4a2b8fca5b3b`.
-  - functions: claim, accept, goo, refresh; requires: @s/types, @s/core/manager, @s/core/config, @s/state, @s/movement/field, @s/features/quests.
+- `src/tasks/main/20.quests.luau` — Schedules quest refresh, configured NPC auto-accept/claim, Gumdrops, toys/Memory Match, feeding/leveling/RJ, Blender crafting, Wind Shrine donations and Jelly Beans sharing with cooldowns and inventory guards. **484 lines / 14,539 bytes**; review: documented; flags: atlas-source; SHA: `4036acf6b199`.
+  - functions: claim, accept, goo, toy_action, cooldown, mark, platform, use_item; requires: @s/types, @s/core/manager, @s/core/config, @s/state, @s/movement/field, @s/movement.
+- `src/tasks/main/21.badges.luau` — Claims collectible BSS badges on a cooldown and reports claims to the console when available. **43 lines / 1,157 bytes**; review: documented; flags: atlas-source; SHA: `8fe1d69b48ee`.
+  - functions: refresh; requires: @s/core/manager, @s/core/config, @s/state, @s/features/badges, @s/remotes.
+- `src/tasks/main/22.boosters.luau` — Uses allowed field boosters, dice and Glitter in the current/configured field with cooldowns and RBC/field gating. **102 lines / 3,246 bytes**; review: documented; flags: atlas-source; SHA: `ba6d6d612bf0`.
+  - functions: field, tile, refresh; requires: @s/core/manager, @s/core/config, @s/state, @s/movement/field, @s/features/boosters, @s/remotes.
 - `src/tasks/main/23.toys.luau` — Schedules ready toys by cooldown/route cost (including opt-in Glider), handles wealth-only mode and refreshes when toy config changes. **241 lines / 6,280 bytes**; review: manual; flags: atlas-source; SHA: `bc92d674b34e`.
   - functions: get_ready, get_next, refresh, refresh_selection; types: Route; requires: @s/types, @s/core/manager, @s/state, @s/core/config, @s/movement, @s/movement/pathfinding.
 - `src/tasks/main/24.stickers.luau` — Runs sticker stacking and selected discard through BSS remotes, with stacker movement, cooldowns and retry handling. **83 lines / 2,178 bytes**; review: documented; flags: atlas-source; SHA: `a7bcd8bfb4c7`.
@@ -4632,9 +4652,9 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: cooldown, buy_drives, notify, equipment, buy_pass, start_challenge, choose_quest, choose_bee; requires: @s/types, @s/core/manager, @s/core/config, @s/state, @s/services, @s/remotes.
 - `src/tasks/main/30.follow.luau` — Follows configured player fields and refreshes/cancels when follow config changes. **53 lines / 1,524 bytes**; review: documented; flags: atlas-source; SHA: `16764018d201`.
   - functions: refresh; requires: @s/state, @s/core/manager, @s/movement/field, @s/core/config, @s/services, @s/features/follow.
-- `src/tasks/main/39.setfield.luau` — Sets the active farming field, prioritizing configured planter farming before interval rotation across up to three unlocked fields; resets when autofarm is disabled. **46 lines / 1,509 bytes**; review: manual; flags: atlas-source; SHA: `3edca5d92fba`.
+- `src/tasks/main/39.setfield.luau` — Sets the farming field in RBC/planter/quest/Guiding/booster/badge/rotation precedence and resets interval rotation when autofarm is disabled. **73 lines / 2,437 bytes**; review: manual; flags: atlas-source; SHA: `d42654542f5f`.
   - requires: @s/core/manager, @s/core/config, @s/movement/field, @s/features/field_rotation, @s/features/planters, @s/features/quests.
-- `src/tasks/setup.luau` — Generated task import loader; preserves priority/group order from numbered task modules. **57 lines / 2,026 bytes**; review: manual; flags: generated, atlas-source; SHA: `85712f1fcb27`.
+- `src/tasks/setup.luau` — Generated task import loader; preserves priority/group order from numbered task modules. **61 lines / 2,173 bytes**; review: manual; flags: generated, atlas-source; SHA: `6f253f74b693`.
   - requires: @s/tasks/tabs/1.home, @s/tasks/tabs/2.farming, @s/tasks/tabs/9.settings, @s/tasks/tabs/10.config, @s/tasks/main/2.menus, @s/tasks/main/13.sprouts.
 - `src/tasks/tabs/1.home.luau` — Updates home-tab runtime labels and starts the named home task for periodic UI refresh. **93 lines / 2,320 bytes**; review: documented; flags: atlas-source, infinite-loop; SHA: `502813231f0a`.
   - requires: @s/services, @s/core/tasks, @s/core/config, @s/utils/format.
@@ -4668,7 +4688,7 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - requires: @s/library/utils, @s/core/config, @s/core/listeners, @s/services, @s/remotes, @s/integrations/websocket; executor APIs: hookfunction.
 - `src/ui_config_actions/init.luau` — Requires all tab config-action modules and returns the library-specific action binder. **14 lines / 516 bytes**; review: documented; flags: atlas-source, global-state; SHA: `1d379dd22c3f`.
   - requires: @s/ui_config_actions/1.home, @s/ui_config_actions/2.farming, @s/ui_config_actions/3.combat, @s/ui_config_actions/4.quests, @s/ui_config_actions/5.planters, @s/ui_config_actions/6.toys.
-- `src/ui_config_actions/library.luau` — Binds library-level actions such as title updates and modal opening to config state. **69 lines / 1,612 bytes**; review: documented; flags: atlas-source; SHA: `b9fc4289174a`.
+- `src/ui_config_actions/library.luau` — Binds library-level actions and opens token-priority, bear-priority and other modals from configuration actions. **77 lines / 1,784 bytes**; review: documented; flags: atlas-source; SHA: `d03beb1111c6`.
   - functions: update_title; requires: @s/types, @s/ui_modals, @s/core/config, @s/utils/constants/amulets.
 - `src/ui_modals/amulets.luau` — Builds amulet configuration modals for stat/passive criteria, dropdowns, sliders, switches and per-generator settings. **108 lines / 3,191 bytes**; review: documented; flags: atlas-source; SHA: `f6fa92f9083b`.
   - functions: set_value, number_value, label; requires: @s/types, @s/core/config, @s/utils/constants/amulets, @s/library/elements/modal, @s/library/elements/dropdown, @s/library/elements/slider.
@@ -4678,7 +4698,7 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: add_row; requires: @s/types, @s/library/elements/modal, @s/ui_modals/schema/changelogs.
 - `src/ui_modals/duped_tokens.luau` — Builds duplicated-token selection modal and updates whitelist config. **61 lines / 1,696 bytes**; review: documented; flags: atlas-source; SHA: `031058fd957f`.
   - requires: @s/types, @s/core/config, @s/library/elements/modal, @s/library/elements/switch, @s/utils/constants/duped_tokens.
-- `src/ui_modals/init.luau` — Aggregates modal controllers and schemas for UI/library loading. **26 lines / 921 bytes**; review: documented; flags: atlas-source; SHA: `32234d4f608f`.
+- `src/ui_modals/init.luau` — Aggregates modal controllers and schemas, including token priority and bear priority, for UI/library loading. **30 lines / 1,133 bytes**; review: documented; flags: atlas-source; SHA: `603e129f116f`.
   - requires: @s/ui_modals/changelogs, @s/ui_modals/duped_tokens, @s/ui_modals/memory_match, @s/ui_modals/materials, @s/ui_modals/stickers, @s/ui_modals/amulets; exports: Changelogs, DupedTokens, MemoryMatch, Materials, Stickers, Amulets, PlanterRewards, Smiley, Blooms, Petals.
 - `src/ui_modals/materials.luau` — Builds materials modal controls for egg/material settings and synchronizes config. **119 lines / 3,265 bytes**; review: documented; flags: atlas-source; SHA: `535d614c0f41`.
   - functions: set_value; requires: @s/types, @s/core/config, @s/features/materials, @s/ui_modals/schema/materials, @s/services, @s/library/elements/modal.
@@ -4688,6 +4708,8 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - functions: set_value, refresh_group; requires: @s/types, @s/core/config, @s/ui_modals/schema/petals, @s/library/elements/modal, @s/library/elements/slider, @s/library/elements/switch.
 - `src/ui_modals/planter_rewards.luau` — Builds searchable monthly reward status rows, selection controls and manual Mark/Reset actions. **136 lines / 3,879 bytes**; review: documented; flags: atlas-source; SHA: `1a9eaa4934e1`.
   - functions: label, button, set_value, refresh, tick; types: Row; requires: @s/types, @s/core/config, @s/features/planter_rewards, @s/features/planter_rewards_store, @s/library/utils, @s/library/elements/modal.
+- `src/ui_modals/quest_priority.luau` — Builds the bear-priority modal with per-NPC sliders bound to saved config values. **52 lines / 1,495 bytes**; review: documented; flags: atlas-source; SHA: `c277e58f3666`.
+  - requires: @s/types, @s/core/config, @s/ui_modals/schema/quest_priority, @s/library/elements/modal, @s/library/elements/slider, @s/library/elements/label.
 - `src/ui_modals/schema/amulets.luau` — Declares config defaults for amulet generator selection, stat/passive criteria and tier/keep-old settings. **40 lines / 1,254 bytes**; review: documented; flags: atlas-source; SHA: `bab4d7451a5b`.
   - requires: @s/types, @s/ui_schema/builder, @s/utils/constants/amulets.
 - `src/ui_modals/schema/blooms.luau` — Schema for bloom priorities and per-group config controls. **26 lines / 616 bytes**; review: documented; flags: atlas-source; SHA: `be7ecfe0ad3a`.
@@ -4703,14 +4725,20 @@ Baseline commit: `c9158ed55dbb77761b9732458a048967cfe75916`. This index covers *
   - requires: @s/types, @s/ui_schema/builder, @s/utils/constants/petals.
 - `src/ui_modals/schema/planter_rewards.luau` — Declares the monthly reward selection map default and provides reward dropdown options for the modal. **8 lines / 285 bytes**; review: documented; flags: atlas-source; SHA: `2b722790cd86`.
   - requires: @s/ui_schema/builder, @s/features/planter_rewards.
+- `src/ui_modals/schema/quest_priority.luau` — Declares per-bear quest priority sliders and defaults for the configuration generator. **25 lines / 597 bytes**; review: documented; flags: atlas-source; SHA: `4032a4a0a1e1`.
+  - requires: @s/types, @s/ui_schema/builder.
 - `src/ui_modals/schema/smiley.luau` — Schema for smiley-token priority settings. **32 lines / 897 bytes**; review: documented; flags: atlas-source; SHA: `28e89e642572`.
   - requires: @s/types, @s/ui_schema/builder, @s/utils/constants/smiley.
 - `src/ui_modals/schema/stickers.luau` — Schema for sticker stacker/discard dropdowns; currently has empty option lists. **8 lines / 279 bytes**; review: manual; flags: atlas-source; SHA: `0474ab344a44`.
   - requires: @s/ui_schema/builder.
+- `src/ui_modals/schema/token_priority.luau` — Declares auto/loot token-priority dropdowns and the ignore-honey switch for the configuration generator. **10 lines / 453 bytes**; review: documented; flags: atlas-source; SHA: `cdd6e2020140`.
+  - requires: @s/ui_schema/builder, @s/features/token_priority.
 - `src/ui_modals/smiley.luau` — Builds smiley-token priority modal and synchronizes group values with config; icons are TODO. **99 lines / 2,588 bytes**; review: documented; flags: todo, atlas-source; SHA: `ef9cc9b59978`.
   - functions: set_value, refresh_group; requires: @s/types, @s/core/config, @s/ui_modals/schema/smiley, @s/library/elements/modal, @s/library/elements/slider, @s/library/elements/switch.
 - `src/ui_modals/stickers.luau` — Builds sticker stacker/discard grid with mode-specific filtering, deterministic order, tooltips and selection state; writes config updates. **213 lines / 5,847 bytes**; review: manual; flags: atlas-source; SHA: `2c7757fda3a7`.
   - functions: hide_tooltip, show_tooltip, update; types: Tile; requires: @s/types, @s/core/config, @s/remotes, @s/library/utils, @s/library/elements/modal, @s/library/elements/dropdown.
+- `src/ui_modals/token_priority.luau` — Builds separate auto/loot token-priority dropdowns and the ignore-honey switch, with saved values and safe cleanup. **51 lines / 1,842 bytes**; review: documented; flags: atlas-source; SHA: `eb77acb974cd`.
+  - functions: set_value; requires: @s/types, @s/core/config, @s/ui_modals/schema/token_priority, @s/library/elements/modal, @s/library/elements/dropdown, @s/library/elements/switch.
 - `src/ui_schema/1.home.luau` — Home tab schema: home status and credits folders. **19 lines / 680 bytes**; review: documented; flags: atlas-source; SHA: `5db2c44c91ec`.
   - requires: @s/ui_schema/builder.
 - `src/ui_schema/10.config.luau` — Config tab schema: profile/config selection, create/rename/autoload and import/export controls. **50 lines / 1,885 bytes**; review: documented; flags: atlas-source; SHA: `5b8bf5c4b235`.

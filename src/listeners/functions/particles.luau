@@ -288,6 +288,25 @@ const function on_event(name: string, t: unknown): ...unknown
 		if is_hidden("Flames") then
 			return
 		end
+	elseif name == "FieldStar" then
+		const data = t :: Types.GuidingStarEventData
+		if data.Type == "Guiding Star" and type(data.Zone) == "string" then
+			if data.Action == "Make" then
+				const bounds = data.BoundingBox
+				Items.Guiding[data.Zone] = {
+					Field = data.Zone,
+					Position = if bounds then (bounds.Min + bounds.Max) * 0.5 else nil,
+				}
+				Manager.Cancel("setfield", StateConfig.guiding, State.Task1, "Cancelled")
+			elseif data.Action == "Destroy" then
+				Items.Guiding[data.Zone] = nil
+				for key, star in Items.Guiding do
+					if star and star.Field == data.Zone then
+						Items.Guiding[key] = nil
+					end
+				end
+			end
+		end
 	elseif name == "PuffshroomSporeThrow" and StateConfig.puffs_enabled then
 		--todo puffs
 		--[[ for i,data in pairs(items.puffshroom) do

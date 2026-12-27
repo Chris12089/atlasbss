@@ -29,6 +29,14 @@ return function(library: Types.UI)
 		Modals.Petals(library)
 	end)
 
+	OnChange("priority_tokens_open", function()
+		Modals.TokenPriority(library)
+	end)
+
+	OnChange("quest_bear_priority_open", function()
+		Modals.QuestPriority(library)
+	end)
+
 	OnChange("memorymatch_bl_open", function()
 		Modals.MemoryMatch(library)
 	end)

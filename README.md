@@ -4,16 +4,17 @@
   </h1>
 
   <p>
-    <a href="https://github.com/Chris12089/atlasbss"><img src="https://img.shields.io/github/stars/Chris12089/atlasbss?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
-     <a href="https://github.com/Chris12089/atlasbss/releases"><img src="https://img.shields.io/github/downloads/Chris12089/atlasbss/total" alt="GitHub total downloads" /></a>
-    <a href="https://github.com/Chris12089/atlasbss/LICENSE"> <img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg" alt="License: AGPL-3.0-only" /></a>
+    <a href="https://github.com/amer6767/atlasbss-live"><img src="https://img.shields.io/github/stars/amer6767/atlasbss-live?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
+     <a href="https://github.com/amer6767/atlasbss-live/releases"><img src="https://img.shields.io/github/downloads/amer6767/atlasbss-live/total" alt="GitHub total downloads" /></a>
+    <a href="https://github.com/amer6767/atlasbss-live/blob/main/LICENSE"> <img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg" alt="License: AGPL-3.0-only" /></a>
     <a href="https://discord.gg/KevBAZ3SE9"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Join the Discord" /></a>
   </p>
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/Chris12089/atlasbss/main/script.lua"))()
+loadstring(game:HttpGet("https://github.com/amer6767/atlasbss-live/releases/latest/download/script.lua"))()
 ```
 
+  <p>Based on <a href="https://github.com/Chris12089/atlasbss">Chris12089/atlasbss</a>. Live releases are published automatically from <code>main</code> after CI passes.</p>
 </div>
 
 ## Screenshots
@@ -47,6 +48,10 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/Chris12089/atlasbss/m
     </tr>
   </table>
 </details>
+
+## Live testing
+
+The loader above always downloads the latest published production build. Each `main` build runs the index, formatting, tests and source analysis before publishing `script.lua`, `dev.lua` and `SHA256SUMS.txt`. Gameplay still needs to be tested in Roblox; see [FEATURE_STATUS.md](FEATURE_STATUS.md) for implemented and unfinished features.
 
 ## Contributing
 

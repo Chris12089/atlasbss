@@ -11,6 +11,8 @@ return {
 	Smiley = require("@s/ui_modals/smiley"),
 	Blooms = require("@s/ui_modals/blooms"),
 	Petals = require("@s/ui_modals/petals"),
+	TokenPriority = require("@s/ui_modals/token_priority"),
+	QuestPriority = require("@s/ui_modals/quest_priority"),
 
 	Schemas = {
 		require("@s/ui_modals/schema/duped_tokens"),
@@ -22,5 +24,7 @@ return {
 		require("@s/ui_modals/schema/smiley"),
 		require("@s/ui_modals/schema/blooms"),
 		require("@s/ui_modals/schema/petals"),
+		require("@s/ui_modals/schema/token_priority"),
+		require("@s/ui_modals/schema/quest_priority"),
 	},
 }
