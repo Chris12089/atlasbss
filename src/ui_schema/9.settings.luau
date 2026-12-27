@@ -5,7 +5,9 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 	UI.Folder("Movement", {
 		UI.Switch("Use Red Cannon", "cannon", false),
 		UI.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
-		UI.Switch("Use Glider", "glider", false),
+		UI.Switch("Use Glider", "glider", false, {
+			Tooltip = "Use an equipped Glider for clear downhill shortcuts; falls back to walking if it fails.",
+		}),
 	}, { Enabled = true }),
 
 	UI.Folder("Settings", {

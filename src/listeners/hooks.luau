@@ -130,6 +130,10 @@ Tasks.Add("items", function()
 	end
 end)
 
+require("@s/listeners/events/amulets")
+require("@s/listeners/events/rbc")
+require("@s/listeners/events/planter_rewards")
+require("@s/listeners/events/webhook")
 require("@s/listeners/events/monsters")
 require("@s/listeners/events/particles")
 

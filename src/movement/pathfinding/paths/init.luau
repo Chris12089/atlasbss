@@ -13,6 +13,7 @@ const groups = {
 	require("@s/movement/pathfinding/paths/diamond"),
 	require("@s/movement/pathfinding/paths/drop"),
 	require("@s/movement/pathfinding/paths/jump"),
+	{ Glider = require("@s/movement/pathfinding/paths/glider").Glide },
 }
 
 for _, group in groups do

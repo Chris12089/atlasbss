@@ -151,6 +151,10 @@ return function(
 	end
 
 	const goal = waypoints[goal_serial]
+	if not waypoints[start_serial] or not goal then
+		return nil
+	end
+
 	const discounted_links = if cannon_links
 			and next(cannon_links)
 			and (destination - start).Magnitude >= 300

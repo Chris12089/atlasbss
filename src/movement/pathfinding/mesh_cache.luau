@@ -61,6 +61,7 @@ return function(field_pos: Vector3, field_size: Vector3, avoid: Types.AvoidMap?)
 	for id in waypoints do
 		table.insert(point_ids, id)
 	end
+	table.sort(point_ids)
 
 	const mesh: CachedMesh = {
 		FieldPosition = field_pos,

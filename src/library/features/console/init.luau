@@ -37,8 +37,10 @@ return function(parent: ScreenGui, main_window: GuiObject): Console
 			const viewport = parent.AbsoluteSize
 			const right = main_window.AbsolutePosition.X + main_window.AbsoluteSize.X + GAP
 			const x = math.clamp(right, GAP, math.max(GAP, viewport.X - width - GAP))
+			const preferred_y = main_window.AbsolutePosition.Y + GuiService:GetGuiInset().Y
+			const y = math.clamp(preferred_y, GAP, math.max(GAP, viewport.Y - size.Y - GAP))
 
-			main.Position = UDim2.fromOffset(x, main_window.AbsolutePosition.Y + GuiService:GetGuiInset().Y)
+			main.Position = UDim2.fromOffset(x, y)
 			main.Visible = true
 		end
 	end

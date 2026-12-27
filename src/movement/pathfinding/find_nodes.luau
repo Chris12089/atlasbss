@@ -51,8 +51,10 @@ const function FindNodes(
 
 		const diff = position - start
 		const start_dist = diff:Dot(diff)
+		const nearer_start = start_dist < start_best
+			or (start_serial ~= nil and start_dist == start_best and serial < start_serial)
 
-		if start_dist < start_best and not workspace:Raycast(start, diff, params) then
+		if nearer_start and not workspace:Raycast(start, diff, params) then
 			start_serial = serial
 			start_best = start_dist
 		end
@@ -60,8 +62,10 @@ const function FindNodes(
 		if destination then
 			const goal_diff = destination - position
 			const goal_dist = goal_diff:Dot(goal_diff)
+			const nearer_goal = goal_dist < goal_best
+				or (goal_serial ~= nil and goal_dist == goal_best and serial < goal_serial)
 
-			if goal_dist < goal_best then
+			if nearer_goal then
 				goal_serial = serial
 				goal_best = goal_dist
 			end

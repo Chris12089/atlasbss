@@ -37,6 +37,16 @@ const function is_open(): boolean
 	return sel ~= nil and sel.Name == "Search"
 end
 
+const function matches_query(text: string, query: string): boolean
+	const normalized = string.lower(text)
+	for word in query:gmatch("%S+") do
+		if not normalized:find(word, 1, true) then
+			return false
+		end
+	end
+	return true
+end
+
 return function(ui: Types.UI): Search
 	const search_tab = CreateTab(ui, "Search")
 	search_tab.Button:Destroy()
@@ -104,7 +114,7 @@ return function(ui: Types.UI): Search
 		else
 			local total = 0
 			for _, item in items do
-				if not item.IsAvailable() or not item.SearchText:find(search_query, 1, true) then
+				if not item.IsAvailable() or not matches_query(item.SearchText, search_query) then
 					continue
 				end
 

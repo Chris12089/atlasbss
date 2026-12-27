@@ -3,6 +3,10 @@ export type StateConfig = {
 	dev_draw_paths: boolean,
 	field: string,
 	autofarm: boolean,
+	multi_field: boolean,
+	field2: string,
+	field3: string,
+	field_switch_interval: number,
 	face_balloons: boolean,
 	face_gballoons: boolean,
 	face_bubbles: boolean,
@@ -223,7 +227,20 @@ export type StateConfig = {
 	planters_manual_planter1_plant: boolean,
 	planters_manual_farm_field: boolean,
 	planters_manual_planter1_ignore_smoking: boolean,
-	planters_manual_planter1_planter: "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_manual_planter1_planter: "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_manual_planter1_field1: string,
 	planters_manual_planter1_field2: string,
 	planters_manual_planter1_field3: string,
@@ -235,7 +252,20 @@ export type StateConfig = {
 	planters_manual_planter2_harvest: boolean,
 	planters_manual_planter2_plant: boolean,
 	planters_manual_planter2_ignore_smoking: boolean,
-	planters_manual_planter2_planter: "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_manual_planter2_planter: "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_manual_planter2_field1: string,
 	planters_manual_planter2_field2: string,
 	planters_manual_planter2_field3: string,
@@ -247,7 +277,20 @@ export type StateConfig = {
 	planters_manual_planter3_harvest: boolean,
 	planters_manual_planter3_plant: boolean,
 	planters_manual_planter3_ignore_smoking: boolean,
-	planters_manual_planter3_planter: "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_manual_planter3_planter: "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_manual_planter3_field1: string,
 	planters_manual_planter3_field2: string,
 	planters_manual_planter3_field3: string,
@@ -261,55 +304,265 @@ export type StateConfig = {
 	planters_cycles_cycle1_harvest_after_time: boolean,
 	planters_cycles_cycle1_time_to_harvest: number,
 	planters_cycles_cycle1_ignore_smoking: boolean,
-	planters_cycles_cycle1_planter1: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle1_planter1: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle1_field1: string,
-	planters_cycles_cycle1_planter2: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle1_planter2: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle1_field2: string,
-	planters_cycles_cycle1_planter3: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle1_planter3: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle1_field3: string,
 	planters_cycles_cycle2_harvest_at_percentage: boolean,
 	planters_cycles_cycle2_harvest_at: number,
 	planters_cycles_cycle2_harvest_after_time: boolean,
 	planters_cycles_cycle2_time_to_harvest: number,
 	planters_cycles_cycle2_ignore_smoking: boolean,
-	planters_cycles_cycle2_planter1: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle2_planter1: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle2_field1: string,
-	planters_cycles_cycle2_planter2: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle2_planter2: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle2_field2: string,
-	planters_cycles_cycle2_planter3: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle2_planter3: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle2_field3: string,
 	planters_cycles_cycle3_harvest_at_percentage: boolean,
 	planters_cycles_cycle3_harvest_at: number,
 	planters_cycles_cycle3_harvest_after_time: boolean,
 	planters_cycles_cycle3_time_to_harvest: number,
 	planters_cycles_cycle3_ignore_smoking: boolean,
-	planters_cycles_cycle3_planter1: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle3_planter1: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle3_field1: string,
-	planters_cycles_cycle3_planter2: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle3_planter2: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle3_field2: string,
-	planters_cycles_cycle3_planter3: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle3_planter3: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle3_field3: string,
 	planters_cycles_cycle4_harvest_at_percentage: boolean,
 	planters_cycles_cycle4_harvest_at: number,
 	planters_cycles_cycle4_harvest_after_time: boolean,
 	planters_cycles_cycle4_time_to_harvest: number,
 	planters_cycles_cycle4_ignore_smoking: boolean,
-	planters_cycles_cycle4_planter1: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle4_planter1: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle4_field1: string,
-	planters_cycles_cycle4_planter2: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle4_planter2: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle4_field2: string,
-	planters_cycles_cycle4_planter3: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle4_planter3: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle4_field3: string,
 	planters_cycles_cycle5_harvest_at_percentage: boolean,
 	planters_cycles_cycle5_harvest_at: number,
 	planters_cycles_cycle5_harvest_after_time: boolean,
 	planters_cycles_cycle5_time_to_harvest: number,
 	planters_cycles_cycle5_ignore_smoking: boolean,
-	planters_cycles_cycle5_planter1: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle5_planter1: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle5_field1: string,
-	planters_cycles_cycle5_planter2: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle5_planter2: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle5_field2: string,
-	planters_cycles_cycle5_planter3: "None" | "Paper Planter" | "Ticket Planter" | "Sticker Planter" | "Festive Planter" | "Plastic Planter" | "Candy Planter" | "Red Clay Planter" | "Blue Clay Planter" | "Tacky Planter" | "Pesticide Planter" | "Petal Planter" | "Heat-Treated Planter" | "Hydroponic Planter" | "The Planter Of Plenty",
+	planters_cycles_cycle5_planter3: "None"
+		| "Paper Planter"
+		| "Ticket Planter"
+		| "Sticker Planter"
+		| "Festive Planter"
+		| "Plastic Planter"
+		| "Candy Planter"
+		| "Red Clay Planter"
+		| "Blue Clay Planter"
+		| "Tacky Planter"
+		| "Pesticide Planter"
+		| "Petal Planter"
+		| "Heat-Treated Planter"
+		| "Hydroponic Planter"
+		| "The Planter Of Plenty",
 	planters_cycles_cycle5_field3: string,
 	toys_enabled: boolean,
 	toys_interrupt: boolean,
@@ -630,4 +883,24 @@ export type StateConfig = {
 	petals_periwinkle_prio: number,
 	stacker_stickers: { [string]: boolean? },
 	discard_stickers: { [string]: boolean? },
+	amulet_star_stats: { [string]: boolean? },
+	amulet_star_min: number,
+	amulet_star_passives: { [string]: boolean? },
+	amulet_star_all: boolean,
+	amulet_kb_stats: { [string]: boolean? },
+	amulet_kb_min: number,
+	amulet_kb_stat_bee_attack: number,
+	amulet_kb_stat_red_bee_attack: number,
+	amulet_kb_stat_blue_bee_attack: number,
+	amulet_snail_stats: { [string]: boolean? },
+	amulet_snail_min: number,
+	amulet_snail_stat_convert_amount: number,
+	amulet_ant_stats: { [string]: boolean? },
+	amulet_ant_min: number,
+	amulet_ant_stat_bee_attack: number,
+	amulet_cog_stats: { [string]: boolean? },
+	amulet_cog_min: number,
+	amulet_cog_stat_capacity_flat: number,
+	amulet_cog_stat_bee_attack: number,
+	planters_rewards_selected: { [string]: boolean? },
 }

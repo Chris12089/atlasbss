@@ -23,7 +23,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Switch("Auto Honeystorm", "honeystorm", false),
 		UI.Switch("Auto Wealth Clock", "wealth_clock", false),
 		UI.Switch("Auto Sprout Summoner", "sprout_summoner", false),
-		UI.Switch("Auto Meteor Shower", "meteor", false, { Cannon = true }),
+		UI.Switch("Auto Meteor Shower", "meteor", false, { Cannon = true, Glider = true }),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Boosters", {
@@ -87,7 +87,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Switch("Auto Coconut Dispenser", "dispenser_coconut", false),
 		UI.Switch("Auto Ant Pass Dispenser", "dispenser_antpass", false),
 		UI.Switch("Auto Robo Pass Dispenser", "dispenser_robopass", false),
-		UI.Switch("Auto Royal Jelly Dispenser", "dispenser_royaljelly", false, { Cannon = true }),
+		UI.Switch("Auto Royal Jelly Dispenser", "dispenser_royaljelly", false, { Cannon = true, Glider = true }),
 		UI.Switch("Auto Glue Dispenser", "dispenser_glue", false),
 	}),
 
@@ -198,7 +198,9 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			false,
 			{ Cannon = true, Tooltip = "This will stop after finding an amulet to replace" }
 		),
-		UI.Switch("Roll Double Passive", "star_amulet_double", false),
+		UI.Switch("Roll Double Passive", "star_amulet_double", false, {
+			Tooltip = "Supreme only; adds 490 billion honey to each roll.",
+		}),
 		UI.Button("Configure Amulet (Star)", "star_amulet_open"),
 		UI.Space(5),
 

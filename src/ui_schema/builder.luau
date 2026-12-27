@@ -66,7 +66,7 @@ end
 
 --- `options`: `Confirm` (`string | (() -> string)`), `ConfirmOn` (`"Enable"`, `"Disable"` or `"Both"` - default),
 --- `Tooltip` (`string`), `Indent` (`boolean`), `Settings` (action ID for the right-side gear),
---- `Cannon`, `Bee`, and `Group` (checks when enabling), `ShowIf` (when to show).
+--- `Cannon`, `Glider`, `Bee`, and `Group` (checks when enabling), `ShowIf` (when to show).
 const function switch(title: string, id: string, default: boolean?, options: Types.SwitchOptions?): Types.SchemaSwitch
 	return {
 		Kind = "switch",

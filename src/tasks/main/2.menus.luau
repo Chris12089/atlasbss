@@ -1,8 +1,9 @@
-const Types = require("@s/types")
+const _Types = require("@s/types")
 const Manager = require("@s/core/manager")
-const StateConfig = require("@s/core/config").State
-const StateQuests = require("@s/features/quests").State
-const Field = require("@s/movement/field")
+const _StateConfig = require("@s/core/config").State
+const _StateQuests = require("@s/features/quests").State
+const RBC = require("@s/features/rbc")
+const _Field = require("@s/movement/field")
 
 const State = require("@s/state")
 const Context = State.Context
@@ -26,23 +27,14 @@ const STALL_COOLDOWN = 15
 local next_dialog, next_match = 0, 0
 
 const function DoDialog(): boolean
-	const rbc = false --todo rbc:  quests.rbc and os.clock() - quests.rbc < 0.1
+	const active_npc = Mask.ActiveNPC.Value
+	const rbc = RBC.State.Starting == true and active_npc and active_npc.Name == "Robo Bear"
 	local cancel = not rbc
 	local first = rbc
 
 	local last_text = Dialog.TextBox.Text
 	local last_options = Options.Visible
 	local last_change = os.clock()
-
-	--[[ if
-		rbc
-		and not string.find(Dialog.TextBox.Text, "BEEP", 1, true)
-		and not string.find(Dialog.TextBox.Text, "Welcome User", 1, true)
-	then
-		window.ToggleSwitch(tabs.rbc.enabled, false)
-		cancel = true
-		first = nil
-	end ]]
 
 	while Dialog.Visible and RunService.Heartbeat:Wait() do
 		if Context.Cancelled then
@@ -74,6 +66,21 @@ const function DoDialog(): boolean
 						break
 					end
 				end
+			elseif rbc then
+				local found = false
+				const wanted = if RBC.State.Continue then "Start Round" else "Spend 1 Robo Pass"
+				for _, v in Options:GetChildren() do
+					if v:IsA("TextButton") and v.Visible and string.find(v.Text, wanted, 1, true) then
+						found = true
+						option = v
+						break
+					end
+				end
+				if not found then
+					RBC.State.Starting = nil
+					RBC.State.Continue = nil
+					return false
+				end
 			elseif first and string.find(option.Text, "Present", 1, true) and Options.Option2.Visible then
 				option = Options.Option2
 			end
@@ -95,6 +102,10 @@ const function DoDialog(): boolean
 				if fn then
 					SecureCall(fn, Mask)
 				end
+			end
+			if rbc then
+				RBC.State.Starting = nil
+				RBC.State.Continue = nil
 			end
 		else
 			const conns = getconnections(Dialog.ButtonOverlay.MouseButton1Click)

@@ -89,6 +89,7 @@ end
 
 const function Load()
 	table.clear(FieldSearch)
+	table.clear(FieldNames)
 	table.clear(AllFields)
 
 	table.clear(BlueFields)

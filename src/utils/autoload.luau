@@ -65,11 +65,17 @@ if not own_entry or own_entry[2] ~= Player.Name or alias then
 end
 
 const function GetMap(): { string }
-	const t = {}
+	const names = {}
+	const seen: { [string]: boolean? } = {}
 	for _, data in autoload_map do
-		table.insert(t, data[2])
+		const username = data[2]
+		if not seen[username] then
+			seen[username] = true
+			table.insert(names, username)
+		end
 	end
-	return t
+	table.sort(names)
+	return names
 end
 
 const function save_autoload(map: AutoloadMap): (boolean, string?)
@@ -186,7 +192,12 @@ const function LoadPlayerConfig(load_config: (string) -> (boolean, string?))
 
 	-- stylua: ignore start
 	const ok2, err2 = load_config(DEFAULT)
-	if not ok2 then warn(`Failed to load default config: {err2}`) end
+	if ok2 then
+		State.SelectedProfile.Autoload = DEFAULT
+		State.SelectedConfig = DEFAULT
+	else
+		warn(`Failed to load default config: {err2}`)
+	end
 end
 
 const function Redirect(name: string, replacement: string): (boolean, string?)

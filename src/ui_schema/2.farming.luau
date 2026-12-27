@@ -24,6 +24,22 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				Values = Field.List,
 			}),
 			UI.Switch("Autofarm", "autofarm", false),
+			UI.Switch("Farm Multiple Fields", "multi_field", false),
+			UI.Dropdown("Field 2", "field2", nil, "None", {
+				Field = true,
+				Start = "None",
+				Values = Field.List,
+				ShowIf = { Id = "multi_field" },
+			}),
+			UI.Dropdown("Field 3", "field3", nil, "None", {
+				Field = true,
+				Start = "None",
+				Values = Field.List,
+				ShowIf = { Id = "multi_field" },
+			}),
+			UI.Slider("Field Switch Interval (minutes)", "field_switch_interval", 1, 60, 10, {
+				ShowIf = { Id = "multi_field" },
+			}),
 		}, { Enabled = true }),
 
 		UI.Folder("Face Settings", {

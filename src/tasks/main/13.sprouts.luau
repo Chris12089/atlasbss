@@ -28,6 +28,7 @@ const Pathfind = require("@s/movement/pathfinding").Pathfind
 
 const Farm = require("@s/tasks").Farm
 const Config = require("@s/core/config")
+const Webhook = require("@s/integrations/webhook")
 
 local plant_amount_left = 0
 local current_sprout: Instance?
@@ -134,7 +135,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 			if amount and amount > 0 and (not last or workspace:GetServerTimeNow() - last > 5) then
 				plant_amount_left -= 1
 				update_amount_label()
-				--todo webhook.stats["Total Sprouts"] += 1
+				Webhook.Stat("Sprouts Planted")
 
 				Remotes.Event.PlayerActivesCommand({
 					Name = "Magic Bean",
@@ -191,6 +192,7 @@ const function plant_sprout(): boolean
 
 		plant_amount_left -= 1
 		update_amount_label()
+		Webhook.Stat("Sprouts Planted")
 
 		Remotes.Event.PlayerActivesCommand({
 			Name = "Magic Bean",
@@ -294,7 +296,7 @@ Manager.Add("sprouts", function(context)
 	end
 
 	if not old then
-		--todo webhook.stats["Total Sprouts"] += 1
+		Webhook.Stat("Total Sprouts")
 		const console = assert(State.Console)
 		console.Status(nil, "Farming", data.RarityName, "Sprout in", data.Field)
 	end

@@ -1,5 +1,6 @@
 const State = require("@s/state")
 const RunService = require("@s/services").RunService
+const Webhook = require("@s/integrations/webhook")
 
 const Serializer = require("@s/utils/leopard-syn")
 const Prefabs = require("@s/library/features/console/prefabs")
@@ -84,7 +85,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 	end
 
 	const function copy()
-		const notify = assert(State.Notify)
+		const notify = State.Notify
 		const lines = table.create(#log_queue)
 
 		for i, label in log_queue do
@@ -95,15 +96,25 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		end
 
 		if #lines == 0 then
-			notify("Console", "There is nothing to copy", { Type = "warning" })
+			if notify then
+				notify("Console", "There is nothing to copy", { Type = "warning" })
+			else
+				warn("There is nothing to copy")
+			end
 			return
 		end
 
 		const ok, err = pcall(setclipboard, table.concat(lines, "\n"))
 		if ok then
-			notify("Console", "Console output copied", { Type = "success" })
-		else
+			if notify then
+				notify("Console", "Console output copied", { Type = "success" })
+			else
+				warn("Console output copied")
+			end
+		elseif notify then
 			notify("Console", `Copy failed: {err}`, { Type = "error" })
+		else
+			warn(`Copy failed: {err}`)
 		end
 	end
 
@@ -137,7 +148,9 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 
 	const function print(message_type: string, color: Color3, ...: unknown)
 		const timestamp = `[{os.date("%X")}] [{message_type}] `
-		const lines = format_values(...):split("\n")
+		const text = format_values(...)
+		Webhook.Record("console", `[{message_type}] {text}`)
+		const lines = text:split("\n")
 		lines[1] = timestamp .. lines[1]
 		append_lines(lines, color)
 	end
@@ -154,6 +167,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		for index = 1, count do
 			const value = select(index, ...)
 			const serialized = tostring(if type(value) == "table" then Serializer.Serialize(value) else value)
+			Webhook.Record("console", `[Table] {serialized}`)
 			const chunk = serialized:split("\n")
 			chunk[1] = timestamp .. chunk[1]
 

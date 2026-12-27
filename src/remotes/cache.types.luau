@@ -14,14 +14,102 @@ export type AbilityData = {
 	TriggerValues: { number },
 }
 
+export type PlanterName =
+	"Paper Planter"
+	| "Ticket Planter"
+	| "Sticker Planter"
+	| "Festive Planter"
+	| "Plastic Planter"
+	| "Candy Planter"
+	| "Red Clay Planter"
+	| "Blue Clay Planter"
+	| "Tacky Planter"
+	| "Pesticide Planter"
+	| "Petal Planter"
+	| "Heat-Treated Planter"
+	| "Hydroponic Planter"
+	| "The Planter Of Plenty"
+
+export type PlanterData = {
+	ActorID: number | string,
+	Active: boolean?,
+	Collected: boolean?,
+	Collecting: unknown?,
+	Type: string,
+	Pos: Vector3?,
+	Field: string?,
+	GrowthPercent: number?,
+	FieldDeg: number?,
+	Puffshroom: boolean?,
+	Smoking: boolean?,
+	BulbPart: BasePart?,
+	IsMine: boolean?,
+}
+
+export type PlanterType = {
+	read DisplayName: string,
+	read MaxGrowth: number?,
+	read Reusable: boolean?,
+	read NectarMultipliers: { [string]: number? }?,
+}
+
+export type StickerFile = { [any]: any }
+
+export type AmuletMod = {
+	Type: string,
+	Op: string?,
+	Value: number?,
+	Params: { [string]: any }?,
+}
+
+export type AmuletData = {
+	Type: string,
+	Mods: { AmuletMod },
+	Category: string?,
+}
+
+export type RBCQuestTask = {
+	Type: string,
+	Zone: string?,
+	Color: string?,
+	Tag: string?,
+	MonsterType: string?,
+	Amount: number?,
+	StartValue: number?,
+	AtHive: boolean?,
+}
+
+export type RBCQuest = {
+	Tasks: { RBCQuestTask },
+	Reward: number?,
+	Tag: string?,
+}
+
+export type RBCChallenge = {
+	Round: number,
+	RoundState: string?,
+	QuestRerolls: number?,
+	RoundBeeRerolls: number?,
+	RoundUpgradeRerolls: number?,
+	ActiveQuest: RBCQuest?,
+	ActiveUpgradeOptions: { [number]: any }?,
+	ActiveUpgrades: { [number]: { [number]: any } }?,
+	ActiveBees: { [string]: { [string]: boolean? } }?,
+}
+
 export type ClientStatCache = {
+	RoboChallenges: { ActiveChallenge: RBCChallenge?, HighestRound: number? }?,
+	Amulets: { [string]: AmuletData? }?,
+	Honey: number?,
+	Totals: { Bundles: CacheNumberMap? }?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Collectors: { string },
 	Eggs: CacheNumberMap,
-	EquippedParachute: string,
+	EquippedParachute: string?,
 	EquippedSprinkler: string,
 	Groups: { number },
+	Parachutes: { string }?,
 	HiveBalloon: HiveBalloonData?,
 	MonsterTimes: CacheNumberMap,
 	PlayerActiveTimes: CacheNumberMap,

@@ -29,16 +29,15 @@ jobs:
           mkdir -p /tmp/bin
           gh release download -R lune-org/lune -p '*linux-x86_64.zip' -D /tmp
           gh release download -R seaofvoices/darklua -p '*linux-x86_64.zip' -D /tmp
-          gh release download -R JohnnyMorganz/StyLua -p '*linux-x86_64.zip' -D /tmp
+          gh release download -R JohnnyMorganz/StyLua -p '*linux-x86_64*.zip' -D /tmp
           gh release download -R JohnnyMorganz/luau-lsp -p '*linux-x86_64.zip' -D /tmp
           unzip -o '/tmp/*.zip' -d /tmp/bin
+          lsp_tag=$(gh release view -R JohnnyMorganz/luau-lsp --json tagName -q .tagName)
+          curl -fsSL "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/${lsp_tag}/scripts/globalTypes.d.luau" -o /tmp/bin/globalTypes.d.luau
           echo "/tmp/bin" >> "$GITHUB_PATH"
 
-      #todo - name: Check formatting
-      #  run: stylua --check src/
-
-      # todo - name: Check types
-      #  run: luau-lsp analyze src/
+      - name: Check repository index
+        run: python3 tools/index_repository.py --check
 
       - name: Build
         id: build
@@ -52,6 +51,20 @@ jobs:
           printf 'return "Atlas #%s"' "$id" > src/build_title.luau
           lune run .vscode/build.luau
           test -s dist/dev.luau && test -s dist/script.luau
+
+      - name: Check formatting
+        run: stylua --check src/ tests/
+
+      - name: Run tests
+        run: lune run tests/run.luau
+
+      - name: Check source types
+        run: |
+          luau-lsp analyze --platform roblox \
+            --definitions @roblox=/tmp/bin/globalTypes.d.luau \
+            --definitions @exploit="$GITHUB_WORKSPACE/.vscode/exploit.types.luau" \
+            --sourcemap "$GITHUB_WORKSPACE/bss/sourcemap.json" \
+            --ignore 'bss/**' src/
 
       - uses: actions/upload-artifact@v4
         with:

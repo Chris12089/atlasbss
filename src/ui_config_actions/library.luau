@@ -37,6 +37,14 @@ return function(library: Types.UI)
 		Modals.Materials(library)
 	end)
 
+	OnChange("rbc_materials_open", function()
+		Modals.Materials(library)
+	end)
+
+	OnChange("planters_rewards_open", function()
+		Modals.PlanterRewards(library)
+	end)
+
 	OnChange("sticker_stacker_open", function()
 		Modals.Stickers(library, "stacker")
 	end)
@@ -44,6 +52,16 @@ return function(library: Types.UI)
 	OnChange("sticker_discard_open", function()
 		Modals.Stickers(library, "discard")
 	end)
+
+	for _, group in require("@s/utils/constants/amulets").Groups do
+		const id = if group.Key == "star" then "star_amulet_open" else "amulet_" .. group.Key .. "_open"
+		OnChange(id, function()
+			Modals.Amulets(library, group.Key)
+			if group.Key == "star" then
+				Config.RunAction("star_amulet_refresh")
+			end
+		end)
+	end
 
 	OnChange("changelogs_open", function()
 		Modals.Changelogs(library)

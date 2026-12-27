@@ -38,8 +38,10 @@ const function build(entries: { Entry }): Node?
 	const x, y, z = max_x - min_x, max_y - min_y, max_z - min_z
 	const axis: Axis = if x >= y and x >= z then "X" elseif y >= z then "Y" else "Z"
 
-	table.sort(entries, function(a: any, b: any)
-		return a.Position[axis] < b.Position[axis]
+	table.sort(entries, function(a: Entry, b: Entry)
+		const a_position = (a.Position :: any)[axis]
+		const b_position = (b.Position :: any)[axis]
+		return a_position < b_position or (a_position == b_position and a.Id < b.Id)
 	end)
 
 	const middle = (count + 1) // 2
@@ -85,8 +87,9 @@ const function visit(
 
 	const delta = entry.Position - point
 	const distance_sq = delta:Dot(delta)
+	const nearer = distance_sq < best_sq or (best ~= nil and distance_sq == best_sq and entry.Id < best)
 	if
-		distance_sq < best_sq
+		nearer
 		and not (blocked_nodes and blocked_nodes[entry.Id])
 		and not (params and workspace:Raycast(point, delta, params))
 	then

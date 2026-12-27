@@ -34,6 +34,12 @@ export type StateQuests = {
 	Priority: { QuestData },
 	Planters: { QuestData },
 	Puffshrooms: { QuestData },
+	Field: string?,
+}
+
+export type Claim = {
+	Name: string,
+	Pool: string?,
 }
 
 const StateQuests: StateQuests = {
@@ -41,6 +47,12 @@ const StateQuests: StateQuests = {
 	Priority = {},
 	Planters = {},
 	Puffshrooms = {},
+}
+
+const COLOR_FIELDS: { [string]: { string } } = {
+	Blue = { "Blue Flower Field", "Bamboo Field", "Stump Field", "Pine Tree Forest", "Coconut Field" },
+	Red = { "Strawberry Field", "Rose Field", "Mushroom Field", "Pepper Patch" },
+	White = { "Sunflower Field", "Dandelion Field", "Spider Field", "Pineapple Patch", "Pumpkin Patch" },
 }
 
 const function npc_enabled(npc: string, repeatable: boolean)
@@ -115,12 +127,139 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 	elseif task_info.Type == "Have Bees" then
 		return if StateConfig.quest_level_bees and task_info.Level then "Level" else nil
 	elseif task_info.Type == "Collect Items" then
-		return if StateConfig.quest_planters and task_info.Source == "Planter" then "Planter Items" else nil
+		const source = task_info.Source
+		const planter = source == "Planter" or (type(source) == "table" and table.find(source, "Planter") ~= nil)
+		return if StateConfig.quest_planters and planter then "Planter Items" else nil
 	elseif task_info.Type == "Collect Nectar" then
 		return if StateConfig.quest_planters and task_info.NectarType then "Planter Nectar" else nil
 	end
 
 	return nil
+end
+
+const function field_for(quest: QuestData): string?
+	if quest.Field and FieldNames[quest.Field] then
+		return quest.Field
+	end
+	const color = quest.Color
+	if not color then
+		return nil
+	end
+	const preferred = if color == "Blue"
+		then StateConfig.quest_best_blue_field
+		elseif color == "Red" then StateConfig.quest_best_red_field
+		elseif color == "White" then StateConfig.quest_best_white_field
+		else nil
+	if preferred and preferred ~= "Auto" and preferred ~= "None" and FieldNames[preferred] then
+		return preferred
+	end
+	for _, field in COLOR_FIELDS[color] or {} do
+		if FieldNames[field] then
+			return field
+		end
+	end
+	return nil
+end
+
+const function Field(): string?
+	if not StateConfig.quest_enabled then
+		return nil
+	end
+	for _, quest in StateQuests.List do
+		const field = field_for(quest)
+		if field then
+			return field
+		end
+	end
+	return nil
+end
+
+const function claim_selected(npc: string): boolean
+	const selected = StateConfig.quest_claim
+	if type(selected) ~= "table" then
+		return false
+	end
+	if selected[npc] then
+		return true
+	end
+	return (npc:find("Bee Bear", 1, true) ~= nil and selected["Bee Bear"] == true)
+		or (npc:find("Gummy Bear", 1, true) ~= nil and selected["Gummy Bear"] == true)
+end
+
+const function available_quest(name: string, npc: string): boolean
+	const quest = Remotes.QuestData[name]
+	if not quest or quest.Hidden or quest.Theme == "Xmas" and not StateConfig.quest_xmas then
+		return false
+	end
+	return npc_enabled(npc, quest.Repeatable) == true
+end
+
+const function Acceptable(data: Types.ClientStatCache): { Claim }
+	const result = {}
+	const seen: { [string]: boolean? } = {}
+	for name, npc in Remotes.NPCData do
+		if type(name) ~= "string" or type(npc) ~= "table" or type(npc.Events) ~= "table" then
+			continue
+		end
+		if not npc_enabled(name, false) and not npc_enabled(name, true) then
+			continue
+		end
+		const index, phase = Remotes.NPCPhase(name, data)
+		const event = if type(index) == "number" then npc.Events[index] else nil
+		if event and phase == "Start" then
+			if
+				event.Type == "Single Quest"
+				and type(event.Quest) == "string"
+				and available_quest(event.Quest, name)
+			then
+				seen[event.Quest] = true
+				const claim: Claim = { Name = event.Quest }
+				table.insert(result, claim)
+			elseif event.Type == "Repeat Quest" and type(event.QuestPool) == "string" then
+				const pool = event.QuestPool
+				if npc_enabled(name, true) and not seen[pool] then
+					seen[pool] = true
+					const claim: Claim = { Name = pool, Pool = pool }
+					table.insert(result, claim)
+				end
+			end
+		end
+		const override, override_phase = Remotes.NPCOverride(name)
+		if override and override_phase == "Start" and override.Type == "Single Quest" then
+			const quest = override.Quest
+			if type(quest) == "string" and not seen[quest] and available_quest(quest, name) then
+				seen[quest] = true
+				const claim: Claim = { Name = quest }
+				table.insert(result, claim)
+			end
+		end
+	end
+	return result
+end
+
+const function Claimable(data: Types.ClientStatCache): { Claim }
+	const result = {}
+	for _, active in data.Quests.Active do
+		const quest = Remotes.QuestData[active.Name]
+		if not quest or not quest.NPC or quest.Hidden or not claim_selected(quest.NPC) then
+			continue
+		end
+		const progress = Remotes.QuestProgress(quest.Tasks, data, active.StartValues, active.Name)
+		if type(progress) ~= "table" or #progress == 0 then
+			continue
+		end
+		local complete = true
+		for _, task in progress do
+			if type(task) ~= "table" or type(task[1]) ~= "number" or task[1] < 1 then
+				complete = false
+				break
+			end
+		end
+		if complete then
+			table.insert(result, { Name = active.Name, Pool = quest.Pool })
+		end
+	end
+	return result
 end
 
 const function Refresh()
@@ -132,6 +271,7 @@ const function Refresh()
 	table.clear(priority)
 	table.clear(planters)
 	table.clear(puffshrooms)
+	StateQuests.Field = nil
 
 	for _, v in data.Quests.Active do
 		const quest_data = Remotes.QuestData[v.Name]
@@ -152,11 +292,14 @@ const function Refresh()
 
 			if type(tasks) == "table" then
 				for i, task_prog in progress do
-					if task_prog[1] >= 1 then
+					if type(task_prog) ~= "table" or type(task_prog[1]) ~= "number" or task_prog[1] >= 1 then
 						continue
 					end
 
 					const task_info = tasks[i]
+					if not task_info then
+						continue
+					end
 					const quest_type = get_quest_type(task_info)
 
 					if not quest_type then
@@ -299,9 +442,13 @@ const function Refresh()
 			end
 		end
 	end
+	StateQuests.Field = Field()
 end
 
 return {
 	State = StateQuests,
 	Refresh = Refresh,
+	Field = Field,
+	Acceptable = Acceptable,
+	Claimable = Claimable,
 }

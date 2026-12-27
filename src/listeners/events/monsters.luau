@@ -11,9 +11,11 @@ const EnabledTasks = Manager.EnabledTasks
 const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
+const Mob = require("@s/features/mob_avoidance")
 
 const Mobs = Items.Mob
 const tracked_bosses: { [Instance]: BossKey? } = {}
+const target_connections: { [Model]: RBXScriptConnection? } = {}
 type BossKey = "CocoCrab" | "KingBeetle" | "StumpSnail" | "TunnelBear"
 
 const boss_keys: { read [string]: BossKey? } = {
@@ -45,6 +47,29 @@ const function set_boss(key: BossKey, model: Model?)
 	if key == "StumpSnail" then
 		EnabledTasks.avoidsnail = if model then true else nil
 	end
+end
+
+const function watch_target(model: Model)
+	if target_connections[model] then
+		return
+	end
+
+	const target = model:WaitForChild("Target", 2)
+	if not target or not target:IsA("ObjectValue") or not model.Parent or not Mobs[model] then
+		return
+	end
+
+	const function changed()
+		if State.Active and StateConfig.avoid_mobs and Mob.Targets(target.Value, Player, State.Character) then
+			const current = State.Task2
+			if not current or current.Name ~= "avoidmobs" then
+				Manager.Cancel("avoidmobs", true, current, "Cancelled2", true)
+			end
+		end
+	end
+
+	target_connections[model] = target.Changed:Connect(changed)
+	changed()
 end
 
 const function added(instance: Instance)
@@ -128,30 +153,27 @@ const function added(instance: Instance)
 			Context.Cancelled = true
 		end
 
-		if
-			StateConfig.avoid_mobs
-			and (
-				string.find(name, "Ladybug", 1, true)
-				or string.find(name, "Rhino", 1, true)
-				or name == "Spider (Lvl 4)"
-				or string.find(name, "Mantis", 1, true)
-				or string.find(name, "Scorpion", 1, true)
-				or name == "Werewolf (Lvl 7)"
-			)
-		then
-			const target = instance:WaitForChild("Target", 2)
-			if target and target:IsA("ObjectValue") and instance.Parent and State.Active then
-				const value = target.Value
-
-				if value and value.Name == Player.Name then
-					Manager.Cancel("avoidmobs", true, State.Task2, "Cancelled2", true)
-				end
-			end
+		const type_value = instance:FindFirstChild("MonsterType")
+		const kind_name = if type_value
+				and type_value:IsA("StringValue")
+				and type_value.Value ~= ""
+			then type_value.Value
+			else name
+		if Mob.Kind(kind_name) then
+			watch_target(instance)
 		end
 	end
 end
 
 const function removed(instance: Instance)
+	if instance:IsA("Model") then
+		const connection = target_connections[instance]
+		if connection then
+			connection:Disconnect()
+			target_connections[instance] = nil
+		end
+	end
+
 	const key = tracked_bosses[instance]
 	const vicious = Items.Vicious
 

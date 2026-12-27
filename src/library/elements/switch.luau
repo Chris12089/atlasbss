@@ -159,8 +159,10 @@ return function(
 
 		local message: string?
 
-		if options.Cannon and not StateConfig.cannon then
-			message = "You must enable the red cannon"
+		if options.Cannon and not StateConfig.cannon and not (options.Glider and StateConfig.glider) then
+			message = if options.Glider
+				then "You must enable the red cannon or glider"
+				else "You must enable the red cannon"
 		elseif options.Bee then
 			--todo hive features
 			--[[ const bees = Config.State.hive_bee
