@@ -151,6 +151,9 @@ return function(title_text: string): Types.UI
 		State.Active = false
 		Listeners.DisconnectAll()
 		Tasks.CancelAll()
+		if State.CloseSocket then
+			State.CloseSocket()
+		end
 
 		if _G.dev then
 			require("@s/movement/pathfinding/draw_route").Destroy()

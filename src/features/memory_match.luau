@@ -16,9 +16,12 @@ const SecureCall = require("@s/remotes/secure_call")
 require(ReplicatedStorage.MemoryMatchManager).InitListeners()
 const MatchEvent = Remotes.Events.MemoryMatchEvent.OnClientEvent
 
+-- The game connects its handler once per session, so after a reload the connection found here is our
+-- old wrapper. The game's own function is remembered, or every reload would wrap the last wrapper.
 for _, conn in getconnections(MatchEvent) do
-	const fn = conn.Function
+	const fn = _G.atlas_match_handler or conn.Function
 	if fn then
+		_G.atlas_match_handler = fn
 		conn:Disconnect()
 		MatchEvent:Connect(function(data)
 			setthreadidentity(2)
