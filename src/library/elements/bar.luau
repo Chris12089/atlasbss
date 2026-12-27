@@ -1,7 +1,10 @@
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
 
-const TweenService = require("@s/services").TweenService
+const Services = require("@s/services")
+const TweenService = Services.TweenService
+const PreRender = Services.RunService.PreRender
+
 local bar_instance: BarInstance?
 
 export type BarInstance = Frame & {
@@ -48,7 +51,7 @@ const function clone_bar()
 	return bar:Clone()
 end
 
-return function(parent: GuiObject, title: string, on_toggle: (boolean) -> Tween?, preview_screen: ScreenGui?)
+return function(parent: GuiObject, title: string, on_toggle: (boolean) -> Tween?)
 	const Bar = clone_bar()
 	Utils.BindMainColor(Bar)
 
@@ -60,34 +63,9 @@ return function(parent: GuiObject, title: string, on_toggle: (boolean) -> Tween?
 		drag.ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset
 		drag.Parent = Bar
 
-		local drag_start, position_start
-		local preview: Frame?
-
-		const function clear_drag()
-			drag_start = nil
-			position_start = nil
-
-			if preview then
-				preview:Destroy()
-				preview = nil
-			end
-		end
-
-		if preview_screen then
-			parent:GetPropertyChangedSignal("Visible"):Connect(function()
-				if not parent.Visible then
-					clear_drag()
-				end
-			end)
-
-			preview_screen:GetPropertyChangedSignal("Enabled"):Connect(function()
-				if not preview_screen.Enabled then
-					clear_drag()
-				end
-			end)
-
-			Bar.Destroying:Once(clear_drag)
-		end
+		local drag_start: Vector2?
+		local position_start: UDim2?
+		local next_position: UDim2?
 
 		const function get_position(position: Vector2): UDim2?
 			if drag_start and position_start then
@@ -97,45 +75,34 @@ return function(parent: GuiObject, title: string, on_toggle: (boolean) -> Tween?
 			return nil
 		end
 
+		const function apply_position()
+			if next_position then
+				parent.Position = next_position
+				next_position = nil
+			end
+		end
+
 		drag.DragStart:Connect(function(position: Vector2)
-			clear_drag()
 			drag_start = position
 			position_start = parent.Position
-
-			if preview_screen then
-				const outline = Instance.new("Frame")
-				outline.BackgroundTransparency = 1
-				outline.AnchorPoint = parent.AnchorPoint
-				outline.Position = parent.Position
-				outline.Size = parent.Size
-				AddCorner(outline, 5)
-
-				const stroke = Instance.new("UIStroke")
-				stroke.Color = Color3.fromRGB(170, 195, 235)
-				stroke.Thickness = 2
-				stroke.Parent = outline
-
-				outline.Parent = preview_screen
-				preview = outline
-			end
+			next_position = nil
 		end)
 
 		drag.DragContinue:Connect(function(position: Vector2)
-			const next_position = get_position(position)
-			const target = preview or parent
+			const scheduled = next_position ~= nil
+			next_position = get_position(position)
 
-			if next_position and target.Position ~= next_position then
-				target.Position = next_position
+			if next_position and not scheduled then
+				PreRender:Once(apply_position)
 			end
 		end)
 
 		drag.DragEnd:Connect(function(position: Vector2)
-			const next_position = get_position(position)
-			clear_drag()
+			next_position = get_position(position)
+			apply_position()
 
-			if next_position then
-				parent.Position = next_position
-			end
+			drag_start = nil
+			position_start = nil
 		end)
 	end
 
