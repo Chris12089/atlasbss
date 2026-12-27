@@ -19,6 +19,7 @@ const CancelTask1 = Manager.CancelTask1
 const CancelTask2 = Manager.CancelTask2
 
 const Showers = Items.Shower
+const Lobs = Items.Lob
 const Bubbles = Items.Bubble
 const CogSaws = Items.CogSaw
 const Flames = Items.Flame
@@ -51,33 +52,37 @@ const IGNORED = {
 	FallingSnowflake = true,
 	FieldRectPulses = true,
 	GoldenRake = true,
-	GummyStar = true,
 	Gummyball = true,
+	GummyStar = true,
 	HoneyHammer = true,
 	InspireStar = true,
 	JellyBeanToss = true,
 	KickableCoconut = true,
 	KickedComboCoconut = true,
-	LocalFlames = true,
 	MechsquitoShot = true,
 	OrbExplode = true,
 	PartyPopper = true,
 	PetalShuriken = true,
-	PluckedPetal = true,
 	PopStar = true,
 	PorcelainDipperAbility = true,
-	PuffshroomSporeThrow = true,
+	["Precise Shot"] = true,
 	RectPulse = true,
 	RingPulse = true,
 	ScorchingStar = true,
 	SnowballThrow = true,
 	SnowflakeBreeze = true,
+	SpitBubble = true,
 	SpotlightBeam = true,
 	StarShowerGuide = true,
 	StickerTokenBeam = true,
 	SweepArch = true,
 	WaterRipple = true,
 }
+--todo check these
+--MarkMeter
+--ScreenShake
+--SlotSwap
+
 --FieldStar = true,
 --IceCube = true,
 
@@ -118,6 +123,34 @@ const function on_event(name: string, t: unknown): ...unknown
 		end
 
 		if is_hidden("Petals") then
+			return
+		end
+	elseif name == "Lob" then
+		const data = t :: Types.LobEventData
+
+		if
+			StateConfig.lobs
+			and not data.Caught
+			and not data.Bounce
+			and data.ID
+			and data.Start
+			and data.Goal
+			and data.Icon
+		then
+			const now = workspace:GetServerTimeNow()
+			const start_time = data.StartTime or now
+
+			Lobs[data.ID] = {
+				End = clock() + (start_time + (data.FlightTime or 2) - now),
+				Icon = data.Icon,
+				Pos = data.Goal,
+			}
+
+			EnabledTasks.lobs = true
+			CancelTask2("lobs")
+		end
+
+		if is_hidden("Lobs") then
 			return
 		end
 	elseif name == "Bubble" then
@@ -371,6 +404,14 @@ const function on_event(name: string, t: unknown): ...unknown
 	elseif IGNORED[name] and StateConfig.hide_particles then
 		return
 	end
+
+	--[[ if name == "MarkMeter" or name == "ScreenShake" or name == "SlotSwap" then
+		setthreadidentity(8)
+		const console = assert(State.Console)
+		console.Log(name)
+		console.Table(t)
+		setthreadidentity(2)
+	end ]]
 
 	return original(name, t)
 end

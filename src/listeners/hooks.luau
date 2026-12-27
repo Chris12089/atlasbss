@@ -10,6 +10,7 @@ const expire_buckets = {
 	Items.CrabCoconut,
 	Items.ComboCoconut,
 	Items.Coconut,
+	Items.Lob,
 	--Items.PuffshroomSpore,
 }
 

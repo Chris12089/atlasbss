@@ -7,7 +7,7 @@ const StateConfig = require("@s/core/config").State
 const FarmParticle = require("@s/movement").FarmParticle
 const RunService = require("@s/services").RunService
 
-const CheckOverlap = require("@s/tasks/farm/avoid/31.overlap")
+const CheckOverlap = require("@s/tasks/farm/avoid/32.overlap")
 const CheckRange = require("@s/tasks/farm/check_range")
 
 const GetField = require("@s/tasks/farm/get_field")

@@ -29,6 +29,10 @@ return function(library: Types.UI)
 		Modals.Petals(library)
 	end)
 
+	OnChange("lobs_open", function()
+		Modals.Lobs(library)
+	end)
+
 	OnChange("memorymatch_bl_open", function()
 		Modals.MemoryMatch(library)
 	end)
