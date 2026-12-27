@@ -168,7 +168,7 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 end
 
 Manager.Add("toys", function(context, rbc)
-	const wealth_only = context.NoInterrupt == true or rbc == true
+	const wealth_only = rbc == true
 	const wake = if wealth_only then next_wealth_wake else next_wake
 
 	if os.clock() < wake then

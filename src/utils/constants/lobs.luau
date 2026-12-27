@@ -15,6 +15,7 @@ const icons: { read { read Name: string, read Icon: string } } = {
 
 	{ Name = "Focus", Icon = "rbxassetid://1629649299" },
 	{ Name = "Rage", Icon = "rbxassetid://1442700745" },
+	{ Name = "Honey Gift", Icon = "rbxassetid://1472135114" },
 
 	{ Name = "SnowFlake", Icon = "rbxassetid://6087969886" },
 	{ Name = "Treats", Icon = "rbxassetid://2028574353" },

@@ -78,9 +78,9 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 
 	local gate_name: string?
 	if name == "Strawberry Dispenser" or name == "Honeyday Candles" then
-		gate_name = "Red HQ Gate"
+		gate_name = "Red HQ"
 	elseif name == "Blueberry Dispenser" then
-		gate_name = "Blue HQ Gate"
+		gate_name = "Blue HQ"
 	end
 	if gate_name and not Remotes.IsGateOpen(gate_name, data) then
 		return false
