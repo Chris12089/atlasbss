@@ -148,6 +148,11 @@ const function tween_button(target: TextButton, transparency: number)
 	}):Play()
 end
 
+const function set_page_visible(page: TabPageInstance, parent: Instance, visible: boolean)
+	page.Visible = visible
+	page.Parent = if visible then parent else nil
+end
+
 return function(ui: Types.UI, title: string, icon: string?, use_right: boolean?, use_nav_bar: boolean?)
 	const button = clone_tab_button()
 	button.TextLabel.Text = title
@@ -173,14 +178,21 @@ return function(ui: Types.UI, title: string, icon: string?, use_right: boolean?,
 	left_page.Position = UDim2.fromOffset(PAGE_LEFT, page_top)
 	left_page.Size = UDim2.new(1, -PAGE_LEFT, 1, -page_top)
 	left_page.Visible = false
-	left_page.Parent = ui.Main
-	local right_page
+	local right_page: TabPageInstance?
 
 	if use_right then
-		right_page = clone_tab_page()
-		right_page.Visible = false
-		right_page.Parent = ui.Main
+		const page = clone_tab_page()
+		page.Visible = false
+		right_page = page
 	end
+
+	-- If pages dont have a parent they wont be destroyed
+	ui.Main.Destroying:Once(function()
+		left_page:Destroy()
+		if right_page then
+			right_page:Destroy()
+		end
+	end)
 
 	button.MouseEnter:Connect(function()
 		const sel = State.SelectedTab
@@ -209,7 +221,7 @@ return function(ui: Types.UI, title: string, icon: string?, use_right: boolean?,
 
 		right_page.Position = UDim2.new(0.5, half_sidebar, 0, page_top)
 		right_page.Size = UDim2.new(0.5, -half_sidebar, 1, -page_top)
-		right_page.Visible = left_page.Visible and use_columns
+		set_page_visible(right_page, ui.Main, left_page.Visible and use_columns)
 
 		for _, folder in folders do
 			folder.SetLayout(use_columns)
@@ -316,10 +328,10 @@ return function(ui: Types.UI, title: string, icon: string?, use_right: boolean?,
 		end
 
 		if right_page then
-			right_page.Visible = visible and State.Desktop == true
+			set_page_visible(right_page, ui.Main, visible and State.Desktop == true)
 		end
 
-		left_page.Visible = visible
+		set_page_visible(left_page, ui.Main, visible)
 		tween_button(button, if visible then 0.85 else 0.96)
 	end
 

@@ -3,7 +3,7 @@ const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
 const StateConfig = require("@s/core/config").State
-const CheckOverlap = require("@s/tasks/farm/avoid/31.overlap")
+const CheckOverlap = require("@s/tasks/farm/avoid/32.overlap")
 const CheckRange = require("@s/tasks/farm/check_range")
 const FarmParticle = require("@s/movement").FarmParticle
 const Hit = require("@s/utils/hit")

@@ -307,7 +307,7 @@ return {
 	},
 
 	--for quests
-	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).SyncStats, 1) :: Types.Collectors,
+	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).Get, 1) :: Types.Collectors,
 	NPCData = debug.getupvalue(NPCs.Get, 1) :: Types.Npcs,
 	NPCPhase = NPCPhase,
 	NPCOverride = NPCOverride,

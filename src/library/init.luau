@@ -94,7 +94,6 @@ return function(title_text: string): Types.UI
 
 	const window = SetupWindow(main, title_text, screen, initial_size, Vector2.new(450, 280), {
 		OnSizeChanged = update_layout_mode,
-		PreviewDrag = true,
 	})
 
 	const title_bar = window.Bar

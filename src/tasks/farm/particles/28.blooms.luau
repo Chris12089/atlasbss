@@ -2,11 +2,8 @@ const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
 const Bucket = require("@s/listeners/state").Items.Bloom
-const Config = require("@s/core/config")
-const StateConfig = Config.State
-const ConfigValues = Config.Values
+const StateConfig = require("@s/core/config").Values
 
-const GetBuffInfo = require("@s/remotes").GetBuffInfo
 const GetField = require("@s/tasks/farm/get_field")
 const Hit = require("@s/utils/hit")
 
@@ -18,11 +15,11 @@ const function get_bloom_prio(petals: { string }?): number?
 	local best: number? = nil
 	for _, petal in petals do
 		const key = string.lower(petal)
-		if not ConfigValues[`blooms_{key}`] then
+		if not StateConfig[`blooms_{key}`] then
 			continue
 		end
 
-		const raw_prio = ConfigValues[`blooms_{key}_prio`]
+		const raw_prio = StateConfig[`blooms_{key}_prio`]
 		const prio = if type(raw_prio) == "number" then raw_prio else 1
 
 		if not best or prio > best then
@@ -43,14 +40,6 @@ Manager.Add("blooms", function(context)
 	const field = State.FieldName
 	if not field then return false end
 	-- stylua: ignore end
-
-	if
-		StateConfig.scorching and GetBuffInfo("Scorching Star Aura")
-		or StateConfig.pop_star and GetBuffInfo("Pop Star Aura")
-		or StateConfig.gummy_star and GetBuffInfo("Gummy Star Aura")
-	then
-		return true
-	end
 
 	const root = State.Root
 	const start_pos = root.Position
@@ -92,5 +81,5 @@ Manager.Add("blooms", function(context)
 	end
 
 	return true
-end, true, { "Avoid", "Loot", "Range", "Origin" })
+end, true, { "Avoid", "Loot", "Range", "Origin", "Passive" })
 return nil

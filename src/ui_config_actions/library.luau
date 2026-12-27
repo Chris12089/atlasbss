@@ -29,6 +29,10 @@ return function(library: Types.UI)
 		Modals.Petals(library)
 	end)
 
+	OnChange("lobs_open", function()
+		Modals.Lobs(library)
+	end)
+
 	OnChange("priority_tokens_open", function()
 		Modals.TokenPriority(library)
 	end)

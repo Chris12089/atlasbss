@@ -40,8 +40,10 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Hide Particles", "hide_particles", false),
 		UI.Dropdown("Hidden Particles", "hide_particles_bl", {
 			"Precise Targets",
+			"Flames",
 			"Combo Coconuts",
 			"Coconuts",
+			"Lobs",
 			"Bubbles",
 			"Showers",
 			"Star Saw",
