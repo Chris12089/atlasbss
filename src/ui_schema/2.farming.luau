@@ -104,6 +104,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Farm Blooms", "blooms", false, { Settings = "blooms_open" }),
 			UI.Switch("Farm Petals", "petals", true, { Settings = "petals_open" }),
+			UI.Switch("Farm Lobs", "lobs", true, { Settings = "lobs_open" }),
 
 			UI.Switch("Farm Fuzz Bombs", "fuzzbombs", false),
 			UI.Switch("Farm Leaves", "leaves", false),

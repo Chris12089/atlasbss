@@ -17,7 +17,6 @@ end
 
 type Options = {
 	OnSizeChanged: ((Vector2) -> ())?,
-	PreviewDrag: boolean?,
 }
 
 return function(
@@ -55,7 +54,7 @@ return function(
 
 		tween:Play()
 		return tween
-	end, if options and options.PreviewDrag then viewport else nil)
+	end)
 
 	const function SetSize(width: number, height: number): Vector2
 		expanded_size = clamp_size(viewport.AbsoluteSize, minimum_size, Vector2.new(width, height))

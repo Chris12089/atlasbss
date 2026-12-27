@@ -19,6 +19,24 @@ export type PetalEventData = {
 	read Color: string?,
 }
 
+export type LobEventData = {
+	read Caught: number?,
+	read Bounce: boolean?,
+	read ID: number?,
+	read Start: Vector3?,
+	read Goal: Vector3?,
+	read FlightTime: number?,
+	read StartTime: number?,
+	read Icon: string?,
+}
+
+export type LobData = {
+	read End: number,
+	read Pos: Vector3,
+	read Icon: string,
+	Field: string?,
+}
+
 export type BubbleEventData = {
 	read Action: string?,
 	read ID: number,
@@ -116,6 +134,7 @@ export type FuzzbombData = {
 export type ParticlesState = {
 	Avoid: Types.AvoidMap,
 	Shower: { [Vector3]: ShowerData? },
+	Lob: { [number]: Types.LobData? },
 	Bubble: { [number]: BubbleData? },
 	CogSaw: { [CogSawData]: boolean? },
 	Flame: { [Vector3]: FlameData? },
@@ -137,6 +156,7 @@ return function(items: Types.ItemsState)
 
 	--FX
 	items.Shower = {}
+	items.Lob = {}
 	items.Bubble = {}
 	items.CogSaw = {}
 	items.Flame = {}
