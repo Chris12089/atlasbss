@@ -117,6 +117,7 @@ const function WalkTo(
 		if elapsed > 0.2 and (pos - last).Magnitude < 0.1 then
 			stuck += dt
 			stuck_frames += 1
+
 			if not bounded and stuck > 0.1 and stuck_frames >= STUCK_FRAMES then
 				break
 			end
@@ -129,8 +130,8 @@ const function WalkTo(
 	return false
 end
 
--- WalkTo for one step of a route. Ladders only catch the character in the air at a low frame
--- rate, so a blocked step that goes up is tried again with a jump.
+-- At low fps, walking into a ladder doesn't start a climb unless the character is in the air,
+-- so a blocked step that goes up is retried with a jump.
 const function WalkRoute(
 	humanoid: Humanoid,
 	root: BasePart,
