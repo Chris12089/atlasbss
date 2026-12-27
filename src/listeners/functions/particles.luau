@@ -276,7 +276,14 @@ const function on_event(name: string, t: unknown): ...unknown
 					EnabledTasks.precise = true
 					EnabledTasks.preciseavoid = true
 					EnabledTasks.precisemaintain = true
-					CancelTask2("preciseavoid")
+
+					-- finish the current target first, the other ones are collected right after
+					const t2 = State.Task2
+					const current = Context.Precise
+
+					if not (t2 and t2.Name == "precise" and current and current.Action == "Collect") then
+						CancelTask2("preciseavoid")
+					end
 				end
 			end
 

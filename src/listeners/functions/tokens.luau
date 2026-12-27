@@ -1,7 +1,12 @@
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 
+const State = require("@s/state")
+const Context = State.Context
+const Manager = require("@s/core/manager")
+
 const FindField = require("@s/movement/field").Find
+const CheckRange = require("@s/tasks/farm/check_range")
 
 const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
@@ -102,6 +107,20 @@ const function on_event(name: string, t: unknown): ...unknown
 				Bucket1 = bucket1,
 				Bucket2 = bucket2,
 			}
+
+			-- stop walking to a random flower when there is a token to collect
+			const t2 = State.Task2
+			if
+				t2
+				and t2.Name == "flower"
+				and field == State.FieldName
+				and (bucket1 ~= field_bucket.TreatToken or StateConfig.honey_tokens)
+				and not StateConfig.balloons
+				and not StateConfig.marks
+				and CheckRange(pos, Context.Origin, Context.Range)
+			then
+				Manager.CancelTask2("token")
+			end
 		end
 
 		if not StateConfig.hide_tokens or StateConfig.hide_honey_tokens and icon ~= "rbxassetid://1472135114" then

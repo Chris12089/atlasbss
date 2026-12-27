@@ -188,7 +188,7 @@ Manager.Add("token", function(context)
 		id_bucket, id, nearest, nearestd = get_token(context, field, nearestd, start_pos, speed, now)
 	end
 
-	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
+	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) and "again" else true
 end, true)
 
 Manager.EnabledTasks.token = true

@@ -48,6 +48,7 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
 	Priority: number?,
+	Arriving: boolean?,
 
 	IgnoreHeight: boolean?,
 	OneSprinkler: boolean?,

@@ -21,6 +21,9 @@ const CoreStats = Services.LocalPlayer.CoreStats
 const Capacity = CoreStats.Capacity
 const Pollen = CoreStats.Pollen
 
+-- Targets are only activated within 4.25 studs
+const TOUCH_RANGE = 2
+
 Manager.Add("precise", function(context)
 	const data = context.Precise
 	if not data then
@@ -132,8 +135,10 @@ Manager.Add("precise", function(context)
 				id = id2
 			end
 		end
-	elseif not FarmParticle(nearest, 6, Bucket, id, nil, true) then
-		return true
+	elseif FarmParticle(nearest, TOUCH_RANGE, Bucket, id, nil, true) then
+		return "again"
+	else
+		return not context.Cancelled2
 	end
 
 	return true

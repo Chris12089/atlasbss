@@ -52,6 +52,6 @@ Manager.Add("petals", function(context)
 		nearestd = distance
 	end
 
-	return if nearest and id then FarmParticle(nearest, 5, bucket, id, true) else true
+	return if nearest and id then FarmParticle(nearest, 5, bucket, id, true) and "again" else true
 end, true, { "Loot" })
 return nil

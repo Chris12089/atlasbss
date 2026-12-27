@@ -21,6 +21,7 @@ const DoDialog = MenuTask.DoDialog
 const Dialog = MenuTask.Dialog
 
 const CAVE_RANGE = 500
+const ARRIVING_RANGE_SQ = 10 * 10
 const JUMP_POS = Vector3.new(-2, 0, 8)
 
 const params = RaycastParams.new()
@@ -198,7 +199,8 @@ const function FarmParticle<K, V>(
 		const dz = pos.Z - player_pos.Z
 		const distance = dx * dx + dz * dz
 
-		if distance < range_sq then
+		const particle: any = if collect and bucket and id then bucket[id] else nil
+		if distance < range_sq or particle and particle.Touched then
 			if cloud then
 				const now = workspace:GetServerTimeNow()
 				for _, v in CLOUD_BOOSTS do
@@ -224,6 +226,9 @@ const function FarmParticle<K, V>(
 				return true
 			end
 		end
+
+		-- don't let new particles cancel a token that is almost reached
+		Context.Arriving = remove and distance < ARRIVING_RANGE_SQ or nil
 
 		walking = true
 		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)

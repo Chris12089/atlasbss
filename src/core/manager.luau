@@ -121,7 +121,7 @@ const function CancelTask2(name: string)
 	const t2 = State.Task2
 	const prio = Priorities[name]
 
-	if t2 and prio and not Context.Avoid and prio < (Context.Priority or t2.Priority) then
+	if t2 and prio and not Context.Avoid and not Context.Arriving and prio < (Context.Priority or t2.Priority) then
 		Context.Cancelled2 = true
 	end
 end

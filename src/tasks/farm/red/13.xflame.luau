@@ -74,7 +74,7 @@ Manager.Add("xflame", function(context)
 				end
 
 				if nearest then
-					FarmParticle(nearest, 6, bucket, id, nil, true)
+					FarmParticle(nearest, 2, bucket, id, nil, true)
 					return false
 				end
 			end
