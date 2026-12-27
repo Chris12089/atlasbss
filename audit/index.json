@@ -1,7 +1,7 @@
 {
   "commit": "c9158ed55dbb77761b9732458a048967cfe75916",
   "branch": "main",
-  "file_count": 2421,
+  "file_count": 2428,
   "files": [
     {
       "path": ".gitattributes",
@@ -213,9 +213,9 @@
     },
     {
       "path": ".vscode/build.luau",
-      "bytes": 5774,
-      "lines": 162,
-      "sha256": "91ae1031eb55f50b80e9c371aa4021458c8ab980cab256abb48139b40d81b87f",
+      "bytes": 5809,
+      "lines": 163,
+      "sha256": "764d31b63064a372893f5e9f79056c81703c3135d4f3a99cbac5d7d76360cd29",
       "kind": "text",
       "summary": "Lune build orchestrator: generates types/task imports, compiles executor-compatible dev/production Darklua bundles and publishes .lua aliases.",
       "review": "manual",
@@ -490,9 +490,9 @@
     },
     {
       "path": ".vscode/keybindings.json",
-      "bytes": 787,
-      "lines": 41,
-      "sha256": "f96f3895fd503398b9f065689b1425ef45694d1c083101d4dd2b54aa25d5215a",
+      "bytes": 814,
+      "lines": 42,
+      "sha256": "f9adfcfe56947d10970f91d4f9a41b9279eaa7c4b745a93e0cf06e6345a73cae",
       "kind": "text",
       "summary": "VS Code keybindings for development tasks.",
       "review": "static",
@@ -66250,11 +66250,11 @@
     },
     {
       "path": "src/core/config.types.luau",
-      "bytes": 27696,
-      "lines": 923,
-      "sha256": "dd0453cafaecd002876e0546a4c33e3684dbd99769e4756534f68cb46468583b",
+      "bytes": 28604,
+      "lines": 956,
+      "sha256": "9eda1b757a6c56243bd71b66c7a2b745a7f1b5955b8044616fb0736153e7ac39",
       "kind": "text",
-      "summary": "Generated strict StateConfig table with 671 keys from UI and modal schemas; do not edit manually.",
+      "summary": "Generated strict StateConfig table with 704 keys from UI and modal schemas; do not edit manually.",
       "review": "documented",
       "functions": [],
       "types": [
@@ -66727,6 +66727,50 @@
       "comments": []
     },
     {
+      "path": "src/features/lobs.luau",
+      "bytes": 4995,
+      "lines": 176,
+      "sha256": "0d339622d677a3ceb3c2de81d1f4e4127ec7e41aaa39cb3b23310bd6bbd584d6",
+      "kind": "text",
+      "summary": "Classifies lob icons and bomb colors, resolves normal/plus bomb decals, and tracks spawn, bounce, expiry and caught state.",
+      "review": "documented",
+      "functions": [
+        "finite",
+        "AssetID",
+        "Key",
+        "BombColor",
+        "BombIcons",
+        "Name",
+        "Spawn",
+        "Bounce",
+        "Caught"
+      ],
+      "types": [
+        "BombIconMap"
+      ],
+      "requires": [
+        "@s/types",
+        "@s/utils/constants/lobs"
+      ],
+      "services": [],
+      "exports": [
+        "AssetID",
+        "Key",
+        "BombColor",
+        "BombIcons",
+        "Name",
+        "Spawn",
+        "Bounce",
+        "Caught"
+      ],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
       "path": "src/features/materials.luau",
       "bytes": 5027,
       "lines": 181,
@@ -66767,9 +66811,9 @@
     },
     {
       "path": "src/features/memory_match.luau",
-      "bytes": 6729,
-      "lines": 276,
-      "sha256": "b217b43ee102117d93fbec89b275bb7461701bf70d62ae6eb9b05c267ca55221",
+      "bytes": 6519,
+      "lines": 268,
+      "sha256": "864418094323b12c6bc53ab7a057c2cc611f311137962b14703f779788529cea",
       "kind": "text",
       "summary": "Solves BSS Memory Match by recording tiles and known pairs; now handles missing blacklists, input timeouts, absent button connections and finished games safely.",
       "review": "manual",
@@ -66800,7 +66844,7 @@
         "executor-api"
       ],
       "comments": [
-        "The game connects this when starting, at identity 8. Run its callbacks at identity 2."
+        "Connect the game listeners at identity 2 before a match can connect at identity 8."
       ]
     },
     {
@@ -67257,23 +67301,36 @@
     },
     {
       "path": "src/features/token_priority.luau",
-      "bytes": 1285,
-      "lines": 53,
-      "sha256": "4ec6b6ea67148eb4ef5d3e2aa18a71bdd18dfeef02a8371920172629b8733ba1",
+      "bytes": 2705,
+      "lines": 106,
+      "sha256": "83fb233717a1cb98a1391d220689a4bb17a0b74e45c00ee80375787a85a7f018",
       "kind": "text",
-      "summary": "Classifies token icons into priority categories and separates auto/loot selection from honey-token handling.",
+      "summary": "Classifies token icons, separates auto/loot and honey handling, clears all token buckets, and checks expiry/retry reachability.",
       "review": "documented",
       "functions": [
         "category",
         "selected",
-        "honey"
+        "honey",
+        "buff",
+        "clear",
+        "reachable"
       ],
       "types": [
         "Config"
       ],
-      "requires": [],
+      "requires": [
+        "@s/types"
+      ],
       "services": [],
-      "exports": [],
+      "exports": [
+        "Options",
+        "Category",
+        "Selected",
+        "Honey",
+        "Buff",
+        "Clear",
+        "Reachable"
+      ],
       "executor_apis": [],
       "table_entries": 0,
       "flags": [
@@ -67420,9 +67477,9 @@
     },
     {
       "path": "src/integrations/websocket.luau",
-      "bytes": 5627,
-      "lines": 222,
-      "sha256": "6ea8f7b6f2b16ee2f2b5bcadda0811146399400a692834533a4c48dae2bc967d",
+      "bytes": 5669,
+      "lines": 225,
+      "sha256": "035ca521fa04742e74d207025276ebac179ccbdce6e7d8109a1166ef8db6c660",
       "kind": "text",
       "summary": "Connects to Atlas WebSocket with iterative reconnects, validates messages, acknowledges requests, tracks follow state and isolates stale close callbacks from replacement sockets.",
       "review": "manual",
@@ -67431,7 +67488,8 @@
         "clear_follow",
         "connect",
         "disconnected",
-        "close"
+        "Close",
+        "Refresh"
       ],
       "types": [],
       "requires": [
@@ -67445,7 +67503,10 @@
         "@s/services"
       ],
       "services": [],
-      "exports": [],
+      "exports": [
+        "Close",
+        "Connect"
+      ],
       "executor_apis": [
         "WebSocket"
       ],
@@ -67461,16 +67522,16 @@
     },
     {
       "path": "src/library/elements/bar.luau",
-      "bytes": 4204,
-      "lines": 167,
-      "sha256": "6dd09e586ff0263a473420ac5e5d99bb89220c7ba8acf9ff8d9d7f61a42ba8d6",
+      "bytes": 3421,
+      "lines": 134,
+      "sha256": "1180273a95cb78b9bc4f61a45822474ba03e2ee72c5447ea94c4e0824d09649c",
       "kind": "text",
-      "summary": "Creates draggable/collapsible window bars, handles viewport clamping and title visibility, and exposes collapse state.",
+      "summary": "Creates draggable/collapsible window bars; coalesces drag updates per frame, applies the final position immediately and exposes collapse state.",
       "review": "documented",
       "functions": [
         "clone_bar",
-        "clear_drag",
         "get_position",
+        "apply_position",
         "SetCollapsed"
       ],
       "types": [
@@ -67792,9 +67853,9 @@
     },
     {
       "path": "src/library/elements/tab.luau",
-      "bytes": 9515,
-      "lines": 387,
-      "sha256": "0f13f61b27ce478e1bf51f60a3f8b7aef1c2bef5b4f35505bcda9f4164127b72",
+      "bytes": 9881,
+      "lines": 399,
+      "sha256": "3cd1d9f2bf13b013fa53ac0b3bde3b9257f47edf1ac2303a630461432213425a",
       "kind": "text",
       "summary": "Creates tab navigation, page scrolling, navbar groups and responsive layout; tracks selected tab state.",
       "review": "documented",
@@ -67804,6 +67865,7 @@
         "clone_nav_row",
         "clone_nav_button",
         "tween_button",
+        "set_page_visible",
         "SetLayout",
         "select_group",
         "select_first_available",
@@ -67864,9 +67926,9 @@
     },
     {
       "path": "src/library/elements/window.luau",
-      "bytes": 2645,
-      "lines": 97,
-      "sha256": "175c0419b4641d45cf4b4ab49673311435a05d91eb77d0b7d331047e5f5d7e99",
+      "bytes": 2562,
+      "lines": 96,
+      "sha256": "36460038b78e7bb792db63413e7dddda813d7a6a1124f6cdcb9653720aaadff6",
       "kind": "text",
       "summary": "Sets up window resizing, minimum/viewport clamping and expanded-size tracking.",
       "review": "documented",
@@ -68175,9 +68237,9 @@
     },
     {
       "path": "src/library/init.luau",
-      "bytes": 5659,
-      "lines": 207,
-      "sha256": "38d1a831d34cdb61ce1aa13aac62b53cd3e1ee689f0f254c5787b895639e5e51",
+      "bytes": 5723,
+      "lines": 209,
+      "sha256": "a10b1df011e0cd12d8a2c5277023580f54de24a03e030f76ccabdab82737ef0a",
       "kind": "text",
       "summary": "Creates the Atlas UI, viewport layout, console/search/notifications, keybinds and unload cleanup for listeners/tasks/hooks.",
       "review": "documented",
@@ -68196,6 +68258,7 @@
         "@s/core/listeners",
         "@s/core/tasks",
         "@s/listeners/state",
+        "@s/integrations/websocket",
         "@s/library/utils",
         "@s/library/elements/button_bar",
         "@s/library/features/notification",
@@ -68947,11 +69010,11 @@
     },
     {
       "path": "src/listeners/functions/particles.luau",
-      "bytes": 10216,
-      "lines": 401,
-      "sha256": "2905e5304513b1b34e876fc6b7c938c10b2b135c5aedb55fc171235fc5cb0844",
+      "bytes": 11441,
+      "lines": 446,
+      "sha256": "6f22ee92cc484366d394f1bb2c5058d4713cb12f9a8fc62c13a69b95aa8da239",
       "kind": "text",
-      "summary": "Hooks particle FX and tracks showers, petals, bubbles, coconuts, precise marks, flames and explicit Guiding Star field events. Meteor handling remains TODO.",
+      "summary": "Hooks particle FX and tracks showers, petals, lobs, bubble spawn/gold/pop, coconuts, precise marks, flames and explicit Guiding Star field events. Meteor handling remains TODO.",
       "review": "documented",
       "functions": [
         "is_hidden",
@@ -68967,6 +69030,7 @@
         "@s/core/manager",
         "@s/core/config",
         "@s/services",
+        "@s/features/lobs",
         "@s/state",
         "@s/movement/field",
         "@s/listeners/state",
@@ -68975,6 +69039,7 @@
       "services": [],
       "exports": [],
       "executor_apis": [
+        "setthreadidentity",
         "hookfunction",
         "getconnections"
       ],
@@ -69024,11 +69089,11 @@
     },
     {
       "path": "src/listeners/functions/tokens.luau",
-      "bytes": 3497,
-      "lines": 126,
-      "sha256": "1f5510708e9f36d540a7b58d93384de4df97e7644e5d6e45ef32670139dee5a2",
+      "bytes": 4487,
+      "lines": 151,
+      "sha256": "0f30fb1fa7b487ee9d976da41612bdf50141a4d6a42b09a2dd913691d04d0f88",
       "kind": "text",
-      "summary": "Hooks token creation/collection, classifies icons and updates independent auto/loot priority buckets plus honey and Token Link cleanup.",
+      "summary": "Hooks token spawn/collect/destroy, supports a direct listener fallback, classifies missing/rainbow icons, and synchronizes primary/auto/loot buckets and expiry.",
       "review": "documented",
       "functions": [
         "on_event"
@@ -69040,7 +69105,8 @@
         "@s/features/token_priority",
         "@s/movement/field",
         "@s/listeners/state",
-        "@s/remotes"
+        "@s/remotes",
+        "@s/core/listeners"
       ],
       "services": [],
       "exports": [],
@@ -69057,9 +69123,9 @@
     },
     {
       "path": "src/listeners/hooks.luau",
-      "bytes": 3514,
-      "lines": 160,
-      "sha256": "e1cd5959cd3cd965b696bc8948e315f0d43828e700d02a91b0b34919d168af4a",
+      "bytes": 3512,
+      "lines": 157,
+      "sha256": "9f04f30c90030c6741daca11320e0688fcc1cafc67e15ed5563b6b698b5c062f",
       "kind": "text",
       "summary": "Installs anti-AFK, item cleanup, and event/function hooks; exposes toggles for clouds, marks, passives, duplicated tokens and websocket.",
       "review": "documented",
@@ -69067,6 +69133,7 @@
       "types": [],
       "requires": [
         "@s/listeners/state",
+        "@s/features/token_priority",
         "@s/core/listeners",
         "@s/core/tasks",
         "@s/services",
@@ -69347,9 +69414,9 @@
     },
     {
       "path": "src/listeners/state/particles.luau",
-      "bytes": 2912,
-      "lines": 161,
-      "sha256": "5075906a3a6fd0cde64c32e148f26b50862c8c4eaf48a823ffc8870b7760e1c9",
+      "bytes": 3621,
+      "lines": 196,
+      "sha256": "e671c3bc60ce46d104fe175b7589f29045d6a3411e5699dc120a11d27e819286",
       "kind": "text",
       "summary": "Defines particle FX/event data and initializes buckets, including Guiding Star field/position and explicit event types.",
       "review": "documented",
@@ -69358,6 +69425,8 @@
         "ShowerEventData",
         "ShowerData",
         "PetalEventData",
+        "LobEventData",
+        "LobData",
         "BubbleEventData",
         "BubbleData",
         "CogSawEventData",
@@ -69467,9 +69536,9 @@
     },
     {
       "path": "src/listeners/state/tokens.luau",
-      "bytes": 1520,
-      "lines": 72,
-      "sha256": "3688e24b105b6dc0d06f2072e79830378c899fdcf69b001bd7bb880b944723ab",
+      "bytes": 1589,
+      "lines": 75,
+      "sha256": "18d8006d980bf90b4423dd59e1f688fec529ffd3900c55ccc23d7d2a1c040a4e",
       "kind": "text",
       "summary": "Defines token and field-bucket types and initializes independent auto/loot priority buckets, honey tracking and token cleanup references.",
       "review": "documented",
@@ -69609,11 +69678,11 @@
     },
     {
       "path": "src/movement/init.luau",
-      "bytes": 5810,
-      "lines": 246,
-      "sha256": "3c5dc9c78badddecfcf6ddef9b2ba8059852e481b1d4e47cf2fe871540bccea9",
+      "bytes": 6673,
+      "lines": 278,
+      "sha256": "087c856b055249ffc27f312c4071823b24b874fd252a2c742a06c10b6847b4eb",
       "kind": "text",
-      "summary": "Movement facade: handles cave entry/exit, glue-dispenser navigation, optional Glider pathfinding and farming particles with cancellation/range checks.",
+      "summary": "Movement facade: handles cave entry/exit, glue-dispenser navigation, optional Glider pathfinding and particle routing; delegates tracked tokens to dedicated movement.",
       "review": "documented",
       "functions": [
         "Move",
@@ -69629,6 +69698,7 @@
         "@s/movement/shops",
         "@s/movement/pathfinding",
         "@s/movement/walk",
+        "@s/movement/token",
         "@s/tasks/main/2.menus"
       ],
       "services": [],
@@ -69803,9 +69873,9 @@
     },
     {
       "path": "src/movement/pathfinding/init.luau",
-      "bytes": 8743,
+      "bytes": 8742,
       "lines": 315,
-      "sha256": "40d69aeea1d36775d533e538c39110d10dedbd8b194993d8f69c21dc8b3b7365",
+      "sha256": "fcf6613ae4d6ffc910f9728281eac55fac893effc38bf5cf52e2a966c37e3913",
       "kind": "text",
       "summary": "Pathfinding facade: caches cannon/jump links without mutating base edges, adds optional Glider routes, applies route rules, executes walking/custom paths and retries failed Glider routes without it.",
       "review": "manual",
@@ -70338,11 +70408,11 @@
     },
     {
       "path": "src/movement/pathfinding/search.luau",
-      "bytes": 5299,
-      "lines": 248,
-      "sha256": "425ed2c6b93fed368861458708263b6cf77c18bbc342c3508fe6603e18f20a02",
+      "bytes": 5261,
+      "lines": 242,
+      "sha256": "feb8b5963cc56491b09aaa4c105e6c62a35cd43a153198815a076a3111143138",
       "kind": "text",
-      "summary": "Indexed-heap A* path search with blocked edges/nodes, cannon cost discounts, stable tie-breaking and path reconstruction; invalid waypoint IDs return nil.",
+      "summary": "Indexed-heap A* path search with blocked edges/nodes, travel-time shortcut costs, stable tie-breaking and path reconstruction; invalid waypoint IDs return nil.",
       "review": "manual",
       "functions": [
         "comes_before",
@@ -70355,7 +70425,9 @@
         "SearchNodes"
       ],
       "requires": [
-        "@s/types"
+        "@s/types",
+        "@s/state",
+        "@s/movement/pathfinding/shortcut_cost"
       ],
       "services": [],
       "exports": [],
@@ -70364,6 +70436,28 @@
       "flags": [
         "atlas-source",
         "global-state"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/movement/pathfinding/shortcut_cost.luau",
+      "bytes": 398,
+      "lines": 14,
+      "sha256": "d4f52f54f8d9dd6dca89905eded1e4794c00b9fa9436ac6f599c86961b7674e4",
+      "kind": "text",
+      "summary": "Prices cannon, portal and other shortcut labels by travel time and current walk speed.",
+      "review": "documented",
+      "functions": [
+        "ShortcutCost"
+      ],
+      "types": [],
+      "requires": [],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
       ],
       "comments": []
     },
@@ -70407,10 +70501,39 @@
       "comments": []
     },
     {
+      "path": "src/movement/token.luau",
+      "bytes": 3832,
+      "lines": 144,
+      "sha256": "cff4af395c74539facd004aba02d658c8276919dd188a1a7836017f85de106b0",
+      "kind": "text",
+      "summary": "Token-specific movement: approaches to the center, uses 3D collection distance, nudges past stalls, optionally jumps and retries failed approaches.",
+      "review": "documented",
+      "functions": [
+        "horizontal",
+        "retry",
+        "Farm"
+      ],
+      "types": [
+        "Driver"
+      ],
+      "requires": [
+        "@s/types"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source",
+        "infinite-loop"
+      ],
+      "comments": []
+    },
+    {
       "path": "src/movement/walk.luau",
-      "bytes": 3522,
-      "lines": 152,
-      "sha256": "9724c391c7d7103dc4097507cef494f8fc5326a2ef744730d8b21a82bf79dea9",
+      "bytes": 4500,
+      "lines": 184,
+      "sha256": "58716d4b1264bf956480c9fffd0af5b3914781d82b15b2214b0fbb0f3d9db0d6",
       "kind": "text",
       "summary": "Low-level walking, jumping, landing, movement-distance and stuck detection helpers; restores jump connections after failures and handles nonpositive health.",
       "review": "manual",
@@ -70421,7 +70544,8 @@
         "Jump",
         "WaitUntilLanded",
         "MoveTowardFor",
-        "WalkTo"
+        "WalkTo",
+        "WalkRoute"
       ],
       "types": [],
       "requires": [
@@ -70436,7 +70560,8 @@
         "Jump",
         "WaitUntilLanded",
         "MoveTowardFor",
-        "WalkTo"
+        "WalkTo",
+        "WalkRoute"
       ],
       "executor_apis": [
         "getconnections"
@@ -70531,30 +70656,6 @@
       "comments": []
     },
     {
-      "path": "src/remotes/collectors.types.luau",
-      "bytes": 637,
-      "lines": 38,
-      "sha256": "060e392410547dc87840382975df5d4c5be68b9690d3c54d15f159cc84d37aa8",
-      "kind": "text",
-      "summary": "Types for collector definitions and collector name unions.",
-      "review": "documented",
-      "functions": [],
-      "types": [
-        "Collector",
-        "CollectorName",
-        "Collectors"
-      ],
-      "requires": [],
-      "services": [],
-      "exports": [],
-      "executor_apis": [],
-      "table_entries": 0,
-      "flags": [
-        "atlas-source"
-      ],
-      "comments": []
-    },
-    {
       "path": "src/remotes/events.types.luau",
       "bytes": 2199,
       "lines": 69,
@@ -70583,9 +70684,9 @@
     },
     {
       "path": "src/remotes/init.luau",
-      "bytes": 10096,
+      "bytes": 10090,
       "lines": 320,
-      "sha256": "dd4cbdc26294e8bcf817446b2e21450ddaeedc082e9ceb26c7e0b64e9f78ca6e",
+      "sha256": "ab778000b0d1b430087728793e6ff101c2ed6ecd00128be0f91f02bc6311d7fe",
       "kind": "text",
       "summary": "Facade for game remotes, client cache, buffs, gate/mob readiness, quests, hive/egg/Blender access, local flying entities and own planter records/definitions; wraps secure calls and bundles clone ReplicatedStorage when available.",
       "review": "documented",
@@ -70721,6 +70822,34 @@
         "atlas-source"
       ],
       "comments": []
+    },
+    {
+      "path": "src/remotes/types/collectors.luau",
+      "bytes": 1363,
+      "lines": 61,
+      "sha256": "c82270e6721509d8af4201315016a9dc16f0698d839f5bf8642056d4a03851b0",
+      "kind": "text",
+      "summary": "Types for collector definitions and collector name unions.",
+      "review": "documented",
+      "functions": [],
+      "types": [
+        "CollectorPowers",
+        "Collector",
+        "CollectorName",
+        "Collectors"
+      ],
+      "requires": [],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "generated",
+        "atlas-source"
+      ],
+      "comments": [
+        "27 entries"
+      ]
     },
     {
       "path": "src/remotes/types/memory_match.luau",
@@ -70938,9 +71067,9 @@
     },
     {
       "path": "src/state.luau",
-      "bytes": 3051,
-      "lines": 160,
-      "sha256": "7ad467e333509b9eb9023c5e751b6283bffdd472e554b7d28203478c9a6f667d",
+      "bytes": 3017,
+      "lines": 158,
+      "sha256": "5591e968384a67f3fd7d52a62cac82826974b3df2d686610081a39107510bf30",
       "kind": "text",
       "summary": "Shared runtime state: player/character lifecycle, context, config selection, field state and UI/task references.",
       "review": "manual",
@@ -71124,7 +71253,7 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/avoid/31.overlap.luau",
+      "path": "src/tasks/farm/avoid/32.overlap.luau",
       "bytes": 4728,
       "lines": 235,
       "sha256": "f55579839f7893678c8de729736860e9b3262592411da60fe2d1f219b9d6339d",
@@ -71160,10 +71289,10 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/avoid/34.flower.luau",
+      "path": "src/tasks/farm/avoid/35.flower.luau",
       "bytes": 2694,
       "lines": 97,
-      "sha256": "2e9a7d528b3a421ef95bb1b45db13293fb67b315f90d3c285345c4983bd44ba3",
+      "sha256": "e7bb22b32892471bc07e9abefb7670c2ab1195743c1fc645124c27243075653e",
       "kind": "text",
       "summary": "Routes to flower positions, checks overlap/range and uses field mesh/pathfinding to farm flowers.",
       "review": "documented",
@@ -71172,7 +71301,7 @@
       "requires": [
         "@s/core/manager",
         "@s/state",
-        "@s/tasks/farm/avoid/31.overlap",
+        "@s/tasks/farm/avoid/32.overlap",
         "@s/tasks/farm/check_range",
         "@s/services",
         "@s/movement/pathfinding/mesh_cache",
@@ -71656,10 +71785,41 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/particles/27.blooms.luau",
-      "bytes": 2101,
-      "lines": 96,
-      "sha256": "516f12fb2b4555d58ad88ad8dca2869e4a27c712ad95dc684b9cd41a68866c3c",
+      "path": "src/tasks/farm/particles/24.lobs.luau",
+      "bytes": 2403,
+      "lines": 91,
+      "sha256": "fb6fc2a54831735ab67dc17847cd84d467194127363616592914173b5c50aae0",
+      "kind": "text",
+      "summary": "Farms lobs by configured type/priority; skips unreachable and disabled targets and waits for caught events.",
+      "review": "documented",
+      "functions": [],
+      "types": [],
+      "requires": [
+        "@s/core/manager",
+        "@s/state",
+        "@s/listeners/state",
+        "@s/features/lobs",
+        "@s/services",
+        "@s/movement",
+        "@s/core/config",
+        "@s/tasks/farm/get_field",
+        "@s/tasks/farm/check_range",
+        "@s/utils/hit"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/tasks/farm/particles/28.blooms.luau",
+      "bytes": 1785,
+      "lines": 85,
+      "sha256": "1ff9fa69a0b5119aaac4d4b3bec0538a2e6690259e07e036913bc3d30499ede4",
       "kind": "text",
       "summary": "Farms blooms according to configured priority, field/range and cancellation state.",
       "review": "documented",
@@ -71672,7 +71832,6 @@
         "@s/state",
         "@s/listeners/state",
         "@s/core/config",
-        "@s/remotes",
         "@s/tasks/farm/get_field",
         "@s/utils/hit"
       ],
@@ -71686,12 +71845,12 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/particles/29.bubbles.luau",
-      "bytes": 1520,
-      "lines": 64,
-      "sha256": "8f8e97ffba2754d42828faf0bbeed576ce1d0d3c433bdadc2e647826b606d2a9",
+      "path": "src/tasks/farm/particles/30.bubbles.luau",
+      "bytes": 1667,
+      "lines": 70,
+      "sha256": "be1c93ae87f35f98e04de93528f56478079c2c9beefe05d4a79acbb39a8a784e",
       "kind": "text",
-      "summary": "Farms bubbles in the selected field with range/obstacle checks.",
+      "summary": "Farms reachable bubbles in the selected field with expiry, range and obstacle checks.",
       "review": "documented",
       "functions": [],
       "types": [],
@@ -71716,10 +71875,10 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/particles/33.leaves.luau",
+      "path": "src/tasks/farm/particles/34.leaves.luau",
       "bytes": 1704,
       "lines": 73,
-      "sha256": "a007a7bf5b69a22fd1c7a8e241c85aa039b94714d02334ab9f941bffffdcdc9c",
+      "sha256": "4920e9243fbbba363271007cadf8991b437630ab3f8c37d21ea4dcdd9425f8e8",
       "kind": "text",
       "summary": "Farms leaves/flower effects with field/range and avoidance checks.",
       "review": "documented",
@@ -71732,7 +71891,7 @@
         "@s/core/config",
         "@s/movement",
         "@s/services",
-        "@s/tasks/farm/avoid/31.overlap",
+        "@s/tasks/farm/avoid/32.overlap",
         "@s/tasks/farm/check_range",
         "@s/tasks/farm/get_field",
         "@s/utils/hit"
@@ -71747,7 +71906,7 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/plane/26.clouds.luau",
+      "path": "src/tasks/farm/plane/27.clouds.luau",
       "bytes": 1622,
       "lines": 67,
       "sha256": "0c05f7b3820677d6f3eb9dfdb107d161ac36dcc394897058945a6a1d4053f06d",
@@ -71778,7 +71937,7 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/plane/28.fuzzbombs.luau",
+      "path": "src/tasks/farm/plane/29.fuzzbombs.luau",
       "bytes": 1287,
       "lines": 54,
       "sha256": "c11a702d0c57893cda00f1b26076678a4c3c19f48277a6aeb83fd5e59ba27ada",
@@ -71807,9 +71966,9 @@
     },
     {
       "path": "src/tasks/farm/red/13.xflame.luau",
-      "bytes": 4229,
-      "lines": 170,
-      "sha256": "ab4157875d844708991f2c933711a83717f44ea3e8e450e95dd12505bb61c7d1",
+      "bytes": 4436,
+      "lines": 174,
+      "sha256": "ff0dc68ad5ebf1ab088edc1e12f641fffa86259808e998294e48e40c1b3f4d75",
       "kind": "text",
       "summary": "Executes x-flame farming and coordinates precise-mark task flags.",
       "review": "documented",
@@ -71822,6 +71981,7 @@
         "@s/tasks/farm/get_field",
         "@s/tasks/farm/check_range",
         "@s/utils/hit",
+        "@s/features/token_priority",
         "@s/core/config",
         "@s/remotes",
         "@s/movement"
@@ -71949,7 +72109,7 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/red/30.flames.luau",
+      "path": "src/tasks/farm/red/31.flames.luau",
       "bytes": 2354,
       "lines": 96,
       "sha256": "a363f31fc419747c6a3d201486987a97bfd161719eafa7578359dcc1d0363681",
@@ -71979,12 +72139,12 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/tokens/24.tokenlink.luau",
-      "bytes": 1504,
-      "lines": 61,
-      "sha256": "12c76f126a9b431cf0469c831240bba60110946f74069985e1e258534e5ace56",
+      "path": "src/tasks/farm/tokens/25.tokenlink.luau",
+      "bytes": 1577,
+      "lines": 62,
+      "sha256": "6d21c9526a3375907d4780edb3ffd34a44c3f47ac20f191de8762ff8300754cb",
       "kind": "text",
-      "summary": "Farms token-link targets from listener state with range/obstacle checks.",
+      "summary": "Farms token-link targets from listener state with range/obstacle and expiry/retry checks.",
       "review": "documented",
       "functions": [],
       "types": [],
@@ -71994,6 +72154,7 @@
         "@s/movement",
         "@s/tasks/farm/check_range",
         "@s/utils/hit",
+        "@s/features/token_priority",
         "@s/listeners/state"
       ],
       "services": [],
@@ -72006,12 +72167,12 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/tokens/25.prioritytoken.luau",
-      "bytes": 3880,
-      "lines": 153,
-      "sha256": "30a19ac6f04a8097e06df6cbd2356b5096833f8d4776bdaa81e7cc465730bfa8",
+      "path": "src/tasks/farm/tokens/26.prioritytoken.luau",
+      "bytes": 4101,
+      "lines": 162,
+      "sha256": "2dfb851997241e87fadcd3756f23ffd21bcc73b83d867e7aeb346aa74e4887fc",
       "kind": "text",
-      "summary": "Farms configured auto/loot priority tokens, separates loot context and skips honey when explicitly ignored.",
+      "summary": "Farms configured auto/loot priority tokens, separates loot context, skips ignored honey and guards buff-timer division.",
       "review": "documented",
       "functions": [],
       "types": [],
@@ -72022,6 +72183,7 @@
         "@s/movement",
         "@s/tasks/farm/check_range",
         "@s/utils/hit",
+        "@s/features/token_priority",
         "@s/remotes",
         "@s/listeners/state"
       ],
@@ -72035,12 +72197,12 @@
       "comments": []
     },
     {
-      "path": "src/tasks/farm/tokens/32.token.luau",
-      "bytes": 5046,
-      "lines": 198,
-      "sha256": "1ce9d9f94b726a6ef44f7e32895c9d77457b54f98d835879cdfbf4238f732601",
+      "path": "src/tasks/farm/tokens/33.token.luau",
+      "bytes": 5089,
+      "lines": 199,
+      "sha256": "e32f8db6726d147b08ea95a2d58bbbaed9f48fc77200ffd30839d24de5ac41ea",
       "kind": "text",
-      "summary": "Selects regular tokens with overlap/range/obstacle checks and respects the ignore-honey setting even when priority fallback is enabled.",
+      "summary": "Selects regular tokens with overlap/range/obstacle and expiry/retry checks; respects ignore-honey even when priority fallback is enabled.",
       "review": "documented",
       "functions": [
         "get_token"
@@ -72051,10 +72213,11 @@
         "@s/core/manager",
         "@s/state",
         "@s/core/config",
-        "@s/tasks/farm/avoid/31.overlap",
+        "@s/tasks/farm/avoid/32.overlap",
         "@s/tasks/farm/check_range",
         "@s/movement",
         "@s/utils/hit",
+        "@s/features/token_priority",
         "@s/listeners/state"
       ],
       "services": [],
@@ -72399,13 +72562,14 @@
     },
     {
       "path": "src/tasks/main/23.toys.luau",
-      "bytes": 6280,
-      "lines": 241,
-      "sha256": "bc92d674b34e8c065c54d5cda6775e11d3fc9124c2f32b52b0bab4572911b4d3",
+      "bytes": 6783,
+      "lines": 260,
+      "sha256": "5b8b21ecc43041eb91a4d0084c94a762b919b7d6958366b4ebb8379e3459fce0",
       "kind": "text",
       "summary": "Schedules ready toys by cooldown/route cost (including opt-in Glider), handles wealth-only mode and refreshes when toy config changes.",
       "review": "manual",
       "functions": [
+        "toy_failed",
         "get_ready",
         "get_next",
         "refresh",
@@ -72669,9 +72833,9 @@
     },
     {
       "path": "src/tasks/setup.luau",
-      "bytes": 2173,
-      "lines": 61,
-      "sha256": "6f253f74b6938e47887c74626bfb581318551f570f24b5ac066d2c66813d1d7f",
+      "bytes": 2216,
+      "lines": 62,
+      "sha256": "d329683f04c67faee8d05ae2e6f263153581b173d92646fe202c96357f32b2dd",
       "kind": "text",
       "summary": "Generated task import loader; preserves priority/group order from numbered task modules.",
       "review": "manual",
@@ -72719,17 +72883,18 @@
         "@s/tasks/farm/particles/21.petals",
         "@s/tasks/farm/duped/22.dupedtokens",
         "@s/tasks/farm/falling/23.coconuts",
-        "@s/tasks/farm/tokens/24.tokenlink",
-        "@s/tasks/farm/tokens/25.prioritytoken",
-        "@s/tasks/farm/plane/26.clouds",
-        "@s/tasks/farm/particles/27.blooms",
-        "@s/tasks/farm/plane/28.fuzzbombs",
-        "@s/tasks/farm/particles/29.bubbles",
-        "@s/tasks/farm/red/30.flames",
-        "@s/tasks/farm/avoid/31.overlap",
-        "@s/tasks/farm/tokens/32.token",
-        "@s/tasks/farm/particles/33.leaves",
-        "@s/tasks/farm/avoid/34.flower"
+        "@s/tasks/farm/particles/24.lobs",
+        "@s/tasks/farm/tokens/25.tokenlink",
+        "@s/tasks/farm/tokens/26.prioritytoken",
+        "@s/tasks/farm/plane/27.clouds",
+        "@s/tasks/farm/particles/28.blooms",
+        "@s/tasks/farm/plane/29.fuzzbombs",
+        "@s/tasks/farm/particles/30.bubbles",
+        "@s/tasks/farm/red/31.flames",
+        "@s/tasks/farm/avoid/32.overlap",
+        "@s/tasks/farm/tokens/33.token",
+        "@s/tasks/farm/particles/34.leaves",
+        "@s/tasks/farm/avoid/35.flower"
       ],
       "services": [],
       "exports": [],
@@ -73131,9 +73296,9 @@
     },
     {
       "path": "src/ui_config_actions/9.settings.luau",
-      "bytes": 3049,
+      "bytes": 3057,
       "lines": 117,
-      "sha256": "e6e46e52cb257c49cdf825541d9077188e749fa96198e00e2c336b7ae7e992dc",
+      "sha256": "42c6fedd4267f096c0c7e65dcbbea08d1ad3d57060bf0479d806ad976ef9e167",
       "kind": "text",
       "summary": "Wires settings to hide bees/players/main UI, websocket and Robo Bear mob hooks.",
       "review": "documented",
@@ -73196,9 +73361,9 @@
     },
     {
       "path": "src/ui_config_actions/library.luau",
-      "bytes": 1784,
-      "lines": 77,
-      "sha256": "d03beb1111c6653742b1e8ccd82a3b4d654d65a79c0b045442ed607e93e6bf62",
+      "bytes": 1848,
+      "lines": 81,
+      "sha256": "adc54dce29ca5497975b8103030b25b09fc068e322bce0f761e44b77ec16b124",
       "kind": "text",
       "summary": "Binds library-level actions and opens token-priority, bear-priority and other modals from configuration actions.",
       "review": "documented",
@@ -73340,9 +73505,9 @@
     },
     {
       "path": "src/ui_modals/init.luau",
-      "bytes": 1133,
-      "lines": 30,
-      "sha256": "603e129f116f75c8f0f767edd225de31b8d4f9868131b54d270e49ffa2223fd0",
+      "bytes": 1210,
+      "lines": 32,
+      "sha256": "6b68fc1b344b5c2e75cdb3000a12cca152caa2ed8d6b76a370c2874e0912247a",
       "kind": "text",
       "summary": "Aggregates modal controllers and schemas, including token priority and bear priority, for UI/library loading.",
       "review": "documented",
@@ -73359,6 +73524,7 @@
         "@s/ui_modals/smiley",
         "@s/ui_modals/blooms",
         "@s/ui_modals/petals",
+        "@s/ui_modals/lobs",
         "@s/ui_modals/token_priority",
         "@s/ui_modals/quest_priority",
         "@s/ui_modals/schema/duped_tokens",
@@ -73370,6 +73536,7 @@
         "@s/ui_modals/schema/smiley",
         "@s/ui_modals/schema/blooms",
         "@s/ui_modals/schema/petals",
+        "@s/ui_modals/schema/lobs",
         "@s/ui_modals/schema/token_priority",
         "@s/ui_modals/schema/quest_priority"
       ],
@@ -73385,6 +73552,7 @@
         "Smiley",
         "Blooms",
         "Petals",
+        "Lobs",
         "TokenPriority",
         "QuestPriority"
       ],
@@ -73396,6 +73564,39 @@
       "comments": [
         "no ui schema"
       ]
+    },
+    {
+      "path": "src/ui_modals/lobs.luau",
+      "bytes": 2512,
+      "lines": 97,
+      "sha256": "bbcb1916f74dd389f2a0eddbd5b39e8575ebc13d8f86b6566cb551b276dfe1c6",
+      "kind": "text",
+      "summary": "Builds the lob-priority modal with per-type switches/sliders and safe defaults for unknown lob categories.",
+      "review": "documented",
+      "functions": [
+        "set_value",
+        "refresh_group"
+      ],
+      "types": [],
+      "requires": [
+        "@s/types",
+        "@s/core/config",
+        "@s/ui_modals/schema/lobs",
+        "@s/library/elements/modal",
+        "@s/library/elements/slider",
+        "@s/library/elements/switch",
+        "@s/library/elements/label",
+        "@s/library/show_if",
+        "@s/library/utils"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
     },
     {
       "path": "src/ui_modals/materials.luau",
@@ -73637,6 +73838,30 @@
       "requires": [
         "@s/ui_schema/builder",
         "@s/utils/constants/duped_tokens"
+      ],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
+    },
+    {
+      "path": "src/ui_modals/schema/lobs.luau",
+      "bytes": 631,
+      "lines": 27,
+      "sha256": "adf7f784746f440c811dcf6f89a7dee1ac61b46add435efc7796825ecdcdff19",
+      "kind": "text",
+      "summary": "Declares per-lob enable switches and priority sliders, including bomb plus variants and unknown lobs.",
+      "review": "documented",
+      "functions": [],
+      "types": [],
+      "requires": [
+        "@s/types",
+        "@s/ui_schema/builder",
+        "@s/utils/constants/lobs"
       ],
       "services": [],
       "exports": [],
@@ -74006,9 +74231,9 @@
     },
     {
       "path": "src/ui_schema/2.farming.luau",
-      "bytes": 10916,
-      "lines": 319,
-      "sha256": "332f223642d6322ea4f8c9b74749610fd67c0aa531631540885d1132f1652317",
+      "bytes": 10985,
+      "lines": 320,
+      "sha256": "de50f065c1b294b317f2bebec765b092374b645bc95d97b446ed69f1f3f99f73",
       "kind": "text",
       "summary": "Farming tab schema: single/three-field rotation, face, guiding star, follow, tokens, red/blue, conversion, balloons, Beesmas, sprouts and puffshroom settings.",
       "review": "documented",
@@ -74187,9 +74412,9 @@
     },
     {
       "path": "src/ui_schema/9.settings.luau",
-      "bytes": 2558,
-      "lines": 62,
-      "sha256": "baa93e418365dd85fcb54b976a23556c36168433c5c487817bd3155f06e6f730",
+      "bytes": 2582,
+      "lines": 64,
+      "sha256": "b51aaeb1ddff573b2cfef292e9744571086b76614a181e650f3aaff4c0237e67",
       "kind": "text",
       "summary": "Settings tab schema: movement including opt-in Glider, UI, anti-lag and general settings.",
       "review": "documented",
@@ -74517,6 +74742,28 @@
         "default",
         "choices"
       ]
+    },
+    {
+      "path": "src/utils/constants/lobs.luau",
+      "bytes": 1116,
+      "lines": 31,
+      "sha256": "41622e73285274e794e9f3187275ead34d49c179109039815de61f7b17c9f704",
+      "kind": "text",
+      "summary": "Defines known lob names, icons and bomb variants plus an Other Lobs fallback.",
+      "review": "documented",
+      "functions": [],
+      "types": [
+        "Lob"
+      ],
+      "requires": [],
+      "services": [],
+      "exports": [],
+      "executor_apis": [],
+      "table_entries": 0,
+      "flags": [
+        "atlas-source"
+      ],
+      "comments": []
     },
     {
       "path": "src/utils/constants/petals.luau",

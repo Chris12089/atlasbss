@@ -47,6 +47,7 @@ return function(library: Types.UI)
 
 		if i == 1 then
 			CreateLabel(group, "Higher priority is farmed first.")
+			CreateLabel(group, "New or unrecognized lobs use Other Lobs.")
 		end
 
 		for _, item in children do
@@ -58,7 +59,7 @@ return function(library: Types.UI)
 				local instance: GuiObject
 
 				if kind == "switch" then
-					instance = CreateSwitch(group, item.Title, id, saved == true, set_value, item.Options)
+					instance = CreateSwitch(group, item.Title, id, saved ~= false, set_value, item.Options)
 				elseif kind == "slider" then
 					-- stylua: ignore start
 					const initial = if type(saved) == "number" then saved else item.Default or item.Min

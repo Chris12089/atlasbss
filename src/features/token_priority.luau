@@ -1,3 +1,5 @@
+const Types = require("@s/types")
+
 type Config = {
 	read priority: { [string]: boolean? }?,
 	read priority_loot: { [string]: boolean? }?,
@@ -33,11 +35,11 @@ const OPTIONS = {
 	"Other Tokens",
 }
 
-const function category(icon: string, rainbow: boolean?): string
+const function category(icon: string?, rainbow: boolean?): string
 	if rainbow then
 		return "Rainbow Tokens"
 	end
-	const id = icon:match("%d+")
+	const id = if type(icon) == "string" then icon:match("%d+") else nil
 	return if id and ICONS[id] then ICONS[id] else "Other Tokens"
 end
 
@@ -46,8 +48,59 @@ const function selected(config: Config, name: string, loot: boolean?): boolean
 	return if list then list[name] == true else false
 end
 
-const function honey(icon: string): boolean
+const function honey(icon: string?): boolean
 	return category(icon) == "Honey"
 end
 
-return { Options = OPTIONS, Category = category, Selected = selected, Honey = honey }
+const function buff(icon: string?): string?
+	const name = category(icon)
+	return if name ~= "Other Tokens"
+			and name ~= "Rainbow Tokens"
+			and name ~= "Honey"
+			and name ~= "Token Link"
+		then name
+		else nil
+end
+
+const function clear(tokens: { [number]: Types.Token? }, id: number?): boolean
+	if type(id) ~= "number" or id ~= id or id == math.huge then
+		return false
+	end
+	const token = tokens[id]
+	if not token then
+		return false
+	end
+	local removed = false
+	for _, bucket in { token.Bucket1, token.Bucket2, token.Bucket3 } do
+		if bucket and bucket[id] ~= nil then
+			bucket[id] = nil
+			removed = true
+		end
+	end
+	tokens[id] = nil
+	return removed
+end
+
+const function reachable(token: Types.Token?, distance: number, speed: number, now: number): boolean
+	if not token or type(token.End) ~= "number" or token.End ~= token.End then
+		return false
+	end
+	if token.End <= now or type(token.RetryAfter) == "number" and now < token.RetryAfter then
+		return false
+	end
+	const remaining = token.End - now
+	const approach = math.max(math.sqrt(math.max(distance, 0)) - 2, 0)
+	const margin = if approach <= 3 then 0.1 else 0.35
+	const walk_speed = if type(speed) == "number" and speed > 0 and speed < math.huge then speed else 16
+	return remaining >= approach / walk_speed + margin
+end
+
+return {
+	Options = OPTIONS,
+	Category = category,
+	Selected = selected,
+	Honey = honey,
+	Buff = buff,
+	Clear = clear,
+	Reachable = reachable,
+}

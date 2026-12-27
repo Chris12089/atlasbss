@@ -5,6 +5,7 @@ const Config = require("@s/core/config").State
 const FarmParticle = require("@s/movement").FarmParticle
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
+const Priority = require("@s/features/token_priority")
 const GetBuffTile = require("@s/remotes").GetBuffTile
 
 const Items = require("@s/listeners/state").Items
@@ -54,7 +55,7 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 			continue
 		end
 
-		if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+		if not Priority.Reachable(token, distance, speed, now) then
 			continue
 		end
 
@@ -87,7 +88,7 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 				continue
 			end
 
-			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+			if not Priority.Reachable(token, distance, speed, now) then
 				continue
 			end
 
@@ -118,8 +119,16 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 			end
 
 			const tile = GetBuffTile(data.Name)
-			const time_left = if tile then (tile.TimerDur - (server_time - tile.TimerStart)) else 0
-			const time_left_p = if tile then (time_left / tile.TimerDur) else 0
+			const time_left = if tile
+					and type(tile.TimerDur) == "number"
+					and type(tile.TimerStart) == "number"
+				then (tile.TimerDur - (server_time - tile.TimerStart))
+				else 0
+			const time_left_p = if tile
+					and type(tile.TimerDur) == "number"
+					and tile.TimerDur > 0
+				then (time_left / tile.TimerDur)
+				else 0
 
 			if
 				time_left > 4
@@ -132,7 +141,7 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 			end
 
 			const token = TokensIdMap[i]
-			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+			if not Priority.Reachable(token, distance, speed, now) then
 				continue
 			end
 
@@ -146,7 +155,7 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 		end
 	end
 
-	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
+	return if nearest and id then FarmParticle(nearest, 2, id_bucket, id, false, false, false, false, true) else true
 end, true, { "IgnorePrio" })
 
 Manager.EnabledTasks.prioritytoken = true

@@ -794,6 +794,8 @@ export type StateConfig = {
 	lobs_snowflake_prio: number,
 	lobs_treats: boolean,
 	lobs_treats_prio: number,
+	lobs_other_lobs: boolean,
+	lobs_other_lobs_prio: number,
 	materials_gumdrops: boolean,
 	materials_gumdrops_interval: number,
 	materials_gumdrops_after_interval: boolean,

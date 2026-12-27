@@ -4,11 +4,11 @@ This is the live progress file for the readable Atlas source. **Implemented** me
 
 ## Latest snapshot
 
-- **Workspace:** approximately **58 MB** including Git metadata; the active checkout is preserved. The refreshed repository index covers **2,421 files**, including **263 Atlas sources**.
-- **Repository:** [amer6767/atlasbss-live](https://github.com/amer6767/atlasbss-live), `main`; upstream base `67720d3`. The original [draft PR #46](https://github.com/Chris12089/atlasbss/pull/46) points to `74e7d9f`; follow-up work is published in the live-testing repository. No live Roblox or external webhook validation.
-- **Tests:** latest completed run: **89 passed, 0 failed** (`lune run tests/run.luau`). Global Luau analysis, StyLua, index freshness and `git diff --check` are checked after edits.
+- **Workspace:** the active checkout is preserved. The refreshed repository index covers **2,428 files**, including **270 Atlas sources**.
+- **Repository:** [amer6767/atlasbss-live](https://github.com/amer6767/atlasbss-live), `main`; published release remains `v1.3.2`. The local review branch includes upstream through `2c80ec0`; the latest token/Lob changes are not published. The original [draft PR #46](https://github.com/Chris12089/atlasbss/pull/46) points to `74e7d9f`. No live Roblox or external webhook validation.
+- **Tests:** latest completed run: **96 passed, 0 failed** (`lune run tests/run.luau`). Global Luau analysis, StyLua, index freshness and `git diff --check` pass.
 - **Backups:** incremental archives are maintained separately and are not published in this public repository.
-- **Current focus:** badges, boosters, Puffshrooms, Guiding Star, token priority, quest toys/Memory Match/bear priority and combat/Ant Challenge; quest feeding/leveling/RJ, crafting, donations and Jelly Beans sharing are now connected and covered by tests. Field/hive balloon-pollen inference remains conservative; monthly reward cooldowns are estimates and can be corrected manually.
+- **Current focus:** token chasing/cleanup and Farm Lobs integration. The latest local pass also verifies upstream UI drag and bubble behavior. Other work remains tracked below; field/hive balloon-pollen inference remains conservative and monthly reward cooldowns are estimates.
 
 ## What is done
 
@@ -24,7 +24,8 @@ This is the live progress file for the readable Atlas source. **Implemented** me
 | Quests | `src/features/quests.luau` / `src/tasks/main/20.quests.luau`: task classification, field selection, Gumdrops, selected-NPC auto-claim/accept, pool quest remotes and NPC phase/override handling; configurable bear/Xmas priority, quest toy/Memory Match actions, and Puffshroom rarity/level matching. Repeatable Black Bear is separate from the main setting. |
 | Badges / boosters | Badge field progression/blacklist/claim scheduling and booster field selection, toy choice, dice/Glitter gating and cooldowns. |
 | Puffshrooms / Guiding | Puffshroom model/GUI scanning, rarity/level/time/field filters, quest overrides and Blessing maintenance; Guiding Star field selection from explicit events and existing visual instances. |
-| Token priority | Separate auto/loot priority dropdowns, icon categories, independent bucket cleanup, and ignore-honey handling in priority and fallback paths. |
+| Token priority / chasing | Separate auto/loot priority dropdowns, icon categories, synchronized primary/auto/loot cleanup, expiry/retry checks, 3D collection confirmation and center/nudge movement for the reported two-stud stop. |
+| Farm Lobs / bubbles / UI drag | Per-type Lob switches/priorities, bomb icon/color classification, bounce/caught tracking and unknown-lob fallback; bubble spawn/gold/pop/expiry handling and coalesced title-bar dragging are covered by tests. |
 | Combat / Ant Challenge | Configured/quest-requested boss and mob farming, Vicious filters, Aphid tracking, Ant Challenge/pass purchasing, and combat material guards. Windy, Commando, Baby Love and Demon Mask remain incomplete. |
 | Stickers | `src/features/stickers.luau` / `src/tasks/main/24.stickers.luau`: sticker stacker and discard; selected-only behavior, duplicate/placed filtering, stack cooldown/animation checks and retry isolation. Printer remains implemented. |
 | Amulets | `src/features/amulets.luau`, `src/tasks/main/26.amulets.luau`, listener and modal: stat/passive criteria, old-amulet preservation, tier upgrades, Star generator selection, double-passive cost/prompt and accept/reject reward handling. Moon remains pending pathfinding. |
@@ -32,7 +33,7 @@ This is the live progress file for the readable Atlas source. **Implemented** me
 | Webhooks | `src/integrations/webhook.luau` and `src/listeners/events/webhook.luau`: 2xx HTTPS sending, test/status buttons, categories, item/sticker/beequip/drive/Dapper/quest/nectar/planter events, console history, disconnect ping, graph forwarding and reconnect/disconnect throttling. Balloon pollen is recorded from explicit sources/tags and conservative field/hive deltas; baseline and ambiguous UI values are not counted. |
 | Stats and console | Console webhook history; bug/boss/Windy/Vicious kill counters; sprout planting/appearance statistics. |
 | Core / UI / integrations | Task manager, listener and coroutine cleanup, configuration, dropdown, A*, WebSocket reconnects, Memory Match, time/format, search/changelogs/modal/console UI, HTTP response handling and autoload hardening. |
-| Verification infrastructure | Lune regression suite, CI type/format/test/index checks and build generation for config keys and bundles. The refreshed index covers 2,421 project files and 263 Atlas sources. The BSS reference was archived; root obfuscated bundles are preserved and not executed. |
+| Verification infrastructure | Lune regression suite, CI type/format/test/index checks and build generation for config keys and bundles. The refreshed index covers 2,428 project files and 270 Atlas sources. The BSS reference was archived; root obfuscated bundles are preserved and not executed. |
 
 ## Feature-by-feature status
 
@@ -44,7 +45,8 @@ This is the live progress file for the readable Atlas source. **Implemented** me
 | Auto sprinklers and position | **Implemented:** predefined field-relative positions and sprinkler-only follow; user-selectable position is not exposed. |
 | Bubbles, clouds, coconuts, combo, duped, fuzz bombs, leaves, marks, petals, precise/mark, showers, blooms, balloons | **Partial / implemented per target:** dedicated farm/listener modules exist. Fireflies, flames/fires, meteors, Puppy Ball and triangulation are separate entries below. |
 | Fireflies, fires/flames, meteor showers, Puppy Ball, triangulation | **Partial / TODO:** `src/tasks/farm/red/30.flames.luau` exists; meteor and triangulation listener handling are still TODO; no dedicated firefly or Puppy Ball handler found. |
-| Token priority and ignore honey tokens | **Implemented:** separate auto/loot dropdowns and buckets, icon categories, cleanup and ignore-honey fallback handling. |
+| Token priority and ignore honey tokens | **Implemented:** separate auto/loot dropdowns and buckets, icon categories, tracked-ID existence, expiry, retries and ignore-honey fallback. 3D confirmation and nudge handling are covered by mocks; live Roblox collection is unverified. |
+| Farm Lobs | **Implemented / partial:** per-type switches/priorities, bomb color and icon mapping, flight/bounce/caught tracking, unknown-lob fallback and scheduler integration. Some non-bomb icons are unknown; live Roblox behavior is unverified. |
 | Guiding, Gummy, Pop, Scorching Star, X-Flame | **Implemented / partial:** Guiding event/visual tracking and field selection are implemented; Gummy/Pop/Scorching passives and X-Flame tasks exist. |
 | Badges and claiming, priority/blacklist | **Implemented:** field progression priority/blacklist and auto-claim scheduler; live Roblox behavior unverified. |
 | Honey conversion, thresholds, instant converters, masks | **Implemented / partial:** thresholds, field conversion, instant converters, coconuts, precise and Honey Mask exist; “always convert balloon” has no dedicated control. |
@@ -74,9 +76,9 @@ This is the live progress file for the readable Atlas source. **Implemented** me
 
 ## Verification and boundaries
 
-- `PATH=/tmp/atlas-tools:$PATH lune run tests/run.luau`: **89 passed, 0 failed**.
+- `PATH=/tmp/atlas-tools:$PATH lune run tests/run.luau`: **96 passed, 0 failed**.
 - Global `luau-lsp analyze`, `stylua --check src/ tests/`, `python3 tools/index_repository.py --check` and `git diff --check`: checked after the latest edits.
-- Latest build passed: **671 config keys**, development and production bundles generated. GitHub Actions publishes `script.lua` from `main` after CI passes; Roblox gameplay and external webhook/dashboard services have not been tested here.
+- Latest build passed: **704 config keys**, development and production bundles generated; both `.luau` and `.lua` aliases match. GitHub Actions publishes `script.lua` from `main` after CI passes; Roblox gameplay and external webhook/dashboard services have not been tested here.
 - The original draft PR #46 remains separate from the live-testing repository. The BSS reference and root obfuscated bundles were not executed or rewritten; the full reference is preserved in the checkout.
 
 ## Next work

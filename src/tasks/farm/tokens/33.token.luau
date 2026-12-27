@@ -7,6 +7,7 @@ const CheckOverlap = require("@s/tasks/farm/avoid/32.overlap")
 const CheckRange = require("@s/tasks/farm/check_range")
 const FarmParticle = require("@s/movement").FarmParticle
 const Hit = require("@s/utils/hit")
+const Priority = require("@s/features/token_priority")
 
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.Field
@@ -49,7 +50,7 @@ const function get_token(
 				or CheckOverlap(pos)
 			then
 				const token = TokensIdMap[i]
-				if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				if not Priority.Reachable(token, distance, speed, now) then
 					continue
 				end
 
@@ -82,7 +83,7 @@ const function get_token(
 
 		if context.Loot or context.Avoid or not StateConfig.balloons and not StateConfig.marks or CheckOverlap(pos) then
 			const token = TokensIdMap[i]
-			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+			if not Priority.Reachable(token, distance, speed, now) then
 				continue
 			end
 
@@ -113,7 +114,7 @@ const function get_token(
 
 		if context.Loot or context.Avoid or not StateConfig.balloons and not StateConfig.marks or CheckOverlap(pos) then
 			const token = TokensIdMap[i]
-			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+			if not Priority.Reachable(token, distance, speed, now) then
 				continue
 			end
 
@@ -147,7 +148,7 @@ const function get_token(
 					continue
 				end
 
-				if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				if not Priority.Reachable(token, distance, speed, now) then
 					continue
 				end
 
@@ -191,7 +192,7 @@ Manager.Add("token", function(context)
 		id_bucket, id, nearest, nearestd = get_token(context, field, nearestd, start_pos, speed, now)
 	end
 
-	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
+	return if nearest and id then FarmParticle(nearest, 2, id_bucket, id, false, false, false, false, true) else true
 end, true)
 
 Manager.EnabledTasks.token = true

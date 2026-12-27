@@ -15,7 +15,9 @@ const SecureCall = require("@s/remotes/secure_call")
 -- Connect the game listeners at identity 2 before a match can connect at identity 8.
 if Remotes.MemoryMatchModule then
 	task.spawn(function()
-		setthreadidentity(2)
+		if type(setthreadidentity) == "function" then
+			setthreadidentity(2)
+		end
 		Remotes.MemoryMatchModule.InitListeners()
 	end)
 end

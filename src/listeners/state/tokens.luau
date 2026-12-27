@@ -4,7 +4,8 @@ export type TokenSpawnData = {
 	read ID: number,
 	read Pos: Vector3,
 	read Dur: number?,
-	read Icon: string,
+	read SpawnTime: number?,
+	read Icon: string?,
 	read Rainbow: boolean?,
 }
 
@@ -22,6 +23,8 @@ export type Token = {
 	read Bucket1: TokenBucket,
 	read Bucket2: TokenBucket?,
 	read Bucket3: TokenBucket?,
+	RetryAfter: number?,
+	Attempts: number?,
 }
 export type TokenBucket = { [number]: Vector3? } | { [number]: BuffToken? }
 

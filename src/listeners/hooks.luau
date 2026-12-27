@@ -1,4 +1,5 @@
 const Items = require("@s/listeners/state").Items
+const TokenPriority = require("@s/features/token_priority")
 const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
 
@@ -58,13 +59,7 @@ Tasks.Add("items", function()
 			const remaining = data.End - now
 
 			if remaining <= 0 then
-				tokens_id_map[id] = nil
-				data.Bucket1[id] = nil
-
-				const bucket2 = data.Bucket2
-				if bucket2 then
-					bucket2[id] = nil
-				end
+				TokenPriority.Clear(tokens_id_map, id)
 			else
 				nextwake = min(nextwake, remaining)
 			end

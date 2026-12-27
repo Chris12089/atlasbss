@@ -21,19 +21,32 @@ export type PetalEventData = {
 
 export type LobEventData = {
 	read Caught: number?,
-	read Bounce: boolean?,
+	read Bounce: number?,
 	read ID: number?,
 	read Start: Vector3?,
 	read Goal: Vector3?,
+	read Pos: Vector3?,
+	read Velocity: Vector3?,
+	read Gravity: number?,
+	read FloorY: number?,
+	read TopY: number?,
 	read FlightTime: number?,
 	read StartTime: number?,
+	read GroundBounces: number?,
+	read WallBounces: number?,
+	read MayBounce: boolean?,
 	read Icon: string?,
+	read IconColor: Color3?,
+	read Color: Color3?,
 }
 
 export type LobData = {
-	read End: number,
-	read Pos: Vector3,
-	read Icon: string,
+	End: number,
+	Pos: Vector3,
+	read Icon: string?,
+	read Name: string,
+	read IconColor: Color3?,
+	FloorY: number?,
 	Field: string?,
 }
 

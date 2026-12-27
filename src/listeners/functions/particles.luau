@@ -1,7 +1,10 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
-const Player = require("@s/services").LocalPlayer
+const Services = require("@s/services")
+const Player = Services.LocalPlayer
+const LobFeature = require("@s/features/lobs")
+const BombIcons = LobFeature.BombIcons(Services.ReplicatedStorage)
 
 const State = require("@s/state")
 const Context = State.Context
@@ -126,28 +129,23 @@ const function on_event(name: string, t: unknown): ...unknown
 			return
 		end
 	elseif name == "Lob" then
+		if type(t) ~= "table" then
+			return original(name, t)
+		end
 		const data = t :: Types.LobEventData
-
-		if
-			StateConfig.lobs
-			and not data.Caught
-			and not data.Bounce
-			and data.ID
-			and data.Start
-			and data.Goal
-			and data.Icon
-		then
-			const now = workspace:GetServerTimeNow()
-			const start_time = data.StartTime or now
-
-			Lobs[data.ID] = {
-				End = clock() + (start_time + (data.FlightTime or 2) - now),
-				Icon = data.Icon,
-				Pos = data.Goal,
-			}
-
-			EnabledTasks.lobs = true
-			CancelTask2("lobs")
+		if data.Caught ~= nil then
+			LobFeature.Caught(Lobs, data.Caught)
+		elseif data.Bounce ~= nil then
+			if StateConfig.lobs and LobFeature.Bounce(Lobs, data, workspace:GetServerTimeNow(), clock()) then
+				CancelTask2("lobs")
+			end
+		elseif StateConfig.lobs and data.ID ~= nil then
+			const lob = LobFeature.Spawn(data, workspace:GetServerTimeNow(), clock(), BombIcons)
+			if lob then
+				Lobs[data.ID] = lob
+				EnabledTasks.lobs = true
+				CancelTask2("lobs")
+			end
 		end
 
 		if is_hidden("Lobs") then

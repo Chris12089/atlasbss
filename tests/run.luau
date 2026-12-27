@@ -499,7 +499,7 @@ test("websocket: retries and stale close callbacks are isolated", function()
 			return connection
 		end,
 	}
-	local toggle = load("src/integrations/websocket.luau", {
+	local websocket_module = load("src/integrations/websocket.luau", {
 		["@s/core/config"] = { State = config },
 		["@s/features/follow"] = follow,
 		["@s/integrations/webhook"] = { Disconnect = function() end },
@@ -533,6 +533,7 @@ test("websocket: retries and stale close callbacks are isolated", function()
 			coroutine.yield()
 		end,
 	} })
+	local toggle = websocket_module.Connect
 	toggle()
 	equal(attempts, 1)
 	local resumed, err = coroutine.resume(running)
@@ -638,7 +639,10 @@ test("format: finite numbers and clamped durations", function()
 end)
 
 test("pathfinding: shortest path, labels and blocked edges", function()
-	local search = load("src/movement/pathfinding/search.luau")
+	local search = load("src/movement/pathfinding/search.luau", {
+		["@s/state"] = {},
+		["@s/movement/pathfinding/shortcut_cost"] = load("src/movement/pathfinding/shortcut_cost.luau"),
+	})
 	local points = {
 		[1] = Vector3.new(0, 0, 0),
 		[2] = Vector3.new(1, 0, 0),
@@ -805,7 +809,10 @@ end)
 
 test("pathfinding: glider links are opt-in, avoid obstacles and never mutate base edges", function()
 	local glider = load("src/movement/pathfinding/glider.luau")
-	local search = load("src/movement/pathfinding/search.luau")
+	local search = load("src/movement/pathfinding/search.luau", {
+		["@s/state"] = {},
+		["@s/movement/pathfinding/shortcut_cost"] = load("src/movement/pathfinding/shortcut_cost.luau"),
+	})
 	local points = { [1] = Vector3.new(0, 150, 0), [2] = Vector3.new(100, 150, 0), [3] = Vector3.new(200, 20, 0) }
 	local base = { [1] = { [2] = "" }, [2] = { [1] = "", [3] = "" }, [3] = { [2] = "" } }
 	local equipped, obstacle = "Glider", false
@@ -892,7 +899,7 @@ test("pathfinding: failed glider execution retries the ground route once", funct
 			Stopped = function()
 				return state.Humanoid.Health <= 0
 			end,
-			WalkTo = function()
+			WalkRoute = function()
 				walks += 1
 				return true
 			end,
@@ -1145,7 +1152,10 @@ test("mesh: avoidance blocks crossing edges without removing valid routes", func
 	equal(edges[c][d], nil)
 	equal(edges[d][c], nil)
 	equal(edges[a][d], "")
-	local search = load("src/movement/pathfinding/search.luau")
+	local search = load("src/movement/pathfinding/search.luau", {
+		["@s/state"] = {},
+		["@s/movement/pathfinding/shortcut_cost"] = load("src/movement/pathfinding/shortcut_cost.luau"),
+	})
 	local route = search(points, edges, a, b, points[a], points[b])
 	truthy(route)
 	for _, point in route do
@@ -1381,6 +1391,93 @@ test("modal: position stays inside both viewport edges", function()
 	equal(result.Instance, clone)
 	equal(clone.Position.X.Offset, 92)
 	equal(clone.Position.Y.Offset, 42)
+end)
+
+test("ui: title-bar dragging coalesces frame updates and applies the final position immediately", function()
+	local function event()
+		local callback
+		return {
+			Connect = function(_, fn)
+				callback = fn
+			end,
+			Fire = function(_, ...)
+				if callback then
+					callback(...)
+				end
+			end,
+		}
+	end
+	local drag = { DragStart = event(), DragContinue = event(), DragEnd = event() }
+	local title = {}
+	local indicator = { Activated = event() }
+	local corner = {}
+	local bar = { TextLabel = title, ImageButton = indicator, UICorner = corner }
+	function bar:Clone()
+		return self
+	end
+	local queued = {}
+	local create = load("src/library/elements/bar.luau", {
+		["@s/library/utils"] = {
+			AddCorner = function()
+				return corner
+			end,
+			BindMainColor = function() end,
+		},
+		["@s/services"] = {
+			TweenService = {
+				Create = function()
+					return { Play = function() end }
+				end,
+			},
+			RunService = { PreRender = {
+				Once = function(_, fn)
+					table.insert(queued, fn)
+				end,
+			} },
+		},
+	}, {
+		Instance = {
+			new = function(class)
+				if class == "Frame" then
+					return bar
+				end
+				if class == "TextLabel" then
+					return title
+				end
+				if class == "ImageButton" then
+					return indicator
+				end
+				if class == "UIDragDetector" then
+					return drag
+				end
+				return {}
+			end,
+		},
+		Enum = {
+			Font = { GothamBold = "Bold" },
+			TextXAlignment = { Left = "Left" },
+			UIDragDetectorResponseStyle = { CustomOffset = "CustomOffset" },
+		},
+		UDim = roblox.UDim,
+		UDim2 = roblox.UDim2,
+		Vector2 = roblox.Vector2,
+		Color3 = roblox.Color3,
+	})
+	local parent = { Position = roblox.UDim2.fromOffset(10, 20) }
+	create(parent, "Atlas", function() end)
+	drag.DragStart:Fire(roblox.Vector2.new(100, 100))
+	drag.DragContinue:Fire(roblox.Vector2.new(110, 120))
+	drag.DragContinue:Fire(roblox.Vector2.new(120, 140))
+	equal(#queued, 1)
+	queued[1]()
+	equal(parent.Position.X.Offset, 30)
+	equal(parent.Position.Y.Offset, 60)
+	drag.DragContinue:Fire(roblox.Vector2.new(130, 150))
+	drag.DragEnd:Fire(roblox.Vector2.new(140, 160))
+	equal(parent.Position.X.Offset, 50)
+	equal(parent.Position.Y.Offset, 80)
+	queued[2]()
+	equal(parent.Position.X.Offset, 50)
 end)
 
 test("console: opening clamps its position to the viewport", function()
@@ -4573,11 +4670,12 @@ test("tokens: priority and fallback respect ignore honey during loot", function(
 		["@s/core/manager"] = manager,
 		["@s/state"] = state,
 		["@s/core/config"] = { State = config },
+		["@s/features/token_priority"] = load("src/features/token_priority.luau"),
 		["@s/listeners/state"] = { Items = { Field = { A = field }, TokensIdMap = ids } },
 		["@s/tasks/farm/check_range"] = function()
 			return true
 		end,
-		["@s/tasks/farm/avoid/31.overlap"] = function()
+		["@s/tasks/farm/avoid/32.overlap"] = function()
 			return true
 		end,
 		["@s/utils/hit"] = function()
@@ -4603,8 +4701,8 @@ test("tokens: priority and fallback respect ignore honey during loot", function(
 			end,
 		},
 	}
-	load("src/tasks/farm/tokens/25.prioritytoken.luau", mocks, overrides)
-	load("src/tasks/farm/tokens/32.token.luau", mocks, overrides)
+	load("src/tasks/farm/tokens/26.prioritytoken.luau", mocks, overrides)
+	load("src/tasks/farm/tokens/33.token.luau", mocks, overrides)
 	manager.prioritytoken({ Loot = true })
 	manager.prioritytoken({})
 	manager.token({ IgnorePrio = true })
@@ -4614,6 +4712,376 @@ test("tokens: priority and fallback respect ignore honey during loot", function(
 	equal(calls[1], 2)
 	manager.token({ IgnorePrio = true })
 	equal(calls[2], 1)
+end)
+
+test("tokens: fallback listener tracks unknown and rainbow tokens and clears every bucket", function()
+	local field =
+		{ Token = {}, PriorityToken = {}, PriorityTokenLoot = {}, TreatToken = {}, TokenLink = {}, BuffToken = {} }
+	local items = { Field = { A = field }, TokensIdMap = {} }
+	local hooked, registered
+	local event = {
+		Connect = function(_, fn)
+			hooked = fn
+			return {}
+		end,
+	}
+	local priority = load("src/features/token_priority.luau")
+	load("src/listeners/functions/tokens.luau", {
+		["@s/core/config"] = { State = {} },
+		["@s/features/token_priority"] = priority,
+		["@s/core/listeners"] = {
+			Add = function(name)
+				registered = name
+			end,
+		},
+		["@s/movement/field"] = {
+			Find = function()
+				return "A"
+			end,
+		},
+		["@s/listeners/state"] = { Items = items, List = { [function() end] = true } },
+		["@s/remotes"] = { Events = { CollectibleEvent = { OnClientEvent = event } } },
+	}, {
+		getconnections = function()
+			return {}
+		end,
+		hookfunction = function()
+			error("unsupported")
+		end,
+		newcclosure = function(fn)
+			return fn
+		end,
+		os = {
+			clock = function()
+				return 10
+			end,
+		},
+		workspace = {
+			GetServerTimeNow = function()
+				return 100
+			end,
+		},
+	})
+	equal(registered, "collectible_tokens")
+	local pos = Vector3.new(2, 0, 3)
+	hooked("Spawn", { ID = 4, Pos = pos, Dur = 10 })
+	equal(field.Token[4], pos)
+	equal(field.BuffToken[4], nil)
+	hooked("Spawn", { ID = 5, Pos = pos, Dur = 10, Rainbow = true })
+	equal(field.Token[5], pos)
+	equal(field.PriorityToken[5], pos)
+	equal(field.PriorityTokenLoot[5], pos)
+	equal(field.BuffToken[5], nil)
+	hooked("Spawn", { ID = 5, Pos = pos, Dur = 8, Rainbow = true, SpawnTime = 99 })
+	equal(items.TokensIdMap[5].End, 17)
+	hooked("Destroy", 5)
+	equal(field.Token[5], nil)
+	equal(field.PriorityToken[5], nil)
+	equal(field.PriorityTokenLoot[5], nil)
+	equal(items.TokensIdMap[5], nil)
+	hooked("Spawn", { ID = 6, Pos = pos, Dur = 5, SpawnTime = 90 })
+	equal(items.TokensIdMap[6], nil)
+	hooked("Spawn", { ID = 7, Pos = "invalid", Dur = 10 })
+	equal(items.TokensIdMap[7], nil)
+	hooked("Collect", { ID = 4 })
+	equal(field.Token[4], nil)
+	equal(priority.Reachable(nil, 0, 16, 0), false)
+	equal(priority.Reachable({ End = 10, RetryAfter = 5 }, 0, 16, 4), false)
+	equal(priority.Reachable({ End = 10 }, 0, 0, 4), true)
+end)
+
+test("tokens: movement approaches past two studs and uses 3D distance for confirmation", function()
+	local movement = load("src/movement/token.luau")
+	local target = Vector3.new(10, 0, 0)
+	local pos, now = Vector3.new(8, 0, 0), 0
+	local token = { End = 30 }
+	local moved = {}
+	local function driver(blocked)
+		return {
+			Position = function()
+				return pos
+			end,
+			Move = function(direction)
+				table.insert(moved, direction)
+				if not blocked then
+					pos += direction
+				end
+			end,
+			Wait = function()
+				now += 0.1
+				return 0.1
+			end,
+			Clock = function()
+				return now
+			end,
+			Cancelled = function()
+				return false
+			end,
+			Exists = function()
+				return true
+			end,
+			Token = token,
+		}
+	end
+	equal(movement.Farm(target, driver(true)), false)
+	equal(token.Attempts, 1)
+	truthy(token.RetryAfter > now)
+	truthy(#moved >= 4)
+	pos, now, token = Vector3.new(8, 0, 0), 0, { End = 30 }
+	moved = {}
+	equal(movement.Farm(target, driver(false)), true)
+	equal(pos, target)
+	equal(token.Attempts, 1)
+	truthy(moved[#moved].Magnitude == 0)
+	pos, now, token = Vector3.new(10, 0, 0), 0, { End = 30 }
+	local jumped = 0
+	local vertical = driver(true)
+	vertical.Jump = function()
+		jumped += 1
+		pos = Vector3.new(10, 4, 0)
+	end
+	equal(movement.Farm(Vector3.new(10, 6, 0), vertical), true)
+	equal(jumped, 1)
+	equal(token.Attempts, 1)
+end)
+
+test("lobs: bomb visuals, fallback names, flight and bounce tracking", function()
+	local lobs = load("src/features/lobs.luau", {
+		["@s/utils/constants/lobs"] = load("src/utils/constants/lobs.luau"),
+	})
+	local icons = { Normal = "rbxassetid://100", Plus = "rbxassetid://200" }
+	local red = { R = 0.94, G = 0.31, B = 0.31 }
+	local blue = { R = 0.31, G = 0.31, B = 0.94 }
+	local white = { R = 1, G = 1, B = 1 }
+	equal(lobs.AssetID("http://www.roblox.com/asset/?id=123"), "123")
+	equal(lobs.Key("Buzz Bomb+"), "buzz_bomb+")
+	equal(lobs.Name("rbxassetid://100", red, icons), "Red Bomb")
+	equal(lobs.Name("rbxassetid://200", blue, icons), "Blue Bomb+")
+	equal(lobs.Name("rbxassetid://100", white, icons), "Buzz Bomb")
+	equal(lobs.Name("rbxassetid://1442725244", nil, nil), "Buzz Bomb")
+	equal(lobs.Name("rbxassetid://1629649299", nil, icons), "Focus")
+	equal(lobs.Name("rbxassetid://999", nil, icons), "Other Lobs")
+	local lob = lobs.Spawn({
+		ID = 1,
+		Start = Vector3.zero,
+		Goal = Vector3.new(5, 0, 0),
+		FlightTime = 2,
+		StartTime = 99,
+		Icon = "rbxassetid://100",
+		IconColor = red,
+	}, 100, 10, icons)
+	truthy(lob)
+	equal(lob.Name, "Red Bomb")
+	equal(lob.End, 11)
+	local bucket = { [1] = lob }
+	lob.Field = "Old"
+	equal(
+		lobs.Bounce(bucket, {
+			Bounce = 1,
+			Pos = Vector3.new(0, 3, 0),
+			Velocity = Vector3.new(4, 10, 0),
+			Gravity = 20,
+			FloorY = 0,
+			StartTime = 100,
+		}, 100, 10),
+		true
+	)
+	equal(lob.Field, nil)
+	truthy(lob.Pos.X > 4 and lob.Pos.X < 6)
+	truthy(lob.End > 11 and lob.End < 12)
+	equal(lobs.Caught(bucket, 1), true)
+	equal(bucket[1], nil)
+end)
+
+test("lobs: task honors per-type switches and higher priorities and skips unreachable targets", function()
+	local feature =
+		load("src/features/lobs.luau", { ["@s/utils/constants/lobs"] = load("src/utils/constants/lobs.luau") })
+	local bucket = {
+		[1] = { Name = "Inspire", Pos = Vector3.new(2, 0, 0), End = 5 },
+		[2] = { Name = "Red Bomb+", Pos = Vector3.new(4, 0, 0), End = 5 },
+		[3] = { Name = "Other Lobs", Pos = Vector3.new(1, 0, 0), End = 5 },
+		[4] = { Name = "Red Bomb+", Pos = Vector3.new(100, 0, 0), End = 0.1 },
+	}
+	local config = {
+		lobs = true,
+		lobs_inspire = true,
+		lobs_inspire_prio = 1,
+		["lobs_red_bomb+"] = true,
+		["lobs_red_bomb+_prio"] = 2,
+		lobs_other_lobs = false,
+	}
+	local manager = { EnabledTasks = { lobs = true } }
+	manager.Add = function(name, fn)
+		manager[name] = fn
+	end
+	local calls = {}
+	load("src/tasks/farm/particles/24.lobs.luau", {
+		["@s/core/manager"] = manager,
+		["@s/state"] = { FieldName = "A", Root = { Position = Vector3.zero }, Humanoid = { WalkSpeed = 16 } },
+		["@s/listeners/state"] = { Items = { Lob = bucket } },
+		["@s/features/lobs"] = feature,
+		["@s/core/config"] = { Values = config },
+		["@s/services"] = {
+			WaitWhile = function()
+				return true
+			end,
+		},
+		["@s/movement"] = {
+			FarmParticle = function(_, _, _, id)
+				table.insert(calls, id)
+				return true
+			end,
+		},
+		["@s/tasks/farm/get_field"] = function()
+			return "A"
+		end,
+		["@s/tasks/farm/check_range"] = function()
+			return true
+		end,
+		["@s/utils/hit"] = function()
+			return false
+		end,
+	}, { os = {
+		clock = function()
+			return 0
+		end,
+	} })
+	equal(manager.lobs({}), true)
+	equal(calls[1], 2)
+	config.lobs = false
+	equal(manager.lobs({}), true)
+	equal(next(bucket), nil)
+	equal(manager.EnabledTasks.lobs, nil)
+end)
+
+test("lobs: particle listener wires spawn, bounce and caught without suppressing effects", function()
+	local feature =
+		load("src/features/lobs.luau", { ["@s/utils/constants/lobs"] = load("src/utils/constants/lobs.luau") })
+	local hooked, original_calls, cancellations = nil, 0, 0
+	local original = function()
+		original_calls += 1
+	end
+	local bucket = {}
+	local manager = {
+		EnabledTasks = {},
+		CancelTask1 = function() end,
+		CancelTask2 = function()
+			cancellations += 1
+		end,
+	}
+	load("src/listeners/functions/particles.luau", {
+		["@s/core/manager"] = manager,
+		["@s/core/config"] = { State = { lobs = true } },
+		["@s/services"] = { LocalPlayer = {}, ReplicatedStorage = {} },
+		["@s/features/lobs"] = {
+			BombIcons = function()
+				return {}
+			end,
+			Spawn = feature.Spawn,
+			Bounce = feature.Bounce,
+			Caught = feature.Caught,
+		},
+		["@s/state"] = { Context = {} },
+		["@s/movement/field"] = { FieldNames = {}, Find = function() end },
+		["@s/listeners/state"] = { Items = { Lob = bucket }, List = {} },
+		["@s/remotes"] = { Events = { LocalFX = { OnClientEvent = {} } } },
+	}, {
+		getconnections = function()
+			return { { Function = original } }
+		end,
+		hookfunction = function(_, fn)
+			hooked = fn
+			return original
+		end,
+		newcclosure = function(fn)
+			return fn
+		end,
+		os = {
+			clock = function()
+				return 10
+			end,
+		},
+		workspace = {
+			ServerTime = 100,
+			GetServerTimeNow = function()
+				return 100
+			end,
+		},
+	})
+	hooked("Lob", { ID = 1, Start = Vector3.zero, Goal = Vector3.new(3, 0, 0), Icon = "rbxassetid://1629649299" })
+	equal(bucket[1].Name, "Focus")
+	equal(manager.EnabledTasks.lobs, true)
+	hooked(
+		"Lob",
+		{ Bounce = 1, Pos = Vector3.new(0, 3, 0), Velocity = Vector3.new(4, 10, 0), Gravity = 20, FloorY = 0 }
+	)
+	truthy(bucket[1].Pos.X > 4)
+	hooked("Lob", { Caught = 1 })
+	equal(bucket[1], nil)
+	equal(cancellations, 2)
+	equal(original_calls, 3)
+end)
+
+test("particles: bubbles default to Spawn, turn gold and expire on Pop", function()
+	local hooked, original_calls, cancellations = nil, 0, 0
+	local original = function()
+		original_calls += 1
+	end
+	local bubbles = {}
+	local manager = {
+		EnabledTasks = {},
+		CancelTask1 = function() end,
+		CancelTask2 = function()
+			cancellations += 1
+		end,
+	}
+	load("src/listeners/functions/particles.luau", {
+		["@s/core/manager"] = manager,
+		["@s/core/config"] = { State = { bubbles = true } },
+		["@s/services"] = { LocalPlayer = {}, ReplicatedStorage = {} },
+		["@s/features/lobs"] = {
+			BombIcons = function()
+				return {}
+			end,
+		},
+		["@s/state"] = { Context = {} },
+		["@s/movement/field"] = { FieldNames = {}, Find = function() end },
+		["@s/listeners/state"] = { Items = { Lob = {}, Bubble = bubbles }, List = {} },
+		["@s/remotes"] = { Events = { LocalFX = { OnClientEvent = {} } } },
+	}, {
+		getconnections = function()
+			return { { Function = original } }
+		end,
+		hookfunction = function(_, fn)
+			hooked = fn
+			return original
+		end,
+		newcclosure = function(fn)
+			return fn
+		end,
+		os = {
+			clock = function()
+				return 10
+			end,
+		},
+		workspace = {
+			ServerTime = 100,
+			GetServerTimeNow = function()
+				return 100
+			end,
+		},
+	})
+	local pos = Vector3.new(2, 3, 4)
+	hooked("Bubble", { ID = 7, Pos = pos, Dur = 3 })
+	equal(bubbles[7].Position, pos)
+	equal(bubbles[7].End, 13)
+	equal(manager.EnabledTasks.bubbles, true)
+	hooked("Bubble", { Action = "TurnGold", ID = 7 })
+	equal(bubbles[7].Gold, true)
+	hooked("Bubble", { Action = "Pop", ID = 7 })
+	equal(bubbles[7], nil)
+	equal(cancellations, 1)
+	equal(original_calls, 3)
 end)
 
 test("quests: bear priority sorting and names normalize for settings", function()

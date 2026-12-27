@@ -7,6 +7,7 @@ const Bucket = Items.Flame
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
+const Priority = require("@s/features/token_priority")
 
 const StateConfig = require("@s/core/config").State
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
@@ -105,13 +106,16 @@ Manager.Add("xflame", function(context)
 			if nearestd and distance >= nearestd or context.Avoid and Hit(context.Avoid, start_pos, pos) then
 				continue
 			end
+			if not Priority.Reachable(Items.TokensIdMap[i], distance, State.Humanoid.WalkSpeed, os.clock()) then
+				continue
+			end
 
 			id = i
 			nearest = pos
 			nearestd = distance
 		end
 
-		if nearest and not FarmParticle(nearest, 4, bucket_buff, id, true) then
+		if nearest and not FarmParticle(nearest, 2, bucket_buff, id, false, false, false, false, true) then
 			return true
 		end
 	end
