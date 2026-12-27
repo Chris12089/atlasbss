@@ -6,10 +6,26 @@ const Context = State.Context
 
 const Services = require("@s/services")
 const WaitWhile = Services.WaitWhile
+const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const Mask = ReplicatedStorage.Gui.MemoryMatchGui.MemoryMatchGuiTile
 
 const Remotes = require("@s/remotes")
 const SecureCall = require("@s/remotes/secure_call")
-const Mask = Services.ReplicatedStorage.Gui.MemoryMatchGui.MemoryMatchGuiTile
+
+--the game connects this when starting game so it runs at identity 8
+require(ReplicatedStorage.MemoryMatchManager).InitListeners()
+const MatchEvent = Remotes.Events.MemoryMatchEvent.OnClientEvent
+
+for _, conn in getconnections(MatchEvent) do
+	const fn = conn.Function
+	if fn then
+		conn:Disconnect()
+		MatchEvent:Connect(function(data)
+			setthreadidentity(2)
+			fn(data)
+		end)
+	end
+end
 
 const map = {
 	Basic = "Memory Match",
