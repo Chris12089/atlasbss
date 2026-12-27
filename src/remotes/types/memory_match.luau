@@ -146,4 +146,5 @@ export type MemoryMatch = {
 	RevealedAll: boolean,
 	RevealedTiles: { [number]: string },
 	WaitingForResponse: boolean,
+	Finished: boolean?,
 }

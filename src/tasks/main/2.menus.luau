@@ -132,13 +132,12 @@ Manager.Add("menus", function(context)
 			--StateQuests.LastCheck = 0
 
 			const ok = DoDialog()
+			if Context.Cancelled then
+				return false
+			end
+
 			task.wait(0.25)
-
 			if not ok then
-				if Context.Cancelled then
-					return false
-				end
-
 				next_dialog = os.clock() + STALL_COOLDOWN
 			end
 		end
@@ -168,8 +167,10 @@ Manager.Add("menus", function(context)
 				for _, grid in grids:GetChildren() do
 					if grid:FindFirstChild("MemoryMatchGuiSlot") then
 						has_match = true
+
 						if os.clock() >= next_match then
 							const ok = MemoryMatch()
+
 							if not ok and not Context.Cancelled then
 								next_match = os.clock() + STALL_COOLDOWN
 								break

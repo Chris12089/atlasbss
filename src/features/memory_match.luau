@@ -20,7 +20,6 @@ const map = {
 }
 
 export type MemoryMatchGame = Types.MemoryMatch & {
-	Finished: boolean?,
 	LastSelectedIndex: number?,
 }
 
@@ -31,15 +30,16 @@ const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlo
 	const matched = active_game.MatchedTiles
 	const revealed = active_game.RevealedTiles
 
-	const config = StateConfig[`memorymatch_bl_{active_game.GameType.Name}`]
-	assert(type(config) == "table")
+	const blacklist = StateConfig[`memorymatch_bl_{active_game.GameType.Name}`]
+	assert(type(blacklist) == "table")
 
-	const open = active_game.LastSelectedIndex
-	if open and not matched[open] then
-		const open_reward = revealed[open]
-		if open_reward and not config[open_reward] then
+	const flipped = active_game.LastSelectedIndex
+	if flipped and not matched[flipped] then
+		const reward = revealed[flipped]
+
+		if reward and not blacklist[reward] then
 			for i, slot in slots do
-				if i ~= open and not matched[i] and revealed[i] == open_reward and slot.Tile.Flipped then
+				if i ~= flipped and not matched[i] and revealed[i] == reward and slot.Tile.Flipped then
 					return { slot }
 				end
 			end
@@ -52,7 +52,7 @@ const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlo
 		end
 
 		const reward1 = revealed[i]
-		if not reward1 or config[reward1] then
+		if not reward1 or blacklist[reward1] then
 			continue
 		end
 
@@ -168,6 +168,7 @@ return function(): boolean
 		if matches then
 			for _, slot in matches do
 				const result = click_slot(slot, active_game)
+
 				if result == "cancelled" or result == "error" then
 					return false
 				elseif result == "stalled" then
@@ -206,6 +207,7 @@ return function(): boolean
 
 			const index = available[math.random(#available)]
 			const result = click_slot(slots[index], active_game)
+
 			if result == "cancelled" or result == "error" then
 				return false
 			elseif result == "stalled" then
