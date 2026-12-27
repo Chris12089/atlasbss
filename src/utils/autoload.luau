@@ -1,5 +1,6 @@
 const State = require("@s/state")
 const Config = require("@s/core/config")
+const Store = require("@s/utils/autoload_store")
 
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
@@ -16,28 +17,24 @@ if not isfile(`atlas/{DEFAULT}.json`) then
 end
 
 type AutoloadMap = { [string]: { string }? }
-local autoload_map: AutoloadMap = {}
-
-if isfile(AUTOLOAD_PATH) then
-	const ok, raw = pcall(readfile, AUTOLOAD_PATH)
-
-	if ok then
-		const ok2, map = pcall(HttpService.JSONDecode, HttpService, raw)
-		if ok2 and type(map) == "table" then
-			for key, entry in map do
-				if type(key) == "string" and key ~= "" and type(entry) == "table" then
-					const config, username = entry[1], entry[2]
-					if type(config) == "string" and config ~= "" and type(username) == "string" and username ~= "" then
-						autoload_map[key] = { config, username }
-					end
-				end
-			end
-		end
-	end
+const function read_autoload_file(): (AutoloadMap?, string?)
+	return Store.Read(isfile, readfile, function(raw)
+		return HttpService:JSONDecode(raw)
+	end, AUTOLOAD_PATH)
 end
 
-const own_entry = autoload_map[OWN_ID]
-const alias = autoload_map[Player.Name]
+const initial_map, initial_error = read_autoload_file()
+local autoload_map: AutoloadMap = initial_map or {}
+
+const function refresh_autoload(): (boolean, string?)
+	const latest, err = read_autoload_file()
+	if not latest then
+		return false, err
+	end
+
+	autoload_map = latest
+	return true, nil
+end
 
 const function save_autoload_file(map: AutoloadMap): (boolean, string?)
 	const ok, err = pcall(function()
@@ -47,46 +44,75 @@ const function save_autoload_file(map: AutoloadMap): (boolean, string?)
 	return ok, if ok then nil else tostring(err)
 end
 
-if not own_entry or own_entry[2] ~= Player.Name or alias then
-	const old = own_entry or alias
-
-	autoload_map[OWN_ID] = {
-		if old then old[1] else DEFAULT,
-		Player.Name,
-	}
-
-	if alias then
-		autoload_map[Player.Name] = nil
-	end
-
-	-- stylua: ignore start
-	const ok, err = save_autoload_file(autoload_map)
-	if not ok then warn(`Failed to save autoload map: {err}`) end
-end
-
-const function GetMap(): { string }
-	const t = {}
-	for _, data in autoload_map do
-		table.insert(t, data[2])
-	end
-	return t
-end
-
-const function save_autoload(map: AutoloadMap): (boolean, string?)
-	const ok, err = save_autoload_file(map)
-	if ok then
+const function update_autoload(edit: (AutoloadMap) -> ()): (boolean, string?)
+	const ok, err, map = Store.Update(read_autoload_file, save_autoload_file, edit)
+	if map then
 		autoload_map = map
 	end
 	return ok, err
 end
 
+const function initialize_profile()
+	if not initial_map then
+		warn(initial_error or "Failed to load autoload file")
+		return
+	end
+
+	const own_entry = autoload_map[OWN_ID]
+	const alias = if Player.Name ~= OWN_ID then autoload_map[Player.Name] else nil
+
+	if own_entry and own_entry[2] == Player.Name and not alias then
+		return
+	end
+
+	const old = own_entry or alias
+	const personal = `profile-{OWN_ID}`
+
+	if not old and not isfile(`atlas/{personal}.json`) then
+		const ok, err = Config.WriteConfig(personal, "{}")
+		if not ok then
+			warn(`Failed to create profile config: {err}`)
+			return
+		end
+	end
+
+	const ok, err = update_autoload(function(map)
+		const previous = map[OWN_ID] or map[Player.Name]
+		map[OWN_ID] = { if previous then previous[1] else personal, Player.Name }
+		if Player.Name ~= OWN_ID then
+			map[Player.Name] = nil
+		end
+	end)
+
+	if not ok then
+		warn(`Failed to save autoload map: {err}`)
+	end
+end
+
+initialize_profile()
+
+const function GetMap(): { string }
+	refresh_autoload()
+	const t = {}
+	for _, data in autoload_map do
+		table.insert(t, data[2])
+	end
+	table.sort(t)
+	return t
+end
+
 const function set_autoload_entry(index: string, entry: { string }?): (boolean, string?)
-	const map = table.clone(autoload_map)
-	map[index] = entry
-	return save_autoload(map)
+	return update_autoload(function(map)
+		map[index] = entry
+	end)
 end
 
 const function Add(username: string): (boolean, string?)
+	const refreshed, refresh_error = refresh_autoload()
+	if not refreshed then
+		return false, refresh_error
+	end
+
 	if username == "" then
 		return false, "Username cannot be empty"
 	elseif username == Player.Name then
@@ -140,6 +166,11 @@ const function Delete(): (boolean, string?)
 end
 
 const function Select(username: string): (boolean, string?)
+	const refreshed, refresh_error = refresh_autoload()
+	if not refreshed then
+		return false, refresh_error
+	end
+
 	for user_id, data in autoload_map do
 		if data[2] == username then
 			State.SelectedProfile = {
@@ -169,6 +200,7 @@ const function Set(): (boolean, string?)
 end
 
 const function LoadPlayerConfig(load_config: (string) -> (boolean, string?))
+	refresh_autoload()
 	-- stylua: ignore start
 	const autoload = autoload_map[OWN_ID]
 	if not autoload then return end
@@ -190,40 +222,42 @@ const function LoadPlayerConfig(load_config: (string) -> (boolean, string?))
 end
 
 const function Redirect(name: string, replacement: string): (boolean, string?)
-	const old_map = autoload_map
-	local updated: AutoloadMap?
-
-	for index, entry in old_map do
-		if entry and entry[1] == name then
-			const map = updated or table.clone(old_map)
-			map[index] = { replacement, entry[2] }
-			updated = map
-		end
+	if not isfile(`atlas/{replacement}.json`) then
+		return false, "Cannot redirect to a missing config"
 	end
 
-	if updated then
-		if not isfile(`atlas/{replacement}.json`) then
-			return false, "Cannot redirect to a missing config"
+	const previous: AutoloadMap = {}
+	const saved, save_error = update_autoload(function(map)
+		for index, entry in map do
+			if entry and entry[1] == name then
+				previous[index] = entry
+				map[index] = { replacement, entry[2] }
+			end
 		end
-
-		-- stylua: ignore start
-		const ok, err = save_autoload(updated)
-		if not ok then return false, err end
+	end)
+	if not saved then
+		return false, save_error
 	end
 
 	const selected = State.SelectedProfile
 	const ok, err = pcall(delfile, `atlas/{name}.json`)
 
-	if not ok and updated then
-		const ok2, err2 = save_autoload(old_map)
-		if not ok2 then
+	if not ok and next(previous) then
+		const restored, restore_error = update_autoload(function(map)
+			for index, entry in previous do
+				const current = map[index]
+				if entry and current and current[1] == replacement and current[2] == entry[2] then
+					map[index] = entry
+				end
+			end
+		end)
+		if not restored then
 			if selected.Autoload == name then
 				selected.Autoload = replacement
 			end
-
-			return false, `{err}\n{err2}`
+			return false, `{err}\n{restore_error}`
 		end
-	elseif ok and updated and selected.Autoload == name then
+	elseif ok and selected.Autoload == name then
 		selected.Autoload = replacement
 	end
 

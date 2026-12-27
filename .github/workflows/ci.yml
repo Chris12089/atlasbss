@@ -40,8 +40,10 @@ jobs:
       # todo - name: Check types
       #  run: luau-lsp analyze src/
 
-      - name: Test webhook transport
-        run: lune run tests/webhook_transport.luau
+      - name: Test utilities
+        run: |
+          lune run tests/webhook_transport.luau
+          lune run tests/autoload_store.luau
 
       - name: Build
         id: build
