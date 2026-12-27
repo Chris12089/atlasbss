@@ -122,10 +122,15 @@ const function on_event(name: string, t: unknown): ...unknown
 		end
 	elseif name == "Bubble" then
 		const data = t :: Types.BubbleEventData
-		const action = data.Action
+		const action = data.Action or "Spawn"
 
 		if action == "Pop" then
 			Bubbles[data.ID] = nil
+		elseif action == "TurnGold" then
+			const bubble = Bubbles[data.ID]
+			if bubble then
+				bubble.Gold = true
+			end
 		elseif
 			action == "Spawn"
 			and (StateConfig.bubbles or StateConfig.pop_star or StateConfig.face_bubbles or StateConfig.face_gbubbles)
@@ -133,6 +138,8 @@ const function on_event(name: string, t: unknown): ...unknown
 			Bubbles[data.ID] = {
 				Position = data.Pos,
 				Gold = data.Gold,
+				-- The game removes a bubble after Dur (4 by default) without sending an event
+				End = clock() + (data.Dur or 4),
 			}
 
 			EnabledTasks.bubbles = true
