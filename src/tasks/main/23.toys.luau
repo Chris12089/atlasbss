@@ -202,17 +202,25 @@ Manager.Add("toys", function(context, rbc)
 	return true
 end, nil, { "Passive" })
 
-const function refresh()
+const function refresh(value: Types.ConfigValue?, _old: Types.ConfigValue?, loaded: boolean?)
+	if value == true and not loaded then
+		Config.Set("toys_enabled", true, true)
+	end
+
 	next_wake, next_wealth_wake = 0, 0
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
 end
 
 refresh()
 Config.OnChange("toys_enabled", refresh)
-Config.OnChange("printer_eggs", refresh)
 
 for _, key in toy_configs do
 	Config.OnChange(key, refresh)
 end
+
+Config.OnChange("printer_eggs", function()
+	next_wake, next_wealth_wake = 0, 0
+	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
+end)
 
 return nil

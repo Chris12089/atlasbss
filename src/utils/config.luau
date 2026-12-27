@@ -223,7 +223,7 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 	end
 
 	for _, change in changed do
-		task.spawn(Config.RunAction, change.Id, change.Value, change.Old)
+		task.spawn(Config.RunLoadedAction, change.Id, change.Value, change.Old)
 	end
 
 	if not loaded_name then

@@ -3,7 +3,7 @@ const State = require("@s/state")
 const HttpService = require("@s/services").HttpService
 
 export type ConfigValue = boolean | number | string | { [string]: boolean? }
-export type ActionCallback = (new: ConfigValue?, old: ConfigValue?) -> ()
+export type ActionCallback = (new: ConfigValue?, old: ConfigValue?, loaded: boolean?) -> ()
 
 export type ConfigEvents = {
 	Update: ((value: ConfigValue) -> ())?,
@@ -161,13 +161,13 @@ const function SaveConfig(now: boolean?, force: boolean?): (boolean, string?)
 	return true, nil
 end
 
-const function RunAction(id: string, value: ConfigValue?, old: ConfigValue?)
+const function run_action(id: string, value: ConfigValue?, old: ConfigValue?, loaded: boolean?)
 	-- stylua: ignore start
 	const action = Actions[id]
 	if not action then return end
 	-- stylua: ignore end
 
-	const ok, err = pcall(action, value, old)
+	const ok, err = pcall(action, value, old, loaded)
 
 	if not ok then
 		const notify = State.Notify
@@ -177,6 +177,15 @@ const function RunAction(id: string, value: ConfigValue?, old: ConfigValue?)
 			warn(`Config action failed for {id}: {err}`)
 		end
 	end
+end
+
+const function RunAction(id: string, value: ConfigValue?, old: ConfigValue?)
+	run_action(id, value, old)
+end
+
+--- For values that came from loading a config instead of changing in ui
+const function RunLoadedAction(id: string, value: ConfigValue?, old: ConfigValue?)
+	run_action(id, value, old, true)
 end
 
 --- `silent = true` skips calling the action and automatic save but still updates the UI.
@@ -265,6 +274,7 @@ return {
 	Export = Export,
 
 	RunAction = RunAction,
+	RunLoadedAction = RunLoadedAction,
 	Set = Set,
 
 	GetUpdateEvent = GetUpdateEvent,
