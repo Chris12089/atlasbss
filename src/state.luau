@@ -50,6 +50,7 @@ export type Context = {
 	Priority: number?,
 	Arriving: boolean?,
 
+	Gumdrops: boolean?,
 	IgnoreHeight: boolean?,
 	OneSprinkler: boolean?,
 	XFlame: boolean?,

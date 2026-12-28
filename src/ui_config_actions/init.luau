@@ -1,7 +1,6 @@
 require("@s/ui_config_actions/1.home")
 require("@s/ui_config_actions/2.farming")
 require("@s/ui_config_actions/3.combat")
-require("@s/ui_config_actions/4.quests")
 require("@s/ui_config_actions/5.planters")
 require("@s/ui_config_actions/6.toys")
 require("@s/ui_config_actions/7.rbc")

@@ -1,6 +1,9 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
+const StateConfig = require("@s/core/config").State
+const QuestTasks = require("@s/features/quests").State.Tasks
+
 const Bucket = require("@s/listeners/state").Items.DupedBear
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
 
@@ -24,6 +27,10 @@ Manager.Add("dupedbear", function(context)
 	if not next(Bucket) then
 		Manager.EnabledTasks.dupedbear = nil
 		return false
+	end
+
+	if not StateConfig.duped_tokens and not QuestTasks.DupedTokens then
+		return true
 	end
 
 	-- stylua: ignore start

@@ -1,6 +1,7 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
+const QuestTasks = require("@s/features/quests").State.Tasks
 const Bucket = require("@s/listeners/state").Items.DupedTokens
 const Tokens = require("@s/utils/constants/duped_tokens")
 
@@ -26,6 +27,10 @@ Manager.Add("dupedtokens", function(context)
 		return true
 	end
 
+	if not StateConfig.duped_tokens and not QuestTasks.DupedTokens then
+		return true
+	end
+
 	-- stylua: ignore start
 	const field = State.FieldName
 	if not field then return false end
@@ -37,10 +42,12 @@ Manager.Add("dupedtokens", function(context)
 	local nearest, nearestd
 
 	for i, data in Bucket do
-		const name = if data.IconId then id_to_name[data.IconId] else nil
-		if not name or not StateConfig.duped_tokens_wl[name] then
-			Bucket[i] = nil
-			continue
+		if not QuestTasks.DupedTokens then
+			const name = if data.IconId then id_to_name[data.IconId] else nil
+			if not name or not StateConfig.duped_tokens_wl[name] then
+				Bucket[i] = nil
+				continue
+			end
 		end
 
 		const pos = data.Position

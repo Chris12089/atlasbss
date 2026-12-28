@@ -1,7 +1,9 @@
 const Types = require("@s/types")
 const State = require("@s/state")
 const Remotes = require("@s/remotes")
+
 const PreRender = require("@s/services").RunService.PreRender
+const ShiftLock = require("@s/movement/face").ShiftLock
 
 const Walk = require("@s/movement/walk")
 const DistanceSq = Walk.HorizontalDistanceSquared
@@ -74,6 +76,11 @@ const function get_player_stats(): PlayerStats?
 		Gravity = gravity,
 		RootHeight = humanoid.HipHeight + State.Root.Size.Y / 2,
 	}
+end
+
+const function update_raycast_params()
+	params.FilterDescendantsInstances = { State.Character }
+	params.CollisionGroup = State.Root.CollisionGroup
 end
 
 const function coast_distance(player: PlayerStats, time: number): number
@@ -339,9 +346,7 @@ const function GetRoute(start: Vector3, path: Types.Path): Types.Path
 		return path
 	end
 
-	params.FilterDescendantsInstances = { State.Character }
-	params.CollisionGroup = State.Root.CollisionGroup
-
+	update_raycast_params()
 	const result: Types.Path = {}
 	local ground_points: { GroundPoint } = {}
 
@@ -424,19 +429,13 @@ const function walk_to_takeoff(humanoid: Humanoid, root: BasePart, target: Vecto
 	return nil
 end
 
-const function Glide(target: Vector3): boolean
-	const humanoid, root = State.Humanoid, State.Root
-	const player = get_player_stats()
-
-	if not wait_until_can_jump(humanoid, 2) then
-		return false
-	end
-
-	const flight = if player then walk_to_takeoff(humanoid, root, target, player) else nil
-	if not player or not flight then
-		return Walk.WalkTo(humanoid, root, target, 4, false)
-	end
-
+const function do_glide(
+	humanoid: Humanoid,
+	root: BasePart,
+	target: Vector3,
+	player: PlayerStats,
+	flight: Flight
+): boolean
 	const started = os.clock()
 	const end_time = started + flight.Time + 2
 
@@ -497,7 +496,46 @@ const function Glide(target: Vector3): boolean
 	return wait_until_can_jump(humanoid, 2) and Walk.WalkTo(humanoid, root, target, 4, false)
 end
 
+const function Glide(target: Vector3): boolean
+	const humanoid, root = State.Humanoid, State.Root
+	const player = get_player_stats()
+
+	if not wait_until_can_jump(humanoid, 2) then
+		return false
+	end
+
+	update_raycast_params()
+	const flight = if player then walk_to_takeoff(humanoid, root, target, player) else nil
+
+	if not player or not flight then
+		return Walk.WalkTo(humanoid, root, target, 4, false)
+	end
+
+	return do_glide(humanoid, root, target, player, flight)
+end
+
+const function GlideOnly(target: Vector3): boolean
+	const humanoid, root = State.Humanoid, State.Root
+	const player = get_player_stats()
+
+	if not player or not ShiftLock(false) or not wait_until_can_jump(humanoid, 2) then
+		return false
+	end
+
+	update_raycast_params()
+	const landing = find_ground(target, LEDGE_HEIGHT, player.RootHeight)
+	const flight = if landing then walk_to_takeoff(humanoid, root, landing, player) else nil
+
+	if not landing or not flight then
+		return false
+	end
+
+	-- WalkTo ignores height, so check that it didn't fall
+	return do_glide(humanoid, root, landing, player, flight) and math.abs(root.Position.Y - landing.Y) < LEDGE_HEIGHT
+end
+
 return {
 	GetRoute = GetRoute,
 	Glide = Glide,
+	GlideOnly = GlideOnly,
 }

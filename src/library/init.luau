@@ -20,6 +20,7 @@ const CreateBarButton = require("@s/library/elements/button_bar")
 const CreateNotification = require("@s/library/features/notification")
 const CreateConsole = require("@s/library/features/console")
 const CreateSearch = require("@s/library/features/search")
+const CreateMobileToggle = require("@s/library/features/mobile_toggle")
 
 const SetupWindow = require("@s/library/elements/window")
 const RenderSchema = require("@s/library/render_schema")
@@ -107,6 +108,7 @@ return function(title_text: string): Types.UI
 	end
 
 	main.Position = Utils.CenteredPosition(screen.AbsoluteSize, window.GetExpandedSize())
+	const SetMobileToggle = CreateMobileToggle(screen, main)
 
 	State.Notify = CreateNotification(screen)
 	local search: Types.Search?
@@ -185,6 +187,7 @@ return function(title_text: string): Types.UI
 		read TabButtons: ScrollingFrame,
 		read Tabs: { Types.Tab? },
 		read SetTitle: (string?) -> (),
+		read SetMobileToggle: (boolean) -> (),
 		read Load: (self: UI, schema: Types.Schema) -> (),
 	}
 
@@ -204,6 +207,7 @@ return function(title_text: string): Types.UI
 		Tabs = tabs,
 
 		SetTitle = SetTitle,
+		SetMobileToggle = SetMobileToggle,
 		Load = Load,
 	}
 end

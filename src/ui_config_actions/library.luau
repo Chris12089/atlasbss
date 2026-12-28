@@ -13,6 +13,17 @@ return function(library: Types.UI)
 	OnChange("window_title", update_title)
 	update_title(StateConfig.window_title)
 
+	const function update_mobile_toggle(value: Config.ConfigValue?)
+		library.SetMobileToggle(value == true)
+	end
+
+	OnChange("mobile_toggle", update_mobile_toggle)
+	update_mobile_toggle(StateConfig.mobile_toggle)
+
+	if StateConfig.mobile_toggle and StateConfig.start_minimized then
+		library.Main.Visible = false
+	end
+
 	OnChange("duped_tokens_open", function()
 		Modals.DupedTokens(library)
 	end)

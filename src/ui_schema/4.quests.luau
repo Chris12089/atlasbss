@@ -56,7 +56,7 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Farm Rage Tokens", "quest_rage_tokens", true),
 		UI.Switch("Farm Puffshrooms", "quest_puffs", true),
 		UI.Switch("Farm Petals", "quest_petals", false),
-		UI.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true }),
+		UI.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true, ShowIf = { Id = "quest_petals" } }),
 		UI.Switch("Do Duped Tokens", "quest_duped_tokens", false),
 		UI.Switch("Do Wind Shrine", "quest_windshrine", false),
 		UI.Switch("Do Memory Match", "quest_memory_match", true),

@@ -13,6 +13,7 @@ require("@s/tasks/main/15.passives")
 require("@s/tasks/main/18.claim_quests")
 require("@s/tasks/main/23.toys")
 require("@s/tasks/main/30.follow")
+require("@s/tasks/main/37.quests")
 require("@s/tasks/main/39.setfield")
 
 -- farm
