@@ -49,6 +49,6 @@ Manager.Add("fuzzbombs", function(context)
 		nearestd = distance
 	end
 
-	return if nearest and id then FarmParticle(nearest, 2, Bucket, id, true, nil, true) else true
+	return if nearest and id then FarmParticle(nearest, 2, Bucket, id, true, nil, true) and "again" else true
 end, true, { "Loot" })
 return nil

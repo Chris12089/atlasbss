@@ -83,9 +83,11 @@ Manager.Add("xflamelineup", function(context)
 		nearestd = distance
 	end
 
-	if not nearest or not FarmParticle(nearest, 6, Bucket, id, nil, true) then
+	-- targets are only activated within 4.25 studs
+	if not nearest or not id or not FarmParticle(nearest, 2, Bucket, id) then
 		return true
 	end
+	Items.PreciseCollected[id] = true
 
 	WaitWhile(function()
 		return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil

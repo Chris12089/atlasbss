@@ -22,6 +22,9 @@ const Dialog = MenuTask.Dialog
 
 const CAVE_RANGE = 500
 const ARRIVING_RANGE_SQ = 10 * 10
+
+-- At a low frame rate 0.1 seconds is one or two frames, too few to call the character stuck.
+const STUCK_FRAMES = 6
 const JUMP_POS = Vector3.new(-2, 0, 8)
 
 const params = RaycastParams.new()
@@ -185,7 +188,7 @@ const function FarmParticle<K, V>(
 	const start = os.clock()
 
 	local last, walking = root.Position, nil
-	local stuck = 0
+	local stuck, stuck_frames = 0, 0
 
 	while true do
 		if Context.Cancelled or Context.Cancelled2 or bucket and id and not bucket[id] then
@@ -236,12 +239,14 @@ const function FarmParticle<K, V>(
 
 		if os.clock() - start > 0.2 and (root.Position - last).Magnitude < 0.1 then
 			stuck += dt
-			if stuck > 0.1 then
+			stuck_frames += 1
+
+			if stuck > 0.1 and stuck_frames >= STUCK_FRAMES then
 				return false
 			end
 		else
 			last = root.Position
-			stuck = 0
+			stuck, stuck_frames = 0, 0
 		end
 	end
 end
