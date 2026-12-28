@@ -41,7 +41,6 @@ end
 const function reset()
 	State.Humanoid.Health = 0
 	Player.CharacterAdded:Wait()
-	--dying cancels the task, but this death was on purpose
 	Context.Cancelled = nil
 	task.wait(1)
 end
