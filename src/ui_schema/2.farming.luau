@@ -216,6 +216,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Auto Honey Mask For Balloon", "convert_honey_mask", false),
 			UI.Switch("Auto Honey Mask For Honey Wreath", "convert_honey_mask_wreath", false, {
+				Tooltip = "Instant Convert also needs to be enabled with Honey Wreath selected",
 				ShowIf = { Id = IsBeesmas },
 			}),
 
