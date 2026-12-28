@@ -6,6 +6,9 @@ const Items = require("@s/listeners/state").Items
 
 const Materials = require("@s/features/materials").Run
 const AvoidContext = require("@s/tasks/farm/avoid/settings")
+const KeepAway = require("@s/features/keep_away")
+
+const RADIUS = 40
 
 local mondo_body: BasePart?
 
@@ -43,9 +46,10 @@ Manager.Add("avoidmondo", function(context)
 	end
 
 	const avoid = AvoidContext(context)
-	avoid[mondo_body] = 40
+	avoid[mondo_body] = RADIUS
+	context.AvoidMob = mondo_body
 
 	context.Range = nil
-	return true
+	return KeepAway(mondo_body, RADIUS)
 end, true, { "IgnoreField" })
 return nil

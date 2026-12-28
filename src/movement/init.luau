@@ -14,6 +14,7 @@ const Shops = require("@s/movement/shops")
 
 const Pathfind = require("@s/movement/pathfinding").Pathfind
 const Walk = require("@s/movement/walk")
+const Closest = require("@s/features/keep_away_core").Closest
 const Stopped = Walk.Stopped
 
 const MenuTask = require("@s/tasks/main/2.menus")
@@ -162,6 +163,9 @@ GummyLeave = function(): boolean
 	return not Context.Cancelled
 end
 
+--a hit of Mondo Chick lands at about 12 studs
+const MOB_RANGE = 28
+
 const CLOUD_BOOSTS = {
 	"Cloud Boost",
 	"Cloud Boost+",
@@ -223,6 +227,12 @@ const function FarmParticle<K, V>(
 
 				return true
 			end
+		end
+
+		--the mob may have walked into the way since the target was chosen
+		const mob = Context.AvoidMob
+		if mob and mob.Parent and Closest(player_pos, pos, mob.Position) < MOB_RANGE then
+			return false
 		end
 
 		walking = true
