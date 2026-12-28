@@ -23,4 +23,4 @@ for _, petal in Petals do
 	table.insert(folders, UI.Folder(petal, controls))
 end
 
-return UI.Tab("Petal Priorities", "", folders)
+return UI.Tab("Petal Priorities", "", folders, "petals_open")

@@ -20,7 +20,8 @@ run("lune", {
 	"src/ui_modals/schema/memory_match.luau",
 	"src/ui_modals/schema/petals.luau",
 	"src/ui_modals/schema/smiley.luau",
-	"src/ui_modals/schema/stickers.luau",
+	"src/ui_modals/schema/stickers_stacker.luau",
+	"src/ui_modals/schema/stickers_discard.luau",
 })
 run("lune", { "run", ".vscode/gen_types.luau" })
 run("lune", { "run", ".vscode/gen_task_requires.luau" })

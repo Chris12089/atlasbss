@@ -14,11 +14,17 @@ export type SchemaItem =
 	| SchemaTextBox
 	| SchemaColorPicker
 
+export type TabOptions = {
+	read Local: boolean?,
+}
+
 export type SchemaTab = {
 	read Kind: "tab",
+	read ID: string?,
 	read Title: string,
 	read Icon: string,
 	read Children: { read (SchemaFolder | SchemaNavBar)? },
+	read Options: TabOptions?,
 }
 
 export type SchemaNavBar = {
@@ -31,6 +37,7 @@ export type FolderOptions = {
 	read Right: boolean?,
 	read Enabled: boolean?,
 	read Enabled_D: boolean?,
+	read Local: boolean?,
 	read ShowIf: ShowIf?,
 }
 
@@ -62,6 +69,7 @@ export type Confirm = string | (() -> string)
 
 export type ButtonOptions = {
 	read Confirm: Confirm?,
+	read Local: boolean?,
 	read ShowIf: ShowIf?,
 }
 
@@ -81,6 +89,7 @@ export type SwitchOptions = {
 	read Cannon: boolean?,
 	read Bee: boolean?,
 	read Group: boolean?,
+	read Local: boolean?,
 	read ShowIf: ShowIf?,
 }
 
@@ -139,6 +148,7 @@ export type SchemaSlider = {
 export type TextBoxOptions = {
 	read Number: boolean?,
 	read Clear: boolean?,
+	read Local: boolean?,
 	read Width: number?,
 	read Indent: boolean?,
 	read ShowIf: ShowIf?,

@@ -6,19 +6,12 @@ const Remotes = require("@s/remotes")
 const GameTypes = Remotes.MemoryMatchGameTypes
 const StickerTypes = Remotes.StickerTypes
 
+const Titles = require("@s/utils/constants/memory_match")
 const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
 const CreateModal = require("@s/library/elements/modal")
 const CreateFolder = require("@s/library/elements/folder")
 const CreateSwitch = require("@s/library/elements/switch")
-
-const map = {
-	Basic = "Memory Match",
-	BadgeGuild = "Mega Memory Match",
-	Night = "Night Memory Match",
-	["35Zone"] = "Extreme Memory Match",
-	Winter = "Winter Memory Match",
-}
 
 const order = {
 	"Basic",
@@ -48,7 +41,7 @@ return function(library: Types.UI)
 	const unsubscribes: { () -> () } = {}
 
 	for name: string, data: typeof(GameTypes.Basic) in GameTypes do
-		const display_name = map[name]
+		const display_name = Titles[name]
 		if not display_name then
 			continue
 		end

@@ -1,17 +1,15 @@
 const Types = require("@s/types")
 const State = require("@s/state")
-const Cache = require("@s/remotes").Cache
 const TweenService = require("@s/services").TweenService
 
 const Config = require("@s/core/config")
-const StateConfig = Config.State
 
+const CanEnable = require("@s/library/can_enable")
 const CreateConfirm = require("@s/library/features/confirm")
 const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
 
-const GROUP_ID = 3982592
 local switch_instance: Frame?
 
 const function clone_switch()
@@ -152,47 +150,8 @@ return function(
 	const function render() text_btn.Text = if enabled then utf8.char(10003) else "" end
 	render()
 
-	const function can_enable(): boolean
-		if not options then
-			return true
-		end
-
-		local message: string?
-
-		if options.Cannon and not StateConfig.cannon then
-			message = "You must enable the red cannon"
-		elseif options.Bee then
-			--todo hive features
-			--[[ const bees = Config.State.hive_bee
-			if type(bees) ~= "table" or not next(bees) then
-				message = "No bee selected"
-			end ]]
-		elseif options.Group then
-			local joined
-
-			for _, group in Cache().Groups do
-				if group == GROUP_ID then
-					joined = true
-					break
-				end
-			end
-
-			if not joined then
-				message = "You must join the bss group"
-			end
-		end
-
-		if message then
-			const notify = assert(State.Notify)
-			notify(title, message, { Type = "warning" })
-			return false
-		end
-
-		return true
-	end
-
 	const function set_value(value: boolean, notify: boolean?)
-		if enabled == value or value and notify and not can_enable() then
+		if enabled == value or value and notify and not CanEnable(title, options) then
 			return
 		end
 

@@ -27,9 +27,10 @@ const LibraryConfigActions = require("@s/ui_config_actions")
 require("@s/movement/field").Load()
 
 const ConfigSchema = require("@s/ui_schema")
+const WindowSchemas = require("@s/ui_modals").Schemas
 const Config = require("@s/core/config")
 Config.GenerateDefaults(ConfigSchema)
-Config.GenerateDefaults(require("@s/ui_modals").Schemas)
+Config.GenerateDefaults(WindowSchemas)
 require("@s/utils/autoload").LoadPlayerConfig(require("@s/utils/config").LoadConfig)
 
 const Title = require("@s/build_title")
@@ -43,4 +44,5 @@ ClaimHive()
 
 require("@s/listeners/hooks")
 require("@s/tasks/setup")
+require("@s/integrations/dashboard").Start(ConfigSchema, WindowSchemas)
 require("@s/tasks").Start()

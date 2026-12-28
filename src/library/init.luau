@@ -10,6 +10,7 @@ const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
 const Hooks = require("@s/listeners/state").List
 const CloseWebsocket = require("@s/integrations/websocket").Close
+const CloseDashboard = require("@s/integrations/dashboard").Close
 
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
@@ -152,6 +153,7 @@ return function(title_text: string): Types.UI
 	screen.Destroying:Connect(function()
 		State.Active = false
 		CloseWebsocket()
+		CloseDashboard()
 
 		Listeners.DisconnectAll()
 		Tasks.CancelAll()

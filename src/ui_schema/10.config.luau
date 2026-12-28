@@ -43,7 +43,7 @@ return UI.Tab("Config", "rbxassetid://10747372167", {
 		UI.Label("Not saved/imported:"),
 		UI.Label("- Webhook URL, Dashboard API key"),
 		UI.Label("- Sticker discard and bq discard"),
-		UI.Button("Export config to clipboard", "config_export"),
+		UI.Button("Export config to clipboard", "config_export", { Local = true }),
 		UI.Label("This will replace your loaded config"),
 		UI.TextBox("Import config", "config_import", nil, { Clear = true }),
 	}, { Right = true, Enabled_D = true }),

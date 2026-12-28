@@ -1,15 +1,21 @@
 const Types = require("@s/types")
 
+--- `id`: The action that opens the tab, if it is shown in a window of its own.
+--- `options`: `Local` (keep it off the dashboard).
 const function tab(
 	title: string,
 	icon: string,
-	children: { read (Types.SchemaFolder | Types.SchemaNavBar)? }
+	children: { read (Types.SchemaFolder | Types.SchemaNavBar)? },
+	id: string?,
+	options: Types.TabOptions?
 ): Types.SchemaTab
 	return {
 		Kind = "tab",
+		ID = id,
 		Title = title,
 		Icon = icon,
 		Children = children,
+		Options = options,
 	}
 end
 
@@ -22,7 +28,8 @@ const function nav_bar(title: string, children: { read Types.SchemaFolder? }): T
 end
 
 --- `options`: `Right` (right column when available), `Enabled` (start open),
---- `Enabled_D` (start open on desktop only), `ShowIf` (when to show).
+--- `Enabled_D` (start open on desktop only), `Local` (keep it off the dashboard),
+--- `ShowIf` (when to show).
 const function folder(
 	title: string,
 	children: { Types.SchemaItem? }?,
@@ -54,7 +61,7 @@ const function label(text: string, id: string?, options: Types.LabelOptions?): T
 end
 
 --- `options`: `Confirm` (`string | (() -> string)`, requires a second click within 4 seconds),
---- `ShowIf` (when to show).
+--- `Local` (keep it off the dashboard), `ShowIf` (when to show).
 const function button(title: string, id: string?, options: Types.ButtonOptions?): Types.SchemaButton
 	return {
 		Kind = "button",
@@ -66,7 +73,8 @@ end
 
 --- `options`: `Confirm` (`string | (() -> string)`), `ConfirmOn` (`"Enable"`, `"Disable"` or `"Both"` - default),
 --- `Tooltip` (`string`), `Indent` (`boolean`), `Settings` (action ID for the right-side gear),
---- `Cannon`, `Bee`, and `Group` (checks when enabling), `ShowIf` (when to show).
+--- `Cannon`, `Bee`, and `Group` (checks when enabling), `Local` (keep it off the dashboard),
+--- `ShowIf` (when to show).
 const function switch(title: string, id: string, default: boolean?, options: Types.SwitchOptions?): Types.SchemaSwitch
 	return {
 		Kind = "switch",
@@ -118,7 +126,8 @@ const function slider(
 	}
 end
 
---- `options`: `Number`, `Clear`, `Indent`, `Width` (pixels), `ShowIf` (when to show).
+--- `options`: `Number`, `Clear`, `Indent`, `Width` (pixels), `Local` (keep it off the dashboard),
+--- `ShowIf` (when to show).
 const function textbox(
 	title: string,
 	id: string,

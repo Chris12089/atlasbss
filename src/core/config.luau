@@ -9,6 +9,7 @@ export type ConfigEvents = {
 	Update: ((value: ConfigValue) -> ())?,
 	Listeners: { (value: ConfigValue) -> ()? },
 	DropdownClose: (() -> ())?,
+	GetText: (() -> string)?, --for labels
 }
 
 const StateConfig: { [string]: ConfigValue? } = {}
@@ -188,6 +189,8 @@ const function RunLoadedAction(id: string, value: ConfigValue?, old: ConfigValue
 	run_action(id, value, old, true)
 end
 
+local on_any_change: ((id: string) -> ())?
+
 --- `silent = true` skips calling the action and automatic save but still updates the UI.
 const function Set(id: string, value: ConfigValue, silent: boolean?): boolean
 	const old = StateConfig[id]
@@ -207,6 +210,10 @@ const function Set(id: string, value: ConfigValue, silent: boolean?): boolean
 		for _, listener in events_map.Listeners do
 			listener(value)
 		end
+	end
+
+	if on_any_change then
+		on_any_change(id)
 	end
 
 	if not silent then
@@ -248,6 +255,15 @@ const function OnChange(id: string, fn: ActionCallback)
 	Actions[id] = fn
 end
 
+const function HasAction(id: string): boolean
+	return Actions[id] ~= nil
+end
+
+--- Calls `fn` with the ID of every setting that changes, including changes from loading a config.
+const function OnAnyChange(fn: (id: string) -> ())
+	on_any_change = fn
+end
+
 const function Subscribe(id: string, fn: (value: ConfigValue) -> ())
 	const listeners = GetEvents(id).Listeners
 	table.insert(listeners, fn)
@@ -281,5 +297,7 @@ return {
 	GetEvents = GetEvents,
 	BindUpdate = BindUpdate,
 	OnChange = OnChange,
+	HasAction = HasAction,
+	OnAnyChange = OnAnyChange,
 	Subscribe = Subscribe,
 }

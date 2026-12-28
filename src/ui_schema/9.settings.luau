@@ -17,7 +17,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",
 		}),
-		UI.Button("Open Changelogs", "changelogs_open"),
+		UI.Button("Open Changelogs", "changelogs_open", { Local = true }),
 	}, { Enabled_D = true }),
 
 	UI.Folder("User Interface", {
