@@ -19,10 +19,10 @@ export type EggTypes = {
 
 export type Events = {
 	-- RemoteEvents
+	WindShrineTrigger: () -> (),
 	PlayerActivesCommand: (data: ItemData) -> (),
 	StickerPrinterActivate: (egg_name: string) -> (),
 	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
-	WindShrineTrigger: () -> (),
 
 	-- RemoteFunctions
 	WindShrineDonation: (item: string, amount: number) -> { unknown }?,
