@@ -49,7 +49,6 @@ Tasks.Add("home", function()
 			history_time[tail] = now
 			history_gain[tail] = delta
 			last_hour_honey += delta
-			--spending honey must not lower what was made
 			session_gain += delta
 		end
 
@@ -77,10 +76,11 @@ Tasks.Add("home", function()
 end)
 
 OnChange("reset_stats", function()
-	start = os.clock()
-	session_gain = 0
-	last_honey = honey.Value
 	last_hour_honey = 0
+	session_gain = 0
+
+	start = os.clock()
+	last_honey = honey.Value
 
 	table.clear(history_time)
 	table.clear(history_gain)
