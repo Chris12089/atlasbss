@@ -22,7 +22,6 @@ const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
 
 const Quests = require(ReplicatedStorage.Quests)
 const NPCs = require(ReplicatedStorage.NPCs)
-const GateReqs = {}
 
 const activatables_fns = {
 	Hives = require(Activatables.Hives),
@@ -83,24 +82,19 @@ const function IsPlayerFrozen(): boolean
 	return CameraTools.PlayerFrozen
 end
 
+--- True when the player meets the "Requirements" of a gate or toy, or it has none.
+const function MeetsRequirements(instance: Instance, data: Types.ClientStatCache): boolean
+	--the December 2026 update renamed the module on gates from HideRequirements to Requirements
+	const module = instance:FindFirstChild("Requirements") or instance:FindFirstChild("HideRequirements")
+	if not module or not module:IsA("ModuleScript") then
+		return true
+	end
+	return StatTools.CheckReqs(data, require(module) :: { Types.StatReq })
+end
+
 const function IsGateOpen(gate_name: string, data: Types.ClientStatCache): boolean
-	local reqs = GateReqs[gate_name]
-	if not reqs then
-		const gate = workspace.Toys:FindFirstChild(gate_name)
-		const module = if gate then gate:FindFirstChild("HideRequirements") else nil
-
-		if module then
-			const stat_reqs = require(module) :: { Types.StatReq }
-
-			reqs = stat_reqs
-			GateReqs[gate_name] = stat_reqs
-		end
-	end
-
-	if reqs then
-		return StatTools.CheckReqs(data, reqs)
-	end
-	return false
+	const gate = workspace.Toys:FindFirstChild(gate_name)
+	return gate ~= nil and MeetsRequirements(gate, data)
 end
 
 const function IsMobReady(mob: string): boolean
@@ -168,6 +162,7 @@ return {
 
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,
+	MeetsRequirements = MeetsRequirements,
 	IsMobReady = IsMobReady,
 
 	--for rbc mobs
