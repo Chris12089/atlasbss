@@ -110,7 +110,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			UI.Switch("Auto Discard Stickers", "stacker_discard", false, {
 				Confirm = "Permanently discard unplaced stickers selected in Configure Stickers (Discard)?",
 			}),
-			UI.Button("Configure Stickers", "sticker_discard_open"),
+			UI.Button("Configure Stickers (Discard)", "sticker_discard_open"),
 
 			UI.Switch("Auto Sticker Printer", "printer", false),
 			UI.Dropdown("Egg Types", "printer_eggs", {
