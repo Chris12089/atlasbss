@@ -7,19 +7,21 @@ const function FormatNum(num: number): string
 		return "0"
 	end
 
-	local magnitude = math.abs(num)
+	const magnitude = math.abs(num)
 	if magnitude < 1000 then
 		return tostring(num)
 	end
 
-	local i = 0
-	while magnitude >= 1000 do
+	local i = 1
+	local scale = 1000
+	while magnitude >= scale * 1000 do
 		i += 1
-		magnitude /= 1000
+		scale *= 1000
 	end
 
 	const sign = if num < 0 then "-" else ""
-	const truncated = math.floor(magnitude * 100) / 100
+	-- Divide directly into hundredths so 1,150 displays as 1.15k.
+	const truncated = math.floor(magnitude / (scale / 100)) / 100
 	return `{sign}{truncated}{suffixes[i] or "?"}`
 end
 
