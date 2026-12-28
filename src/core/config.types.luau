@@ -197,7 +197,7 @@ export type StateConfig = {
 	planters_nectar_preset: "Blue" | "Red" | "White" | "Custom",
 	planters_nectar_allowed_planters: { [string]: boolean? },
 	planters_nectar_fields_bl: { [string]: boolean? },
-	planters_nectar_harvest_atpercentage: boolean,
+	planters_nectar_harvest_at_percentage: boolean,
 	planters_nectar_harvest_at: number,
 	planters_nectar_harvest_after_time: boolean,
 	planters_nectar_time_to_harvest: number,

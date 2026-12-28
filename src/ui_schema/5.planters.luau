@@ -89,9 +89,9 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 	}, { Enabled = true }),
 
 	UI.Folder("Planter Timers", {
-		UI.Label("Planter 1: 0?"),
-		UI.Label("Planter 2: 0?"),
-		UI.Label("Planter 3: 0?"),
+		UI.Label("Planter 1: 0?", "planter_timer1"),
+		UI.Label("Planter 2: 0?", "planter_timer2"),
+		UI.Label("Planter 3: 0?", "planter_timer3"),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder(
@@ -101,7 +101,7 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 				UI.Switch("Farm In Field", "planters_nectar_farm_field", false),
 				UI.Switch("Don't Harvest Smoking", "planters_nectar_ignore_smoking", false),
 				UI.Switch("Ignore Field Degradation", "planters_nectar_ignore_field_degradation", true),
-				UI.Dropdown("Preset", "planters_nectar_preset", { "Blue", "Red", "White", "Custom" }, "Red", {
+				UI.Dropdown("Preset", "planters_nectar_preset", { "Blue", "Red", "White", "Custom" }, "Custom", {
 					Width = 250,
 				}),
 				UI.Dropdown("Allowed Planters", "planters_nectar_allowed_planters", PlanterNames, nil, {
@@ -114,7 +114,7 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 					Blacklist = true,
 					Width = 250,
 				}),
-				UI.Switch("Harvest At Percentage", "planters_nectar_harvest_atpercentage", false),
+				UI.Switch("Harvest At Percentage", "planters_nectar_harvest_at_percentage", false),
 				UI.Slider("Harvest At", "planters_nectar_harvest_at", 1, 100, 100),
 				UI.Switch("Harvest After Time", "planters_nectar_harvest_after_time", true),
 				UI.Slider("Time To Harvest (hours)", "planters_nectar_time_to_harvest", 1, 6, 2),

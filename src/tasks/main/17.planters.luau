@@ -13,6 +13,9 @@ const RetryAt = require("@s/features/planters").RetryAt
 const Quests = require("@s/features/quests")
 const QuestPlanters = require("@s/features/planters/quests")
 
+const Nectars = require("@s/utils/constants/planters/nectars")
+const NectarPresets = require("@s/utils/constants/planters/nectar_presets")
+
 type Method = {
 	read Check: () -> string?,
 	read Harvest: (planters: { Types.Planter }) -> boolean,
@@ -103,6 +106,9 @@ const function refresh()
 	Manager.Cancel("planter_field", enabled and farm_field, t1, "Cancelled", true)
 end
 
+Config.OnChange("quest_planters", refresh)
+Config.OnChange("quest_allowed_planters", refresh)
+
 for id in Config.Defaults do
 	if
 		id == "planters_enabled"
@@ -115,8 +121,37 @@ for id in Config.Defaults do
 	end
 end
 
-Config.OnChange("quest_planters", refresh)
-Config.OnChange("quest_allowed_planters", refresh)
+Config.OnChange("planters_nectar_preset", function(value, _old, loaded)
+	if not loaded then
+		const preset = if type(value) == "string" then NectarPresets[value] else nil
+
+		if preset then
+			for priority, nectar in preset do
+				const key = `planters_nectar_{string.lower(nectar.Name)}`
+				Config.Set(key, true, true)
+				Config.Set(key .. "_p", priority, true)
+				Config.Set(key .. "_min", nectar.Minimum, true)
+			end
+		end
+	end
+
+	refresh()
+end)
+
+const function set_custom(_value: Types.ConfigValue?, _old: Types.ConfigValue?, loaded: boolean?)
+	if not loaded then
+		Config.Set("planters_nectar_preset", "Custom", true)
+	end
+
+	refresh()
+end
+
+for _, nectar in Nectars do
+	const key = `planters_nectar_{string.lower(nectar)}`
+	Config.OnChange(key, set_custom)
+	Config.OnChange(key .. "_p", set_custom)
+	Config.OnChange(key .. "_min", set_custom)
+end
 
 refresh()
 return nil

@@ -20,7 +20,7 @@ const function Check(): string?
 		return "You must select at least one planter"
 	end
 
-	if not StateConfig.planters_nectar_harvest_atpercentage and not StateConfig.planters_nectar_harvest_after_time then
+	if not StateConfig.planters_nectar_harvest_at_percentage and not StateConfig.planters_nectar_harvest_after_time then
 		return "You must select a harvest condition"
 	end
 
@@ -35,7 +35,7 @@ end
 
 const function Harvest(planters: { Types.Planter }): boolean
 	const config = {
-		AtPercentage = StateConfig.planters_nectar_harvest_atpercentage,
+		AtPercentage = StateConfig.planters_nectar_harvest_at_percentage,
 		Percentage = StateConfig.planters_nectar_harvest_at,
 		AfterTime = StateConfig.planters_nectar_harvest_after_time,
 		Hours = StateConfig.planters_nectar_time_to_harvest,

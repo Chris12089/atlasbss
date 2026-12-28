@@ -80,7 +80,11 @@ const function CanHarvest(planter: Types.Planter, config: HarvestConfig): boolea
 		return false
 	end
 
-	return planter.GrowthPercent >= 1 or not FULLY_GROWN_ONLY[planter.Type]
+	if FULLY_GROWN_ONLY[planter.Type] then
+		return planter.GrowthPercent >= 1
+	end
+
+	return true
 end
 
 const function has_loot(field: string): boolean
