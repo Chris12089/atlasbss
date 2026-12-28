@@ -264,7 +264,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Collect Tokens", "sprouts_collect", true, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
 			UI.TextBox("Amount To Plant", "sprouts_amount", nil, {
 				Number = true,
-				Clear = true, --runs the action even if the same amount is entered again
+				Clear = true,
 				Width = 178,
 				Indent = true,
 				ShowIf = { Id = "sprouts_plant" },
