@@ -1,5 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
+const QuestPlanters = require("@s/utils/constants/planters/quest_planters")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 return UI.Tab("Quests", "rbxassetid://10709781824", {
@@ -55,8 +56,10 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Farm Ants", "quest_ants", false, { Tooltip = "This uses the settings in Combat > Ant Challenge" }),
 		UI.Switch("Farm Rage Tokens", "quest_rage_tokens", true),
 		UI.Switch("Farm Puffshrooms", "quest_puffs", true),
+
 		UI.Switch("Farm Petals", "quest_petals", false),
 		UI.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true, ShowIf = { Id = "quest_petals" } }),
+
 		UI.Switch("Do Duped Tokens", "quest_duped_tokens", false),
 		UI.Switch("Do Wind Shrine", "quest_windshrine", false),
 		UI.Switch("Do Memory Match", "quest_memory_match", true),
@@ -67,19 +70,15 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Use Tools", "quest_tools", false),
 
 		UI.Switch("Plant Planters", "quest_planters", false),
-		UI.Dropdown("Allowed Planters", "quest_allowed_planters", {
-			"Paper Planter",
-			"Plastic Planter",
-			"Candy Planter",
-			"Red Clay Planter",
-			"Blue Clay Planter",
-			"Tacky Planter",
-			"Pesticide Planter",
-			"Petal Planter",
-			"Heat-Treated Planter",
-			"Hydroponic Planter",
-			"The Planter Of Plenty",
-		}, nil, { Planter = true, Multiple = true, Width = 250 }),
+		UI.Dropdown("Allowed Planters", "quest_allowed_planters", QuestPlanters, nil, {
+			ShowIf = { Id = "quest_planters" },
+			Planter = true,
+			Multiple = true,
+			Width = 250,
+		}),
+		UI.Switch("Don't Harvest Smoking", "quest_planters_ignore_smoking", false, {
+			ShowIf = { Id = "quest_planters" },
+		}),
 
 		UI.Switch("Prioritise Bears", "quest_bear_priority", false),
 		UI.Button("Configure Bear Priority", "quest_bear_priority_open"),

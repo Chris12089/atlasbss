@@ -14,6 +14,7 @@ const function Add<R...>(name: string, fn: () -> R...)
 
 	const t = coroutine.create(function()
 		const identity = getthreadidentity()
+
 		const ok, err = xpcall(function()
 			fn()
 			return nil

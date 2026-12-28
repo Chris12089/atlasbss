@@ -1,5 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
+const Nectars = require("@s/utils/constants/planters/nectars")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 return UI.Tab("Toys", "rbxassetid://10747361919", {
@@ -148,13 +149,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 
 		UI.Folder("Nectar Condenser", {
 			UI.Switch("Auto Nectar Condenser", "condenser", false),
-			UI.Dropdown("Nectars", "condenser_nectars", {
-				"Comforting",
-				"Motivating",
-				"Satisfying",
-				"Refreshing",
-				"Invigorating",
-			}, nil, { Multiple = true }),
+			UI.Dropdown("Nectars", "condenser_nectars", Nectars, nil, { Multiple = true }),
 		}, { Right = true, Enabled_D = true }),
 
 		--todo auto blender
