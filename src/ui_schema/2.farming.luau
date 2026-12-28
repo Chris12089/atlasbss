@@ -293,6 +293,13 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				"Custom",
 			}, "None"),
 
+			UI.Dropdown("Priority Fields", "puffs_priority_fields", Field.AllFields, nil, {
+				Field = true,
+				Multiple = true,
+				Indent = true,
+				ShowIf = { Id = "puffs_field_prio", Value = "Custom" },
+			}),
+
 			UI.Dropdown("Rare Hunt Rarity", "puffs_hunt_rarity", {
 				"Rare",
 				"Epic",
@@ -308,13 +315,6 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				Field.AllFields,
 				nil,
 				{ Field = true, Multiple = true, Blacklist = true }
-			),
-			UI.Dropdown(
-				"Priority Fields",
-				"puffs_priority_fields",
-				Field.AllFields,
-				nil,
-				{ Field = true, Multiple = true }
 			),
 		}, { Right = true, Enabled_D = true }),
 	}),

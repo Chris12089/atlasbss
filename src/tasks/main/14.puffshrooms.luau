@@ -37,6 +37,12 @@ const HUNT_RARITIES: { read [string]: number? } = {
 	Mythic = 5,
 }
 
+const FIELD_PRESETS: { read [string]: (() -> { string })? } = {
+	Blue = Field.ListBlue,
+	Red = Field.ListRed,
+	White = Field.ListWhite,
+}
+
 const BLESSING_REFRESH_AT = 300
 const RUN_RESET_GAP = 120
 const LOOT_MAX_TIME = 5
@@ -53,23 +59,14 @@ const function rebuild_prio_fields()
 	table.clear(prio_fields)
 
 	const mode = StateConfig.puffs_field_prio
-	local list: { string }?
+	const getter = FIELD_PRESETS[mode]
 
-	if mode == "Blue" then
-		list = Field.ListBlue()
-	elseif mode == "Red" then
-		list = Field.ListRed()
-	elseif mode == "White" then
-		list = Field.ListWhite()
-	elseif mode == "Custom" then
-		for field in StateConfig.puffs_priority_fields do
+	if getter then
+		for _, field in getter() do
 			prio_fields[field] = true
 		end
-		return
-	end
-
-	if list then
-		for _, field in list do
+	elseif mode == "Custom" then
+		for field in StateConfig.puffs_priority_fields do
 			prio_fields[field] = true
 		end
 	end
