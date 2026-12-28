@@ -41,6 +41,8 @@ end
 const function reset()
 	State.Humanoid.Health = 0
 	Player.CharacterAdded:Wait()
+	--dying cancels the task, but this death was on purpose
+	Context.Cancelled = nil
 	task.wait(1)
 end
 
@@ -143,7 +145,7 @@ const function prepare_balloon(instant: boolean?, character: Model, times: Types
 		return "restart"
 	end
 
-	if StateConfig.convert_reset then
+	if instant and StateConfig.convert_reset then
 		reset()
 	elseif instant and StateConfig.convert_instant and StateConfig.convert_allowed_instants.Whirligig then
 		whirligig(times or Cache().PlayerActiveTimes)
