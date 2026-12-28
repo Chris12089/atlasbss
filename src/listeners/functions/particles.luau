@@ -128,15 +128,9 @@ const function on_event(name: string, t: unknown): ...unknown
 	elseif name == "Lob" then
 		const data = t :: Types.LobEventData
 
-		if
-			StateConfig.lobs
-			and not data.Caught
-			and not data.Bounce
-			and data.ID
-			and data.Start
-			and data.Goal
-			and data.Icon
-		then
+		if data.Caught then
+			Lobs[data.Caught] = nil
+		elseif StateConfig.lobs and not data.Bounce and data.ID and data.Start and data.Goal and data.Icon then
 			const now = workspace:GetServerTimeNow()
 			const start_time = data.StartTime or now
 
