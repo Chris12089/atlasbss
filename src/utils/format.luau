@@ -26,8 +26,8 @@ end
 const function FormatTime(seconds: number): string
 	return string.format(
 		"%02i:%02i:%02i",
-		math.floor(seconds / 3600),
-		math.floor(seconds / 60) % 60,
+		seconds // 3600,
+		(seconds // 60) % 60,
 		math.floor(seconds) % 60
 	)
 end
