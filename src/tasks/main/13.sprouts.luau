@@ -45,7 +45,6 @@ Config.OnChange("sprouts_amount", function(value)
 		plant_amount_left = value
 		update_amount_label()
 
-		--the task disables itself while the amount is 0
 		if value > 0 and StateConfig.sprouts_plant then
 			Manager.EnabledTasks.sprouts = true
 		end
