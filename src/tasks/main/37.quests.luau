@@ -76,7 +76,11 @@ const function get_quest_field(quest: Types.QuestData): string?
 		return nil
 	end
 
-	return if quest.Type == "Petals" then find_available(PetalFields[color]) else get_best_field(color)
+	if quest.Type ~= "Petals" then
+		return get_best_field(color)
+	end
+
+	return find_available(if color == "Any" then { StateConfig.field, "Dandelion Field" } else PetalFields[color])
 end
 
 const function get_target(quest: Types.QuestData): string
