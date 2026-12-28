@@ -14,13 +14,13 @@ const function FormatNum(num: number): string
 
 	local i = 1
 	local scale = 1000
+
 	while magnitude >= scale * 1000 do
 		i += 1
 		scale *= 1000
 	end
 
 	const sign = if num < 0 then "-" else ""
-	-- Divide directly into hundredths so 1,150 displays as 1.15k.
 	const truncated = math.floor(magnitude / (scale / 100)) / 100
 	return `{sign}{truncated}{suffixes[i] or "?"}`
 end
