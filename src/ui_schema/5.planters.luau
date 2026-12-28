@@ -122,9 +122,9 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 	}, { Enabled = true }),
 
 	UI.Folder("Planter Timers", {
-		UI.Label("Planter 1: 0?"),
-		UI.Label("Planter 2: 0?"),
-		UI.Label("Planter 3: 0?"),
+		UI.Label("Planter 1: empty", "planters_timer1"),
+		UI.Label("Planter 2: empty", "planters_timer2"),
+		UI.Label("Planter 3: empty", "planters_timer3"),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder(
