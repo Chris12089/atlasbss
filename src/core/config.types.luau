@@ -167,6 +167,7 @@ export type StateConfig = {
 	quest_tools: boolean,
 	quest_planters: boolean,
 	quest_allowed_planters: { [string]: boolean? },
+	quest_planters_ignore_smoking: boolean,
 	quest_bear_priority: boolean,
 	quest_beebear: boolean,
 	quest_gummybear: boolean,

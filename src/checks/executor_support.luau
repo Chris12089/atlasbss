@@ -5,7 +5,7 @@ const Dialog = require("@s/tasks/main/2.menus").Dialog
 return function(): boolean
 	if
 		not Remotes.Cache()
-		or type(debug.getupvalue(Remotes.LocalPlanters, 1)) ~= "table"
+		or type(Remotes.GetPlanters()) ~= "table"
 		or not getconnections(Dialog.ButtonOverlay.MouseButton1Click)[1].Function
 	then
 		StarterGui:SetCore("SendNotification", {

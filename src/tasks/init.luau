@@ -49,11 +49,12 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 		State.Task2 = nil
 	end
 
-	--game functions can lower the identity of the thread, and then the error below could not be shown
 	const identity = getthreadidentity()
+
 	const ok, result = xpcall(data.FN, function(message)
 		return debug.traceback(tostring(message), 2)
 	end, Context)
+
 	setthreadidentity(identity)
 	State.Status = nil
 
@@ -72,11 +73,11 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 	if not last or now - last >= TASK_ERROR_INTERVAL then
 		last_task_error[data.Name] = now
 
-		--an error in here would end the farm loop for good
 		const shown, reason = pcall(function()
 			const notify = assert(State.Notify)
 			notify(`Task Error: {data.Name}`, tostring(result), { Type = "error", Persistent = true })
 		end)
+
 		if not shown then
 			warn("Task Error:", data.Name, result, "(not shown:", reason, ")")
 		end

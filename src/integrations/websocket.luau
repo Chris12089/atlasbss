@@ -58,7 +58,7 @@ const function connect()
 				StateFollow.Following = true
 
 				const t1 = State.Task1
-				if t1 and t1.Name == "setfield" then
+				if t1 and t1.Name == "set_field" then
 					Context.Cancelled = true
 				end
 
@@ -125,7 +125,7 @@ const function connect()
 		StateFollow.Followed = nil
 
 		const t1 = State.Task1
-		if t1 and t1.Name == "setfield" then
+		if t1 and t1.Name == "set_field" then
 			Context.Cancelled = true
 		end
 

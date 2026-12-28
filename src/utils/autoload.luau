@@ -19,17 +19,16 @@ type AutoloadMap = { [string]: { string }? }
 local autoload_map: AutoloadMap = {}
 
 if isfile(AUTOLOAD_PATH) then
-	const ok, raw = pcall(readfile, AUTOLOAD_PATH)
+	const ok, map = pcall(function()
+		return HttpService:JSONDecode(readfile(AUTOLOAD_PATH))
+	end)
 
-	if ok then
-		const ok2, map = pcall(HttpService.JSONDecode, HttpService, raw)
-		if ok2 and type(map) == "table" then
-			for key, entry in map do
-				if type(key) == "string" and key ~= "" and type(entry) == "table" then
-					const config, username = entry[1], entry[2]
-					if type(config) == "string" and config ~= "" and type(username) == "string" and username ~= "" then
-						autoload_map[key] = { config, username }
-					end
+	if ok and type(map) == "table" then
+		for key, entry in map do
+			if type(key) == "string" and key ~= "" and type(entry) == "table" then
+				const config, username = entry[1], entry[2]
+				if type(config) == "string" and config ~= "" and type(username) == "string" and username ~= "" then
+					autoload_map[key] = { config, username }
 				end
 			end
 		end

@@ -144,6 +144,10 @@ const function ResolveOverrideEvent(name: string): (Types.NpcOverrideEvent?, str
 	return SecureCall(NPCs.ResolveOverrideEvent, ReplicatedStorage.NPCs, name)
 end
 
+const function GetPlanters(): { Types.Planter }
+	return debug.getupvalue(LocalPlanters, 1)
+end
+
 const function CreateLocalFlyingEntity(
 	id: number,
 	pos: Vector3?,
@@ -175,8 +179,9 @@ return {
 	CreateLocalFlyingEntity = CreateLocalFlyingEntity,
 	FlyingEntitiesByID = debug.getupvalue(require(ReplicatedStorage.LocalFlyingEntity).new, 1),
 
-	--for planters upvalue
-	LocalPlanters = LocalPlanters,
+	--for planters
+	GetPlanters = GetPlanters,
+	PlanterTypes = debug.getupvalue(require(ReplicatedStorage.PlanterTypes).GetTypes, 1) :: Types.PlanterTypes,
 
 	--for autodig
 	ClickManager = ReplicatedStorage.ClickManager,

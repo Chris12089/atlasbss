@@ -3,6 +3,7 @@ const Remotes = require("@s/remotes")
 
 const flower_zones = workspace.FlowerZones :: any
 const FieldNames: { [string]: boolean? } = {}
+const FieldColors: { [string]: string? } = {}
 
 const FieldSearch: {
 	{
@@ -111,7 +112,8 @@ const function Load()
 
 			if not SKIP_COLOR_GROUP[name] then
 				const color: StringValue? = flower_zones[name]:FindFirstChild("ColorGroup")
-				const group = if color then color.Value else nil
+				const group = if color then color.Value else "White"
+				FieldColors[name] = group
 
 				if group == "Blue" then
 					table.insert(BlueFields, name)
@@ -141,6 +143,7 @@ end
 return {
 	FieldSearch = FieldSearch,
 	FieldNames = FieldNames,
+	FieldColors = FieldColors,
 	AllFields = AllFields,
 
 	Set = Set,

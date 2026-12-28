@@ -358,8 +358,13 @@ const function Refresh()
 		end
 	end
 
-	table.sort(list, compare)
 	last_refresh = os.clock()
+	table.sort(list, compare)
+
+	--nectar last
+	table.sort(planters, function(a, b)
+		return a.Type ~= "Planter Nectar" and b.Type == "Planter Nectar"
+	end)
 end
 
 const function Reset()

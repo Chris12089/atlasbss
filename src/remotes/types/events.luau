@@ -1,7 +1,7 @@
 const Types = require("@s/types")
 
 export type ItemData = {
-	Name: Types.Material | "Sprinkler Builder" | "Coconut" | "Whirligig" | "Magic Bean",
+	Name: Types.Material | Types.PlanterTypeDisplayName | "Sprinkler Builder" | "Coconut" | "Whirligig" | "Magic Bean",
 }
 
 export type EquipData = {
@@ -14,6 +14,7 @@ export type Events = {
 	PlayerActivesCommand: (data: ItemData) -> (),
 	StickerPrinterActivate: (egg_name: string) -> (),
 	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
+	PlanterModelCollect: (actor_id: number) -> (),
 
 	-- RemoteFunctions
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,

@@ -25,7 +25,7 @@ do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
 		const t1 = State.Task1
 
-		if value and t1 and t1.Name == "setfield" then
+		if value and t1 and t1.Name == "set_field" then
 			Context.Cancelled = true
 		end
 	end)
