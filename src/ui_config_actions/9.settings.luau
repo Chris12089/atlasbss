@@ -65,20 +65,25 @@ do -- Anti Lag
 
 	OnChange("hide_other_players", function(value)
 		if value and not Listeners.Get("hide_other_players") then
-			for _, player in Players:GetPlayers() do
+			const function hide(player: Player)
 				if player ~= Player then
-					(player.Character or player.CharacterAdded:Wait()):Destroy()
-				end
-			end
+					const character = player.Character
+					if character then
+						character:Destroy()
+					end
 
-			-- stylua: ignore
-			Listeners.Add("hide_other_players", Players.PlayerAdded:Connect(function(player)
-				if player ~= Player then
+					-- stylua: ignore
 					Listeners.Add(player.Name, player.CharacterAdded:Connect(function(v)
 						v:Destroy()
 					end))
 				end
-			end))
+			end
+
+			for _, player in Players:GetPlayers() do
+				hide(player)
+			end
+
+			Listeners.Add("hide_other_players", Players.PlayerAdded:Connect(hide))
 		end
 	end)
 
