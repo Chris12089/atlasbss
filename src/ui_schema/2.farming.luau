@@ -1,5 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
+const Tokens = require("@s/listeners/functions/tokens_core")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 const Services = require("@s/services")
@@ -96,7 +97,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 			UI.Switch("Farm Honey Tokens", "honey_tokens", false),
-			UI.Button("Configure Token Priority", "priority_tokens_open"),
+			UI.Dropdown("Priority Tokens", "priority_tokens", Tokens.Names(), nil, { Multiple = true }),
 		}, { Enabled = true }),
 
 		UI.Folder("Farm Settings", {
