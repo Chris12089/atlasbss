@@ -13,12 +13,15 @@ const function Add<R...>(name: string, fn: () -> R...)
 	Cancel(name)
 
 	const t = coroutine.create(function()
+		const identity = getthreadidentity()
 		const ok, err = xpcall(function()
 			fn()
 			return nil
 		end, function(message)
 			return debug.traceback(tostring(message), 2)
 		end)
+
+		setthreadidentity(identity)
 
 		if list[name] == coroutine.running() then
 			list[name] = nil
