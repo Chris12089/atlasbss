@@ -104,18 +104,14 @@ return function(
 	title_label.Text = `   {title}`
 
 	const indent = if options then options.Indent else nil
-	const scale = if options then options.Scale else nil
 	const step = if options then options.Step else nil
 
 	local current_value: number? = nil
 	local current_ratio = 0
 
 	const function apply_indicator_size()
-		if scale then
-			indicator.Size = UDim2.new(current_ratio, drag_frame.Size.X.Offset * current_ratio, 0, 20)
-		else
-			indicator.Size = UDim2.fromOffset(current_ratio * drag_frame.AbsoluteSize.X, 20)
-		end
+		-- relative to the parent, AbsoluteSize is wrong when the window is scaled
+		indicator.Size = UDim2.new(current_ratio, drag_frame.Size.X.Offset * current_ratio, 0, 20)
 	end
 
 	const function set_value(value: number, notify: boolean?)
@@ -160,9 +156,6 @@ return function(
 		text_box.Text = value_label.Text
 	end)
 
-	if not scale then
-		drag_frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply_indicator_size)
-	end
 	set_value(initial_value)
 
 	if not (options and options.NoTextBox) then

@@ -13,6 +13,24 @@ return function(library: Types.UI)
 	OnChange("window_title", update_title)
 	update_title(StateConfig.window_title)
 
+	const function update_scale(value: Config.ConfigValue?)
+		if type(value) == "number" then
+			library.SetScale(value)
+		end
+	end
+
+	OnChange("window_scale", update_scale)
+	if StateConfig.window_scale ~= 1 then
+		update_scale(StateConfig.window_scale)
+	end
+
+	const function update_background(value: Config.ConfigValue?)
+		library.SetBackground(if type(value) == "string" then value else "")
+	end
+
+	OnChange("window_background", update_background)
+	update_background(StateConfig.window_background)
+
 	const function update_mobile_toggle(value: Config.ConfigValue?)
 		library.SetMobileToggle(value == true)
 	end

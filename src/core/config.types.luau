@@ -444,6 +444,7 @@ export type StateConfig = {
 	start_minimized: boolean,
 	window_title: string,
 	window_background: string,
+	window_scale: number,
 	color: string,
 	hide_tokens: boolean,
 	hide_honey_tokens: boolean,

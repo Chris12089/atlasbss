@@ -1,4 +1,6 @@
 const State = require("@s/state")
+const StateConfig = require("@s/core/config").State
+const HideNames = require("@s/features/anonymous").Hide
 const Events = require("@s/remotes").Events
 
 const StateHooks = require("@s/listeners/state")
@@ -27,7 +29,7 @@ const function on_event(text: string, ...: unknown): ...unknown
 		end)
 	end
 
-	return original(text, ...)
+	return original(if StateConfig.anonymous and type(text) == "string" then HideNames(text) else text, ...)
 end
 
 if func then
