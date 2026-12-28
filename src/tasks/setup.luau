@@ -3,11 +3,13 @@
 -- tabs
 require("@s/tasks/tabs/1.home")
 require("@s/tasks/tabs/2.farming")
+require("@s/tasks/tabs/3.combat")
 require("@s/tasks/tabs/9.settings")
 require("@s/tasks/tabs/10.config")
 
 -- main
 require("@s/tasks/main/2.menus")
+require("@s/tasks/main/12.vicious")
 require("@s/tasks/main/13.sprouts")
 require("@s/tasks/main/15.passives")
 require("@s/tasks/main/18.claim_quests")

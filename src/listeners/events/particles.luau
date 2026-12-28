@@ -16,6 +16,8 @@ const fuzzbombs = Items.Fuzzbomb
 
 const clock = os.clock
 const task_delay = task.delay
+const disks: { [BasePart]: Vector3? } = {}
+const pending: { [Vector3]: number? } = {}
 local last_cancel = clock() - 10
 
 const function added(instance: Instance)
@@ -25,10 +27,17 @@ const function added(instance: Instance)
 
 	const name = instance.Name
 	if name == "WarningDisk" then
-		if instance.Size.X == 10 then
-			avoid[instance.Position] = 8
+		if instance:IsA("BasePart") and not disks[instance] then
+			const pos = instance.Position
+			disks[instance] = pos
+			pending[pos] = (pending[pos] or 0) + 1
+			const radius = math.max(instance.Size.X, instance.Size.Z) * 0.5 + 4
+			avoid[pos] = math.max(avoid[pos] or 0, radius)
 
-			if State.Status == "farm" then
+			const vicious = Items.Vicious
+			if vicious and State.Task2 and State.Root and (State.Root.Position - instance.Position).Magnitude < radius + 12 then
+				Context.Cancelled2 = true
+			elseif instance.Size.X == 10 and State.Status == "farm" then
 				const now = clock()
 				if now - last_cancel > 1 then
 					last_cancel = now
@@ -60,10 +69,17 @@ const function removed(instance: Instance)
 
 	const name = instance.Name
 	if name == "WarningDisk" then
-		if instance.Size.X == 10 then
-			const pos = instance.Position
+		if instance:IsA("BasePart") then
+			const pos = disks[instance]
+			if not pos then return end
+			disks[instance] = nil
 			task_delay(2, function()
-				avoid[pos] = nil
+				const count = (pending[pos] or 1) - 1
+				if count == 0 then
+					pending[pos], avoid[pos] = nil, nil
+				else
+					pending[pos] = count
+				end
 			end)
 		end
 	elseif name == "Guiding Star" then
@@ -76,4 +92,7 @@ end
 const particles = workspace.Particles
 Listeners.Add("particles1", particles.ChildAdded:Connect(added))
 Listeners.Add("particles2", particles.ChildRemoved:Connect(removed))
+for _, particle in particles:GetChildren() do
+	if particle.Name == "WarningDisk" then added(particle) end
+end
 return true
