@@ -6,6 +6,7 @@ const Context = State.Context
 const StateConfig = require("@s/core/config").State
 
 const Remotes = require("@s/remotes")
+const WindShrine = require("@s/features/wind_shrine")
 const Movement = require("@s/movement")
 const Field = require("@s/movement/field")
 const Farm = require("@s/tasks").Farm
@@ -104,6 +105,10 @@ end
 const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCache): number
 	if not checks(name, data) or name == "Glue Dispenser" and (data.Eggs.Gumdrops or 0) <= 0 then
 		return 30
+	end
+
+	if name == "Wind Shrine" then
+		return WindShrine.GetCooldown(data)
 	end
 
 	const now = workspace:GetServerTimeNow()
@@ -262,7 +267,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		return true
 	end
 
-	if name == "Sticker Printer" then
+	if name == "Wind Shrine" then
+		return WindShrine.Donate()
+	elseif name == "Sticker Printer" then
 		const egg = get_printer_egg(data)
 		const animator = Remotes.StickerPrinterAnimator
 
