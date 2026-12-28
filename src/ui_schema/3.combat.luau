@@ -45,11 +45,11 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Enabled = true }),
 
 	UI.Folder("Boss Timers", {
-		UI.Label("Commando Chick: 0?"),
-		UI.Label("Coconut Crab: 0?"),
-		UI.Label("Tunnel Bear: 0?"),
-		UI.Label("King Beetle: 0?"),
-		UI.Label("Stump Snail: 0?"),
+		UI.Label("Commando Chick: ...", "timer_commando"),
+		UI.Label("Coconut Crab: ...", "timer_crab"),
+		UI.Label("Tunnel Bear: ...", "timer_tunnel"),
+		UI.Label("King Beetle: ...", "timer_beetle"),
+		UI.Label("Stump Snail: ...", "timer_snail"),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Bosses", {
@@ -75,7 +75,7 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 	UI.Folder("Vicious Bee", {
 		UI.Switch("Auto Kill Vicious Bee", "vicious", false),
-		UI.Switch("Daily Reward Only", "vicious_daily", false, { Indent = true }),
+		UI.Switch("Daily Reward Only", "vicious_daily", false, { Indent = true, Tooltip = "Uses kills recorded by Atlas on this device since midnight UTC" }),
 		UI.Switch("Gifted Vicious Only", "vicious_gifted", false, { Indent = true }),
 		UI.Switch("Ignore Daily If Gifted", "vicious_ignore", false, { Indent = true }),
 		UI.Slider("Min Level", "vicious_min", 1, 12, 1),
