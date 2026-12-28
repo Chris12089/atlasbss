@@ -15,6 +15,7 @@ export type ItemsState =
 	& Types.RbcMobsState
 	& Types.SproutsState
 	& Types.TokensState
+	& Types.WindyState
 
 const Items: ItemsState = {} :: ItemsState
 

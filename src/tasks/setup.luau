@@ -8,6 +8,7 @@ require("@s/tasks/tabs/10.config")
 
 -- main
 require("@s/tasks/main/2.menus")
+require("@s/tasks/main/12.windy")
 require("@s/tasks/main/13.sprouts")
 require("@s/tasks/main/15.passives")
 require("@s/tasks/main/18.claim_quests")

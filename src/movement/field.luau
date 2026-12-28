@@ -7,6 +7,7 @@ const FieldNames: { [string]: boolean? } = {}
 const FieldSearch: {
 	{
 		read name: string,
+		read pos: Vector3,
 		read min: Vector3,
 		read max: Vector3,
 	}
@@ -132,6 +133,7 @@ const function Load()
 		-- stylua: ignore
 		table.insert(FieldSearch, {
 			name = name,
+			pos = pos,
 			min = pos - half,
 			max = pos + half,
 		})
