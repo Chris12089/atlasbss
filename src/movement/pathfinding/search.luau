@@ -22,7 +22,7 @@ const function move_up(open_set: { SearchNode }, node: SearchNode)
 	local index = node.Index
 
 	while index > 1 do
-		const parent_index = math.floor(index / 2)
+		const parent_index = index // 2
 		const parent = open_set[parent_index]
 
 		if not comes_before(node, parent) then
@@ -101,7 +101,7 @@ const function build_path(
 	end
 
 	const count = #path
-	for i = 1, math.floor(count / 2) do
+	for i = 1, count // 2 do
 		const j = count - i + 1
 		path[i], path[j] = path[j], path[i]
 	end
