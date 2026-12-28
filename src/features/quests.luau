@@ -201,20 +201,25 @@ const function Refresh()
 			and (StateConfig.quest_xmas and quest_data.Theme == "Xmas" or quest_data.Theme ~= "Xmas")
 			and npc_enabled(quest_data.NPC, quest_data.Repeatable)
 		then
-			local tasks = quest_data.Tasks
-			const progress = Remotes.QuestProgress(tasks, data, v.StartValues, quest_data.Name)
+			const ok, tasks, progress = pcall(function()
+				local resolved = quest_data.Tasks
+				if type(resolved) == "function" then
+					resolved = SecureCall(resolved, ReplicatedStorage.Quests, data)
+				end
+				if type(resolved) ~= "table" then
+					return nil, nil
+				end
+				local starts = if v.StartValues then table.clone(v.StartValues) else nil
+				return resolved, Remotes.QuestProgress(resolved, data, starts, nil)
+			end)
 
-			if type(tasks) == "function" then
-				tasks = SecureCall(tasks, ReplicatedStorage.Quests, data)
-			end
-
-			if type(tasks) == "table" then
+			if ok and type(tasks) == "table" and type(progress) == "table" then
 				for i, task_prog in progress do
-					if task_prog[1] >= 1 then
+					const task_info = tasks[i]
+					if not task_info or type(task_prog) ~= "table" or type(task_prog[1]) ~= "number" or task_prog[1] >= 1 then
 						continue
 					end
 
-					const task_info = tasks[i]
 					const quest_type = get_quest_type(task_info)
 
 					if not quest_type then
@@ -223,20 +228,20 @@ const function Refresh()
 
 					local description = task_info.Description
 					if type(description) == "function" then
-						description = SecureCall(description, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
+						local success, text = pcall(SecureCall, description, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
+						description = if success then text else nil
 					end
 					if type(description) ~= "string" then
-						continue
+						description = task_info.Type
 					end
 
 					local display_name = quest_data.DisplayName
-					if display_name then
-						if type(display_name) == "function" then
-							display_name = SecureCall(display_name, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
-						end
-						if type(display_name) ~= "string" then
-							continue
-						end
+					if type(display_name) == "function" then
+						local success, text = pcall(SecureCall, display_name, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
+						display_name = if success then text else nil
+					end
+					if type(display_name) ~= "string" then
+						display_name = quest_data.Name
 					end
 
 					const quest: QuestData = {
@@ -247,6 +252,9 @@ const function Refresh()
 					}
 
 					if quest_type == "Farm" or quest_type == "Goo" then
+						if task_info.Tag and Remotes.Collectors[task_info.Tag] and not StateConfig.quest_tools then
+							continue
+						end
 						if StateConfig.quest_tools and task_info.Tag then
 							const collector = Remotes.Collectors[task_info.Tag]
 							if not collector or collector.Restricted then
@@ -262,19 +270,12 @@ const function Refresh()
 						const is_zone = task_info.Zone and FieldNames[task_info.Zone] ~= nil
 						const color = task_info.Color
 
-						if not is_zone and not color then
+						if task_info.Zone and not is_zone or not is_zone and not color then
 							continue
 						end
 
-						local amount = task_info.Amount
-						if type(amount) == "function" then
-							amount = SecureCall(amount, ReplicatedStorage.Quests, data)
-						end
-						if type(amount) ~= "number" then
-							continue
-						end
-
-						quest.Amount = amount
+						quest.Amount = task_prog[3]
+						quest.Progress = task_prog
 						quest.NPC = quest_data.NPC
 
 						if is_zone then

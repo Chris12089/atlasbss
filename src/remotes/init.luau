@@ -122,8 +122,8 @@ end
 const function QuestProgress(
 	tasks: index<Types.Quest, "Tasks">,
 	data: Types.ClientStatCache,
-	start_values: { number },
-	name: string
+	start_values: { number }?,
+	name: string?
 ): { [number]: { number } }
 	return SecureCall(
 		Quests.GetProgression,

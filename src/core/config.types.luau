@@ -149,6 +149,7 @@ export type StateConfig = {
 	quest_goo_method: "Passive" | "Gumdrops",
 	quest_xmas: boolean,
 	quest_xmas_prio: boolean,
+	quest_boosted_fields: boolean,
 	quest_pollen: boolean,
 	quest_goo: boolean,
 	quest_mobs: boolean,
