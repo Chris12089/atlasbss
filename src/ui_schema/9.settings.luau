@@ -45,6 +45,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			"Bubbles",
 			"Showers",
 			"Star Saw",
+			"Petals",
 		}, nil, { Multiple = true, Blacklist = true, Width = 250 }),
 
 		UI.Switch("Hide Duped Tokens", "hide_duped_tokens", false),
