@@ -14,7 +14,51 @@ export type AbilityData = {
 	TriggerValues: { number },
 }
 
+export type RBCQuestTask = {
+	Type: string,
+	Zone: string?,
+	Color: string?,
+	MonsterType: string?,
+	Amount: number?,
+}
+
+export type RBCQuest = {
+	Tasks: { RBCQuestTask },
+	Reward: number?,
+}
+
+export type RBCChallenge = {
+	Round: number,
+	RoundState: (string | boolean)?,
+	QuestRerolls: number?,
+	RoundBeeRerolls: number?,
+	RoundUpgradeRerolls: number?,
+	ActiveQuest: RBCQuest?,
+	ActiveUpgrades: { { any } }?,
+	ActiveBees: { [string | number]: { [string | number]: any } }?,
+}
+
+export type RBCUpgrade = {
+	read MaxStacks: number?,
+	read BuffMods: {
+		{
+			read Type: string,
+			read Op: string?,
+			read Value: number?,
+			read MinValue: number?,
+			read Params: { read Color: string?, read Tag: string? }?,
+		}
+	}?,
+}
+
+export type BeeFile = {
+	Type: string,
+	Lvl: number?,
+}
+
 export type ClientStatCache = {
+	RoboChallenges: { ActiveChallenge: RBCChallenge? }?,
+	Totals: { Bundles: CacheNumberMap? }?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Collectors: { string },
