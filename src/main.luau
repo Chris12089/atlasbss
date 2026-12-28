@@ -43,4 +43,6 @@ ClaimHive()
 
 require("@s/listeners/hooks")
 require("@s/tasks/setup")
-require("@s/tasks").Start()
+const TaskLoop = require("@s/tasks")
+TaskLoop.Start()
+require("@s/core/stall").Start(TaskLoop.Start)

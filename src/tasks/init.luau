@@ -11,6 +11,7 @@ const Fallback = Manager.Fallback
 
 const IsPlayerFrozen = require("@s/remotes").IsPlayerFrozen
 const Tasks = require("@s/core/tasks")
+const Stall = require("@s/core/stall")
 
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
@@ -124,6 +125,7 @@ const function Start()
 
 					if
 						EnabledTasks[data.Name]
+						and not Stall.Blocked(data.Name)
 						and (data.Name == "menus" or not IsPlayerFrozen())
 						and not (data.SkipConditions and should_skip(data.SkipConditions))
 					then
