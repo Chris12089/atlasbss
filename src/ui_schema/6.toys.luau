@@ -81,6 +81,12 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 				"Glitter",
 			}, nil, { Multiple = true }),
 
+			UI.Switch("Farm Boosted Field", "boosters_farm", false, {
+				Tooltip = "Farms an allowed field while it has more boost stacks than the chosen field",
+			}),
+			UI.Switch("Strong Boost Before Errands", "boosters_first", false, {
+				Tooltip = "With 2 or more boost stacks, mobs, planters, toys, claims and quests wait until the boost ends",
+			}),
 			UI.Slider("Minimum Field Boost To Farm", "boosters_min", 1, 4, 1),
 			UI.Slider("Wanted Field Boost", "boosters_wanted", 1, 4, 1),
 			UI.Slider("Min Time Left To Roll Dice", "boosters_dice_time", 0, 120, 90),

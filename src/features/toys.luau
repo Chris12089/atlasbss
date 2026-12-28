@@ -7,6 +7,8 @@ const StateConfig = require("@s/core/config").State
 
 const Remotes = require("@s/remotes")
 const Movement = require("@s/movement")
+const Reach = require("@s/features/reach")
+const Boosts = require("@s/features/boosts")
 const Field = require("@s/movement/field")
 const Farm = require("@s/tasks").Farm
 
@@ -252,7 +254,10 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 	console.Status(true, "Doing", name)
 
 	if not Movement.Move(toy.Position, name, waypoints, true) then
-		return false
+		--a short cannon flight or a bump ends the walk, so find a new way from here
+		if Context.Cancelled or not Reach(toy.Position, name) then
+			return false
+		end
 	end
 
 	const data = Remotes.Cache()
@@ -287,6 +292,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		end
 	end
 
+	const booster = name:find("Field Booster", 1, true) ~= nil
+	const boosts_before = if booster then Boosts.Signature() else ""
+
 	console.Status(nil, "Doing", name)
 	Remotes.Button("Toys", false, Player, instance)
 
@@ -308,7 +316,12 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		return true
 	end
 
-	if toy_loot[name] then
+	if booster then
+		--the boost shows up a moment later; leaving before that means walking to the wrong field
+		WaitWhile(function()
+			return not Context.Cancelled and Boosts.Signature() == boosts_before
+		end, 4)
+	elseif toy_loot[name] then
 		wait_for_loot(name)
 		return not Context.Cancelled and collect_loot(name)
 	elseif name == "Snow Machine" or name == "Honeystorm" then

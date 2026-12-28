@@ -9,6 +9,7 @@ const Shops = require("@s/movement/shops")
 const Materials = require("@s/features/materials").Run
 const FindField = require("@s/movement/field").Find
 const Equip = require("@s/features/equipment").Equip
+const Boosts = require("@s/features/boosts")
 const Move = require("@s/movement").Move
 
 const State = require("@s/state")
@@ -19,6 +20,7 @@ const WaitWhile = Services.WaitWhile
 const RunService = Services.RunService
 const Player = Services.LocalPlayer
 
+const bag_blocked = Boosts.BagWatch()
 local lastfull: number?
 const function get_bag_percentage(): number
 	const pollen = Player.CoreStats.Pollen.Value
@@ -178,13 +180,24 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 		return nil
 	end
 
+	const stats = Player.CoreStats
+	--a bag that takes no more pollen: neither a star nor a field boost earns anything now
+	--only in a field, because the capacity shown elsewhere is many times smaller
+	const blocked = StateConfig.convert_after_boost
+		and FindField(root.Position) ~= nil
+		and bag_blocked(stats.Pollen.Value, stats.Capacity.Value, os.clock())
+
 	if
 		instant
 		and (
-			StateConfig.pop_star and (Remotes.GetBuffInfo("Pop Star Aura") or Remotes.GetBuffInfo("Tidal Surge"))
-			or StateConfig.scorching and Remotes.GetBuffInfo("Scorching Star Aura")
-			or StateConfig.gummy_star and Remotes.GetBuffInfo("Gummy Star Aura")
-			or Remotes.GetBuffInfo("Festive Blessing")
+			Remotes.GetBuffInfo("Festive Blessing")
+			or not blocked
+				and (
+					StateConfig.pop_star
+						and (Remotes.GetBuffInfo("Pop Star Aura") or Remotes.GetBuffInfo("Tidal Surge"))
+					or StateConfig.scorching and Remotes.GetBuffInfo("Scorching Star Aura")
+					or StateConfig.gummy_star and Remotes.GetBuffInfo("Gummy Star Aura")
+				)
 		)
 	then
 		return nil
@@ -200,8 +213,17 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 		elseif instantconvert == "continue" then return end
 	end ]]
 
+	if instant and not converting and not blocked and Boosts.DelayConvert() then
+		return nil
+	end
+
 	if converting and bag_percentage > 0 then
 		return "honey"
+	end
+
+	--the bag is empty and the field is still boosted: the balloon can wait
+	if converting and Boosts.DelayConvert() then
+		return nil
 	end
 
 	const balloon = if StateConfig.convert_balloon then Cache().HiveBalloon else nil
@@ -317,9 +339,11 @@ Manager.Add("convert", function(context, rbc: boolean?)
 		end, 1)
 	end
 
-	WaitWhile(function()
-		return not Context.Cancelled
-	end, 5)
+	if not Boosts.DelayConvert() then
+		WaitWhile(function()
+			return not Context.Cancelled
+		end, 5)
+	end
 
 	return not Context.Cancelled
 end, true, { "ComboField", "IgnoreField", "IgnoreConvert" })

@@ -200,6 +200,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Collect Festive Blessing", "convert_festive_gift", false),
 			UI.Switch("Convert Only When In Field", "convert_field", false),
+			UI.Switch("Convert After Field Boost", "convert_after_boost", false),
 			UI.Switch("Reset When Converting", "convert_reset", false),
 		}, { Enabled = true }),
 
