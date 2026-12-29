@@ -28,34 +28,95 @@ const function RouteCost(start: Vector3, path: Types.Path): number
 	return cost
 end
 
-const function Cost(target: Vector3): number
-	const start = State.Root.Position
-	if (target - start).Magnitude <= 9 then
+const function Cost(from: Vector3, to: Vector3): number
+	if (to - from).Magnitude <= 9 then
 		return 0
 	end
 
-	const path = GetPath(start, target, StateConfig.cannon, StateConfig.jump_shortcuts)
-	return if path then RouteCost(start, path) else math.huge
+	const path = GetPath(from, to, StateConfig.cannon, StateConfig.jump_shortcuts)
+	return if path then RouteCost(from, path) else math.huge
 end
 
--- Closest first. Routes are only searched when there is a choice to make.
-const function Sort<T>(items: { T }, position: (T) -> Vector3): { T }
-	if #items > 1 then
-		const costs: { [T]: number } = {}
-		for _, item in items do
-			costs[item] = Cost(position(item))
-		end
+-- Above this many stops the route searches add up, so just go closest first.
+const MAX_PLANNED = 5
 
-		table.sort(items, function(a: T, b: T): boolean
-			return costs[a] < costs[b]
-		end)
+-- Orders stops for the shortest total trip from the player.
+-- Routes are only searched when there is a choice to make.
+const function Sort<T>(items: { T }, position: (T) -> Vector3): { T }
+	const count = #items
+	if count < 2 then
+		return items
 	end
 
+	const start = State.Root.Position
+	const first: { number } = {}
+	for i, item in items do
+		first[i] = Cost(start, position(item))
+	end
+
+	local best: { number }?
+	local best_cost = math.huge
+
+	if count <= MAX_PLANNED then
+		const between: { { number } } = {}
+		for i, from in items do
+			between[i] = {}
+			for j, to in items do
+				between[i][j] = if i == j then 0 else Cost(position(from), position(to))
+			end
+		end
+
+		const order: { number } = {}
+		const used: { [number]: boolean? } = {}
+
+		const function search(cost: number)
+			if cost >= best_cost then
+				return
+			end
+
+			if #order == count then
+				best, best_cost = table.clone(order), cost
+				return
+			end
+
+			const last = order[#order]
+			for i = 1, count do
+				if not used[i] then
+					used[i] = true
+					table.insert(order, i)
+					search(cost + if last then between[last][i] else first[i])
+					table.remove(order)
+					used[i] = nil
+				end
+			end
+		end
+
+		search(0)
+	end
+
+	-- too many stops, or one of them has no route
+	if not best then
+		const closest: { number } = {}
+		for i = 1, count do
+			closest[i] = i
+		end
+
+		table.sort(closest, function(a: number, b: number): boolean
+			return first[a] < first[b]
+		end)
+		best = closest
+	end
+
+	const sorted: { T } = {}
+	for i, index in assert(best) do
+		sorted[i] = items[index]
+	end
+
+	table.move(sorted, 1, count, 1, items)
 	return items
 end
 
 return {
 	RouteCost = RouteCost,
-	Cost = Cost,
 	Sort = Sort,
 }

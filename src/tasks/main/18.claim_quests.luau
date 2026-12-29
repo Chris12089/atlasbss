@@ -151,21 +151,12 @@ Manager.Add("claim_quests", function(context)
 		end
 	end
 
-	local best = ready[1]
-
-	if #ready > 1 then
-		local best_cost = math.huge
-
-		for _, quest in ready do
-			const model = quest.Npc.Model
-			const platform = if model then model:FindFirstChild("Platform") else nil
-			const cost = if platform and platform:IsA("BasePart") then Travel.Cost(platform.Position) else math.huge
-			if cost < best_cost then
-				best = quest
-				best_cost = cost
-			end
-		end
-	end
+	-- the first stop of the shortest trip around every ready bear
+	const best = Travel.Sort(ready, function(quest: Ready): Vector3
+		const model = quest.Npc.Model
+		const platform = if model then model:FindFirstChild("Platform") else nil
+		return if platform and platform:IsA("BasePart") then platform.Position else State.Root.Position
+	end)[1]
 
 	if best then
 		if not claim(best.Name, best.Npc, best.Phase, best.Title) and not Context.Cancelled then
