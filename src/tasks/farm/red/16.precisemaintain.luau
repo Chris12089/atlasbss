@@ -38,7 +38,7 @@ const function flat_distance(a: Vector3, b: Vector3): number
 end
 
 const function find_mark_spot(field: string, start_pos: Vector3): (number?, Vector3?, number)
-	const marks = {}
+	const marks: { { Id: number, Position: Vector3, Radius: number } } = {}
 	for id in PreciseMarks do
 		const data = Marks[id]
 		if data and GetField(data.Position, data, Marks, id) == field then
