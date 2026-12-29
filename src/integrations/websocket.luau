@@ -17,7 +17,6 @@ const Players = Services.Players
 const Player = Services.LocalPlayer
 const HttpService = Services.HttpService
 
-local closing: boolean?
 local socket: typeof(WebSocket.connect(nil :: any))?
 
 const function Send(msg: { [string]: any })
@@ -53,6 +52,17 @@ const function FollowPlayer()
 		type = "follow",
 		data = if saved ~= "None" and player and player:IsA("Player") then player.UserId else nil,
 	})
+end
+
+const function clear_follow()
+	StateFollow.Field = nil
+	StateFollow.Following = nil
+	StateFollow.Followed = nil
+
+	const t1 = State.Task1
+	if t1 and t1.Name == "set_field" then
+		Context.Cancelled = true
+	end
 end
 
 const function connect()
@@ -151,24 +161,13 @@ const function connect()
 
 	socket.OnClose:Connect(function()
 		-- stylua: ignore start
+		if socket ~= r then return end
 		socket = nil
 		if not State.Active then return end
 		console.Warn("Connection to websocket closed")
 		-- stylua: ignore end
 
-		StateFollow.Field = nil
-		StateFollow.Following = nil
-		StateFollow.Followed = nil
-
-		const t1 = State.Task1
-		if t1 and t1.Name == "set_field" then
-			Context.Cancelled = true
-		end
-
-		if closing then
-			closing = nil
-			return
-		end
+		clear_follow()
 
 		Tasks.Add("websocket", function()
 			task.wait(15)
@@ -181,10 +180,11 @@ const function connect()
 end
 
 const function Close()
-	if socket then
-		closing = true
-		socket:Close()
+	const old = socket
+	if old then
 		socket = nil
+		old:Close()
+		clear_follow()
 	end
 end
 
