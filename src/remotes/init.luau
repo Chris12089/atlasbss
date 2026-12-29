@@ -206,7 +206,6 @@ return {
 	--for making types
 	--StatReqs = debug.getupvalue(require(ReplicatedStorage.StatReqs).Get, 1) :: Types.StatReqs,
 
-	--for wind shrine
 	EggTypes = debug.getupvalue(require(ReplicatedStorage.EggTypes).Get, 1) :: Types.EggTypes,
 
 	--for quests
