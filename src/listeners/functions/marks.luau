@@ -9,7 +9,7 @@ const Hooks = StateHooks.List
 const Marks = StateHooks.Items.Mark
 const PreciseMarks = StateHooks.Items.PreciseMark
 
-const PRECISE_MARK_TEXTURE = "http://www.roblox.com/asset/?id=8173559749"
+const PRECISE_MARK_ID = "8173559749"
 const Events = require("@s/remotes").Events
 
 const func = getconnections(Events.StationEvent.OnClientEvent)[1].Function
@@ -59,7 +59,7 @@ const function on_event(t: unknown, name: string, ...: unknown): ...unknown
 		const sign = model:WaitForChild("Sign", 1)
 		const decal = if sign then sign:WaitForChild("FrontDecal", 1) else nil
 
-		if decal and decal:IsA("Decal") and State.Active and decal.Texture == PRECISE_MARK_TEXTURE then
+		if decal and decal:IsA("Decal") and State.Active and string.match(decal.Texture, "%d+") == PRECISE_MARK_ID then
 			PreciseMarks[id] = true
 		end
 
@@ -102,6 +102,7 @@ return function()
 			and not StateConfig.hide_marks
 			and not StateConfig.smiley_marks
 			and not StateConfig.scorching
+			and not StateConfig.precise_mark_stand
 		then
 			if hooked then
 				restorefunction(func)
