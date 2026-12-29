@@ -103,6 +103,12 @@ do -- Anti Lag
 			end
 
 			Listeners.Add("hide_other_players", Players.PlayerAdded:Connect(hide))
+		elseif not value then
+			Listeners.Disconnect("hide_other_players")
+
+			for _, player in Players:GetPlayers() do
+				Listeners.Disconnect(player.Name)
+			end
 		end
 	end)
 
