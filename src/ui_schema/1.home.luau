@@ -7,6 +7,10 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 		UI.Label("Session Honey: 0?", "session_honey"),
 		UI.Label("Honey Per Hour: 0?", "honey_per_hour"),
 		UI.Label("Honey Last Hour: 0?", "honey_last_hour"),
+		UI.Label("Farming: 00:00:00 (0%)", "time_farming"),
+		UI.Label("Converting: 00:00:00 (0%)", "time_converting"),
+		UI.Label("Travelling: 00:00:00 (0%)", "time_travelling"),
+		UI.Label("Other: 00:00:00 (0%)", "time_other"),
 		UI.Button("Reset stats", "reset_stats"),
 	}, { Enabled = true }),
 

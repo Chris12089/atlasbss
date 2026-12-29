@@ -1,7 +1,10 @@
 const Player = require("@s/services").LocalPlayer
+const State = require("@s/state")
+const Field = require("@s/movement/field")
 const Tasks = require("@s/core/tasks")
 
 const Config = require("@s/core/config")
+const StateConfig = Config.State
 const GetUpdateEvent = Config.GetUpdateEvent
 const OnChange = Config.OnChange
 
@@ -17,6 +20,37 @@ const honey_last_hour = GetUpdateEvent("honey_last_hour")
 
 if not uptime or not server_uptime or not session_honey or not honey_per_hour or not honey_last_hour then
 	return false
+end
+
+const ACTIVITIES = { "Farming", "Converting", "Travelling", "Other" }
+const activity_labels: { [string]: (string) -> () } = {}
+const activity_seconds: { [string]: number } = {}
+
+for _, name in ACTIVITIES do
+	const label = GetUpdateEvent(`time_{string.lower(name)}`)
+	if not label then
+		return false
+	end
+
+	activity_labels[name] = label
+	activity_seconds[name] = 0
+end
+
+-- what the autofarm is doing right now, nil while it is off
+const function current_activity(): string?
+	if not State.Active or not StateConfig.autofarm then
+		return nil
+	end
+
+	-- walking to the hive or a field counts as travel, even during a convert
+	if State.Travelling then
+		return "Travelling"
+	elseif State.Converting then
+		return "Converting"
+	end
+
+	const field = State.FieldName
+	return if field and Field.Find(State.Root.Position) == field then "Farming" else "Other"
 end
 
 const honey = Player.CoreStats.Honey
@@ -36,8 +70,28 @@ local session_gain = 0
 local start = os.clock()
 
 Tasks.Add("home", function()
+	local last_sample = os.clock()
+
 	while true do
 		const now = os.clock()
+
+		const activity = current_activity()
+		if activity then
+			activity_seconds[activity] += now - last_sample
+		end
+		last_sample = now
+
+		local tracked = 0
+		for _, name in ACTIVITIES do
+			tracked += activity_seconds[name]
+		end
+
+		for _, name in ACTIVITIES do
+			const seconds = activity_seconds[name]
+			const percent = math.round(seconds / math.max(tracked, 1) * 100)
+			activity_labels[name](`{name}: {FormatTime(seconds)} ({percent}%)`)
+		end
+
 		const elapsed = now - start
 
 		const current_honey = honey.Value
@@ -81,6 +135,10 @@ OnChange("reset_stats", function()
 
 	start = os.clock()
 	last_honey = honey.Value
+
+	for _, name in ACTIVITIES do
+		activity_seconds[name] = 0
+	end
 
 	table.clear(history_time)
 	table.clear(history_gain)

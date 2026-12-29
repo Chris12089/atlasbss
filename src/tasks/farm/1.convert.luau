@@ -272,6 +272,8 @@ Manager.Add("convert", function(context, rbc: boolean?)
 	const console = assert(State.Console)
 	console.Status(true, "Converting", if rbc then "honey for rbc" else item)
 
+	State.Converting = true
+
 	while should_convert(nil, true) and RunService.Heartbeat:Wait() do
 		if not Move(Player.SpawnPos.Value.Position, "Hive") then
 			return false

@@ -93,7 +93,7 @@ const function GetPath(
 	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked)
 end
 
-const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
+const function follow_path(waypoint: Vector3, name: string?, waypoints: Path?): boolean
 	const character = State.Character
 	const humanoid = State.Humanoid
 	const root = State.Root
@@ -181,6 +181,13 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	if draw_route then
 		draw_route.Clear(overlay)
 	end
+	return success
+end
+
+const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
+	State.Travelling = true
+	const success = follow_path(waypoint, name, waypoints)
+	State.Travelling = nil
 	return success
 end
 

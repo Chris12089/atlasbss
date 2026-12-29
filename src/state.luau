@@ -99,6 +99,8 @@ export type State = {
 	Task1: Types.Task?,
 	Task2: Types.Task?,
 	Status: string?,
+	Travelling: boolean?,
+	Converting: boolean?,
 
 	Field: BasePart?,
 	FieldPosition: Vector3?,

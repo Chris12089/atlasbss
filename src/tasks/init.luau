@@ -57,6 +57,9 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 
 	setthreadidentity(identity)
 	State.Status = nil
+	-- also covers a task that errored partway through
+	State.Travelling = nil
+	State.Converting = nil
 
 	if fallback then
 		State.Task2 = nil
