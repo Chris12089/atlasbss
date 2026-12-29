@@ -2,6 +2,9 @@ const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 
 const TokenList = require("@s/utils/constants/duped_tokens")
+const PriorityItems = require("@s/utils/constants/priority_items")
+const AlwaysTokens = require("@s/utils/constants/always_tokens")
+const BearMorphIcons = require("@s/utils/constants/bear_morph")
 const FindField = require("@s/movement/field").Find
 
 const StateHooks = require("@s/listeners/state")
@@ -15,8 +18,18 @@ const clock = os.clock
 const strmatch = string.match
 
 const token_names: { [string]: string? } = {}
-for _, token in TokenList do
-	token_names[token.Icon] = token.Name
+for _, list in { TokenList, PriorityItems } do
+	for _, token in list do
+		token_names[token.Icon] = token.Name
+	end
+end
+
+const always_tokens: { [string]: boolean? } = {}
+for _, list in { AlwaysTokens, BearMorphIcons } do
+	for name, icon in list do
+		token_names[strmatch(icon, "%d+") or ""] = name
+		always_tokens[name] = true
+	end
 end
 
 --icon -> name in the token list, false when it is not in there
@@ -72,7 +85,7 @@ const function on_event(name: string, t: unknown): ...unknown
 				bucket1 = target_bucket
 			else
 				const buff_name = buff_tokens[icon]
-				if token_name and StateConfig.priority_tokens[token_name] then
+				if token_name and (always_tokens[token_name] or StateConfig.priority_tokens[token_name]) then
 					const prio_bucket = field_bucket.PriorityToken
 					prio_bucket[id] = pos
 					bucket1 = prio_bucket
