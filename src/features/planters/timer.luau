@@ -76,9 +76,7 @@ const function get_time_left(planter: Types.Planter): number?
 	end
 
 	const fully_grown = Harvesting.FullyGrownOnly[planter.Type] == true
-	local target = if fully_grown
-		then data.MaxGrowth
-		else math.min(config.Hours * 3600, data.MaxGrowth)
+	local target = if fully_grown then data.MaxGrowth else math.min(config.Hours * 3600, data.MaxGrowth)
 
 	if config.AtPercentage and not fully_grown then
 		target = math.min(target, data.MaxGrowth * config.Percentage / 100)
