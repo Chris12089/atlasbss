@@ -5,7 +5,6 @@ const FieldNames = require("@s/movement/field").FieldNames
 const FieldAvailable = require("@s/features/field_available")
 const GetBuffTile = require("@s/remotes").GetBuffTile
 
---walking to a field for less than this is not worth it
 const MIN_TIME_LEFT = 60
 
 const function get_winds(field: string, now: number): (number, number)
@@ -18,14 +17,13 @@ const function get_winds(field: string, now: number): (number, number)
 	return if time_left > 0 then tile.Combo or 1 else 0, time_left
 end
 
---- Returns the allowed field with the most winds and its stacks. The selected field wins ties
 return function(): (string?, number)
 	const now = workspace:GetServerTimeNow()
 	const blacklist = StateConfig.winds_fields_bl
 	const selected = StateConfig.field
 
-	local best_stacks, best_time = get_winds(selected, now), math.huge
-	local best = if best_stacks > 0 and not blacklist[selected] then selected else nil
+	local best_stacks, best_time = if blacklist[selected] then 0 else get_winds(selected, now), math.huge
+	local best = if best_stacks > 0 then selected else nil
 
 	for field in FieldNames do
 		if field == selected or blacklist[field] then
