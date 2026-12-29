@@ -24,11 +24,15 @@ const NO_SHOW_SECONDS = 10
 const RETRY_SECONDS = 180
 const DIED_SECONDS = 900
 const EMPTY_VISIT_SECONDS = 60
-const DODGE_RADIUS = 14
+const SPAWN_SECONDS = 5
+--hits land at 10 to 14 studs
+const DODGE_RADIUS = 18
+const PASS_RANGE = 15
 const MOB_RANGE = 90
 
 const SETTINGS = { "ladybug", "beetle", "spider", "mantis", "scorpion", "werewolf" }
 
+const settled = Core.Settled(SPAWN_SECONDS)
 const blocked_until: { [string]: number? } = {}
 local next_check = 0
 
@@ -41,13 +45,14 @@ const function get_blocked(): { [string]: boolean? }
 	return blocked
 end
 
---mobs near the player that are after them, with the distance to keep
+--mobs near the player that are after them, with the distance a walk keeps from them
 const function chasing(): { [BasePart]: number }?
 	const pos = State.Root.Position
 	local avoid
 	for mob in Items.Mob do
 		const target = mob:FindFirstChild("Target")
 		const root = mob:FindFirstChild("HumanoidRootPart")
+		const humanoid = mob:FindFirstChildOfClass("Humanoid")
 		if
 			target
 			and target:IsA("ObjectValue")
@@ -55,10 +60,12 @@ const function chasing(): { [BasePart]: number }?
 			and root:IsA("BasePart")
 			and target.Value
 			and target.Value.Name == Player.Name
+			--a dead mob stays for a moment
+			and not (humanoid and humanoid.Health <= 0)
 			and (root.Position - pos).Magnitude < MOB_RANGE
 		then
 			avoid = avoid or {}
-			avoid[root] = DODGE_RADIUS
+			avoid[root] = PASS_RANGE
 		end
 	end
 	return avoid
@@ -79,7 +86,9 @@ Manager.Add("mobs", function(context)
 	const target = Core.Next(
 		StateConfig :: any,
 		wanted,
-		Remotes.IsMobReady,
+		function(spawner: string)
+			return settled(spawner, Remotes.IsMobReady(spawner), os.clock())
+		end,
 		get_blocked(),
 		State.Root.Position,
 		function(field: string)
@@ -128,7 +137,15 @@ Manager.Add("mobs", function(context)
 			break
 		end
 
-		Farm({ IgnoreConvert = true, IgnoreSprinklers = true, IgnoreMats = true, Avoid = avoid })
+		local circles
+		if avoid then
+			circles = {}
+			for root in avoid do
+				circles[root] = DODGE_RADIUS
+			end
+		end
+		--no backing off: the bees kill a mob faster when we stay around
+		Farm({ IgnoreConvert = true, IgnoreSprinklers = true, IgnoreMats = true, Avoid = circles, AvoidMobs = avoid })
 		--dying cancels too, so look at that first
 		if died() or Context.Cancelled then
 			return false

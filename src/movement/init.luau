@@ -14,6 +14,7 @@ const Shops = require("@s/movement/shops")
 
 const Pathfind = require("@s/movement/pathfinding").Pathfind
 const Walk = require("@s/movement/walk")
+const LeadsInto = require("@s/features/keep_away_core").LeadsInto
 const Stopped = Walk.Stopped
 
 const MenuTask = require("@s/tasks/main/2.menus")
@@ -222,6 +223,15 @@ const function FarmParticle<K, V>(
 				end
 
 				return true
+			end
+		end
+
+		--a mob may have walked into the way since the target was chosen
+		if Context.AvoidMobs then
+			for mob, mob_range in Context.AvoidMobs do
+				if mob.Parent and LeadsInto(player_pos, pos, mob.Position, mob_range) then
+					return false
+				end
 			end
 		end
 

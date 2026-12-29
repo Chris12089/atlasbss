@@ -57,6 +57,8 @@ export type Context = {
 	Origin: Vector3?,
 	Loot2: boolean?,
 	Avoid: AvoidMap?,
+	--- Mobs that walk around, with a range: a walk that would come that close to one is given up.
+	AvoidMobs: { [BasePart]: number }?,
 
 	Precise: {
 		ID: number,
