@@ -242,4 +242,6 @@ Config.OnChange("printer_eggs", function()
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
 end)
 
+Config.OnChange("check_gingerbread_house", require("@s/features/gingerbread_house"))
+
 return nil
