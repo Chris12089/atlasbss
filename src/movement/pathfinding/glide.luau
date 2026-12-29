@@ -52,7 +52,6 @@ const COAST_DECELERATION = 145
 const LEDGE_HEIGHT = 3
 
 const params = RaycastParams.new()
-params.FilterType = Enum.RaycastFilterType.Exclude
 params.RespectCanCollide = true
 
 --if game lags out and cant open glider
@@ -79,7 +78,7 @@ const function get_player_stats(): PlayerStats?
 end
 
 const function update_raycast_params()
-	params.FilterDescendantsInstances = { State.Character }
+	params.ExcludeInstances = { State.Character }
 	params.CollisionGroup = State.Root.CollisionGroup
 end
 
