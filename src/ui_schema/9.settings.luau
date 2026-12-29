@@ -52,8 +52,14 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Hide Blooms", "hide_blooms", false),
 		UI.Switch("Hide Marks", "hide_marks", false),
 		UI.Switch("Destroy Bees", "hide_bees", false),
-		UI.Switch("Destroy Flowers", "hide_flowers", false),
-		UI.Switch("Destroy Balloons", "hide_balloons", false),
+		UI.Switch("Destroy Flowers", "hide_flowers", false, {
+			Confirm = "Turn this off and rejoin to restore flowers. Press again within 4 seconds to confirm.",
+			ConfirmOn = "Enable",
+		}),
+		UI.Switch("Destroy Balloons", "hide_balloons", false, {
+			Confirm = "Turn this off and rejoin to restore balloons. Press again within 4 seconds to confirm.",
+			ConfirmOn = "Enable",
+		}),
 		UI.Switch("Destroy Textures", "hide_textures", false, {
 			Confirm = "Turn this off and rejoin to restore textures. Press again within 4 seconds to confirm.",
 			ConfirmOn = "Enable",
