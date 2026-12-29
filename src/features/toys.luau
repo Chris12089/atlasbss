@@ -192,7 +192,7 @@ const function collect_loot(name: string): boolean
 
 	if not field then
 		options.Origin = State.Root.Position
-		options.Range = 25
+		options.Range = if name == "Wind Shrine" then 50 else 25
 
 		options.IgnoreField = true
 		options.IgnoreFlower = true
@@ -268,7 +268,7 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 	end
 
 	if name == "Wind Shrine" then
-		return WindShrine.Donate()
+		return WindShrine.Donate() and collect_loot(name)
 	elseif name == "Sticker Printer" then
 		const egg = get_printer_egg(data)
 		const animator = Remotes.StickerPrinterAnimator

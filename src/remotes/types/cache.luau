@@ -65,5 +65,5 @@ export type ClientStatCache = {
 	SystemTimes: CacheNumberMap,
 	ToyTimes: CacheNumberMap,
 	ToyPlaytimes: CacheNumberMap?,
-	WindShrine: { Donations: CacheNumberMap }?,
+	WindShrine: { WindyFavor: number? }?,
 }
