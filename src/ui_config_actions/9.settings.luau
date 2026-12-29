@@ -24,7 +24,8 @@ end)
 do -- Anti Lag
 	OnChange("hide_bees", function(value)
 		RBCMobsToggle(value)
-		const fn = Remotes.LocalBees
+		const LocalBees = Remotes.LocalBees
+		const fn = LocalBees.UpdateAppearance
 
 		if value and not Listeners.Get("hide_bees") then
 			const conn = workspace.Bees.ChildAdded:Connect(function(v)
@@ -46,8 +47,6 @@ do -- Anti Lag
 				restorefunction(fn)
 				Hooks[fn] = nil
 
-				--the game only makes the models when a bee spawns
-				const LocalBees = (require :: any)((Remotes.LocalAnimation :: any).LocalBees)
 				for _, bees in LocalBees.GetOwnerBeeArrays() do
 					for _, bee in bees do
 						if bee.Body and not bee.Body.Parent then
@@ -125,8 +124,15 @@ do -- Anti Lag
 			const data = Remotes.Cache()
 			const terrain = workspace.Terrain
 
-			popups = data.Settings.PollenPopUps ~= false
 			quality = settings().Rendering.QualityLevel
+			settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+
+			popups = data.Settings.PollenPopUps ~= false
+			if popups then
+				data.Settings.PollenPopUps = false
+				Remotes.Event.PlayerSettingsEvent("PollenPopUps", false)
+			end
+
 			graphics = {
 				[terrain] = {
 					WaterWaveSize = terrain.WaterWaveSize,
@@ -142,15 +148,10 @@ do -- Anti Lag
 				},
 			}
 
-			data.Settings.PollenPopUps = false
-
-			Remotes.Event.PlayerSettingsEvent("PollenPopUps", false)
-			settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
-
-			workspace.Terrain.WaterWaveSize = 0
-			workspace.Terrain.WaterWaveSpeed = 0
-			workspace.Terrain.WaterReflectance = 0
-			workspace.Terrain.WaterTransparency = 0
+			terrain.WaterWaveSize = 0
+			terrain.WaterWaveSpeed = 0
+			terrain.WaterReflectance = 0
+			terrain.WaterTransparency = 0
 
 			Lighting.GlobalShadows = false
 			Lighting.FogEnd = math.huge
@@ -176,8 +177,11 @@ do -- Anti Lag
 			graphics = nil
 			settings().Rendering.QualityLevel = quality
 
-			Remotes.Cache().Settings.PollenPopUps = popups
-			Remotes.Event.PlayerSettingsEvent("PollenPopUps", popups)
+			const data = Remotes.Cache()
+			if data.Settings.PollenPopUps ~= popups then
+				data.Settings.PollenPopUps = popups
+				Remotes.Event.PlayerSettingsEvent("PollenPopUps", popups)
+			end
 		end
 	end)
 end

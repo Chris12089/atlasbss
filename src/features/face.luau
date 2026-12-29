@@ -264,9 +264,8 @@ return function(enabled: Types.ConfigValue?)
 		and not StateConfig.face_fires
 	then
 		Tasks.Cancel("face")
-		ShiftLock(false)
-
 		State.StopDig = false
 		remove_gyro()
+		ShiftLock(false)
 	end
 end
