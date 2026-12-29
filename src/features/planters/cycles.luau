@@ -1,3 +1,4 @@
+const Travel = require("@s/movement/pathfinding/travel")
 const Types = require("@s/types")
 const Values = require("@s/core/config").Values
 
@@ -86,12 +87,19 @@ const function Harvest(planters: { Types.Planter }): boolean
 	end
 
 	const config = Harvesting.GetConfig(`planters_cycles_cycle{current}_`)
+	const ready: { Types.Planter } = {}
 	for _, planter in planters do
-		if
-			Harvesting.CanHarvest(planter, config)
-			and (last or Harvesting.IsGrown(planter, config))
-			and Harvesting.Harvest(planter)
-		then
+		if Harvesting.CanHarvest(planter, config) and (last or Harvesting.IsGrown(planter, config)) then
+			table.insert(ready, planter)
+		end
+	end
+
+	for _, planter in
+		Travel.Sort(ready, function(planter: Types.Planter): Vector3
+			return planter.Pos
+		end)
+	do
+		if Harvesting.Harvest(planter) then
 			return true
 		end
 	end

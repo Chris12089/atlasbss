@@ -1,3 +1,4 @@
+const Travel = require("@s/movement/pathfinding/travel")
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 const Field = require("@s/movement/field")
@@ -66,11 +67,27 @@ const function IsForQuests(planter: Types.Planter, quests: { Types.QuestData }):
 end
 
 const function Harvest(quests: { Types.QuestData }): boolean
-	for _, quest in quests do
-		for _, planter in GetPlanters() do
-			if can_harvest(planter) and is_wanted(planter, quest) and Harvesting.Harvest(planter) then
-				return true
+	const ready: { Types.Planter } = {}
+	for _, planter in GetPlanters() do
+		if not can_harvest(planter) then
+			continue
+		end
+
+		for _, quest in quests do
+			if is_wanted(planter, quest) then
+				table.insert(ready, planter)
+				break
 			end
+		end
+	end
+
+	for _, planter in
+		Travel.Sort(ready, function(planter: Types.Planter): Vector3
+			return planter.Pos
+		end)
+	do
+		if Harvesting.Harvest(planter) then
+			return true
 		end
 	end
 

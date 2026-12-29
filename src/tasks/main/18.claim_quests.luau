@@ -13,9 +13,7 @@ const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
 const Move = require("@s/movement").Move
-const GetPath = require("@s/movement/pathfinding").GetPath
-const ShortcutCost = require("@s/movement/pathfinding/shortcut_cost")
-const CannonLinks = require("@s/movement/pathfinding/mesh_data/cannonlinks") :: { [number]: { [number]: string? } }
+const Travel = require("@s/movement/pathfinding/travel")
 const Dialog = require("@s/tasks/main/2.menus").Dialog
 
 const CHECK_INTERVAL = 1
@@ -47,44 +45,6 @@ const function is_unlocked(name: string, data: Types.ClientStatCache): boolean
 	end
 
 	return not reqs.Gate or Remotes.IsGateOpen(reqs.Gate, data)
-end
-
-const shortcut_labels: { [string]: boolean? } = {}
-for _, links in CannonLinks do
-	for _, label in links do
-		shortcut_labels[label] = true
-	end
-end
-
--- Length of the route in studs, with cannon and portal legs counted by the time they take.
-const function travel_cost(npc: Types.Npc): number
-	const model = npc.Model
-	const platform = if model then model:FindFirstChild("Platform") else nil
-	if not platform or not platform:IsA("BasePart") then
-		return math.huge
-	end
-
-	local previous = State.Root.Position
-	const target = platform.Position
-	if (target - previous).Magnitude <= 9 then
-		return 0
-	end
-
-	const path = GetPath(previous, target, StateConfig.cannon, StateConfig.jump_shortcuts)
-	if not path then
-		return math.huge
-	end
-
-	const walk_speed = math.max(State.Humanoid.WalkSpeed, 16)
-	local cost = 0
-
-	for _, point in path do
-		const distance = (point.Position - previous).Magnitude
-		cost += if shortcut_labels[point.Label] then ShortcutCost(point.Label, distance, walk_speed) else distance
-		previous = point.Position
-	end
-
-	return cost
 end
 
 type Ready = {
@@ -197,7 +157,9 @@ Manager.Add("claim_quests", function(context)
 		local best_cost = math.huge
 
 		for _, quest in ready do
-			const cost = travel_cost(quest.Npc)
+			const model = quest.Npc.Model
+			const platform = if model then model:FindFirstChild("Platform") else nil
+			const cost = if platform and platform:IsA("BasePart") then Travel.Cost(platform.Position) else math.huge
 			if cost < best_cost then
 				best = quest
 				best_cost = cost

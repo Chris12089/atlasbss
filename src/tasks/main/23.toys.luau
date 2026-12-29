@@ -7,6 +7,7 @@ const StateConfig = Config.State
 
 const Movement = require("@s/movement")
 const GetPath = require("@s/movement/pathfinding").GetPath
+const Travel = require("@s/movement/pathfinding/travel")
 const Shops = require("@s/movement/shops")
 
 const Remotes = require("@s/remotes")
@@ -137,13 +138,7 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 				continue
 			end
 
-			cost = 0
-			local previous = start_pos
-
-			for _, point in path do
-				cost += (point.Position - previous).Magnitude
-				previous = point.Position
-			end
+			cost = Travel.RouteCost(start_pos, path)
 		end
 
 		if name == "Night Memory Match" then
