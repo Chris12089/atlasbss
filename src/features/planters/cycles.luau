@@ -89,7 +89,7 @@ const function Harvest(planters: { Types.Planter }): boolean
 	for _, planter in planters do
 		if
 			Harvesting.CanHarvest(planter, config)
-			and (last or Harvesting.IsGrown(planter, config))
+			and Harvesting.IsGrown(planter, config)
 			and Harvesting.Harvest(planter)
 		then
 			return true
