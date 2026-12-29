@@ -25,10 +25,6 @@ const function on_event(t: unknown, name: string, ...: unknown): ...unknown
 		const model = data.Model
 		const id = data.Id
 
-		if StateConfig.hide_marks then
-			model:Destroy()
-		end
-
 		if data.Targets then
 			local mine = false
 			for _, target in data.Targets do
@@ -39,30 +35,36 @@ const function on_event(t: unknown, name: string, ...: unknown): ...unknown
 			end
 
 			if not mine then
+				if StateConfig.hide_marks then
+					model:Destroy()
+				end
 				return
 			end
 		end
 
 		const base = model:WaitForChild("Base", 1)
 		if not base or not base:IsA("Part") or not State.Active then
+			if StateConfig.hide_marks then
+				model:Destroy()
+			end
 			return
 		end
 
 		Marks[id] = {
 			Position = base.Position,
 			Radius = data.Radius,
-			Model = model,
+			Model = if StateConfig.hide_marks then nil else model,
 		}
 
 		const sign = model:WaitForChild("Sign", 1)
 		const decal = if sign then sign:WaitForChild("FrontDecal", 1) else nil
 
-		if not decal or not decal:IsA("Decal") or not State.Active then
-			return
+		if decal and decal:IsA("Decal") and State.Active and decal.Texture == PRECISE_MARK_TEXTURE then
+			PreciseMarks[id] = true
 		end
 
-		if decal.Texture == PRECISE_MARK_TEXTURE then
-			PreciseMarks[id] = true
+		if StateConfig.hide_marks then
+			model:Destroy()
 		end
 	else
 		if name == "AnimDestroy" then
@@ -87,6 +89,7 @@ return function()
 					const model = data.Model
 					if model then
 						model:Destroy()
+						data.Model = nil
 					end
 				end
 			end
