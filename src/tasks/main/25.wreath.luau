@@ -31,7 +31,6 @@ const function Ready(): boolean
 	return toy ~= nil and Toys.GetCooldown(NAME, toy.Instance, Cache()) <= 0
 end
 
---- The convert task enables this when the bag is full
 Manager.Add("wreath", function(context)
 	Manager.EnabledTasks.wreath = nil
 
@@ -50,7 +49,6 @@ Manager.Add("wreath", function(context)
 
 	const used = GummyLeave() and Toys.DoToy(NAME, toy)
 
-	--convert at the hive if the wreath did not work
 	if not context.Cancelled then
 		retry_at = os.clock() + RETRY_COOLDOWN
 	end
