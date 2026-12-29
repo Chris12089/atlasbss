@@ -352,6 +352,7 @@ export type StateConfig = {
 	boosters_dice_time: number,
 	windshrine: boolean,
 	winds_farm: boolean,
+	winds_ignore_quests: boolean,
 	winds_fields_bl: { [string]: boolean? },
 	windshrine_item: string,
 	windshrine_amount: number,

@@ -90,6 +90,11 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Folder("Wind Shrine", {
 			UI.Switch("Auto Wind Shrine", "windshrine", false),
 			UI.Switch("Farm Winds", "winds_farm", false),
+			UI.Switch("Ignore Quests", "winds_ignore_quests", false, {
+				Tooltip = "Farms fields with winds before doing quests",
+				Indent = true,
+				ShowIf = { Id = "winds_farm" },
+			}),
 			UI.Dropdown(
 				"Allowed Fields",
 				"winds_fields_bl",
