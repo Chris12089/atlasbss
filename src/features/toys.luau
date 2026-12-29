@@ -6,6 +6,7 @@ const Context = State.Context
 const StateConfig = require("@s/core/config").State
 
 const Remotes = require("@s/remotes")
+const WindShrine = require("@s/features/wind_shrine")
 const Movement = require("@s/movement")
 const Field = require("@s/movement/field")
 const Farm = require("@s/tasks").Farm
@@ -106,6 +107,10 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 		return 30
 	end
 
+	if name == "Wind Shrine" then
+		return WindShrine.GetCooldown(data)
+	end
+
 	const now = workspace:GetServerTimeNow()
 	if name == "Sticker Printer" then
 		const last = data.SystemTimes.StickerPrinter
@@ -187,7 +192,7 @@ const function collect_loot(name: string): boolean
 
 	if not field then
 		options.Origin = State.Root.Position
-		options.Range = 25
+		options.Range = if name == "Wind Shrine" then 50 else 25
 
 		options.IgnoreField = true
 		options.IgnoreFlower = true
@@ -262,7 +267,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		return true
 	end
 
-	if name == "Sticker Printer" then
+	if name == "Wind Shrine" then
+		return WindShrine.Donate() and collect_loot(name)
+	elseif name == "Sticker Printer" then
 		const egg = get_printer_egg(data)
 		const animator = Remotes.StickerPrinterAnimator
 

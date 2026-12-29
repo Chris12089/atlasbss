@@ -44,7 +44,6 @@ return function(library: Types.UI)
 	const search = box.TextBox
 
 	const switches: { [GuiObject]: string } = {}
-	const updates: { [string]: (Types.ConfigValue) -> () } = {}
 	const unsubscribes: { () -> () } = {}
 
 	for name: string, data: typeof(GameTypes.Basic) in GameTypes do
@@ -72,6 +71,7 @@ return function(library: Types.UI)
 
 		const id = `memorymatch_bl_{name}`
 		const saved = Config.Values[id]
+		const updates: { [string]: (Types.ConfigValue) -> () } = {}
 
 		for _, pool in data.Pool do
 			const item_name = pool.Name

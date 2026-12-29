@@ -148,6 +148,7 @@ const function Harvest(planter: Types.Planter): boolean
 	end
 
 	PlantersState.LastFields[name] = field
+	PlantersState.QuestFields[planter.Type] = nil
 	const nectar = Planters.GetNectar(field)
 
 	if nectar then
@@ -191,6 +192,7 @@ return {
 
 	IsSmoking = IsSmoking,
 	IsGrown = IsGrown,
+	FullyGrownOnly = FULLY_GROWN_ONLY,
 
 	CanHarvest = CanHarvest,
 	Harvest = Harvest,

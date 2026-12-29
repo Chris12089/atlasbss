@@ -1,5 +1,7 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
+const Tokens = require("@s/utils/constants/duped_tokens")
+const PriorityItems = require("@s/utils/constants/priority_items")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 const Services = require("@s/services")
@@ -14,6 +16,13 @@ const function list_players(): { string }
 		end
 	end
 	return names
+end
+
+const token_names: { string } = {}
+for _, list in { Tokens, PriorityItems } do
+	for _, token in list do
+		table.insert(token_names, token.Name)
+	end
 end
 
 return UI.Tab("Farming", "rbxassetid://10723407389", {
@@ -96,7 +105,11 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 			UI.Switch("Farm Honey Tokens", "honey_tokens", false),
-			UI.Button("Configure Token Priority", "priority_tokens_open"),
+			UI.Dropdown("Priority Tokens", "priority_tokens", token_names, {
+				Inspire = true,
+				Scratch = true,
+				["Festive Mark"] = true,
+			}, { Multiple = true }),
 		}, { Enabled = true }),
 
 		UI.Folder("Farm Settings", {
@@ -216,6 +229,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Auto Honey Mask For Balloon", "convert_honey_mask", false),
 			UI.Switch("Auto Honey Mask For Honey Wreath", "convert_honey_mask_wreath", false, {
+				Tooltip = "Instant Convert also needs to be enabled with Honey Wreath selected",
 				ShowIf = { Id = IsBeesmas },
 			}),
 

@@ -4,7 +4,6 @@ const SecureCall = require("@s/remotes/secure_call")
 
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
 const Activatables = ReplicatedStorage.Activatables
-const LocalAnimation = ReplicatedStorage.LocalAnimation
 
 const Events = ReplicatedStorage.Events
 const ClientCall = require(Events).ClientCall
@@ -19,6 +18,9 @@ const IsBeesmas = Services.ReplicatedFirst.IsBeesmas.Value
 
 const CameraTools = require(ReplicatedStorage.CameraTools)
 const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
+
+const LocalAnimation = ReplicatedStorage.LocalAnimation
+const LocalBees = require(LocalAnimation.LocalBees) :: any
 
 const Quests = require(ReplicatedStorage.Quests)
 const NPCs = require(ReplicatedStorage.NPCs)
@@ -206,6 +208,8 @@ return {
 	--for making types
 	--StatReqs = debug.getupvalue(require(ReplicatedStorage.StatReqs).Get, 1) :: Types.StatReqs,
 
+	EggTypes = debug.getupvalue(require(ReplicatedStorage.EggTypes).Get, 1) :: Types.EggTypes,
+
 	--for quests
 	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).Get, 1) :: Types.Collectors,
 	NPCData = debug.getupvalue(NPCs.Get, 1) :: Types.Npcs,
@@ -218,6 +222,6 @@ return {
 	SetBeequipFile = (require(ReplicatedStorage.Gui.BeequipMenus.BeequipInspector) :: any).SetBeequipFile,
 
 	--for antilag
-	LocalBees = (require(LocalAnimation.LocalBees) :: any).UpdateAppearance,
+	LocalBees = LocalBees,
 	UpdateFieldBoostParticles = require(ReplicatedStorage.LocalFlowerTools).UpdateFieldBoostParticles,
 }

@@ -1,6 +1,10 @@
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 
+const TokenList = require("@s/utils/constants/duped_tokens")
+const PriorityItems = require("@s/utils/constants/priority_items")
+const AlwaysTokens = require("@s/utils/constants/always_tokens")
+const BearMorphIcons = require("@s/utils/constants/bear_morph")
 const FindField = require("@s/movement/field").Find
 
 const StateHooks = require("@s/listeners/state")
@@ -13,12 +17,31 @@ const TokensIdMap = Items.TokensIdMap
 const clock = os.clock
 const strmatch = string.match
 
---todo const autofarm_prio = StateConfig.priority
---const loot_prio = StateConfig.priority_loot
+const token_names: { [string]: string? } = {}
+for _, list in { TokenList, PriorityItems } do
+	for _, token in list do
+		token_names[token.Icon] = token.Name
+	end
+end
 
-const icon_id_cache: {
-	[string]: number | false,
+const always_tokens: { [string]: boolean? } = {}
+for _, list in { AlwaysTokens, BearMorphIcons } do
+	for name, icon in list do
+		token_names[strmatch(icon, "%d+") or ""] = name
+		always_tokens[name] = true
+	end
+end
+
+const icon_name_cache: {
+	[string]: string | false,
 } = {}
+
+const item_icons: { [string]: boolean? } = {}
+for _, decal in require("@s/services").ReplicatedStorage.EggTypes:GetChildren() do
+	if decal:IsA("Decal") then
+		item_icons[strmatch(decal.Texture, "%d+") or ""] = true
+	end
+end
 
 const buff_tokens: { read [string]: string? } = {
 	["rbxassetid://1629649299"] = "Focus",
@@ -49,6 +72,12 @@ const function on_event(name: string, t: unknown): ...unknown
 		const field_bucket = Fields[field]
 
 		if field_bucket then
+			local token_name = icon_name_cache[icon]
+			if token_name == nil then
+				token_name = token_names[strmatch(icon, "%d+") or ""] or false
+				icon_name_cache[icon] = token_name
+			end
+
 			local bucket1: Types.TokenBucket
 			local bucket2: Types.TokenBucket?
 
@@ -62,18 +91,15 @@ const function on_event(name: string, t: unknown): ...unknown
 				bucket1 = target_bucket
 			else
 				const buff_name = buff_tokens[icon]
-				if buff_name then
+				if token_name and (always_tokens[token_name] or StateConfig.priority_tokens[token_name]) then
+					const prio_bucket = field_bucket.PriorityToken
+					prio_bucket[id] = pos
+					bucket1 = prio_bucket
+				elseif buff_name then
 					const target_bucket = field_bucket.BuffToken
 					target_bucket[id] = { Pos = pos, Name = buff_name }
 					bucket1 = target_bucket
 				else
-					local asset_id = icon_id_cache[icon]
-					if asset_id == nil then
-						const match = strmatch(icon, "%d+")
-						asset_id = if match then tonumber(match) else nil
-						icon_id_cache[icon] = asset_id
-					end
-
 					if rainbow then
 						const prio_bucket = field_bucket.PriorityToken
 						const loot_bucket = field_bucket.PriorityTokenLoot
@@ -81,19 +107,17 @@ const function on_event(name: string, t: unknown): ...unknown
 						loot_bucket[id] = pos
 						bucket1 = prio_bucket
 						bucket2 = loot_bucket
-					--[[ elseif asset_id and autofarm_prio[asset_id] then
-						const prio_bucket = field_bucket.PriorityToken
-						prio_bucket[id] = pos
-						bucket1 = prio_bucket
-					elseif asset_id and loot_prio[asset_id] then
-						const loot_bucket = field_bucket.PriorityTokenLoot
-						loot_bucket[id] = pos
-						bucket1 = loot_bucket ]]
 					else
 						const token_bucket = field_bucket.Token
 						token_bucket[id] = pos
 						bucket1 = token_bucket
 					end
+				end
+
+				if not bucket2 and item_icons[strmatch(icon, "%d+") or ""] then
+					const item_bucket = field_bucket.ItemToken
+					item_bucket[id] = pos
+					bucket2 = item_bucket
 				end
 			end
 

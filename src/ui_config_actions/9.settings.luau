@@ -1,6 +1,7 @@
 const Utils = require("@s/library/utils")
 const OnChange = require("@s/core/config").OnChange
 const Listeners = require("@s/core/listeners")
+const Hooks = require("@s/listeners/state").List
 
 const Services = require("@s/services")
 const Players = Services.Players
@@ -23,6 +24,8 @@ end)
 do -- Anti Lag
 	OnChange("hide_bees", function(value)
 		RBCMobsToggle(value)
+		const LocalBees = Remotes.LocalBees
+		const fn = LocalBees.UpdateAppearance
 
 		if value and not Listeners.Get("hide_bees") then
 			const conn = workspace.Bees.ChildAdded:Connect(function(v)
@@ -33,9 +36,24 @@ do -- Anti Lag
 			workspace.Bees:ClearAllChildren()
 			Listeners.Add("hide_bees", conn)
 
-			const fn = Remotes.LocalBees
 			if not isfunctionhooked(fn) then
 				hookfunction(fn, function() end)
+				Hooks[fn] = true
+			end
+		elseif not value then
+			Listeners.Disconnect("hide_bees")
+
+			if isfunctionhooked(fn) then
+				restorefunction(fn)
+				Hooks[fn] = nil
+
+				for _, bees in LocalBees.GetOwnerBeeArrays() do
+					for _, bee in bees do
+						if bee.Body and not bee.Body.Parent then
+							LocalBees.CreateBody(bee)
+						end
+					end
+				end
 			end
 		end
 	end)
@@ -84,6 +102,12 @@ do -- Anti Lag
 			end
 
 			Listeners.Add("hide_other_players", Players.PlayerAdded:Connect(hide))
+		elseif not value then
+			Listeners.Disconnect("hide_other_players")
+
+			for _, player in Players:GetPlayers() do
+				Listeners.Disconnect(player.Name)
+			end
 		end
 	end)
 
@@ -91,18 +115,43 @@ do -- Anti Lag
 		Player.PlayerGui.ScreenGui.Enabled = not value
 	end)
 
+	local graphics: { [Instance]: { [string]: any } }?
+	local quality: Enum.QualityLevel?
+	local popups: boolean?
+
 	OnChange("hide_main", function(value)
 		if value and not Listeners.Get("hide_main") then
 			const data = Remotes.Cache()
-			data.Settings.PollenPopUps = false
+			const terrain = workspace.Terrain
 
-			Remotes.Event.PlayerSettingsEvent("PollenPopUps", false)
+			quality = settings().Rendering.QualityLevel
 			settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
 
-			workspace.Terrain.WaterWaveSize = 0
-			workspace.Terrain.WaterWaveSpeed = 0
-			workspace.Terrain.WaterReflectance = 0
-			workspace.Terrain.WaterTransparency = 0
+			popups = data.Settings.PollenPopUps ~= false
+			if popups then
+				data.Settings.PollenPopUps = false
+				Remotes.Event.PlayerSettingsEvent("PollenPopUps", false)
+			end
+
+			graphics = {
+				[terrain] = {
+					WaterWaveSize = terrain.WaterWaveSize,
+					WaterWaveSpeed = terrain.WaterWaveSpeed,
+					WaterReflectance = terrain.WaterReflectance,
+					WaterTransparency = terrain.WaterTransparency,
+				},
+				[Lighting] = {
+					GlobalShadows = Lighting.GlobalShadows,
+					FogEnd = Lighting.FogEnd,
+					FogStart = Lighting.FogStart,
+					Brightness = Lighting.Brightness,
+				},
+			}
+
+			terrain.WaterWaveSize = 0
+			terrain.WaterWaveSpeed = 0
+			terrain.WaterReflectance = 0
+			terrain.WaterTransparency = 0
 
 			Lighting.GlobalShadows = false
 			Lighting.FogEnd = math.huge
@@ -116,6 +165,23 @@ do -- Anti Lag
 				Lighting.FogStart = math.huge
 				Lighting.Brightness = 0
 			end))
+		elseif not value and graphics and quality and popups ~= nil then
+			Listeners.Disconnect("hide_main")
+
+			for instance, properties in graphics do
+				for name, original in properties do
+					(instance :: any)[name] = original
+				end
+			end
+
+			graphics = nil
+			settings().Rendering.QualityLevel = quality
+
+			const data = Remotes.Cache()
+			if data.Settings.PollenPopUps ~= popups then
+				data.Settings.PollenPopUps = popups
+				Remotes.Event.PlayerSettingsEvent("PollenPopUps", popups)
+			end
 		end
 	end)
 end
