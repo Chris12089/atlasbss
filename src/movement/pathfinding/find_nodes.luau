@@ -17,8 +17,7 @@ for _, v in workspace.Decorations:GetDescendants() do
 end
 
 const params = RaycastParams.new()
-params.FilterDescendantsInstances = filter
-params.FilterType = Enum.RaycastFilterType.Include
+params.IncludeInstances = filter
 params.RespectCanCollide = true
 
 const START_LIMIT = 100
