@@ -20,6 +20,12 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Button("Open Changelogs", "changelogs_open"),
 	}, { Enabled_D = true }),
 
+	UI.Folder("Private Server", {
+		UI.Label("Joins without restarting Roblox"),
+		UI.TextBox("Private Server Link", "private_server_link"),
+		UI.Button("Join Private Server", "private_server_join"),
+	}, { Enabled_D = true }),
+
 	UI.Folder("User Interface", {
 		UI.Switch("Slider Text Boxes", "slider_text_boxes", false),
 		UI.Switch("Mobile Toggle Button", "mobile_toggle", false),

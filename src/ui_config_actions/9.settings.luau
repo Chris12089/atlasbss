@@ -1,5 +1,7 @@
 const Utils = require("@s/library/utils")
-const OnChange = require("@s/core/config").OnChange
+const State = require("@s/state")
+const Config = require("@s/core/config")
+const OnChange = Config.OnChange
 const Listeners = require("@s/core/listeners")
 const Hooks = require("@s/listeners/state").List
 
@@ -11,9 +13,29 @@ const Lighting = Services.Lighting
 
 const Remotes = require("@s/remotes")
 const Websocket = require("@s/integrations/websocket")
+const PrivateServer = require("@s/features/private_server")
 const RBCMobsToggle = require("@s/listeners/functions/rbc_mobs")
 
 OnChange("enable_websocket", Websocket.Connect)
+
+Config.Set("private_server_link", PrivateServer.GetLink(), true)
+OnChange("private_server_link", function(value)
+	const ok, err = PrivateServer.SetLink(tostring(value))
+	Config.Set("private_server_link", PrivateServer.GetLink(), true)
+
+	if not ok then
+		const notify = assert(State.Notify)
+		notify("Private Server", err or "Failed to save the link", { Type = "error" })
+	end
+end)
+
+OnChange("private_server_join", function()
+	const ok, err = PrivateServer.Join()
+	const notify = assert(State.Notify)
+	notify("Private Server", if ok then "Joining..." else err or "Failed to join", {
+		Type = if ok then nil else "error",
+	})
+end)
 
 OnChange("color", function(value)
 	if type(value) == "string" then
