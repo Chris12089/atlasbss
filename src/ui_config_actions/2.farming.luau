@@ -107,6 +107,11 @@ do -- Tokens
 		OnChange(name, MarksToggle)
 	end
 
+	OnChange("precise_mark_stand", function(value: Types.ConfigValue?)
+		MarksToggle()
+		EnabledTasks.precisemark = value == true or nil
+	end)
+
 	OnChange("scorching", function()
 		PassivesToggle()
 		MarksToggle()
