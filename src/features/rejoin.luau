@@ -12,6 +12,10 @@ const StateConfig = Config.State
 const State = require("@s/state")
 
 const MAX_DELAY = 60
+-- private server attempts before the public fallback (when it is enabled)
+const MAX_PRIVATE_TRIES = 3
+-- a longer gap means the rejoin episode is over, so the attempt counter resets
+const EPISODE_WINDOW = 120
 const DEFAULT_URL = "https://github.com/Chris12089/atlasbss/releases/download/v1.3.0/script.luau"
 
 -- not saved in the config, importing the config of someone else must not be able to run their script
@@ -19,6 +23,9 @@ const URL_PATH = "atlas/_rejoin_url.txt"
 
 -- remembers the VIP server to rejoin, also not saved in the config
 const VIP_PATH = "atlas/_rejoin_vip.txt"
+
+-- counts rejoin attempts across teleports, each of which starts a fresh script
+const TRIES_PATH = "atlas/_rejoin_tries.txt"
 
 -- does nothing if Atlas was already started by the autoexec folder
 const LOADER = [[
@@ -104,6 +111,33 @@ const function load_vip(): (number?, string?)
 	return place_id, vip_id
 end
 
+--- Counts the rejoin attempts of the current episode.
+--- Teleporting starts a new script instance, so the count lives on disk;
+--- a gap longer than EPISODE_WINDOW means the episode is over and the
+--- counter simply starts over.
+const function bump_tries(): number
+	const now = os.time()
+	const ok, decoded = pcall(function()
+		if not isfile(TRIES_PATH) then
+			return nil
+		end
+		return HttpService:JSONDecode(readfile(TRIES_PATH))
+	end)
+
+	local tries = 1
+	if ok and type(decoded) == "table" then
+		const last = tonumber(decoded.Last)
+		if last and now - last <= EPISODE_WINDOW then
+			tries = (tonumber(decoded.Tries) or 0) + 1
+		end
+	end
+
+	pcall(function()
+		writefile(TRIES_PATH, HttpService:JSONEncode({ Tries = tries, Last = now }))
+	end)
+	return tries
+end
+
 const function GetUrl(): string
 	const ok, url = pcall(function()
 		return if isfile(URL_PATH) then readfile(URL_PATH) else ""
@@ -134,7 +168,25 @@ end
 --- 1. the configured private server link, only when it can actually be resolved
 --- 2. the last VIP server the player was in
 --- 3. the game they were just playing
-const function teleport(): boolean
+--- With the public fallback enabled, attempts beyond MAX_PRIVATE_TRIES go
+--- straight to a public server instead of retrying the private one.
+const function teleport(tries: number): boolean
+	if StateConfig.rejoin_public_fallback == true and tries > MAX_PRIVATE_TRIES then
+		-- warn once, on the first fallback attempt
+		if tries == MAX_PRIVATE_TRIES + 1 then
+			const notify = State.Notify
+			if notify then
+				notify("Auto Rejoin", "Could not rejoin the private server, joining a public one instead.", { Type = "warning" })
+			end
+		end
+
+		const ok = pcall(function()
+			TeleportService:TeleportCancel()
+			TeleportService:Teleport(game.PlaceId, Player)
+		end)
+		return ok
+	end
+
 	const link = if type(StateConfig.rejoin_server_link) == "string" then StateConfig.rejoin_server_link else ""
 
 	if link ~= "" then
@@ -197,7 +249,7 @@ const function rejoin()
 		task.wait(delay)
 		delay = math.min(delay * 2, MAX_DELAY)
 
-		pcall(teleport)
+		pcall(teleport(bump_tries()))
 	end
 end
 

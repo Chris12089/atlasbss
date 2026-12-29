@@ -21,6 +21,11 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Indent = true,
 			ShowIf = { Id = "auto_rejoin" },
 		}),
+		UI.Switch("Public Server Fallback", "rejoin_public_fallback", false, {
+			Indent = true,
+			ShowIf = { Id = "auto_rejoin" },
+			Tooltip = "After 3 failed attempts to rejoin, join any public server instead. When off, keeps retrying the private server.",
+		}),
 		UI.Switch("Enable Websocket", "enable_websocket", true, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",
