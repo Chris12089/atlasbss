@@ -7,6 +7,8 @@ const PlanterTypes = Remotes.PlanterTypes
 const GetPlanters = Remotes.GetPlanters
 
 const Planters = require("@s/features/planters")
+const QuestFields = Planters.State.QuestFields
+
 const Harvesting = require("@s/features/planters/harvest")
 const Planting = require("@s/features/planters/plant")
 
@@ -71,6 +73,15 @@ const function Harvest(quests: { Types.QuestData }): boolean
 			if can_harvest(planter) and is_wanted(planter, quest) and Harvesting.Harvest(planter) then
 				return true
 			end
+		end
+	end
+
+	--planted for a quest that finished before they were harvested
+	for _, planter in GetPlanters() do
+		const field = QuestFields[planter.Type]
+
+		if field and field == Field.Find(planter.Pos) and can_harvest(planter) and Harvesting.Harvest(planter) then
+			return true
 		end
 	end
 
@@ -173,6 +184,9 @@ const function Plant(quests: { Types.QuestData }): boolean
 			if not Planting.Plant(best_type, best_field, `{quest.Title}: {target}`) then
 				return false
 			end
+
+			QuestFields[best_type] = best_field
+			Planters.SaveState()
 		end
 	end
 
