@@ -8,10 +8,10 @@ export type Bubble = {
 	expires: number,
 }
 
-const DEPTH = 3
-const WIDTH = 6 -- closest bubbles tried at each step
-const BIAS = 0.25 -- stops a single very close bubble from always winning
-const GOLD_WEIGHT = 1.5 -- Pop Star gives 6s of Bubble Bloat for gold, 4s otherwise
+const DEPTH = 4
+const WIDTH = 4 -- closest bubbles tried at each step
+const BIAS = 2 -- stops a single very close bubble from always winning
+const MAX_BUBBLES = 40 -- only the closest are planned over, so a flooded field stays cheap
 
 return function(
 	start: Vector3,
@@ -19,9 +19,26 @@ return function(
 	now: number,
 	bubbles: { Bubble },
 	range: number,
-	blocked: (from: Vector3, to: Vector3) -> boolean
+	blocked: (from: Vector3, to: Vector3) -> boolean,
+	gold_weight: number
 ): Bubble?
 	const range_sq = range * range
+
+	if #bubbles > MAX_BUBBLES then
+		const distances: { [Bubble]: number } = {}
+		for _, bubble in bubbles do
+			const dx, dz = bubble.pos.X - start.X, bubble.pos.Z - start.Z
+			distances[bubble] = dx * dx + dz * dz
+		end
+
+		table.sort(bubbles, function(a, b)
+			return distances[a] < distances[b]
+		end)
+
+		for index = #bubbles, MAX_BUBBLES + 1, -1 do
+			bubbles[index] = nil
+		end
+	end
 	const taken: { [Bubble]: boolean? } = {}
 	local best: Bubble?
 	local best_rate = 0
@@ -57,7 +74,7 @@ return function(
 			const duration = walk / speed
 
 			const popped = { bubble }
-			local total = score + (if bubble.gold then GOLD_WEIGHT else 1)
+			local total = score + (if bubble.gold then gold_weight else 1)
 			taken[bubble] = true
 
 			-- anything within reach of this leg gets popped on the way
@@ -72,7 +89,7 @@ return function(
 
 				if gap_x * gap_x + gap_z * gap_z <= range_sq and now + elapsed + duration * t <= other.expires then
 					taken[other] = true
-					total += if other.gold then GOLD_WEIGHT else 1
+					total += if other.gold then gold_weight else 1
 					table.insert(popped, other)
 				end
 			end

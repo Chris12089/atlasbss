@@ -46,7 +46,7 @@ export type StateConfig = {
 	precise_mark_stand: boolean,
 	pop_star: boolean,
 	bubbles: boolean,
-	bubbles_route: boolean,
+	bubbles_gold: boolean,
 	combo: boolean,
 	combo_field: boolean,
 	combo_amount: number,
