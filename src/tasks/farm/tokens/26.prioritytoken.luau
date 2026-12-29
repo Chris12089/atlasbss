@@ -27,36 +27,42 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 	local id_bucket
 	local id, nearest, nearestd
 
-	const bucket_loot = bucket.PriorityTokenLoot
-	for i, pos in bucket_loot do
-		if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
-			continue
+	const items_only = context.ItemsOnly
+	for _, bucket_loot in { bucket.PriorityTokenLoot, if items_only then bucket.ItemToken else nil } do
+		if nearest then
+			break
 		end
 
-		const dx = pos.X - start_pos.X
-		const dz = pos.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
+		for i, pos in bucket_loot do
+			if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
+				continue
+			end
 
-		if
-			nearestd and distance >= nearestd
-			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
-			or context.Avoid and Hit(context.Avoid, start_pos, pos)
-		then
-			continue
+			const dx = pos.X - start_pos.X
+			const dz = pos.Z - start_pos.Z
+			const distance = dx * dx + dz * dz
+
+			if
+				nearestd and distance >= nearestd
+				or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
+				or context.Avoid and Hit(context.Avoid, start_pos, pos)
+			then
+				continue
+			end
+
+			const token = TokensIdMap[i]
+			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				continue
+			end
+
+			id_bucket = bucket_loot
+			id = i
+			nearest = pos
+			nearestd = distance
 		end
-
-		const token = TokensIdMap[i]
-		if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
-			continue
-		end
-
-		id_bucket = bucket_loot
-		id = i
-		nearest = pos
-		nearestd = distance
 	end
 
-	if not loot then
+	if not loot and not items_only then
 		const bucket_token = bucket.PriorityToken
 		for i, pos in bucket_token do
 			if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
@@ -135,7 +141,11 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 		end
 	end
 
-	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
+	if not nearest or not id then
+		return true
+	end
+
+	return FarmParticle(nearest, 4, id_bucket, id, true) and not items_only
 end, true, { "IgnorePrio" })
 
 Manager.EnabledTasks.prioritytoken = true

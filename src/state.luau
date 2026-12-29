@@ -56,6 +56,7 @@ export type Context = {
 	Range: number?,
 	Origin: Vector3?,
 	Loot2: boolean?,
+	ItemsOnly: boolean?,
 	Avoid: AvoidMap?,
 
 	Precise: {
