@@ -172,10 +172,12 @@ Manager.Add("menus", function(context)
 						if os.clock() >= next_match then
 							const ok = MemoryMatch()
 
-							if not ok and not Context.Cancelled then
-								match_failures += 1
-								next_match = os.clock()
-									+ math.min(STALL_COOLDOWN * match_failures, MAX_MATCH_BACKOFF)
+							if not ok then
+								if not Context.Cancelled then
+									match_failures += 1
+									next_match = os.clock()
+										+ math.min(STALL_COOLDOWN * match_failures, MAX_MATCH_BACKOFF)
+								end
 								break
 							end
 

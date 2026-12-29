@@ -130,8 +130,7 @@ const function click_slot(
 
 	const ready = WaitWhile(function()
 		return not Context.Cancelled
-			and not grid.InputActive
-			and not active_game.WaitingForResponse
+			and (not grid.InputActive or active_game.WaitingForResponse)
 			and not active_game.Finished
 			and grid.Alive
 	end, 4)
@@ -169,8 +168,7 @@ return function(): boolean
 
 	const ready = WaitWhile(function()
 		return not Context.Cancelled
-			and not grid.InputActive
-			and not active_game.WaitingForResponse
+			and (not grid.InputActive or active_game.WaitingForResponse)
 			and not active_game.Finished
 			and grid.Alive
 	end, 4)
