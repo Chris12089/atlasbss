@@ -14,6 +14,10 @@ export type AbilityData = {
 	TriggerValues: { number },
 }
 
+export type Honeycomb = {
+	[string]: { [string]: { Type: string?, Lvl: number, Bond: number? } },
+}
+
 export type ClientStatCache = {
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
@@ -23,6 +27,7 @@ export type ClientStatCache = {
 	EquippedSprinkler: string,
 	Groups: { number },
 	HiveBalloon: HiveBalloonData?,
+	Honeycomb: Honeycomb,
 	MonsterTimes: CacheNumberMap,
 	PlayerActiveTimes: CacheNumberMap,
 	Quests: {
