@@ -76,7 +76,6 @@ const function Harvest(quests: { Types.QuestData }): boolean
 		end
 	end
 
-	--planted for a quest that finished before they were harvested
 	for _, planter in GetPlanters() do
 		const field = QuestFields[planter.Type]
 
