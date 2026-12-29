@@ -27,7 +27,8 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 	local id_bucket
 	local id, nearest, nearestd
 
-	const bucket_loot = bucket.PriorityTokenLoot
+	const items_only = context.ItemsOnly
+	const bucket_loot = if items_only then bucket.ItemToken else bucket.PriorityTokenLoot
 	for i, pos in bucket_loot do
 		if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
 			continue
@@ -56,7 +57,7 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 		nearestd = distance
 	end
 
-	if not loot then
+	if not loot and not items_only then
 		const bucket_token = bucket.PriorityToken
 		for i, pos in bucket_token do
 			if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
@@ -135,7 +136,12 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 		end
 	end
 
-	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
+	if not nearest or not id then
+		return true
+	end
+
+	-- Returning false goes straight to the next item instead of the tasks after this one
+	return FarmParticle(nearest, 4, id_bucket, id, true) and not items_only
 end, true, { "IgnorePrio" })
 
 Manager.EnabledTasks.prioritytoken = true
