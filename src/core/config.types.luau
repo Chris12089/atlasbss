@@ -26,6 +26,7 @@ export type StateConfig = {
 	smiley: boolean,
 	duped_tokens: boolean,
 	honey_tokens: boolean,
+	priority_tokens: { [string]: boolean? },
 	gummy_star: boolean,
 	blooms: boolean,
 	petals: boolean,
