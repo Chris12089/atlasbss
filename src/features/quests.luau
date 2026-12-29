@@ -31,6 +31,7 @@ export type QuestData = {
 
 export type StateQuests = {
 	List: { QuestData },
+	Toys: { [string]: boolean? },
 	Priority: { QuestData },
 	Planters: { QuestData },
 	Puffshrooms: { QuestData },
@@ -48,6 +49,7 @@ local last_refresh = 0
 
 const StateQuests: StateQuests = {
 	List = {},
+	Toys = {},
 	Priority = {},
 	Planters = {},
 	Puffshrooms = {},
@@ -187,6 +189,7 @@ const function Refresh()
 	const planters, puffshrooms = StateQuests.Planters, StateQuests.Puffshrooms
 
 	table.clear(list)
+	table.clear(StateQuests.Toys)
 	table.clear(priority)
 	table.clear(planters)
 	table.clear(puffshrooms)
@@ -333,6 +336,7 @@ const function Refresh()
 						table.insert(priority, quest)
 					elseif quest_type == "Toy" then
 						quest.Toy = task_info.Toy
+						StateQuests.Toys[task_info.Toy] = true
 						table.insert(priority, quest)
 					elseif quest_type == "Planter Tokens" then
 						const field, count = string.gsub(task_info.Tag, "Planter In ", "")
