@@ -36,6 +36,14 @@ const icon_name_cache: {
 	[string]: string | false,
 } = {}
 
+-- Tokens that give an inventory item, unlike the ones bees drop
+const item_icons: { [string]: boolean? } = {}
+for _, decal in require("@s/services").ReplicatedStorage.EggTypes:GetChildren() do
+	if decal:IsA("Decal") then
+		item_icons[strmatch(decal.Texture, "%d+") or ""] = true
+	end
+end
+
 const buff_tokens: { read [string]: string? } = {
 	["rbxassetid://1629649299"] = "Focus",
 	["rbxassetid://1472256444"] = "Baby Love",
@@ -105,6 +113,12 @@ const function on_event(name: string, t: unknown): ...unknown
 						token_bucket[id] = pos
 						bucket1 = token_bucket
 					end
+				end
+
+				if not bucket2 and item_icons[strmatch(icon, "%d+") or ""] then
+					const item_bucket = field_bucket.ItemToken
+					item_bucket[id] = pos
+					bucket2 = item_bucket
 				end
 			end
 
