@@ -16,7 +16,6 @@ const function normalize(name: string): string
 	return (string.gsub(string.lower(name), "%s", ""))
 end
 
---- Accepts the name shown in game (Cloud Vial, Cloud Vials) or the internal name (CloudVial)
 const function FindItem(): (string?, string?)
 	const wanted = normalize(StateConfig.windshrine_item)
 
@@ -54,7 +53,6 @@ const function GetCooldown(data: Types.ClientStatCache): number
 	return if can_donate then 0 else 30
 end
 
---- Only call this when `GetCooldown` is 0
 const function Donate(): boolean
 	const console = assert(State.Console)
 	const item, display_name = FindItem()
@@ -62,7 +60,6 @@ const function Donate(): boolean
 
 	console.Status(nil, "Donating", amount, display_name, "to Wind Shrine")
 	const reply = Remotes.Event.WindShrineDonation(assert(item), amount)
-	--the game sends this when the dialog closes
 	Remotes.Event.WindShrineTrigger()
 
 	const lines = {}
@@ -83,7 +80,6 @@ const function Donate(): boolean
 	end, 5) and not Context.Cancelled
 end
 
---- The game never sends the favour value, only the donation counts and what the shrine says
 const function CheckFavour()
 	const data = Remotes.Cache()
 	const item, display_name = FindItem()
