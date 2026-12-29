@@ -164,7 +164,7 @@ do -- Anti Lag
 				Lighting.FogStart = math.huge
 				Lighting.Brightness = 0
 			end))
-		elseif not value and graphics then
+		elseif not value and graphics and quality and popups ~= nil then
 			Listeners.Disconnect("hide_main")
 
 			for instance, properties in graphics do
