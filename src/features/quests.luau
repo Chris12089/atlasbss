@@ -154,6 +154,10 @@ const function get_score(quest: QuestData): number
 		score += 5
 	end
 
+	if quest.Tool then
+		score += 3
+	end
+
 	if StateConfig.quest_xmas_prio and quest.Theme == "Xmas" then
 		score += 10
 	end
@@ -253,16 +257,13 @@ const function Refresh()
 								continue
 							end
 
-							quest.Type = "Tool"
 							quest.Tool = task_info.Tag
-							table.insert(priority, quest)
-							continue
 						end
 
 						const is_zone = task_info.Zone and FieldNames[task_info.Zone] ~= nil
 						const color = task_info.Color
 
-						if not is_zone and not color then
+						if not is_zone and not color and not quest.Tool then
 							continue
 						end
 
