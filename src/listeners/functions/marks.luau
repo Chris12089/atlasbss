@@ -25,6 +25,10 @@ const function on_event(t: unknown, name: string, ...: unknown): ...unknown
 		const model = data.Model
 		const id = data.Id
 
+		if StateConfig.hide_marks then
+			model:Destroy()
+		end
+
 		if data.Targets then
 			local mine = false
 			for _, target in data.Targets do
@@ -47,6 +51,7 @@ const function on_event(t: unknown, name: string, ...: unknown): ...unknown
 		Marks[id] = {
 			Position = base.Position,
 			Radius = data.Radius,
+			Model = model,
 		}
 
 		const sign = model:WaitForChild("Sign", 1)
@@ -76,6 +81,17 @@ end
 
 return function()
 	if func then
+		if StateConfig.hide_marks then
+			for _, data in Marks do
+				if data then
+					const model = data.Model
+					if model then
+						model:Destroy()
+					end
+				end
+			end
+		end
+
 		const hooked = isfunctionhooked(func)
 
 		if
