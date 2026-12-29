@@ -192,6 +192,7 @@ return {
 
 	IsSmoking = IsSmoking,
 	IsGrown = IsGrown,
+	FullyGrownOnly = FULLY_GROWN_ONLY,
 
 	CanHarvest = CanHarvest,
 	Harvest = Harvest,

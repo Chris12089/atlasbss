@@ -53,7 +53,7 @@ const function get_time_left(planter: Types.Planter): number?
 		end
 
 		const config = Harvesting.GetConfig(`planters_cycles_cycle{cycle}_`)
-		if not config.AfterTime or not Harvesting.CanHarvest(planter, config) then
+		if not config.AfterTime or config.IgnoreSmoking and Harvesting.IsSmoking(planter) then
 			return nil
 		end
 
@@ -63,12 +63,22 @@ const function get_time_left(planter: Types.Planter): number?
 	const config = get_config(planter)
 	const data = PlanterTypes[planter.Type]
 
-	if not config or not config.AfterTime or not data or not Harvesting.CanHarvest(planter, config) then
+	if not config or not config.AfterTime or not data then
 		return nil
 	end
 
-	local target = math.min(config.Hours * 3600, data.MaxGrowth)
-	if config.AtPercentage then
+	if config.IgnoreSmoking and Harvesting.IsSmoking(planter) then
+		return nil
+	end
+
+	if Harvesting.CanHarvest(planter, config) and Harvesting.IsGrown(planter, config) then
+		return nil
+	end
+
+	const fully_grown = Harvesting.FullyGrownOnly[planter.Type] == true
+	local target = if fully_grown then data.MaxGrowth else math.min(config.Hours * 3600, data.MaxGrowth)
+
+	if config.AtPercentage and not fully_grown then
 		target = math.min(target, data.MaxGrowth * config.Percentage / 100)
 	end
 
