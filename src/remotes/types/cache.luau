@@ -19,6 +19,7 @@ export type ClientStatCache = {
 	Accessories: { string },
 	Collectors: { string },
 	Eggs: CacheNumberMap,
+	EquippedCollector: string,
 	EquippedParachute: string,
 	EquippedSprinkler: string,
 	Groups: { number },
