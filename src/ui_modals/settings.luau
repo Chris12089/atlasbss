@@ -16,7 +16,6 @@ const function set_value(id: string, value: Types.ConfigValue, silent: boolean?)
 	Config.Set(id, value, silent)
 end
 
---- Creates a popup listing a schema's switches and sliders. `note` replaces the default text at the top.
 return function(schema: Types.SchemaTab, note: string?)
 	local modal_instance: Frame?
 
