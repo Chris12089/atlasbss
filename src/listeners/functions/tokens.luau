@@ -32,7 +32,6 @@ for _, list in { AlwaysTokens, BearMorphIcons } do
 	end
 end
 
---icon -> name in the token list, false when it is not in there
 const icon_name_cache: {
 	[string]: string | false,
 } = {}
