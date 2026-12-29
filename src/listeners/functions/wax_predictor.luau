@@ -7,11 +7,24 @@ const BeeStatMods = require(ReplicatedStorage.BeeStats.BeeStatMods) :: any
 const StatModifiers = require(ReplicatedStorage.StatModifiers) :: any
 const update = (require(ReplicatedStorage.Gui.BeequipMenus.BeequipInspector) :: any).UpdateWaxWindow
 
+type Upgrade = {
+	Amount: number,
+	Describe: (number) -> string,
+}
+
+type Result = {
+	Key: string,
+	Count: number,
+	Min: number,
+	Max: number,
+	Describe: (number) -> string,
+}
+
 const ROLLS = 32
 
 local build: ((...any) -> ...any)?
 for _, value in debug.getupvalues(update) do
-	if type(value) == "function" and debug.info(value, "n") == "buildWaxButton" then
+	if type(value) == "function" and debug.info(value :: (...any) -> ...any, "n") == "buildWaxButton" then
 		build = value
 	end
 end
@@ -22,8 +35,8 @@ local original_build: (...any) -> ...any
 local beequip: any
 local shown: string?
 
-const function get_upgrades(file: any): { [string]: { Amount: number, Describe: (number) -> string } }
-	const upgrades = {}
+const function get_upgrades(file: any): { [string]: Upgrade }
+	const upgrades: { [string]: Upgrade } = {}
 	const stats, bonuses, abilities = file:GenerateModifiers()
 
 	for _, stat in stats or {} do
@@ -31,7 +44,7 @@ const function get_upgrades(file: any): { [string]: { Amount: number, Describe: 
 			const kind = BeeStatMods.GetType(stat.Stat)
 			upgrades[stat.Stat] = {
 				Amount = stat.FromUpgrade,
-				Describe = function(amount)
+				Describe = function(amount: number): string
 					return (kind.Desc({ Stat = stat.Stat, Value = if kind.Op == "Mul" then amount + 1 else amount }))
 				end,
 			}
@@ -65,8 +78,8 @@ end
 
 const function predict(file: any, wax: any): string
 	const before = get_upgrades(file)
-	const results = {}
-	const list = {}
+	const results: { [string]: Result } = {}
+	const list: { Result } = {}
 
 	for roll = 1, ROLLS do
 		const copy = file:Clone()
@@ -92,7 +105,7 @@ const function predict(file: any, wax: any): string
 		end
 	end
 
-	table.sort(list, function(a, b)
+	table.sort(list, function(a: Result, b: Result): boolean
 		if a.Count == b.Count then
 			return a.Key < b.Key
 		end
