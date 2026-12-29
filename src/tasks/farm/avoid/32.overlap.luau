@@ -215,7 +215,13 @@ const function CheckOverlap(pos: Vector3): boolean
 	return false
 end
 
-Manager.Add("overlap", function(): boolean
+Manager.Add("overlap", function(context): boolean
+	if context.PreciseMark then
+		active_zones = nil
+		next_check = 0
+		return true
+	end
+
 	const now = os.clock()
 	if now < next_check then
 		return true
