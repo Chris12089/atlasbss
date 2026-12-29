@@ -396,10 +396,30 @@ const function on_event(name: string, t: unknown): ...unknown
 			end
 		end) ]]
 	elseif name == "Triangulate" then
-		--todo triangulate
+		if is_hidden("Triangulate") then
+			return
+		end
 	elseif name == "StarSaw" then
 		if is_hidden("Star Saw") then
 			return
+		end
+	elseif name == "DustBunnyInstance" then
+		if is_hidden("Fuzz Bombs") and typeof(t) == "Instance" then
+			const dust_bunny = t :: Instance
+			const plane = dust_bunny:FindFirstChild("Plane")
+			const root = dust_bunny:FindFirstChild("Root")
+
+			if plane and plane:IsA("BasePart") then
+				plane.Transparency = 1
+				const mesh = plane:FindFirstChild("Mesh")
+				if mesh then
+					mesh:Destroy()
+				end
+			end
+
+			if root and root:IsA("BasePart") then
+				root.Transparency = 1
+			end
 		end
 	elseif IGNORED[name] and StateConfig.hide_particles then
 		return
