@@ -116,9 +116,32 @@ do -- Anti Lag
 		Player.PlayerGui.ScreenGui.Enabled = not value
 	end)
 
+	local graphics: { [Instance]: { [string]: any } }?
+	local quality: Enum.QualityLevel?
+	local popups: boolean?
+
 	OnChange("hide_main", function(value)
 		if value and not Listeners.Get("hide_main") then
 			const data = Remotes.Cache()
+			const terrain = workspace.Terrain
+
+			popups = data.Settings.PollenPopUps ~= false
+			quality = settings().Rendering.QualityLevel
+			graphics = {
+				[terrain] = {
+					WaterWaveSize = terrain.WaterWaveSize,
+					WaterWaveSpeed = terrain.WaterWaveSpeed,
+					WaterReflectance = terrain.WaterReflectance,
+					WaterTransparency = terrain.WaterTransparency,
+				},
+				[Lighting] = {
+					GlobalShadows = Lighting.GlobalShadows,
+					FogEnd = Lighting.FogEnd,
+					FogStart = Lighting.FogStart,
+					Brightness = Lighting.Brightness,
+				},
+			}
+
 			data.Settings.PollenPopUps = false
 
 			Remotes.Event.PlayerSettingsEvent("PollenPopUps", false)
@@ -141,6 +164,20 @@ do -- Anti Lag
 				Lighting.FogStart = math.huge
 				Lighting.Brightness = 0
 			end))
+		elseif not value and graphics and quality and popups ~= nil then
+			Listeners.Disconnect("hide_main")
+
+			for instance, properties in graphics do
+				for name, original in properties do
+					(instance :: any)[name] = original
+				end
+			end
+
+			graphics = nil
+			settings().Rendering.QualityLevel = quality
+
+			Remotes.Cache().Settings.PollenPopUps = popups
+			Remotes.Event.PlayerSettingsEvent("PollenPopUps", popups)
 		end
 	end)
 end
