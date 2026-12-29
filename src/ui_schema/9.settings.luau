@@ -13,6 +13,14 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Tooltip = "This hides names at hives and alerts (client side)",
 		}),
 		UI.Switch("Auto Rejoin", "auto_rejoin", false),
+		UI.TextBox("Script URL After Rejoining", "rejoin_url", nil, {
+			Indent = true,
+			ShowIf = { Id = "auto_rejoin" },
+		}),
+		UI.TextBox("Private Server Link", "rejoin_server_link", "", {
+			Indent = true,
+			ShowIf = { Id = "auto_rejoin" },
+		}),
 		UI.Switch("Enable Websocket", "enable_websocket", true, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",

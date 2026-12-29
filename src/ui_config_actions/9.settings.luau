@@ -1,5 +1,7 @@
 const Utils = require("@s/library/utils")
-const OnChange = require("@s/core/config").OnChange
+const State = require("@s/state")
+const Config = require("@s/core/config")
+const OnChange = Config.OnChange
 const Listeners = require("@s/core/listeners")
 const Hooks = require("@s/listeners/state").List
 
@@ -10,10 +12,26 @@ const RunService = Services.RunService
 const Lighting = Services.Lighting
 
 const Remotes = require("@s/remotes")
+const Rejoin = require("@s/features/rejoin")
 const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/functions/rbc_mobs")
 
 OnChange("enable_websocket", Websocket.Connect)
+
+OnChange("auto_rejoin", function(value)
+	Rejoin.Toggle(value == true)
+end)
+
+Config.Set("rejoin_url", Rejoin.GetUrl(), true)
+OnChange("rejoin_url", function(value)
+	const ok, err = Rejoin.SetUrl(tostring(value))
+	Config.Set("rejoin_url", Rejoin.GetUrl(), true)
+
+	if not ok then
+		const notify = assert(State.Notify)
+		notify("Auto Rejoin", err or "Failed to save the script URL", { Type = "error" })
+	end
+end)
 
 OnChange("color", function(value)
 	if type(value) == "string" then
