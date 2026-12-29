@@ -21,9 +21,36 @@ const SecureCall = require("@s/remotes/secure_call")
 const Mask = Player.PlayerGui.Camera.Controllers.NPC
 
 const DIALOG_STALL_TIMEOUT = 10
+const DIALOG_MAX_SECONDS = 90
 const STALL_COOLDOWN = 15
+const MAX_STALL_BACKOFF = 120
 
 local next_dialog, next_match = 0, 0
+local dialog_failures = 0
+
+const function attempt_cancel()
+	for _, v in Options:GetChildren() do
+		if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then
+			const conns = getconnections(v.MouseButton1Click)
+			for _, conn in conns do
+				const fn = conn.Function
+				if fn then
+					SecureCall(fn, Mask)
+				end
+			end
+			return true
+		end
+	end
+
+	const conns = getconnections(Dialog.ButtonOverlay.MouseButton1Click)
+	for _, conn in conns do
+		const fn = conn.Function
+		if fn then
+			SecureCall(fn, Mask)
+		end
+	end
+	return false
+end
 
 const function DoDialog(): boolean
 	const rbc = false --todo rbc:  quests.rbc and os.clock() - quests.rbc < 0.1
@@ -33,6 +60,7 @@ const function DoDialog(): boolean
 	local last_text = Dialog.TextBox.Text
 	local last_options = Options.Visible
 	local last_change = os.clock()
+	local deadline = os.clock() + DIALOG_MAX_SECONDS
 
 	--[[ if
 		rbc
@@ -49,6 +77,13 @@ const function DoDialog(): boolean
 			return false
 		end
 
+		if os.clock() >= deadline then
+			const console = assert(State.Console)
+			console.Warn("NPC dialog timed out, attempting to cancel")
+			attempt_cancel()
+			return false
+		end
+
 		const text = Dialog.TextBox.Text
 		const options_visible = Options.Visible
 
@@ -58,7 +93,8 @@ const function DoDialog(): boolean
 			last_change = os.clock()
 		elseif os.clock() - last_change >= DIALOG_STALL_TIMEOUT then
 			const console = assert(State.Console)
-			console.Warn("NPC dialog stalled")
+			console.Warn("NPC dialog stalled, attempting to cancel")
+			attempt_cancel()
 			return false
 		end
 
@@ -137,11 +173,16 @@ Manager.Add("menus", function(context)
 
 			task.wait(0.25)
 			if not ok then
-				next_dialog = os.clock() + STALL_COOLDOWN
+				dialog_failures += 1
+				next_dialog = os.clock()
+					+ math.min(STALL_COOLDOWN * dialog_failures, MAX_STALL_BACKOFF)
+			else
+				dialog_failures = 0
 			end
 		end
 	else
 		next_dialog = 0
+		dialog_failures = 0
 	end
 
 	if MinigameLayer.Visible then
