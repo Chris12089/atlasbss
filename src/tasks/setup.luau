@@ -17,6 +17,7 @@ require("@s/tasks/main/23.toys")
 require("@s/tasks/main/30.follow")
 require("@s/tasks/main/36.planter_field")
 require("@s/tasks/main/37.quests")
+require("@s/tasks/main/38.winds")
 require("@s/tasks/main/39.set_field")
 
 -- farm
