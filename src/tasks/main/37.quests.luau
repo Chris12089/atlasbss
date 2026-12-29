@@ -91,6 +91,11 @@ Manager.Add("quests", function(context)
 	Quests.Refresh()
 	table.clear(QuestTasks)
 
+	if next(StateQuests.Items) then
+		context.QuestItems = StateQuests.Items
+		Manager.EnabledTasks.materials = true
+	end
+
 	if StateConfig.winds_farm and StateConfig.winds_ignore_quests and FindWinds() then
 		StateQuests.Current = nil
 		return true
@@ -146,6 +151,7 @@ for _, name in
 		"quest_best_red_field",
 		"quest_best_white_field",
 		"quest_goo_method",
+		"quest_items",
 		"quest_xmas",
 		"quest_xmas_prio",
 		"quest_pollen",
