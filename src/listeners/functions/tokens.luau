@@ -36,7 +36,6 @@ const icon_name_cache: {
 	[string]: string | false,
 } = {}
 
--- Tokens that give an inventory item, unlike the ones bees drop
 const item_icons: { [string]: boolean? } = {}
 for _, decal in require("@s/services").ReplicatedStorage.EggTypes:GetChildren() do
 	if decal:IsA("Decal") then
