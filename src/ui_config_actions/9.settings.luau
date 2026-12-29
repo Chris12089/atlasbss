@@ -1,6 +1,7 @@
 const Utils = require("@s/library/utils")
 const OnChange = require("@s/core/config").OnChange
 const Listeners = require("@s/core/listeners")
+const Hooks = require("@s/listeners/state").List
 
 const Services = require("@s/services")
 const Players = Services.Players
@@ -23,6 +24,7 @@ end)
 do -- Anti Lag
 	OnChange("hide_bees", function(value)
 		RBCMobsToggle(value)
+		const fn = Remotes.LocalBees
 
 		if value and not Listeners.Get("hide_bees") then
 			const conn = workspace.Bees.ChildAdded:Connect(function(v)
@@ -33,9 +35,26 @@ do -- Anti Lag
 			workspace.Bees:ClearAllChildren()
 			Listeners.Add("hide_bees", conn)
 
-			const fn = Remotes.LocalBees
 			if not isfunctionhooked(fn) then
 				hookfunction(fn, function() end)
+				Hooks[fn] = true
+			end
+		elseif not value then
+			Listeners.Disconnect("hide_bees")
+
+			if isfunctionhooked(fn) then
+				restorefunction(fn)
+				Hooks[fn] = nil
+
+				--the game only makes the models when a bee spawns
+				const LocalBees = (require :: any)((Remotes.LocalAnimation :: any).LocalBees)
+				for _, bees in LocalBees.GetOwnerBeeArrays() do
+					for _, bee in bees do
+						if bee.Body and not bee.Body.Parent then
+							LocalBees.CreateBody(bee)
+						end
+					end
+				end
 			end
 		end
 	end)
