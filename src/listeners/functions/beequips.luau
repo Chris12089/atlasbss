@@ -9,7 +9,6 @@ const function on_set(inspector: any, file: any): ...unknown
 
 	const quality = file:GetQuality()
 	if quality then
-		--the game rounds this to full stars
 		inspector.GeneralInfoGuiBox.BoxQuality.TextLabel.Text = string.format("%.2f★", quality * 5)
 	end
 end

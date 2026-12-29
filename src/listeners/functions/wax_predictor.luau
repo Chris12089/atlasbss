@@ -7,7 +7,6 @@ const BeeStatMods = require(ReplicatedStorage.BeeStats.BeeStatMods) :: any
 const StatModifiers = require(ReplicatedStorage.StatModifiers) :: any
 const update = (require(ReplicatedStorage.Gui.BeequipMenus.BeequipInspector) :: any).UpdateWaxWindow
 
---a successful wax is saved with a random number from 1 to this, together with the seed it decides the upgrades
 const ROLLS = 32
 
 local build: ((...any) -> ...any)?
@@ -23,7 +22,6 @@ local original_build: (...any) -> ...any
 local beequip: any
 local shown: string?
 
---- Total upgrades from waxes and how the game words them, by stat
 const function get_upgrades(file: any): { [string]: { Amount: number, Describe: (number) -> string } }
 	const upgrades = {}
 	const stats, bonuses, abilities = file:GenerateModifiers()
@@ -47,7 +45,6 @@ const function get_upgrades(file: any): { [string]: { Amount: number, Describe: 
 				return `[Hive Bonus] {(StatModifiers.Description(data))}`
 			end
 
-			--the same bonus can be there for several colors or fields
 			upgrades[describe(1)] = { Amount = bonus.FromUpgrade, Describe = describe }
 		end
 	end
@@ -123,7 +120,6 @@ const function on_update(inspector: any): ...any
 	const key = if beequip then `{beequip:GetSeed()} {beequip:GetWaxUseCount()}` else nil
 	if key ~= shown then
 		shown = key
-		--the game only rebuilds the buttons when the wax amounts change
 		inspector.WaxWindowShown = nil
 	end
 
@@ -136,7 +132,6 @@ const function on_build(name: string, def: any, count: number, blocked: string?)
 	if beequip and not blocked and wax and wax.Upgrades then
 		const success, text = pcall(predict, beequip, wax)
 		if success then
-			--the button only uses these for its tooltip
 			def = { DisplayName = def.DisplayName, Description = `{def.Description}\n{text}` }
 		end
 	end
