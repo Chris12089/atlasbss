@@ -17,10 +17,12 @@ export type PlantersState = {
 	Cycle: number?,
 	CycleStarted: number?,
 	LastFields: { [string]: string? },
+	QuestFields: { [string]: string? },
 }
 
 const PlantersState: PlantersState = {
 	LastFields = {},
+	QuestFields = {},
 }
 
 const RetryAt: { [string | number]: number? } = {}
@@ -45,6 +47,14 @@ if isfile(SAVE_PATH) then
 			for key, field in last_fields do
 				if type(key) == "string" and type(field) == "string" then
 					PlantersState.LastFields[key] = field
+				end
+			end
+		end
+
+		if type(content.QuestFields) == "table" then
+			for key, field in content.QuestFields do
+				if type(key) == "string" and type(field) == "string" then
+					PlantersState.QuestFields[key] = field
 				end
 			end
 		end
