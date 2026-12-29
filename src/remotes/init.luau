@@ -215,7 +215,6 @@ return {
 	ResolveOverrideEvent = ResolveOverrideEvent,
 	QuestProgress = QuestProgress,
 
-	--for showing the real potential
 	SetBeequipFile = (require(ReplicatedStorage.Gui.BeequipMenus.BeequipInspector) :: any).SetBeequipFile,
 
 	--for antilag
