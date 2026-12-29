@@ -28,33 +28,38 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 	local id, nearest, nearestd
 
 	const items_only = context.ItemsOnly
-	const bucket_loot = if items_only then bucket.ItemToken else bucket.PriorityTokenLoot
-	for i, pos in bucket_loot do
-		if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
-			continue
+	for _, bucket_loot in { bucket.PriorityTokenLoot, if items_only then bucket.ItemToken else nil } do
+		if nearest then
+			break
 		end
 
-		const dx = pos.X - start_pos.X
-		const dz = pos.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
+		for i, pos in bucket_loot do
+			if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
+				continue
+			end
 
-		if
-			nearestd and distance >= nearestd
-			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
-			or context.Avoid and Hit(context.Avoid, start_pos, pos)
-		then
-			continue
+			const dx = pos.X - start_pos.X
+			const dz = pos.Z - start_pos.Z
+			const distance = dx * dx + dz * dz
+
+			if
+				nearestd and distance >= nearestd
+				or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
+				or context.Avoid and Hit(context.Avoid, start_pos, pos)
+			then
+				continue
+			end
+
+			const token = TokensIdMap[i]
+			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				continue
+			end
+
+			id_bucket = bucket_loot
+			id = i
+			nearest = pos
+			nearestd = distance
 		end
-
-		const token = TokensIdMap[i]
-		if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
-			continue
-		end
-
-		id_bucket = bucket_loot
-		id = i
-		nearest = pos
-		nearestd = distance
 	end
 
 	if not loot and not items_only then
@@ -140,7 +145,6 @@ Manager.Add("prioritytoken", function(context, loot: boolean?)
 		return true
 	end
 
-	-- Returning false goes straight to the next item instead of the tasks after this one
 	return FarmParticle(nearest, 4, id_bucket, id, true) and not items_only
 end, true, { "IgnorePrio" })
 
