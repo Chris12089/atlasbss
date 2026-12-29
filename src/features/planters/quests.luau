@@ -1,4 +1,3 @@
-const Travel = require("@s/movement/pathfinding/travel")
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 const Field = require("@s/movement/field")
@@ -13,6 +12,7 @@ const Planting = require("@s/features/planters/plant")
 
 const PlanterItems = require("@s/utils/constants/planters/planter_items")
 const NectarFields = require("@s/utils/constants/planters/nectar_fields")
+const Travel = require("@s/movement/pathfinding/travel")
 
 const function is_for_quest(planter: Types.Planter, quest: Types.QuestData): boolean
 	const field = Field.Find(planter.Pos)

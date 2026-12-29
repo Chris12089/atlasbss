@@ -1,4 +1,3 @@
-const Travel = require("@s/movement/pathfinding/travel")
 const Types = require("@s/types")
 const Values = require("@s/core/config").Values
 
@@ -7,6 +6,7 @@ const PlantersState = Planters.State
 
 const Harvesting = require("@s/features/planters/harvest")
 const Planting = require("@s/features/planters/plant")
+const Travel = require("@s/movement/pathfinding/travel")
 
 const function Check(): string?
 	local can_harvest_any, can_plant_any = false, false

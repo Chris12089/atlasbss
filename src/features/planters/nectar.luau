@@ -1,4 +1,3 @@
-const Travel = require("@s/movement/pathfinding/travel")
 const Types = require("@s/types")
 const Field = require("@s/movement/field")
 const GetPlanters = require("@s/remotes").GetPlanters
@@ -15,6 +14,7 @@ const Planting = require("@s/features/planters/plant")
 
 const NectarFields = require("@s/utils/constants/planters/nectar_fields")
 const Nectars = require("@s/utils/constants/planters/nectars")
+const Travel = require("@s/movement/pathfinding/travel")
 
 const function Check(): string?
 	if not next(StateConfig.planters_nectar_allowed_planters) then
