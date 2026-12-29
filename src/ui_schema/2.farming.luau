@@ -1,6 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
-const Tokens = require("@s/listeners/functions/tokens_core")
+const Tokens = require("@s/utils/constants/duped_tokens")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 const Services = require("@s/services")
@@ -15,6 +15,11 @@ const function list_players(): { string }
 		end
 	end
 	return names
+end
+
+const token_names: { string } = {}
+for _, token in Tokens do
+	table.insert(token_names, token.Name)
 end
 
 return UI.Tab("Farming", "rbxassetid://10723407389", {
@@ -97,7 +102,11 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 			UI.Switch("Farm Honey Tokens", "honey_tokens", false),
-			UI.Dropdown("Priority Tokens", "priority_tokens", Tokens.Names(), nil, { Multiple = true }),
+			UI.Dropdown("Priority Tokens", "priority_tokens", token_names, {
+				Inspire = true,
+				Scratch = true,
+				["Festive Mark"] = true,
+			}, { Multiple = true }),
 		}, { Enabled = true }),
 
 		UI.Folder("Farm Settings", {

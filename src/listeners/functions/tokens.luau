@@ -1,7 +1,7 @@
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 
-const Core = require("@s/listeners/functions/tokens_core")
+const TokenList = require("@s/utils/constants/duped_tokens")
 const FindField = require("@s/movement/field").Find
 
 const StateHooks = require("@s/listeners/state")
@@ -12,9 +12,16 @@ const Fields = Items.Field
 const TokensIdMap = Items.TokensIdMap
 
 const clock = os.clock
+const strmatch = string.match
 
-const icon_id_cache: {
-	[string]: number | false,
+const token_names: { [string]: string? } = {}
+for _, token in TokenList do
+	token_names[token.Icon] = token.Name
+end
+
+--icon -> name in the token list, false when it is not in there
+const icon_name_cache: {
+	[string]: string | false,
 } = {}
 
 const buff_tokens: { read [string]: string? } = {
@@ -46,10 +53,10 @@ const function on_event(name: string, t: unknown): ...unknown
 		const field_bucket = Fields[field]
 
 		if field_bucket then
-			local asset_id = icon_id_cache[icon]
-			if asset_id == nil then
-				asset_id = Core.AssetId(icon) or false
-				icon_id_cache[icon] = asset_id
+			local token_name = icon_name_cache[icon]
+			if token_name == nil then
+				token_name = token_names[strmatch(icon, "%d+") or ""] or false
+				icon_name_cache[icon] = token_name
 			end
 
 			local bucket1: Types.TokenBucket
@@ -65,7 +72,7 @@ const function on_event(name: string, t: unknown): ...unknown
 				bucket1 = target_bucket
 			else
 				const buff_name = buff_tokens[icon]
-				if asset_id and Core.IsPriority(StateConfig.priority_tokens, asset_id) then
+				if token_name and StateConfig.priority_tokens[token_name] then
 					const prio_bucket = field_bucket.PriorityToken
 					prio_bucket[id] = pos
 					bucket1 = prio_bucket
