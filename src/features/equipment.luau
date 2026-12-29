@@ -21,15 +21,16 @@ const ShopMap = {
 	["Petal Wand"] = Shops["Petal Shop"],
 }
 
-local failed_end_time: number?
+const failed_end_times: { [string]: number? } = {}
 --- Returns false if context is cancelled. Retries are already handled
 const function Equip(item: string, silent: boolean?): boolean
+	const failed_end_time = failed_end_times[item]
 	if failed_end_time then
 		if os.clock() < failed_end_time then
 			return true
 		end
 
-		failed_end_time = nil
+		failed_end_times[item] = nil
 	end
 
 	const shop = ShopMap[item]
@@ -70,7 +71,7 @@ const function Equip(item: string, silent: boolean?): boolean
 		end
 
 		if i == 4 then
-			failed_end_time = os.clock() + 60
+			failed_end_times[item] = os.clock() + 60
 			return true
 		end
 	end
@@ -87,7 +88,7 @@ const function Equip(item: string, silent: boolean?): boolean
 		const console = assert(State.Console)
 		console.Error("Failed to equip", item)
 
-		failed_end_time = os.clock() + 60
+		failed_end_times[item] = os.clock() + 60
 		return true
 	end
 end
