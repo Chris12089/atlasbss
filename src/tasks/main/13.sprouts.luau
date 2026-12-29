@@ -83,7 +83,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 	Context.Priority = 0
 
 	local start = os.clock()
-	local last_farmed, planted
+	local last_loot, planted
 
 	const options: Types.Context = {
 		Loot = true,
@@ -98,13 +98,20 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 		end
 
 		if not planted_by_me or StateConfig.sprouts_collect then
-			if Farm(options) then
-				last_farmed = os.clock()
-			end
+			const bucket = Items.Field[data.Field]
+			const looting = bucket ~= nil and next(bucket.ItemToken) ~= nil
 
-			if last_farmed and os.clock() - last_farmed > 1.5 then
+			options.ItemsOnly = looting
+			options.IgnoreFlower = looting
+
+			-- Items keep appearing for a while after the sprout pops
+			if looting then
+				last_loot = os.clock()
+			elseif last_loot and os.clock() - last_loot > 3 then
 				break
 			end
+
+			Farm(options)
 		end
 
 		if planted then
@@ -148,7 +155,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 				console.Log("Planting sprout in", data.Field)
 
 				start = os.clock()
-				last_farmed = nil
+				last_loot = nil
 				planted = true
 			end
 		end
