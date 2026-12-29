@@ -440,6 +440,7 @@ export type StateConfig = {
 	glider: boolean,
 	anonymous: boolean,
 	auto_rejoin: boolean,
+	auto_rejoin_public_fallback: boolean,
 	enable_websocket: boolean,
 	slider_text_boxes: boolean,
 	mobile_toggle: boolean,
