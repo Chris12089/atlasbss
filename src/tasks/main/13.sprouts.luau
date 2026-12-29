@@ -99,12 +99,11 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 
 		if not planted_by_me or StateConfig.sprouts_collect then
 			const bucket = Items.Field[data.Field]
-			const looting = bucket ~= nil and next(bucket.ItemToken) ~= nil
+			const looting = bucket ~= nil and (next(bucket.PriorityTokenLoot) ~= nil or next(bucket.ItemToken) ~= nil)
 
 			options.ItemsOnly = looting
 			options.IgnoreFlower = looting
 
-			-- Items keep appearing for a while after the sprout pops
 			if looting then
 				last_loot = os.clock()
 			elseif last_loot and os.clock() - last_loot > 3 then
