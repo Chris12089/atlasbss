@@ -10,6 +10,7 @@ const GetBuffInfo = require("@s/remotes").GetBuffInfo
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
+const BubbleRoute = require("@s/utils/bubble_route")
 
 const RANGE = 8.5
 
@@ -39,6 +40,23 @@ Manager.Add("bubbles", function(context)
 
 	local id
 	local nearest, nearestd
+
+	if StateConfig.bubbles_route then
+		const bubbles = {}
+
+		for i, data in Bucket do
+			const pos = data.Position
+			if GetField(pos, data, Bucket, i) == field and CheckRange(pos, context.Origin, context.Range) then
+				table.insert(bubbles, { id = i, pos = pos, gold = data.Gold == true, expires = data.End })
+			end
+		end
+
+		const best = BubbleRoute(start_pos, speed, now, bubbles, RANGE, function(from, to)
+			return context.Avoid ~= nil and Hit(context.Avoid, from, to)
+		end)
+
+		return if best then FarmParticle(best.pos, RANGE, Bucket, best.id, true) else true
+	end
 
 	for i, data in Bucket do
 		const pos = data.Position
