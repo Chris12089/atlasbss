@@ -13,6 +13,9 @@ const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
 const Move = require("@s/movement").Move
+const GetPath = require("@s/movement/pathfinding").GetPath
+const ShortcutCost = require("@s/movement/pathfinding/shortcut_cost")
+const CannonLinks = require("@s/movement/pathfinding/mesh_data/cannonlinks") :: { [number]: { [number]: string? } }
 const Dialog = require("@s/tasks/main/2.menus").Dialog
 
 const CHECK_INTERVAL = 1
@@ -45,6 +48,51 @@ const function is_unlocked(name: string, data: Types.ClientStatCache): boolean
 
 	return not reqs.Gate or Remotes.IsGateOpen(reqs.Gate, data)
 end
+
+const shortcut_labels: { [string]: boolean? } = {}
+for _, links in CannonLinks do
+	for _, label in links do
+		shortcut_labels[label] = true
+	end
+end
+
+-- Length of the route in studs, with cannon and portal legs counted by the time they take.
+const function travel_cost(npc: Types.Npc): number
+	const model = npc.Model
+	const platform = if model then model:FindFirstChild("Platform") else nil
+	if not platform or not platform:IsA("BasePart") then
+		return math.huge
+	end
+
+	local previous = State.Root.Position
+	const target = platform.Position
+	if (target - previous).Magnitude <= 9 then
+		return 0
+	end
+
+	const path = GetPath(previous, target, StateConfig.cannon, StateConfig.jump_shortcuts)
+	if not path then
+		return math.huge
+	end
+
+	const walk_speed = math.max(State.Humanoid.WalkSpeed, 16)
+	local cost = 0
+
+	for _, point in path do
+		const distance = (point.Position - previous).Magnitude
+		cost += if shortcut_labels[point.Label] then ShortcutCost(point.Label, distance, walk_speed) else distance
+		previous = point.Position
+	end
+
+	return cost
+end
+
+type Ready = {
+	Name: string,
+	Npc: Types.Npc,
+	Phase: string,
+	Title: string?,
+}
 
 const function find_npc(name: string): Types.Npc?
 	if name ~= "Bee Bear" then
@@ -125,6 +173,7 @@ Manager.Add("claim_quests", function(context)
 	end
 
 	const data = Remotes.Cache()
+	const ready: { Ready } = {}
 
 	for name in StateConfig.quest_claim do
 		if os.clock() < (retry_at[name] or 0) or not is_unlocked(name, data) then
@@ -138,13 +187,31 @@ Manager.Add("claim_quests", function(context)
 
 		const phase, title = get_ready_quest(npc, data)
 		if phase then
-			if not claim(name, npc, phase, title) and not Context.Cancelled then
-				retry_at[name] = os.clock() + RETRY_COOLDOWN
-			end
-
-			-- menus task will handle it
-			return false
+			table.insert(ready, { Name = name, Npc = npc, Phase = phase, Title = title })
 		end
+	end
+
+	local best = ready[1]
+
+	if #ready > 1 then
+		local best_cost = math.huge
+
+		for _, quest in ready do
+			const cost = travel_cost(quest.Npc)
+			if cost < best_cost then
+				best = quest
+				best_cost = cost
+			end
+		end
+	end
+
+	if best then
+		if not claim(best.Name, best.Npc, best.Phase, best.Title) and not Context.Cancelled then
+			retry_at[best.Name] = os.clock() + RETRY_COOLDOWN
+		end
+
+		-- menus task will handle it
+		return false
 	end
 
 	next_check = os.clock() + CHECK_INTERVAL
