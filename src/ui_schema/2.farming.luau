@@ -156,6 +156,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		UI.Folder("Blue", {
 			UI.Switch("Auto Pop Star", "pop_star", true),
 			UI.Switch("Farm Bubbles", "bubbles", false),
+			UI.Switch("Prioritise Golden Bubbles", "bubbles_gold", false, { Indent = true }),
 		}, { Enabled_D = true }),
 
 		UI.Folder("Coconuts & Showers", {

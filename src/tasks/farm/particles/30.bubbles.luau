@@ -10,8 +10,10 @@ const GetBuffInfo = require("@s/remotes").GetBuffInfo
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
+const BubbleRoute = require("@s/utils/bubble_route")
 
 const RANGE = 8.5
+const GOLD_WEIGHT = 3 -- how many normal bubbles a golden one is worth when prioritised
 
 Manager.Add("bubbles", function(context)
 	if not next(Bucket) then
@@ -37,34 +39,22 @@ Manager.Add("bubbles", function(context)
 	const speed = State.Humanoid.WalkSpeed
 	const now = os.clock()
 
-	local id
-	local nearest, nearestd
+	const bubbles = {}
 
 	for i, data in Bucket do
 		const pos = data.Position
-
-		if GetField(pos, data, Bucket, i) ~= field then
-			continue
+		if GetField(pos, data, Bucket, i) == field and CheckRange(pos, context.Origin, context.Range) then
+			table.insert(bubbles, { id = i, pos = pos, gold = data.Gold == true, expires = data.End })
 		end
-
-		const dx = pos.X - start_pos.X
-		const dz = pos.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
-
-		if
-			nearestd and distance >= nearestd
-			or data.End - now < (math.sqrt(distance) - RANGE) / speed
-			or not CheckRange(pos, context.Origin, context.Range)
-			or context.Avoid and Hit(context.Avoid, start_pos, pos)
-		then
-			continue
-		end
-
-		id = i
-		nearest = pos
-		nearestd = distance
 	end
 
-	return if nearest and id then FarmParticle(nearest, RANGE, Bucket, id, true) else true
+	const function blocked(from: Vector3, to: Vector3): boolean
+		return context.Avoid ~= nil and Hit(context.Avoid, from, to)
+	end
+
+	const gold_weight = if StateConfig.bubbles_gold then GOLD_WEIGHT else 1
+	const best = BubbleRoute(start_pos, speed, now, bubbles, RANGE, blocked, gold_weight)
+
+	return if best then FarmParticle(best.pos, RANGE, Bucket, best.id, true) else true
 end, true, { "Loot" })
 return nil
