@@ -13,6 +13,10 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Tooltip = "This hides names at hives and alerts (client side)",
 		}),
 		UI.Switch("Auto Rejoin", "auto_rejoin", false),
+		UI.TextBox("Script URL After Rejoining", "rejoin_url", nil, {
+			Indent = true,
+			ShowIf = { Id = "auto_rejoin" },
+		}),
 		UI.Switch("Enable Websocket", "enable_websocket", true, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",
@@ -26,8 +30,8 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Start Minimized", "start_minimized", false, { Indent = true, ShowIf = { Id = "mobile_toggle" } }),
 
 		UI.TextBox("Window Title", "window_title", ""),
-		UI.TextBox("Window Background", "window_background", ""),
-		UI.TextBox("Window Scale", "window_scale", nil, { Number = true }),
+		UI.TextBox("Window Background (Image ID)", "window_background", ""),
+		UI.TextBox("Window Scale (0.5 - 2)", "window_scale", 1, { Number = true }),
 		UI.ColorPicker("Configure Color", "color", `#{Utils.OriginalColor:ToHex()}`),
 	}, { Enabled_D = true }),
 
