@@ -17,6 +17,13 @@ export type EggTypes = {
 	},
 }
 
+export type BlenderRecipes = {
+	[string]: {
+		Time: number,
+		Ingredients: { { Type: string, Amount: number } },
+	},
+}
+
 export type Events = {
 	-- RemoteEvents
 	PlayerActivesCommand: (data: ItemData) -> (),
@@ -26,6 +33,7 @@ export type Events = {
 	WindShrineTrigger: () -> (),
 
 	-- RemoteFunctions
+	BlenderCommand: (action: "PlaceOrder" | "StopOrder", order: Types.BlenderOrder?) -> Types.BlenderState?,
 	WindShrineDonation: (item: string, amount: number) -> (),
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,
 }

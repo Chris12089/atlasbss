@@ -7,6 +7,15 @@ export type HiveBalloonData = {
 	PollenReached: number,
 }
 
+export type BlenderOrder = {
+	Recipe: string,
+	Count: number,
+}
+
+export type BlenderState = BlenderOrder & {
+	StartTime: number,
+}
+
 export type AbilityData = {
 	StartTime: number,
 	UseTime: number,
@@ -17,6 +26,7 @@ export type AbilityData = {
 export type ClientStatCache = {
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
+	BlenderState: BlenderState?,
 	Collectors: { string },
 	Eggs: CacheNumberMap,
 	EquippedParachute: string,
