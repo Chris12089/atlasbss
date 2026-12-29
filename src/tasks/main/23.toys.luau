@@ -256,4 +256,6 @@ Config.OnChange("windshrine_item", function(value, _, loaded)
 	recheck()
 end)
 
+Config.OnChange("check_gingerbread_house", require("@s/features/gingerbread_house"))
+
 return nil

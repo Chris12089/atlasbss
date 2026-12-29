@@ -7,6 +7,7 @@ const StateConfig = Config.State
 
 const Players = require("@s/services").Players
 const StateFollow = require("@s/features/follow")
+const Websocket = require("@s/integrations/websocket")
 
 Manager.Add("follow", function(context)
 	if not StateFollow.Field or not StateFollow.Following then
@@ -48,6 +49,7 @@ Config.OnChange("follow", function()
 	StateFollow.Field = nil
 	StateFollow.Following = nil
 	refresh()
+	Websocket.Follow()
 end)
 
 return nil

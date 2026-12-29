@@ -61,6 +61,7 @@ export type ClientStatCache = {
 			LastActivateTime: number,
 		},
 	},
+	Totals: { GBCRem: number? },
 	SystemTimes: CacheNumberMap,
 	ToyTimes: CacheNumberMap,
 	ToyPlaytimes: CacheNumberMap?,
