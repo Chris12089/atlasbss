@@ -1,10 +1,10 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
+const StateConfig = require("@s/core/config").State
 
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.Flame
 const Marks = Items.Mark
-const StateConfig = require("@s/core/config").State
 
 const GetField = require("@s/tasks/farm/get_field")
 const CheckRange = require("@s/tasks/farm/check_range")
@@ -15,57 +15,22 @@ const FarmParticle = require("@s/movement").FarmParticle
 
 const RANGE = 15
 const RANGE_SQ = RANGE * RANGE
-const STOP_RANGE = 5
-const GRID_STEP = 3
 
-const flames_x: { number } = {}
-const flames_z: { number } = {}
-const flame_comp: { number } = {}
+type MarkChains = {
+	x: { number },
+	z: { number },
+	r_sq: { number },
+	safe_r: { number },
+	safe_sq: { number },
+	comp: { number },
+	comp_flames: { number },
+	flame_comp: { number },
+	count: number,
+}
 
-const marks_x: { number } = {}
-const marks_z: { number } = {}
-const marks_r: { number } = {}
-const marks_r_sq: { number } = {}
-const marks_safe_sq: { number } = {}
-const mark_parent: { number } = {}
-const comp_flames: { number } = {}
-
-const function find_root(i: number): number
-	local root = i
-	while mark_parent[root] ~= root do
-		root = mark_parent[root]
-	end
-
-	local current = i
-	while mark_parent[current] ~= root do
-		const parent = mark_parent[current]
-		mark_parent[current] = root
-		current = parent
-	end
-
-	return root
-end
-
-const function collect_flames(field: string, need_scorching: boolean, origin: Vector3?, range: number?): number
-	local count = 0
-
-	for pos, data in Bucket do
-		-- stylua: ignore
-		if GetField(pos, data, Bucket, pos) ~= field
-			or need_scorching and not CheckRange(pos, origin, range)
-		then
-			continue
-		end
-
-		count += 1
-		flames_x[count] = pos.X
-		flames_z[count] = pos.Z
-	end
-
-	return count
-end
-
-const function collect_marks(field: string, flame_count: number): number
+const function build_mark_chains(field: string, fx: { number }, fz: { number }, flame_count: number): MarkChains?
+	const mx: { number }, mz: { number }, mr: { number }, mr_sq: { number } = {}, {}, {}, {}
+	const comp: { number }, comp_flames: { number } = {}, {}
 	local count = 0
 
 	for id, data in Marks do
@@ -75,93 +40,129 @@ const function collect_marks(field: string, flame_count: number): number
 		end
 
 		const radius = data.Radius
-		const safe_r = math.max(radius - STOP_RANGE, 2.5)
-
 		count += 1
-		marks_x[count] = pos.X
-		marks_z[count] = pos.Z
-		marks_r[count] = radius
-		marks_r_sq[count] = radius * radius
-		marks_safe_sq[count] = safe_r * safe_r
-		mark_parent[count] = count
+		mx[count] = pos.X
+		mz[count] = pos.Z
+		mr[count] = radius
+		mr_sq[count] = radius * radius
+		comp[count] = count
 		comp_flames[count] = 0
 	end
 
 	if count == 0 then
-		return 0
+		return nil
 	end
 
 	for i = 1, count do
-		const ix, iz, ir = marks_x[i], marks_z[i], marks_r[i]
+		const ix, iz, ir = mx[i], mz[i], mr[i]
 
 		for j = i + 1, count do
-			const dx = ix - marks_x[j]
-			const dz = iz - marks_z[j]
-			const r_sum = ir + marks_r[j]
+			const dx = ix - mx[j]
+			const dz = iz - mz[j]
+			const r_sum = ir + mr[j]
 
-			if dx * dx + dz * dz <= r_sum * r_sum then
-				const ri, rj = find_root(i), find_root(j)
-				if ri ~= rj then
-					mark_parent[rj] = ri
+			if dx * dx + dz * dz <= r_sum * r_sum and comp[i] ~= comp[j] then
+				const from, to = comp[j], comp[i]
+				for k = 1, count do
+					if comp[k] == from then
+						comp[k] = to
+					end
 				end
 			end
 		end
 	end
 
-	for i = 1, count do
-		mark_parent[i] = find_root(i)
-	end
+	const flame_comp: { number } = {}
+	local has_flames = false
 
 	for f = 1, flame_count do
-		const fx, fz = flames_x[f], flames_z[f]
-		local comp = 0
+		const x, z = fx[f], fz[f]
+		local c = 0
 
 		for m = 1, count do
-			const dx = fx - marks_x[m]
-			const dz = fz - marks_z[m]
+			const dx = x - mx[m]
+			const dz = z - mz[m]
 
-			if dx * dx + dz * dz <= marks_r_sq[m] then
-				comp = mark_parent[m]
-				comp_flames[comp] += 1
+			if dx * dx + dz * dz <= mr_sq[m] then
+				c = comp[m]
+				comp_flames[c] += 1
+				has_flames = true
 				break
 			end
 		end
 
-		flame_comp[f] = comp
+		flame_comp[f] = c
 	end
 
-	return count
+	if not has_flames then
+		return nil
+	end
+
+	const x: { number }, z: { number }, r_sq: { number } = {}, {}, {}
+	const safe_r: { number }, safe_sq: { number }, out_comp: { number } = {}, {}, {}
+	local out_count = 0
+
+	for m = 1, count do
+		const c = comp[m]
+		if comp_flames[c] == 0 then
+			continue
+		end
+
+		const sr = math.max(mr[m] - 5, 0)
+		out_count += 1
+		x[out_count] = mx[m]
+		z[out_count] = mz[m]
+		r_sq[out_count] = mr_sq[m]
+		safe_r[out_count] = sr
+		safe_sq[out_count] = sr * sr
+		out_comp[out_count] = c
+	end
+
+	return {
+		x = x,
+		z = z,
+		r_sq = r_sq,
+		safe_r = safe_r,
+		safe_sq = safe_sq,
+		comp = out_comp,
+		comp_flames = comp_flames,
+		flame_comp = flame_comp,
+		count = out_count,
+	}
 end
 
 const function count_at(
 	x: number,
 	z: number,
-	mark_count: number,
+	fx: { number },
+	fz: { number },
 	flame_count: number,
-	radii_sq: { number }
+	chains: MarkChains?,
+	use_safe: boolean
 ): (number, number, number)
-	local comp = 0
+	local count, dist, comp = 0, 0, 0
 
-	for m = 1, mark_count do
-		const dx = x - marks_x[m]
-		const dz = z - marks_z[m]
+	if chains then
+		const radii_sq = if use_safe then chains.safe_sq else chains.r_sq
+		for m = 1, chains.count do
+			const dx = x - chains.x[m]
+			const dz = z - chains.z[m]
 
-		if dx * dx + dz * dz <= radii_sq[m] then
-			comp = mark_parent[m]
-			break
+			if dx * dx + dz * dz <= radii_sq[m] then
+				comp = chains.comp[m]
+				count = chains.comp_flames[comp]
+				break
+			end
 		end
 	end
 
-	local count = if comp ~= 0 then comp_flames[comp] else 0
-	local dist = 0
-
 	for f = 1, flame_count do
-		if comp ~= 0 and flame_comp[f] == comp then
+		if comp ~= 0 and chains and chains.flame_comp[f] == comp then
 			continue
 		end
 
-		const dx = flames_x[f] - x
-		const dz = flames_z[f] - z
+		const dx = fx[f] - x
+		const dz = fz[f] - z
 		const distance = dx * dx + dz * dz
 
 		if distance <= RANGE_SQ then
@@ -201,71 +202,63 @@ Manager.Add("flames", function(context)
 		return true
 	end
 
-	const origin = context.Origin
-	const range = context.Range
-	const range_sq = if origin and range then range * range else nil
+	const fx: { number }, fz: { number } = {}, {}
+	local flame_count = 0
 
-	const flame_count = collect_flames(field, need_scorching, origin, range)
+	for pos, data in Bucket do
+		if GetField(pos, data, Bucket, pos) ~= field then
+			continue
+		end
+
+		flame_count += 1
+		fx[flame_count] = pos.X
+		fz[flame_count] = pos.Z
+	end
+
 	if flame_count == 0 then
 		return true
 	end
 
-	-- Linked marks share Flame Heat from flames inside the player's mark chain,
-	-- while Scorching Star still needs physical proximity to flames.
-	const mark_count = if need_scorching then 0 else collect_marks(field, flame_count)
+	const origin, range = context.Origin, context.Range
+	const range_sq = if origin and range then range * range else nil
+
+	-- Scorching Star requires physical proximity to flames
+	const chains = if need_scorching then nil else build_mark_chains(field, fx, fz, flame_count)
 
 	const start_pos = State.Root.Position
 	const start_x, start_y, start_z = start_pos.X, start_pos.Y, start_pos.Z
 
 	local start_count, start_comp = 0, 0
-	if mark_count > 0 then
-		start_count, _, start_comp = count_at(start_x, start_z, mark_count, flame_count, marks_r_sq)
+	if chains then
+		const sc, _, s_comp = count_at(start_x, start_z, fx, fz, flame_count, chains, false)
+		start_count, start_comp = sc, s_comp
 
 		if start_comp ~= 0 and start_count == flame_count and CheckRange(start_pos, origin, range) then
 			return true
 		end
 	end
 
-	const half_x, half_z = field_size.X * 0.5, field_size.Z * 0.5
 	local min_x, max_x = math.huge, -math.huge
 	local min_z, max_z = math.huge, -math.huge
 
 	for f = 1, flame_count do
-		const fx, fz = flames_x[f], flames_z[f]
-		if fx - RANGE < min_x then
-			min_x = fx - RANGE
-		end
-		if fx + RANGE > max_x then
-			max_x = fx + RANGE
-		end
-		if fz - RANGE < min_z then
-			min_z = fz - RANGE
-		end
-		if fz + RANGE > max_z then
-			max_z = fz + RANGE
+		min_x = math.min(min_x, fx[f] - RANGE)
+		max_x = math.max(max_x, fx[f] + RANGE)
+		min_z = math.min(min_z, fz[f] - RANGE)
+		max_z = math.max(max_z, fz[f] + RANGE)
+	end
+
+	if chains then
+		for m = 1, chains.count do
+			const sr = chains.safe_r[m]
+			min_x = math.min(min_x, chains.x[m] - sr)
+			max_x = math.max(max_x, chains.x[m] + sr)
+			min_z = math.min(min_z, chains.z[m] - sr)
+			max_z = math.max(max_z, chains.z[m] + sr)
 		end
 	end
 
-	for m = 1, mark_count do
-		if comp_flames[mark_parent[m]] == 0 then
-			continue
-		end
-
-		const mx, mz, mr = marks_x[m], marks_z[m], marks_r[m]
-		if mx - mr < min_x then
-			min_x = mx - mr
-		end
-		if mx + mr > max_x then
-			max_x = mx + mr
-		end
-		if mz - mr < min_z then
-			min_z = mz - mr
-		end
-		if mz + mr > max_z then
-			max_z = mz + mr
-		end
-	end
-
+	const half_x, half_z = field_size.X * 0.5, field_size.Z * 0.5
 	min_x = math.max(min_x, field_pos.X - half_x)
 	max_x = math.min(max_x, field_pos.X + half_x)
 	min_z = math.max(min_z, field_pos.Z - half_z)
@@ -279,51 +272,52 @@ Manager.Add("flames", function(context)
 	end
 
 	local best_count = 0
-	local best_in_mark = false
-	local best_x: number?, best_z: number?, best_dist: number?
+	local best_pure = false
+	local best_x, best_z, best_dist
 
-	if min_x <= max_x and min_z <= max_z then
-		for x = min_x, max_x, GRID_STEP do
-			for z = min_z, max_z, GRID_STEP do
-				if origin and range_sq then
-					const ox = x - origin.X
-					const oz = z - origin.Z
-
-					if ox * ox + oz * oz > range_sq then
-						continue
-					end
-				end
-
-				const count, raw_dist, comp = count_at(x, z, mark_count, flame_count, marks_safe_sq)
-				if count == 0 then
+	for x = min_x, max_x, 3 do
+		for z = min_z, max_z, 3 do
+			if origin and range_sq then
+				const ox, oz = x - origin.X, z - origin.Z
+				if ox * ox + oz * oz > range_sq then
 					continue
 				end
+			end
 
-				const in_mark = comp ~= 0
-				const dist = if in_mark
-					then (x - start_x) * (x - start_x) + (z - start_z) * (z - start_z)
-					else raw_dist
+			const count, raw_dist, comp = count_at(x, z, fx, fz, flame_count, chains, true)
+			if count == 0 then
+				continue
+			end
 
-				const same_tier = count == best_count and in_mark == best_in_mark
-				const better = count > best_count
-					or count == best_count and in_mark and not best_in_mark
-					or same_tier and best_dist ~= nil and dist < best_dist
+			const pure_mark = comp ~= 0 and chains ~= nil and count == chains.comp_flames[comp]
+			const dist = if pure_mark
+				then (x - start_x) * (x - start_x) + (z - start_z) * (z - start_z)
+				else raw_dist
 
-				if better and not (context.Avoid and Hit(context.Avoid, start_pos, Vector3.new(x, start_y, z))) then
-					best_count = count
-					best_in_mark = in_mark
-					best_x = x
-					best_z = z
-					best_dist = dist
-				end
+			if
+				(
+					count > best_count
+					or count == best_count
+						and (
+							pure_mark and not best_pure
+							or pure_mark == best_pure and best_dist and dist < best_dist
+						)
+				)
+				and not (context.Avoid and Hit(context.Avoid, start_pos, Vector3.new(x, start_y, z)))
+			then
+				best_count = count
+				best_pure = pure_mark
+				best_x = x
+				best_z = z
+				best_dist = dist
 			end
 		end
 	end
 
-	if start_comp ~= 0 and start_count > 0 and start_count >= best_count and CheckRange(start_pos, origin, range) then
+	if start_comp ~= 0 and start_count >= best_count and CheckRange(start_pos, origin, range) then
 		return true
 	end
 
-	return if best_x and best_z then FarmParticle(Vector3.new(best_x, 0, best_z), STOP_RANGE) else true
+	return if best_x and best_z then FarmParticle(Vector3.new(best_x, 0, best_z), 5) else true
 end, true, { "NoFarm" })
 return nil
