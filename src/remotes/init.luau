@@ -186,7 +186,6 @@ return {
 	PlanterTypes = debug.getupvalue(require(ReplicatedStorage.PlanterTypes).GetTypes, 1) :: Types.PlanterTypes,
 
 	--for autodig
-	ClickManager = ReplicatedStorage.ClickManager,
 	LocalCollect = require(ReplicatedStorage.Collectors.LocalCollect),
 
 	--for .PlayerFrozen and .DisablePlayerMovement()

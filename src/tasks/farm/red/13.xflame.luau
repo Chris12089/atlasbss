@@ -166,5 +166,5 @@ Manager.Add("xflame", function(context)
 	end
 
 	return if best_pos then FarmParticle(best_pos, 5) else true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil
