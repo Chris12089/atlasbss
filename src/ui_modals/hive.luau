@@ -10,20 +10,24 @@ const Utils = require("@s/library/utils")
 const CreateModal = require("@s/library/elements/modal")
 const CreateButton = require("@s/library/elements/button")
 
---a cell is a hexagon with a flat top
-const CELL = Vector2.new(56, 48)
-const GAP = 3
-const STEP = Vector2.new(CELL.X * 0.75 + GAP, CELL.Y + GAP)
-const BORDER = 6
+--a cell is a hexagon with a flat top, and the cells touch like in the game
+const CELL = Vector2.new(60, 52)
+const STEP = Vector2.new(CELL.X * 0.75, CELL.Y)
 const UPDATE_SECONDS = 0.5
 --high enough for the whole hive; a small screen scrolls
 const WINDOW = Vector2.new(300, 670)
 const SCREEN_MARGIN = 16
 
-const EMPTY_COLOR = Color3.fromRGB(45, 45, 45)
-const PLAIN_COLOR = Color3.fromRGB(60, 60, 60)
-const SELECTED_COLOR = Color3.fromRGB(70, 220, 90)
-const GIFTED_COLOR = Color3.fromRGB(255, 205, 50)
+--sizes and colors of the Hive Combo menu of the game
+const RING_SCALE = 0.84
+const GIFTED_SCALE = 0.68
+const CELL_COLOR = Color3.fromRGB(255, 176, 0)
+const GIFTED_COLOR = Color3.fromRGB(255, 213, 9)
+const EMPTY_COLOR = Color3.fromRGB(135, 114, 28)
+const DARK_COLOR = Color3.fromRGB(62, 64, 70)
+const SELECTED_COLOR = Color3.fromRGB(255, 255, 255)
+const STAR_ICON = "rbxassetid://48256957"
+const LOCKED_SHADE = 0.45
 
 const TITLES: { [Select.Mode]: string } = {
 	jelly = "Royal Jelly: Select Bees",
@@ -36,11 +40,13 @@ const HINTS: { [Select.Mode]: string } = {
 
 type Tile = {
 	Button: TextButton,
-	Border: (Color3) -> (),
-	Fill: (Color3) -> (),
+	--- Colors of the cell, its ring and the plate behind the face.
+	Cell: (Color3) -> (),
+	Ring: (Color3) -> (),
+	Plate: (Color3) -> (),
 	Face: ImageLabel,
+	Star: ImageLabel,
 	Level: TextLabel,
-	Name: TextLabel,
 	Check: TextLabel,
 	Slot: Core.Slot,
 	Key: string,
@@ -124,44 +130,50 @@ const function create_tile(grid: Frame, x: number, y: number): Tile
 	button.Size = UDim2.fromOffset(STEP.X, CELL.Y)
 	--as in the game: row 1 is at the bottom and every second column sits half a cell higher
 	button.Position = UDim2.fromOffset(
-		(x - 1) * STEP.X + (CELL.X - STEP.X) / 2 + BORDER / 2,
-		(Core.Rows - y + (if x % 2 == 0 then 0 else 0.5)) * STEP.Y + BORDER / 2
+		(x - 1) * STEP.X + (CELL.X - STEP.X) / 2,
+		(Core.Rows - y + (if x % 2 == 0 then 0 else 0.5)) * STEP.Y
 	)
 
-	const border = create_hexagon(button, CELL + Vector2.new(BORDER, BORDER))
-	const fill = create_hexagon(button, CELL)
+	const cell = create_hexagon(button, CELL + Vector2.one)
+	const ring = create_hexagon(button, CELL * RING_SCALE)
+	const plate = create_hexagon(button, CELL * GIFTED_SCALE)
 
 	const face = Instance.new("ImageLabel")
 	face.AnchorPoint = Vector2.new(0.5, 0.5)
 	face.BackgroundTransparency = 1
-	face.Position = UDim2.new(0.5, 0, 0.5, -11)
-	face.Size = UDim2.fromOffset(22, 22)
+	face.Position = UDim2.fromScale(0.5, 0.5)
+	face.Size = UDim2.fromOffset(CELL.Y * 0.74, CELL.Y * 0.74)
 	face.Parent = button
 
-	const level = create_label(button, 9)
-	level.AnchorPoint = Vector2.new(0.5, 0.5)
-	level.Position = UDim2.new(0.5, 0, 0.5, 17)
-	level.Size = UDim2.fromOffset(24, 10)
+	const star = Instance.new("ImageLabel")
+	star.AnchorPoint = Vector2.new(0.5, 0.5)
+	star.BackgroundTransparency = 1
+	star.Image = STAR_ICON
+	star.Position = UDim2.new(0.5, CELL.X * 0.23, 0.5, -CELL.Y * 0.27)
+	star.Size = UDim2.fromOffset(CELL.Y * 0.4, CELL.Y * 0.4)
+	star.Parent = button
 
-	const name = create_label(button, 10)
-	name.AnchorPoint = Vector2.new(0.5, 0.5)
-	name.Position = UDim2.new(0.5, 0, 0.5, 7)
-	name.Size = UDim2.fromOffset(CELL.X - 6, 11)
-	name.TextScaled = true
+	const level = create_label(button, 16)
+	level.AnchorPoint = Vector2.new(0.5, 0.5)
+	level.Font = Enum.Font.SourceSansBold
+	level.Position = UDim2.new(0.5, -CELL.X * 0.27, 0.5, CELL.Y * 0.25)
+	level.Size = UDim2.fromOffset(20, 14)
 
 	const check = create_label(button, 14)
-	check.Position = UDim2.fromOffset(0, 3)
+	check.AnchorPoint = Vector2.new(0.5, 0.5)
+	check.Position = UDim2.new(0.5, -CELL.X * 0.23, 0.5, -CELL.Y * 0.27)
 	check.Size = UDim2.fromOffset(14, 14)
 	check.Text = "✅"
 
 	button.Parent = grid
 	return {
 		Button = button,
-		Border = border,
-		Fill = fill,
+		Cell = cell,
+		Ring = ring,
+		Plate = plate,
 		Face = face,
+		Star = star,
 		Level = level,
-		Name = name,
 		Check = check,
 		Slot = { X = x, Y = y },
 		Key = `{x},{y}`,
@@ -226,8 +238,8 @@ return function(library: Types.UI, mode: Select.Mode)
 	grid.BackgroundTransparency = 1
 	grid.LayoutOrder = 2
 	grid.Size = UDim2.fromOffset(
-		(Core.Columns - 1) * STEP.X + CELL.X + BORDER,
-		(Core.Rows + 0.5) * STEP.Y + BORDER
+		(Core.Columns - 1) * STEP.X + CELL.X,
+		(Core.Rows + 0.5) * STEP.Y
 	)
 	grid.Parent = box
 
@@ -242,25 +254,30 @@ return function(library: Types.UI, mode: Select.Mode)
 			const bee = Hive.Bee(tile.Slot)
 			const on = selected[tile.Key] == true
 			const usable = bee ~= nil and Select.Check(mode, bee) == "free"
+			const gifted = bee ~= nil and Core.IsGifted(bee)
 			const back = find_part(cells, tile.Key, "Backplate")
-			const plate = find_part(cells, tile.Key, "Faceplate")
-			const decal = if plate then plate:FindFirstChildWhichIsA("Decal") else nil
+			const front = find_part(cells, tile.Key, "Faceplate")
+			const decal = if front then front:FindFirstChildWhichIsA("Decal") else nil
+			const level_part = find_part(cells, tile.Key, "LevelPart")
+			const text = if level_part then level_part:FindFirstChildWhichIsA("TextLabel", true) else nil
 
-			const bright = usable or on
-			const shade = if bright then 0 else 0.65
-			const color = if bee and back and back:IsA("BasePart") then back.Color else EMPTY_COLOR
-			tile.Fill(color:Lerp(Utils.ModalBackgroundColor, shade))
+			const function shade(color: Color3): Color3
+				return if usable or on then color else color:Lerp(DARK_COLOR, LOCKED_SHADE)
+			end
+
+			const rarity = shade(if bee and back and back:IsA("BasePart") then back.Color else EMPTY_COLOR)
+			tile.Cell(if on then SELECTED_COLOR else shade(CELL_COLOR))
+			tile.Ring(if gifted then shade(GIFTED_COLOR) else rarity)
+			tile.Plate(rarity)
 
 			tile.Face.Image = if bee and decal then decal.Texture else ""
-			tile.Face.ImageTransparency = if bright then 0 else 0.6
+			tile.Face.ImageColor3 = if decal then decal.Color3 else Color3.new()
+			tile.Star.Visible = gifted
+			tile.Star.ImageColor3 = shade(GIFTED_COLOR)
 			tile.Level.Text = if bee and bee.Lvl then tostring(bee.Lvl) else ""
-			tile.Name.Text = if bee then bee.Type else ""
+			--the game shows the kind of mutation in the color of the level
+			tile.Level.TextColor3 = if text and text:IsA("TextLabel") then text.TextColor3 else Color3.new(1, 1, 1)
 			tile.Check.Visible = on
-
-			const gifted = bee ~= nil and Core.IsGifted(bee)
-			tile.Border(if on
-				then SELECTED_COLOR
-				else (if gifted then GIFTED_COLOR else PLAIN_COLOR):Lerp(Utils.ModalBackgroundColor, shade))
 		end
 
 		info.Text = if hovered then describe(mode, hovered) else HINTS[mode]
