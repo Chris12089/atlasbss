@@ -68,10 +68,14 @@ const function can_plant(): boolean
 		return false
 	end
 
-	const day_only, night_only = StateConfig.sprouts_plant_day, StateConfig.sprouts_plant_night
+	const day_only = StateConfig.sprouts_plant_day
+	const night_only = StateConfig.sprouts_plant_night
 	const is_day = Lighting.ClockTime < 19 and Lighting.ClockTime > 5
 
-	return not day_only and not night_only or night_only and not is_day or day_only and is_day
+	-- stylua: ignore
+	return not day_only and not night_only
+		or night_only and not is_day
+		or day_only and is_day
 end
 
 const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
@@ -89,8 +93,9 @@ const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 	Context.Priority = 0
 
 	const bucket = assert(Items.Field[data.Field])
-	local start = os.clock()
 	const collect = instance ~= planted_sprout or StateConfig.sprouts_collect
+
+	local start = os.clock()
 	local last_loot, planted
 
 	const options: Types.Context = {
