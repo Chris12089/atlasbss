@@ -1,7 +1,8 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 
-const StateConfig = require("@s/core/config").State
+const Config = require("@s/core/config")
+const StateConfig = Config.State
 
 const State = require("@s/state")
 const Context = State.Context
@@ -16,7 +17,6 @@ const Player = Services.LocalPlayer
 const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
-const IsMobReady = Remotes.IsMobReady
 const Cache = Remotes.Cache
 
 const Field = require("@s/movement/field")
@@ -27,7 +27,7 @@ const Movement = require("@s/movement")
 const Pathfind = require("@s/movement/pathfinding").Pathfind
 
 const Farm = require("@s/tasks").Farm
-const Config = require("@s/core/config")
+const FieldAvailable = require("@s/features/field_available")
 
 local plant_amount_left = 0
 
@@ -130,9 +130,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 			StateConfig.sprouts_plant
 			and StateConfig.field == data.Field
 			and plant_amount_left > 0
-			and (data.Field ~= "Stump Field" or not IsMobReady("StumpSnail"))
-			and (data.Field ~= "Coconut Field" or not IsMobReady("CoconutCrab"))
-			and (data.Field ~= "Mountain Top Field" or not Items.Mondo)
+			and FieldAvailable(data.Field)
 			and (not StateConfig.sprouts_plant_day and not StateConfig.sprouts_plant_night or StateConfig.sprouts_plant_night and (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5) or StateConfig.sprouts_plant_day and Lighting.ClockTime < 19 and Lighting.ClockTime > 5)
 			and not sprout_in_field(data.Field)
 		then
@@ -235,12 +233,8 @@ const function get_best_sprout(): (Instance?, Types.Sprout?)
 				field == StateConfig.field
 				or StateConfig.sprouts_enabled and not StateConfig.sprouts_rarity_bl[data.RarityName]
 			)
-			and not (
-				field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field]
-				or field == "Stump Field" and IsMobReady("StumpSnail")
-				or field == "Coconut Field" and IsMobReady("CoconutCrab")
-				or field == "Mountain Top Field" and Items.Mondo
-			)
+			and (field == StateConfig.field or not StateConfig.sprouts_fields_bl[field])
+			and FieldAvailable(field)
 		then
 			const pos = data.Pos
 			const dx = pos.X - start_pos.X
@@ -291,9 +285,7 @@ Manager.Add("sprouts", function(context)
 	if
 		StateConfig.sprouts_plant
 		and plant_amount_left > 0
-		and (StateConfig.field ~= "Stump Field" or not IsMobReady("StumpSnail"))
-		and (StateConfig.field ~= "Coconut Field" or not IsMobReady("CoconutCrab"))
-		and (StateConfig.field ~= "Mountain Top Field" or not Items.Mondo)
+		and FieldAvailable(StateConfig.field)
 		and (
 			not StateConfig.sprouts_plant_day and not StateConfig.sprouts_plant_night
 			or StateConfig.sprouts_plant_night and (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5)
