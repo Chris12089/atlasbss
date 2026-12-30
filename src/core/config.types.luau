@@ -368,6 +368,7 @@ export type StateConfig = {
 	materials: boolean,
 	condenser: boolean,
 	condenser_nectars: { [string]: boolean? },
+	condenser_keep: number,
 	rbc_enabled: boolean,
 	rbc_preset: "Blue" | "Red" | "White",
 	rbc_buy_drives: { [string]: boolean? },
