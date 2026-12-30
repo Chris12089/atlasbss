@@ -10,6 +10,10 @@ export type ClientPlayer = Player & {
 	},
 }
 
+export type ExperienceService = {
+	LaunchExperience: (self: ExperienceService, params: { [string]: string | number }) -> (),
+}
+
 const function gs(s: string)
 	const service = game:GetService(s)
 	return if cloneref then cloneref(service) else service
@@ -50,6 +54,8 @@ return {
 	VirtualUser = gs("VirtualUser") :: VirtualUser,
 	UserInputService = gs("UserInputService") :: UserInputService,
 	HttpService = gs("HttpService") :: HttpService,
-	TeleportService = gs("TeleportService") :: TeleportService,
 	Lighting = gs("Lighting") :: Lighting,
+
+	TeleportService = gs("TeleportService") :: TeleportService,
+	ExperienceService = gs("ExperienceService") :: ExperienceService,
 }
