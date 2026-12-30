@@ -22,10 +22,8 @@ const Mask = Player.PlayerGui.Camera.Controllers.NPC
 
 const DIALOG_STALL_TIMEOUT = 10
 const STALL_COOLDOWN = 15
-const MAX_MATCH_BACKOFF = 120
 
 local next_dialog, next_match = 0, 0
-local match_failures = 0
 
 const function DoDialog(): boolean
 	const rbc = false --todo rbc:  quests.rbc and os.clock() - quests.rbc < 0.1
@@ -174,14 +172,10 @@ Manager.Add("menus", function(context)
 
 							if not ok then
 								if not Context.Cancelled then
-									match_failures += 1
-									next_match = os.clock()
-										+ math.min(STALL_COOLDOWN * match_failures, MAX_MATCH_BACKOFF)
+									next_match = os.clock() + STALL_COOLDOWN
 								end
 								break
 							end
-
-							match_failures = 0
 
 							--in case there are other menus after like quests
 							return false
@@ -193,11 +187,9 @@ Manager.Add("menus", function(context)
 
 		if not has_match then
 			next_match = 0
-			match_failures = 0
 		end
 	else
 		next_match = 0
-		match_failures = 0
 	end
 
 	return true
