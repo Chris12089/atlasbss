@@ -11,7 +11,7 @@ Manager.Add("mask", function(context)
 
 	const cancelled = not char:FindFirstChild(mask) and not Equip(mask)
 	return not cancelled
-end, true, { "ComboField", "IgnoreMask" })
+end, true, { "ComboField", "SkipMask" })
 
 const function refresh()
 	const enabled = StateConfig.convert_honey_mask or StateConfig.convert_honey_mask_wreath

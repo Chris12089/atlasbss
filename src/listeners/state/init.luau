@@ -12,6 +12,7 @@ export type ItemsState =
 	& Types.MonstersState
 	& Types.ParticlesState
 	& Types.PassivesState
+	& Types.PuffshroomsState
 	& Types.RbcMobsState
 	& Types.SproutsState
 	& Types.TokensState
@@ -29,6 +30,7 @@ const list = {
 	require("@s/listeners/state/marks"),
 	require("@s/listeners/state/monsters"),
 	require("@s/listeners/state/particles"),
+	require("@s/listeners/state/puffshrooms"),
 	require("@s/listeners/state/rbc_mobs"),
 	require("@s/listeners/state/sprouts"),
 	require("@s/listeners/state/tokens"),

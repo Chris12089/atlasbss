@@ -21,8 +21,10 @@ const ShopMap = {
 	["Petal Wand"] = Shops["Petal Shop"],
 }
 
-const failed_end_times: { [string]: number? } = {}
---- Returns false if context is cancelled. Retries are already handled
+const failed_end_times: {
+	[string]: number?,
+} = {}
+
 const function Equip(item: string, silent: boolean?): boolean
 	const failed_end_time = failed_end_times[item]
 	if failed_end_time then

@@ -29,7 +29,7 @@ const is_blocked_fns: { [string]: (() -> boolean)? } = {
 	Requires35Bees = function()
 		return not (State.Bees >= 35)
 	end,
-	DecorationsDestroyed = function()
+	RequiresDecorationsDestroyed = function()
 		return not (decorations_destroyed or Config.State.hide_decorations)
 	end,
 }
