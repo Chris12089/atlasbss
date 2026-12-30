@@ -170,7 +170,7 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 	return if text and color ~= "Red" then 0 else 30
 end
 
-const function collect_loot(name: string): boolean
+const function collect_loot(name: string, platform_pos: Vector3): boolean
 	-- stylua: ignore
 	const field = if name == "Snow Machine" then "Blue Flower Field"
 		elseif name == "Honeystorm" then "Clover Field"
@@ -194,7 +194,7 @@ const function collect_loot(name: string): boolean
 
 	if not field then
 		options.SkipFlower = true
-		options.Origin = State.Root.Position
+		options.Origin = platform_pos
 		options.Range = if name == "Wind Shrine" then 50 else 25
 
 		options.NoField = true
@@ -273,7 +273,7 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 	end
 
 	if name == "Wind Shrine" then
-		return WindShrine.Donate() and collect_loot(name)
+		return WindShrine.Donate() and collect_loot(name, toy.Position)
 	elseif name == "Sticker Printer" then
 		const egg = get_printer_egg(data)
 		const animator = Remotes.StickerPrinterAnimator
