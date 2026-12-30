@@ -1,7 +1,5 @@
 const Utils = require("@s/library/utils")
-const State = require("@s/state")
-const Config = require("@s/core/config")
-const OnChange = Config.OnChange
+const OnChange = require("@s/core/config").OnChange
 const Listeners = require("@s/core/listeners")
 const Hooks = require("@s/listeners/state").List
 
@@ -15,19 +13,10 @@ const Remotes = require("@s/remotes")
 const SecureCall = Remotes.SecureCall
 const Mask = require("@s/services").ReplicatedStorage.LocalBees
 
-const Rejoin = require("@s/features/rejoin")
 const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/functions/rbc_mobs")
 
 OnChange("enable_websocket", Websocket.Connect)
-
-OnChange("auto_rejoin", function(value)
-	Rejoin.Toggle(value == true)
-end)
-
-OnChange("auto_rejoin_public_fallback", function(value)
-	Rejoin.SetPublicFallback(value == true)
-end)
 
 OnChange("color", function(value)
 	if type(value) == "string" then
