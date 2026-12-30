@@ -28,12 +28,16 @@ return function(library: Types.UI)
 		Modals.DupedTokens(library)
 	end)
 
+	OnChange("smiley_open", function()
+		Modals.Smiley(library)
+	end)
+
 	OnChange("priority_tokens_open", function()
 		Modals.PriorityTokens(library)
 	end)
 
-	OnChange("smiley_open", function()
-		Modals.Smiley(library)
+	OnChange("farm_priorities_open", function()
+		Modals.FarmPriorities(library)
 	end)
 
 	OnChange("blooms_open", function()

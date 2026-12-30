@@ -1,7 +1,7 @@
-const Utils = require("@s/library/utils")
 const OnChange = require("@s/core/config").OnChange
-const Listeners = require("@s/core/listeners")
 const Hooks = require("@s/listeners/state").List
+const Listeners = require("@s/core/listeners")
+const Utils = require("@s/library/utils")
 
 const Services = require("@s/services")
 const Players = Services.Players

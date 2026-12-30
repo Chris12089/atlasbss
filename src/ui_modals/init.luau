@@ -6,6 +6,7 @@ return {
 
 	DupedTokens = require("@s/ui_modals/duped_tokens"),
 	PriorityTokens = require("@s/ui_modals/priority_tokens"),
+	FarmPriorities = require("@s/ui_modals/farm_priorities"),
 
 	Hive = require("@s/ui_modals/hive"),
 	Materials = require("@s/ui_modals/materials"),
@@ -23,6 +24,7 @@ return {
 	Schemas = {
 		require("@s/ui_modals/schema/blooms"),
 		require("@s/ui_modals/schema/duped_tokens"),
+		require("@s/ui_modals/schema/farm_priorities"),
 		require("@s/ui_modals/schema/hive"),
 		require("@s/ui_modals/schema/lobs"),
 		require("@s/ui_modals/schema/materials"),
