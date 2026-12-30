@@ -91,7 +91,12 @@ const function Fight(options: Options): boolean
 		end
 
 		if in_range or field and Field.Find(start_pos) == field then
-			Dodge.Step(targets, options.Radius, range, field ~= nil)
+			const avoid: Dodge.Targets = {}
+			for _, part in targets do
+				avoid[part] = options.Radius
+			end
+
+			Dodge.Step(avoid, range, field ~= nil)
 		else
 			const edge = Vector3.new(start_pos.X, pos.Y, start_pos.Z)
 			const goal = if field then Dodge.Clamp(edge, EDGE_INSET) else pos
