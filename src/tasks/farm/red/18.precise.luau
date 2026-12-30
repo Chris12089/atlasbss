@@ -3,6 +3,7 @@ const State = require("@s/state")
 
 const StateConfig = require("@s/core/config").State
 const FarmParticle = require("@s/movement").FarmParticle
+const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
 
 const Items = require("@s/listeners/state").Items
@@ -37,10 +38,15 @@ Manager.Add("precise", function(context)
 		return true
 	end
 
-	const convert = should_convert(GetBuffInfo("Scorching Star Aura") ~= nil)
+	context.Precise = nil
 
 	local id = data.ID
 	local nearest = data.Pos
+	if not Bucket[id] or Collected[id] then
+		return true
+	end
+
+	context.Priority = Manager.Priorities.preciseavoid
 
 	if data.Action == "Purple" then
 		const field_pos = State.FieldPosition
@@ -82,7 +88,7 @@ Manager.Add("precise", function(context)
 
 			return true
 		end
-	elseif convert then
+	else
 		-- stylua: ignore start
 		const field = State.FieldName
 		if not field then return false end
@@ -92,7 +98,7 @@ Manager.Add("precise", function(context)
 		const speed = State.Humanoid.WalkSpeed
 		const end_time = os.clock() + 4
 
-		while nearest and os.clock() < end_time and RunService.Heartbeat:Wait() do
+		while nearest and os.clock() < end_time do
 			if not FarmParticle(nearest, 6, Bucket, id, nil, true) then
 				return false
 			end
@@ -107,7 +113,11 @@ Manager.Add("precise", function(context)
 					not instance.Touched
 					and instance.Field == field
 					and not Collected[i]
-					and not (context.Avoid and Hit(context.Avoid, root.Position, instance.Position))
+					and CheckRange(instance.Position, context.Origin, context.Range)
+					and not (
+						context.Avoid
+						and (context.Avoid[instance.Position] or Hit(context.Avoid, root.Position, instance.Position))
+					)
 				then
 					const dx = instance.Position.X - root.Position.X
 					const dz = instance.Position.Z - root.Position.Z
@@ -128,8 +138,6 @@ Manager.Add("precise", function(context)
 
 			if amount > 2 and valid == 0 then
 				if should_convert(GetBuffInfo("Scorching Star Aura") ~= nil) then
-					context.Priority = Manager.Priorities.preciseavoid
-
 					WaitWhile(function()
 						return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
 					end, 4)
@@ -141,9 +149,6 @@ Manager.Add("precise", function(context)
 				id = id2
 			end
 		end
-	else
-		context.Priority = Manager.Priorities.preciseavoid
-		return FarmParticle(nearest, 6, Bucket, id, nil, true)
 	end
 
 	return true
