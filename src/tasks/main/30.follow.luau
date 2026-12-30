@@ -33,7 +33,7 @@ Manager.Add("follow", function(context)
 
 			return "farm"
 		elseif StateConfig.follow_sprinkler_only then
-			context.IgnoreSprinklers = true
+			context.SkipSprinklers = true
 		end
 	end
 
@@ -48,8 +48,9 @@ refresh()
 Config.OnChange("follow", function()
 	StateFollow.Field = nil
 	StateFollow.Following = nil
+
 	refresh()
-	Websocket.Follow()
+	Websocket.FollowPlayer()
 end)
 
 return nil

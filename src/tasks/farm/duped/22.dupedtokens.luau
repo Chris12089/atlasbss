@@ -3,7 +3,6 @@ const State = require("@s/state")
 
 const QuestTasks = require("@s/features/quests").State.Tasks
 const Bucket = require("@s/listeners/state").Items.DupedTokens
-const Tokens = require("@s/utils/constants/duped_tokens")
 
 const FarmParticle = require("@s/movement").FarmParticle
 const StateConfig = require("@s/core/config").State
@@ -15,11 +14,6 @@ const Hit = require("@s/utils/hit")
 const Services = require("@s/services")
 const RunService = Services.RunService
 const WaitWhile = Services.WaitWhile
-
-const id_to_name: { [string]: string? } = {}
-for _, token in Tokens do
-	id_to_name[token.Icon] = token.Name
-end
 
 Manager.Add("dupedtokens", function(context)
 	if not next(Bucket) then
@@ -43,7 +37,7 @@ Manager.Add("dupedtokens", function(context)
 
 	for i, data in Bucket do
 		if not QuestTasks.DupedTokens then
-			const name = if data.IconId then id_to_name[data.IconId] else nil
+			const name = data.Name
 			if not name or not StateConfig.duped_tokens_wl[name] then
 				Bucket[i] = nil
 				continue
@@ -99,5 +93,5 @@ Manager.Add("dupedtokens", function(context)
 	end
 
 	return true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil

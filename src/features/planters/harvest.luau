@@ -87,19 +87,6 @@ const function CanHarvest(planter: Types.Planter, config: HarvestConfig): boolea
 	return true
 end
 
-const function has_loot(field: string): boolean
-	const bucket = Items.Field[field]
-
-	return bucket ~= nil
-		and (
-			next(bucket.Token) ~= nil
-			or next(bucket.TreatToken) ~= nil
-			or next(bucket.BuffToken) ~= nil
-			or next(bucket.PriorityToken) ~= nil
-			or next(bucket.PriorityTokenLoot) ~= nil
-		)
-end
-
 const function Harvest(planter: Types.Planter): boolean
 	if Context.Cancelled or os.clock() < (RetryAt[planter.ActorID] or 0) then
 		return false
@@ -148,6 +135,7 @@ const function Harvest(planter: Types.Planter): boolean
 	end
 
 	PlantersState.LastFields[name] = field
+	PlantersState.QuestFields[planter.Type] = nil
 	const nectar = Planters.GetNectar(field)
 
 	if nectar then
@@ -158,20 +146,24 @@ const function Harvest(planter: Types.Planter): boolean
 	Field.Set(field)
 
 	const options: Types.Context = {
-		Loot = true,
-		Loot2 = true,
-		IgnoreFlower = true,
-		IgnoreMask = true,
-		IgnoreMats = true,
-		IgnoreConvert = true,
-		IgnoreStatus = true,
+		NoFarm = true,
+		LootOnly = true,
+		LootTreats = true,
+		IgnorePrioBuff = true,
+
+		SkipFlower = true,
+		SkipMask = true,
+		SkipMats = true,
+		SkipConvert = true,
+		SkipStatus = true,
 	}
 
+	const bucket = assert(Items.Field[field])
 	const end_time = os.clock() + 8
 	local last_loot: number?
 
 	while not Context.Cancelled and os.clock() < end_time do
-		if has_loot(field) then
+		if next(bucket.Sticker) or next(bucket.ItemToken) then
 			last_loot = os.clock()
 		elseif last_loot and os.clock() - last_loot > 0.5 then
 			break
@@ -191,6 +183,7 @@ return {
 
 	IsSmoking = IsSmoking,
 	IsGrown = IsGrown,
+	FullyGrownOnly = FULLY_GROWN_ONLY,
 
 	CanHarvest = CanHarvest,
 	Harvest = Harvest,

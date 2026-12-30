@@ -1,6 +1,10 @@
 export type CacheNumberMap = { [string]: number? }
 export type CacheNumberMaps = { [string]: CacheNumberMap? }
 
+export type CacheTotals = {
+	GBCRem: number?,
+}
+
 export type HiveBalloonData = {
 	Pollen: number,
 	LastDecayUpdate: number,
@@ -61,8 +65,9 @@ export type ClientStatCache = {
 			LastActivateTime: number,
 		},
 	},
-	Totals: { GBCRem: number? },
+	Totals: CacheTotals,
 	SystemTimes: CacheNumberMap,
 	ToyTimes: CacheNumberMap,
 	ToyPlaytimes: CacheNumberMap?,
+	WindShrine: { WindyFavor: number? }?,
 }

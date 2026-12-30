@@ -86,5 +86,5 @@ Manager.Add("blooms", function(context)
 	end
 
 	return true
-end, true, { "Avoid", "Loot", "Range", "Origin", "Passive" })
+end, true, { "Avoid", "NoFarm", "Range", "Origin", "Passive" })
 return nil

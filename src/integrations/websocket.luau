@@ -1,8 +1,9 @@
 const StateConfig = require("@s/core/config").State
 const StateFollow = require("@s/features/follow")
-
 const Tasks = require("@s/core/tasks")
-const FieldNames = require("@s/movement/field").FieldNames
+
+const Field = require("@s/movement/field")
+const FieldNames = Field.FieldNames
 
 const Integrations = require("@s/integrations")
 const HttpRequest = Integrations.Req
@@ -16,26 +17,52 @@ const Players = Services.Players
 const Player = Services.LocalPlayer
 const HttpService = Services.HttpService
 
-local closing: boolean?
 local socket: typeof(WebSocket.connect(nil :: any))?
 
-const function Follow()
-	-- stylua: ignore
-	if not socket then return end
+const function Send(msg: { [string]: any })
+	if not socket then
+		return
+	end
+
+	task.spawn(function()
+		const json = HttpService:JSONEncode(msg)
+		if _G.dev then
+			assert(State.Console).Log("Sending", json)
+		end
+
+		if socket then
+			socket:Send(json)
+		end
+	end)
+end
+
+Field.OnFollow(function(name)
+	Send({ type = "farm_field", field = name })
+end)
+
+const function FollowPlayer()
+	if not socket then
+		return
+	end
 
 	const saved = StateConfig.follow
 	const player = if saved ~= "None" then Players:FindFirstChild(saved) else nil
 
-	const msg = HttpService:JSONEncode({
+	Send({
 		type = "follow",
 		data = if saved ~= "None" and player and player:IsA("Player") then player.UserId else nil,
 	})
+end
 
-	if _G.dev then
-		assert(State.Console).Log("Sending", msg)
+const function clear_follow()
+	StateFollow.Field = nil
+	StateFollow.Following = nil
+	StateFollow.Followed = nil
+
+	const t1 = State.Task1
+	if t1 and t1.Name == "set_field" then
+		Context.Cancelled = true
 	end
-
-	socket:Send(msg)
 end
 
 const function connect()
@@ -133,25 +160,16 @@ const function connect()
 	end)
 
 	socket.OnClose:Connect(function()
-		-- stylua: ignore start
+		-- stylua: ignore
+		if socket ~= r then return end
 		socket = nil
-		if not State.Active then return end
-		console.Warn("Connection to websocket closed")
-		-- stylua: ignore end
 
-		StateFollow.Field = nil
-		StateFollow.Following = nil
-		StateFollow.Followed = nil
-
-		const t1 = State.Task1
-		if t1 and t1.Name == "set_field" then
-			Context.Cancelled = true
-		end
-
-		if closing then
-			closing = nil
+		if not State.Active then
 			return
 		end
+
+		console.Warn("Connection to websocket closed")
+		clear_follow()
 
 		Tasks.Add("websocket", function()
 			task.wait(15)
@@ -159,15 +177,16 @@ const function connect()
 		end)
 	end)
 
-	Follow()
+	FollowPlayer()
 	return true
 end
 
 const function Close()
-	if socket then
-		closing = true
-		socket:Close()
+	const old = socket
+	if old then
 		socket = nil
+		old:Close()
+		clear_follow()
 	end
 end
 
@@ -183,5 +202,6 @@ end
 return {
 	Close = Close,
 	Connect = Refresh,
-	Follow = Follow,
+	FollowPlayer = FollowPlayer,
+	Send = Send,
 }

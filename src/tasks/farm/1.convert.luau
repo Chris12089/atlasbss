@@ -10,6 +10,7 @@ const Materials = require("@s/features/materials").Run
 const FindField = require("@s/movement/field").Find
 const Equip = require("@s/features/equipment").Equip
 const Move = require("@s/movement").Move
+const WreathReady = require("@s/tasks/main/25.wreath").Ready
 
 const State = require("@s/state")
 const Context = State.Context
@@ -153,7 +154,13 @@ const function prepare_balloon(instant: boolean?, character: Model, times: Types
 	return "balloon"
 end
 
-const function should_convert(instant: boolean?, converting: boolean?): ("honey" | "balloon" | "restart")?
+const function can_use_wreath(): boolean
+	const current = State.Task1
+	const prio = Manager.Priorities.wreath
+	return current ~= nil and prio ~= nil and current.Priority > prio and not Context.Passive and WreathReady()
+end
+
+const function should_convert(instant: boolean?, converting: boolean?): ("honey" | "balloon" | "wreath" | "restart")?
 	if Context.Cancelled or Context.Cancelled2 then
 		return nil
 	end
@@ -237,6 +244,10 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 		end
 
 		if StateConfig.convert_honey and not Remotes.GetBuffInfo("Festive Blessing") then
+			if instant and can_use_wreath() then
+				return "wreath"
+			end
+
 			if StateConfig.convert_reset then
 				reset()
 			end
@@ -266,6 +277,9 @@ Manager.Add("convert", function(context, rbc: boolean?)
 	if not item and not rbc then
 		return true
 	elseif item == "restart" then
+		return false
+	elseif item == "wreath" and not rbc then
+		Manager.EnabledTasks.wreath = true
 		return false
 	end
 
@@ -323,7 +337,7 @@ Manager.Add("convert", function(context, rbc: boolean?)
 	end, 5)
 
 	return not Context.Cancelled
-end, true, { "ComboField", "IgnoreField", "IgnoreConvert" })
+end, true, { "ComboField", "NoField", "SkipConvert" })
 
 Manager.EnabledTasks.convert = true
 return nil

@@ -51,6 +51,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			"Showers",
 			"Star Saw",
 			"Petals",
+			"Triangulate",
 		}, nil, { Multiple = true, Blacklist = true, Width = 250 }),
 
 		UI.Switch("Hide Duped Tokens", "hide_duped_tokens", false),

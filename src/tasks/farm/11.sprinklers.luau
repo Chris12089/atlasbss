@@ -88,5 +88,5 @@ Manager.Add("sprinklers", function(context)
 
 	State.SprinklersField = field
 	return true
-end, true, { "ComboField", "Loot", "IgnoreSprinklers" })
+end, true, { "ComboField", "NoFarm", "SkipSprinklers" })
 return nil

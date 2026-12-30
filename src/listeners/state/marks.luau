@@ -21,6 +21,7 @@ export type MarkData = {
 	read Position: Vector3,
 	read Radius: number,
 	Field: string?,
+	Model: Model?,
 }
 
 export type MarksState = {

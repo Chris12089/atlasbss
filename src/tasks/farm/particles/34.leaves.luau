@@ -30,6 +30,10 @@ Manager.Add("leaves", function(context)
 	local id
 	local nearest, nearestd
 
+	-- stylua: ignore
+	const skip_overlap = context.NoFarm or context.Avoid
+		or not StateConfig.balloons and not StateConfig.marks
+
 	for i, data in Bucket do
 		const pos = i.Position
 
@@ -49,7 +53,7 @@ Manager.Add("leaves", function(context)
 			continue
 		end
 
-		if context.Loot or context.Avoid or not StateConfig.balloons and not StateConfig.marks or CheckOverlap(pos) then
+		if skip_overlap or CheckOverlap(pos) then
 			id = i
 			nearest = pos
 			nearestd = distance
@@ -69,5 +73,5 @@ Manager.Add("leaves", function(context)
 	end
 
 	return true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil
