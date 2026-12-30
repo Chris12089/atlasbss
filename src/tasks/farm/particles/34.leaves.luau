@@ -1,7 +1,8 @@
+const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
-const Bucket = require("@s/listeners/state").Items.Leaves
+const Items = require("@s/listeners/state").Items
 const StateConfig = require("@s/core/config").State
 
 const FarmParticle = require("@s/movement").FarmParticle
@@ -13,9 +14,16 @@ const CheckRange = require("@s/tasks/farm/check_range")
 const GetField = require("@s/tasks/farm/get_field")
 const Hit = require("@s/utils/hit")
 
-Manager.Add("leaves", function(context)
+const SPARKLES_TIME = 3
+
+const function farm(
+	context: Types.Context,
+	name: string,
+	Bucket: { [BasePart]: Types.FlowerEffectData? },
+	max_time: number
+): boolean
 	if not next(Bucket) then
-		Manager.EnabledTasks.leaves = nil
+		Manager.EnabledTasks[name] = nil
 		return true
 	end
 
@@ -68,10 +76,23 @@ Manager.Add("leaves", function(context)
 		return false
 	end
 
+	const end_time = os.clock() + max_time
 	while not context.Cancelled and not context.Cancelled2 and id and Bucket[id] do
+		if os.clock() > end_time then
+			Bucket[id] = nil
+			break
+		end
 		RunService.Heartbeat:Wait()
 	end
 
 	return true
+end
+
+Manager.Add("leaves", function(context)
+	return farm(context, "leaves", Items.Leaves, math.huge)
 end, true, { "NoFarm" })
+
+Manager.Add("sparkles", function(context)
+	return context.NoFarm and not context.LootSparkles or farm(context, "sparkles", Items.Sparkles, SPARKLES_TIME)
+end, true)
 return nil
