@@ -1,6 +1,7 @@
 const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
+const FindField = require("@s/movement/field").Find
 
 const State = require("@s/state")
 const Context = State.Context
@@ -48,7 +49,9 @@ const function added(instance: Instance)
 			}
 
 			EnabledTasks.fuzzbombs = true
-			CancelTask2("fuzzbombs")
+			if FindField(plane.Position) == State.FieldName then
+				CancelTask2("fuzzbombs")
+			end
 		end
 	end
 end

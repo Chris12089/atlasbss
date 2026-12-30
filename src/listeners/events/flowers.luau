@@ -1,7 +1,9 @@
 const StateConfig = require("@s/core/config").State
+const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
 const Manager = require("@s/core/manager")
+const FindField = require("@s/movement/field").Find
 
 const Leaves = Items.Leaves
 const Sparkles = Items.Sparkles
@@ -23,7 +25,9 @@ const function added(instance: Instance)
 
 			if StateConfig.leaves then
 				Manager.EnabledTasks.leaves = true
-				Manager.CancelTask2("leaves")
+				if FindField(parent.Position) == State.FieldName then
+					Manager.CancelTask2("leaves")
+				end
 			end
 		elseif name == "Sparkles" then
 			Sparkles[parent] = {}

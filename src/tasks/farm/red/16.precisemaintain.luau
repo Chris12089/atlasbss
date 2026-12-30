@@ -14,7 +14,6 @@ Manager.Add("precisemaintain", function(context)
 
 	for _, entry in Manager.Fallback do
 		if entry.Name == "precise" then
-			State.Task2 = entry
 			return entry.FN(context)
 		end
 	end
