@@ -96,15 +96,15 @@ const function Find(pos: Vector3): string?
 end
 
 const function Load()
+	const bees = Remotes.StatTools.CountBees() or 0
+	State.Bees = bees
+
 	table.clear(FieldSearch)
 	table.clear(AllFields)
 
 	table.clear(BlueFields)
 	table.clear(RedFields)
 	table.clear(WhiteFields)
-
-	const bees = Remotes.StatTools.CountBees() or 0
-	State.Bees = bees
 
 	for _, zone in BEE_ZONES do
 		table.move(zone.fields, 1, #zone.fields, #AllFields + 1, AllFields)
