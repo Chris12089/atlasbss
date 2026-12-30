@@ -1,6 +1,8 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
+
+const DupedTokensIcons = require("@s/utils/constants/priority/duped")
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
 
 const StateHooks = require("@s/listeners/state")
@@ -46,7 +48,13 @@ for _, icon in BearMorphIcons do
 	icon_to_bucket[icon] = bear_bucket
 end
 
-const function on_create(data: Types.DupedSpawnData): ...unknown
+const icon_to_name: { [string]: string? } = {}
+for _, token in DupedTokensIcons do
+	icon_to_name[`rbxassetid://{token.Icon}`] = token.Name
+	icon_to_name[`http://www.roblox.com/asset/?id={token.Icon}`] = token.Name
+end
+
+const function on_create(data: Types.DupedSpawnData, ...): ...unknown
 	if StateConfig.duped_tokens or StateConfig.quest_duped_tokens or StateConfig.smiley then
 		const route = icon_to_bucket[data.Icon] or default_bucket
 		const bucket = route.Bucket
@@ -56,12 +64,11 @@ const function on_create(data: Types.DupedSpawnData): ...unknown
 
 		const now = os.clock()
 		const end_time = now + (data.EndTime - workspace.ServerTime.Value)
-		const icon_id = if route == default_bucket then string.match(data.Icon, "%d+") else nil
 
 		const token: Types.DupedToken = {
 			Position = data.Pos,
 			Icon = data.Icon,
-			IconId = icon_id,
+			Name = icon_to_name[data.Icon],
 			Start = now,
 			End = end_time,
 			Bucket = bucket,
@@ -88,11 +95,11 @@ const function on_create(data: Types.DupedSpawnData): ...unknown
 	end
 
 	if not StateConfig.hide_duped_tokens then
-		return orig_create(data)
+		return orig_create(data, ...)
 	end
 end
 
-const function on_destroy(id: number, collected: boolean?): ...unknown
+const function on_destroy(id: number, collected: boolean?, ...): ...unknown
 	const token = DupedIdMap[id]
 
 	if token then
@@ -101,10 +108,10 @@ const function on_destroy(id: number, collected: boolean?): ...unknown
 		bucket[id] = nil
 	end
 
-	return orig_destroy(id, collected)
+	return orig_destroy(id, collected, ...)
 end
 
-const function on_charge(id: number): ...unknown
+const function on_charge(id: number, ...): ...unknown
 	const token = DupedIdMap[id]
 
 	if token and not token.ChargeStart then
@@ -112,11 +119,11 @@ const function on_charge(id: number): ...unknown
 	end
 
 	if not StateConfig.hide_duped_tokens then
-		return orig_charge(id)
+		return orig_charge(id, ...)
 	end
 end
 
-const function on_uncharge(id: number): ...unknown
+const function on_uncharge(id: number, ...): ...unknown
 	const token = DupedIdMap[id]
 
 	if token then
@@ -124,7 +131,7 @@ const function on_uncharge(id: number): ...unknown
 	end
 
 	if not StateConfig.hide_duped_tokens then
-		return orig_uncharge(id)
+		return orig_uncharge(id, ...)
 	end
 end
 

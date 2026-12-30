@@ -10,6 +10,9 @@ const RunService = Services.RunService
 const Lighting = Services.Lighting
 
 const Remotes = require("@s/remotes")
+const SecureCall = Remotes.SecureCall
+const Mask = require("@s/services").ReplicatedStorage.LocalBees
+
 const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/functions/rbc_mobs")
 
@@ -47,10 +50,10 @@ do -- Anti Lag
 				restorefunction(fn)
 				Hooks[fn] = nil
 
-				for _, bees in LocalBees.GetOwnerBeeArrays() do
+				for _, bees in SecureCall(LocalBees.GetOwnerBeeArrays, Mask) do
 					for _, bee in bees do
 						if bee.Body and not bee.Body.Parent then
-							LocalBees.CreateBody(bee)
+							SecureCall(LocalBees.CreateBody, Mask, bee)
 						end
 					end
 				end
