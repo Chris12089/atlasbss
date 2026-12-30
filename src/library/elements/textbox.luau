@@ -69,7 +69,7 @@ return function(
 
 	textbox.FocusLost:Connect(function()
 		const value = if number_mode then tonumber(textbox.Text) else textbox.Text
-		if value then
+		if value and not (clear_mode and value == "") then
 			text = tostring(value)
 			if on_changed then
 				on_changed(id, value)
