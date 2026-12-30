@@ -182,10 +182,9 @@ Manager.Add("toys", function(context, rbc)
 		return true
 	end
 
-	const data = Remotes.Cache()
-	const ready, cooldown = get_ready(data, wealth_only)
-
+	local ready, cooldown = get_ready(Remotes.Cache(), wealth_only)
 	local plan: { Stop }?
+	const visited: { [string]: boolean? } = {}
 
 	while next(ready) and not context.Cancelled do
 		const in_cave = (State.Root.Position - Shops.GummyBearShop).Magnitude < 500
@@ -217,6 +216,20 @@ Manager.Add("toys", function(context, rbc)
 			return false
 		end
 		failures[name] = nil
+		visited[name] = true
+
+		--more can be ready since the trip started
+		if not next(ready) then
+			ready, cooldown = get_ready(Remotes.Cache(), wealth_only)
+			plan = nil
+
+			for done in visited do
+				if ready[done] then
+					ready[done] = nil
+					cooldown = math.min(cooldown, 30)
+				end
+			end
+		end
 	end
 
 	if context.Cancelled then
