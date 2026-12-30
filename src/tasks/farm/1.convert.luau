@@ -19,6 +19,7 @@ const Services = require("@s/services")
 const WaitWhile = Services.WaitWhile
 const RunService = Services.RunService
 const Player = Services.LocalPlayer
+const Items = require("@s/listeners/state").Items
 
 local lastfull: number?
 const function get_bag_percentage(): number
@@ -304,8 +305,14 @@ Manager.Add("convert", function(context, rbc: boolean?)
 			const cache = Cache()
 			const times = cache.PlayerActiveTimes
 			const now = workspace:GetServerTimeNow()
+			const minimum = StateConfig.convert_cool_breeze_blessing_min
+			const blessing = Items.GetOccupiedHiveBalloonBlessing()
+			const use_for_balloon = if not StateConfig.convert_cool_breeze_balloon
+				then true
+				elseif item == "balloon" then minimum <= 0 or blessing ~= nil and blessing >= minimum
+				else false
 
-			if (cache.Eggs.Snowflake or 0) > 0 and (not times["Snowflake"] or now - times["Snowflake"] > 3) then
+			if use_for_balloon and (cache.Eggs.Snowflake or 0) > 0 and (not times["Snowflake"] or now - times["Snowflake"] > 3) then
 				Remotes.Event.PlayerActivesCommand({ Name = "Snowflake" })
 				times["Snowflake"] = now
 			end

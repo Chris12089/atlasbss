@@ -74,6 +74,8 @@ export type StateConfig = {
 	convert_honey_mask_wreath: boolean,
 	convert_default_mask: "Demon Mask" | "Diamond Mask" | "Gummy Mask" | "Bubble Mask" | "Fire Mask",
 	convert_cool_breeze: boolean,
+	convert_cool_breeze_balloon: boolean,
+	convert_cool_breeze_blessing_min: number,
 	convert_snowflake: boolean,
 	convert_snowflake_at: number,
 	sprouts_enabled: boolean,
