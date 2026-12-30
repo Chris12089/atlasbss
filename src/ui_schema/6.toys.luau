@@ -43,6 +43,10 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			UI.Switch("Auto Extreme Memory Match", "memorymatch_extreme", false),
 			UI.Switch("Auto Winter Memory Match", "memorymatch_winter", false, { ShowIf = { Id = IsBeesmas } }),
 			UI.Button("Configure Item Blacklist", "memorymatch_bl_open"),
+			UI.Switch("Rare Hunt", "memorymatch_rare_hunt", false),
+			UI.Button("Configure Rare Hunt", "memorymatch_rare_open", {
+				ShowIf = { Id = "memorymatch_rare_hunt" },
+			}),
 		}),
 
 		UI.Folder("Gummy Beacon", {

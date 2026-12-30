@@ -10,6 +10,10 @@ for name: string, data: typeof(GameTypes.Basic) in GameTypes do
 			Multiple = true,
 			Width = 250,
 		}),
+		UI.Dropdown("Rare Hunt Items", `memorymatch_rare_{name}`, {}, nil, {
+			Multiple = true,
+			Width = 250,
+		}),
 	})
 
 	table.insert(folders, folder)

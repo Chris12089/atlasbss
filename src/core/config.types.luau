@@ -339,6 +339,7 @@ export type StateConfig = {
 	memorymatch_night: boolean,
 	memorymatch_extreme: boolean,
 	memorymatch_winter: boolean,
+	memorymatch_rare_hunt: boolean,
 	gummy_beacon: boolean,
 	gummy_beacon_activate: boolean,
 	gummy_beacon_fields_bl: { [string]: boolean? },

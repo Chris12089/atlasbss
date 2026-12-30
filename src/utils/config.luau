@@ -188,11 +188,15 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 		local new = default
 
 		if type(import) == "table" and type(default) == "table" then
-			const selected: { [string]: boolean? } = {}
+			const selected: { [string]: (boolean | number)? } = {}
 
 			for key, value in import do
-				if type(key) == "string" and value == true then
-					selected[key] = true
+				if type(key) == "string" then
+					if value == true then
+						selected[key] = true
+					elseif type(value) == "number" and value == value and value >= 1 and value < math.huge then
+						selected[key] = math.floor(value)
+					end
 				end
 			end
 
