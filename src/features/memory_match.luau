@@ -46,59 +46,122 @@ const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlo
 	const slots = active_game.Grid.SlotArray
 	const matched = active_game.MatchedTiles
 	const revealed = active_game.RevealedTiles
+	const num_tiles = active_game.NumTiles
 
-	const blacklist = StateConfig[`memorymatch_bl_{active_game.GameType.Name}`]
+	const game_name = active_game.GameType.Name
+	const blacklist = StateConfig[`memorymatch_bl_{game_name}`]
 	assert(type(blacklist) == "table")
+
+	const rare_hunt = StateConfig.memorymatch_rare_hunt == true
+	const rare_table = if rare_hunt then StateConfig[`memorymatch_rare_{game_name}`] else nil
+
+	const function get_prio(reward: string): number
+		if type(rare_table) == "table" then
+			const p = rare_table[reward]
+			if type(p) == "number" then
+				return p
+			end
+		end
+		return 0
+	end
+
+	local has_unrevealed = false
+	const by_reward: { [string]: { number } } = {}
+
+	for i = 1, num_tiles do
+		if matched[i] then
+			continue
+		end
+
+		const reward = revealed[i]
+		if not reward then
+			has_unrevealed = true
+			continue
+		end
+
+		if blacklist[reward] then
+			continue
+		end
+
+		local indices = by_reward[reward]
+		if not indices then
+			indices = {}
+			by_reward[reward] = indices
+		end
+		table.insert(indices, i)
+	end
+
+	local hunt_prio = 0
+	if rare_hunt and has_unrevealed then
+		for reward, indices in by_reward do
+			if #indices == 1 then
+				const prio = get_prio(reward)
+				if prio > hunt_prio then
+					hunt_prio = prio
+				end
+			end
+		end
+	end
 
 	const flipped = active_game.LastSelectedIndex
 	if flipped and not matched[flipped] then
 		const reward = revealed[flipped]
 
 		if reward and not blacklist[reward] then
-			for i, slot in slots do
-				if i ~= flipped and not matched[i] and revealed[i] == reward and slot.Tile.Flipped then
-					return { slot }
+			const indices = by_reward[reward]
+			if indices then
+				for _, i in indices do
+					const slot = slots[i]
+					if i ~= flipped and slot.Tile.Flipped then
+						if
+							not rare_hunt
+							or hunt_prio == 0
+							or active_game.Chances <= 1
+							or get_prio(reward) >= hunt_prio
+						then
+							return { slot }
+						end
+						break
+					end
 				end
 			end
+		end
+
+		return nil
+	end
+
+	local best_matches: { Types.MemoryMatchSlot }?
+	local best_prio = -1
+
+	for reward, indices in by_reward do
+		if #indices < 2 then
+			continue
+		end
+
+		const prio = get_prio(reward)
+		if best_matches and prio <= best_prio then
+			continue
+		end
+
+		const matches = table.create(2) :: { Types.MemoryMatchSlot }
+		for _, idx in indices do
+			const slot = slots[idx]
+			if slot.Tile.Flipped then
+				table.insert(matches, slot)
+				if #matches == 2 then
+					break
+				end
+			end
+		end
+
+		if #matches > 0 then
+			best_matches = matches
+			best_prio = prio
 		end
 	end
 
-	for i, slot1 in slots do
-		if matched[i] then
-			continue
-		end
-
-		const reward1 = revealed[i]
-		if not reward1 or blacklist[reward1] then
-			continue
-		end
-
-		for i2, slot2 in slots do
-			if i == i2 or matched[i2] then
-				continue
-			end
-
-			const reward2 = revealed[i2]
-			if not reward2 then
-				continue
-			end
-
-			if reward1 == reward2 then
-				const matches = table.create(2) :: { Types.MemoryMatchSlot }
-
-				if slot1.Tile.Flipped then
-					table.insert(matches, slot1)
-				end
-
-				if slot2.Tile.Flipped then
-					table.insert(matches, slot2)
-				end
-
-				if #matches > 0 then
-					return matches
-				end
-			end
-		end
+	if best_matches and (not rare_hunt or hunt_prio == 0 or best_prio >= hunt_prio) then
+		return best_matches
 	end
 
 	return nil

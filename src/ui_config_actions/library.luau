@@ -49,7 +49,11 @@ return function(library: Types.UI)
 	end)
 
 	OnChange("memorymatch_bl_open", function()
-		Modals.MemoryMatch(library)
+		Modals.MemoryMatch(library, "blacklist")
+	end)
+
+	OnChange("memorymatch_rare_open", function()
+		Modals.MemoryMatch(library, "rare")
 	end)
 
 	OnChange("materials_open", function()

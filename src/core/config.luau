@@ -2,7 +2,7 @@ const Types = require("@s/types")
 const State = require("@s/state")
 const HttpService = require("@s/services").HttpService
 
-export type ConfigValue = boolean | number | string | { [string]: boolean? }
+export type ConfigValue = boolean | number | string | { [string]: (boolean | number)? }
 export type ActionCallback = (new: ConfigValue?, old: ConfigValue?, loaded: boolean?) -> ()
 
 export type ConfigEvents = {
