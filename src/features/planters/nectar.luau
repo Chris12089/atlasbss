@@ -14,6 +14,7 @@ const Planting = require("@s/features/planters/plant")
 
 const NectarFields = require("@s/utils/constants/planters/nectar_fields")
 const Nectars = require("@s/utils/constants/planters/nectars")
+const Travel = require("@s/movement/pathfinding/travel")
 
 const function Check(): string?
 	if not next(StateConfig.planters_nectar_allowed_planters) then
@@ -42,12 +43,19 @@ const function Harvest(planters: { Types.Planter }): boolean
 		IgnoreSmoking = StateConfig.planters_nectar_ignore_smoking,
 	}
 
+	const ready: { Types.Planter } = {}
 	for _, planter in planters do
-		if
-			Harvesting.CanHarvest(planter, config)
-			and Harvesting.IsGrown(planter, config)
-			and Harvesting.Harvest(planter)
-		then
+		if Harvesting.CanHarvest(planter, config) and Harvesting.IsGrown(planter, config) then
+			table.insert(ready, planter)
+		end
+	end
+
+	for _, planter in
+		Travel.Sort(ready, function(planter: Types.Planter): Vector3
+			return planter.Pos
+		end)
+	do
+		if Harvesting.Harvest(planter) then
 			return true
 		end
 	end
