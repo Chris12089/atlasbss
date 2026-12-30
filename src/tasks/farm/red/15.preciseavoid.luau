@@ -10,6 +10,7 @@ const Group = Items.PreciseGroup
 const Bucket = Items.Precise
 
 const CheckRange = require("@s/tasks/farm/check_range")
+const PreciseBuffs = require("@s/tasks/farm/red/precise_buffs")
 const Hit = require("@s/utils/hit")
 
 const Services = require("@s/services")
@@ -37,7 +38,12 @@ Manager.Add("preciseavoid", function(context)
 		return true
 	end
 
+	const now = os.clock()
+	const server_time = workspace:GetServerTimeNow()
 	const started, combo = GetBuffInfo("Precision")
+
+	const need_focus, need_red = PreciseBuffs.GetUrgentBuffs(field, now, server_time)
+	const preserve_red = need_red and not PreciseBuffs.IsPrecisionCritical(server_time)
 
 	-- Collect all 3 targets during scorching
 	local scorching_collect_all = if StateConfig.scorching then GetBuffInfo("Scorching Star Aura") else nil
@@ -57,40 +63,71 @@ Manager.Add("preciseavoid", function(context)
 	-- Collect mark if not scorching and combo 10 and <30s since precision started
 	const collectmark = started
 		and not scorching_collect_all
+		and not need_focus
 		and StateConfig.precise_mark
 		and combo == 10
-		and workspace:GetServerTimeNow() - started < 30
+		and server_time - started < 30
 
 	const speed = State.Humanoid.WalkSpeed
 	const start_pos = State.Root.Position
 
-	local id, nearest_action
-	local nearest, nearestd
+	const group_total: { [number]: number } = {}
+	const group_touched: { [number]: number } = {}
+	const group_non_mark_touched: { [number]: boolean } = {}
+	const group_nearest: { [number]: number } = {}
+	const group_nearest_d: { [number]: number } = {}
 
+	for i, instance in Bucket do
+		if instance.Field ~= field then
+			continue
+		end
+
+		const group = Group[i]
+		if not group then
+			continue
+		end
+
+		group_total[group] = (group_total[group] or 0) + 1
+
+		if instance.Touched or Collected[i] then
+			group_touched[group] = (group_touched[group] or 0) + 1
+			if not instance.Mark then
+				group_non_mark_touched[group] = true
+			end
+		else
+			const pos = instance.Position
+			const dx = pos.X - start_pos.X
+			const dz = pos.Z - start_pos.Z
+			const distance = dx * dx + dz * dz
+
+			if
+				instance.End - now - 0.5 >= math.sqrt(distance) / speed
+				and (not context.XFlame or CheckRange(pos, context.Origin, context.Range))
+			then
+				const best_d = group_nearest_d[group]
+				if not best_d or distance < best_d then
+					group_nearest[group] = i
+					group_nearest_d[group] = distance
+				end
+			end
+		end
+	end
+
+	const actions: { [number]: string } = {}
 	for i, instance in Bucket do
 		if instance.Touched or instance.Field ~= field or Collected[i] then
 			continue
 		end
 
-		local action = "Collect"
-		if collectmark then
-			action = nil
-			local group_amount = 0
-			const group = Group[i]
+		const group = Group[i]
+		const total = if group then (group_total[group] or 0) else 0
+		const touched = if group then (group_touched[group] or 0) else 0
+		const non_mark_touched = if group then group_non_mark_touched[group] else nil
 
-			for instance2, group2 in Group do
-				if group == group2 then
-					group_amount += 1
-					const target = Bucket[instance2]
-
-					if target and not target.Mark and target.Touched then
-						action = "Collect"
-					end
-				end
-			end
-
-			if not action then
-				if group_amount == 3 and instance.Mark then
+		local action: string?
+		if preserve_red then
+			if collectmark and total == 3 and not non_mark_touched then
+				if instance.Mark then
 					action = "Purple"
 				else
 					const avoid = context.Avoid or {}
@@ -98,32 +135,62 @@ Manager.Add("preciseavoid", function(context)
 
 					avoid[instance.Position] = 8
 				end
+			elseif need_focus and touched == 0 and total >= 2 and group and group_nearest[group] == i then
+				action = "Collect"
+			else
+				const avoid = context.Avoid or {}
+				context.Avoid = avoid
+
+				avoid[instance.Position] = 8
 			end
+		elseif collectmark and not non_mark_touched then
+			if total == 3 and instance.Mark then
+				action = "Purple"
+			else
+				const avoid = context.Avoid or {}
+				context.Avoid = avoid
+
+				avoid[instance.Position] = 8
+			end
+		else
+			action = "Collect"
 		end
 
 		if action then
-			const pos = instance.Position
-			const dx = pos.X - start_pos.X
-			const dz = pos.Z - start_pos.Z
-			const distance = dx * dx + dz * dz
-
-			if instance.End - os.clock() - 0.5 < math.sqrt(distance) / speed then
-				continue
-			end
-
-			if
-				nearestd and distance >= nearestd
-				or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
-				or context.Avoid and Hit(context.Avoid, start_pos, pos)
-			then
-				continue
-			end
-
-			id = i
-			nearest = pos
-			nearestd = distance
-			nearest_action = action
+			actions[i] = action
 		end
+	end
+
+	local id, nearest_action
+	local nearest, nearestd
+
+	for i, action in actions do
+		const instance = Bucket[i]
+		if not instance then
+			continue
+		end
+
+		const pos = instance.Position
+		const dx = pos.X - start_pos.X
+		const dz = pos.Z - start_pos.Z
+		const distance = dx * dx + dz * dz
+
+		if instance.End - now - 0.5 < math.sqrt(distance) / speed then
+			continue
+		end
+
+		if
+			nearestd and distance >= nearestd
+			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
+			or action ~= "Purple" and context.Avoid and Hit(context.Avoid, start_pos, pos)
+		then
+			continue
+		end
+
+		id = i
+		nearest = pos
+		nearestd = distance
+		nearest_action = action
 	end
 
 	if id and nearest_action and nearest then

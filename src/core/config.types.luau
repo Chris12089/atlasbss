@@ -42,6 +42,8 @@ export type StateConfig = {
 	flames: boolean,
 	precise: boolean,
 	precise_mark: boolean,
+	precise_focus: boolean,
+	precise_red_boost: boolean,
 	precise_mark_stand: boolean,
 	pop_star: boolean,
 	bubbles: boolean,

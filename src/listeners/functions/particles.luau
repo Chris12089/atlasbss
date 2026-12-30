@@ -1,7 +1,9 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
-const Player = require("@s/services").LocalPlayer
+const Services = require("@s/services")
+const Player = Services.LocalPlayer
+const BeamDur = Services.ReplicatedStorage.Config.TargetPracticeBeamDur.Value
 
 const State = require("@s/state")
 const Context = State.Context
@@ -264,7 +266,7 @@ const function on_event(name: string, t: unknown): ...unknown
 					Precise[id] = {
 						Field = field,
 						Position = pos,
-						End = clock() + 2.5,
+						End = clock() + BeamDur,
 						Mark = data.Mark,
 					}
 
