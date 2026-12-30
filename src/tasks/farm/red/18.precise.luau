@@ -27,11 +27,18 @@ Manager.Add("precise", function(context)
 		return true
 	end
 
-	local convert = StateConfig.convert_precise_stand
-		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+	context.Precise = nil
 
 	local id = data.ID
 	local nearest = data.Pos
+	if not Bucket[id] or Collected[id] then
+		return true
+	end
+
+	context.Priority = Manager.Priorities.preciseavoid
+
+	local convert = StateConfig.convert_precise_stand
+		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
 
 	if data.Action == "Purple" then
 		const field_pos = State.FieldPosition
@@ -85,7 +92,7 @@ Manager.Add("precise", function(context)
 		const speed = State.Humanoid.WalkSpeed
 		const end_time = os.clock() + 4
 
-		while nearest and os.clock() < end_time and RunService.Heartbeat:Wait() do
+		while nearest and os.clock() < end_time do
 			if not FarmParticle(nearest, 6, Bucket, id, nil, true) then
 				return false
 			end
@@ -132,8 +139,9 @@ Manager.Add("precise", function(context)
 				id = id2
 			end
 		end
-	elseif not FarmParticle(nearest, 6, Bucket, id, nil, true) then
-		return true
+	else
+		FarmParticle(nearest, 6, Bucket, id, nil, true)
+		return false
 	end
 
 	return true

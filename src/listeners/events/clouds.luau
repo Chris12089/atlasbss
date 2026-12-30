@@ -1,6 +1,8 @@
 const Manager = require("@s/core/manager")
+const State = require("@s/state")
 const Listeners = require("@s/core/listeners")
 const StateConfig = require("@s/core/config").State
+const FindField = require("@s/movement/field").Find
 
 const Items = require("@s/listeners/state").Items
 const Clouds = Items.Cloud
@@ -16,7 +18,9 @@ const function added(instance: Instance)
 	}
 
 	Manager.EnabledTasks.clouds = true
-	Manager.CancelTask2("clouds")
+	if FindField(plane.Position) == State.FieldName then
+		Manager.CancelTask2("clouds")
+	end
 end
 
 const function removed(instance: Instance)

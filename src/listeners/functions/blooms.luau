@@ -1,6 +1,8 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
+const FindField = require("@s/movement/field").Find
 
 const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
@@ -26,7 +28,9 @@ const function on_spawn(data: Types.BloomSpawnData, ...: unknown): ...unknown
 
 		if farm then
 			Manager.EnabledTasks.blooms = true
-			Manager.CancelTask2("blooms")
+			if FindField(data.Pos) == State.FieldName then
+				Manager.CancelTask2("blooms")
+			end
 		end
 	end
 
