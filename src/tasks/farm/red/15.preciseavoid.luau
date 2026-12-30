@@ -30,7 +30,10 @@ Manager.Add("preciseavoid", function(context)
 	if not field then return false end
 	-- stylua: ignore end
 
+	const scorching = GetBuffInfo("Scorching Star Aura")
+
 	const convert = StateConfig.convert_precise_stand
+		and not (StateConfig.convert_precise_no_scorching and scorching)
 		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
 
 	if not StateConfig.precise and not convert then
@@ -40,7 +43,7 @@ Manager.Add("preciseavoid", function(context)
 	const started, combo = GetBuffInfo("Precision")
 
 	-- Collect all 3 targets during scorching
-	local scorching_collect_all = if StateConfig.scorching then GetBuffInfo("Scorching Star Aura") else nil
+	local scorching_collect_all = if StateConfig.scorching then scorching else nil
 
 	-- Collect mark if <3 during scorching
 	if scorching_collect_all then

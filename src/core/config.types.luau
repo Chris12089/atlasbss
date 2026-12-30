@@ -56,6 +56,7 @@ export type StateConfig = {
 	convert_wait_time: number,
 	convert_precise_stand: boolean,
 	convert_precise_stand_at: number,
+	convert_precise_no_scorching: boolean,
 	convert_coconut_stand: boolean,
 	convert_coconut_stand_at: number,
 	convert_coconut_use: boolean,

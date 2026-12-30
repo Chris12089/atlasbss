@@ -21,14 +21,19 @@ const CoreStats = Services.LocalPlayer.CoreStats
 const Capacity = CoreStats.Capacity
 const Pollen = CoreStats.Pollen
 
+const function should_convert(scorching: number?): boolean
+	return StateConfig.convert_precise_stand
+		and not (StateConfig.convert_precise_no_scorching and scorching)
+		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+end
+
 Manager.Add("precise", function(context)
 	const data = context.Precise
 	if not data then
 		return true
 	end
 
-	local convert = StateConfig.convert_precise_stand
-		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+	local convert = should_convert(GetBuffInfo("Scorching Star Aura"))
 
 	local id = data.ID
 	local nearest = data.Pos
@@ -59,12 +64,12 @@ Manager.Add("precise", function(context)
 				end
 			end
 
-			convert = StateConfig.convert_precise_stand
-				and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+			const scorching = GetBuffInfo("Scorching Star Aura")
+			convert = should_convert(scorching)
 
 			Collected[id] = true
 
-			if convert or StateConfig.convert_precise_stand and not GetBuffInfo("Scorching Star Aura") then
+			if convert or StateConfig.convert_precise_stand and not scorching then
 				context.Priority = Manager.Priorities.preciseavoid
 				const end_time = os.clock() + 4
 
@@ -120,11 +125,13 @@ Manager.Add("precise", function(context)
 			end
 
 			if amount > 2 and valid == 0 then
-				context.Priority = Manager.Priorities.preciseavoid
+				if not (StateConfig.convert_precise_no_scorching and GetBuffInfo("Scorching Star Aura")) then
+					context.Priority = Manager.Priorities.preciseavoid
 
-				WaitWhile(function()
-					return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
-				end, 4)
+					WaitWhile(function()
+						return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
+					end, 4)
+				end
 
 				return true
 			else
