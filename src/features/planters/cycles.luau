@@ -6,7 +6,6 @@ const PlantersState = Planters.State
 
 const Harvesting = require("@s/features/planters/harvest")
 const Planting = require("@s/features/planters/plant")
-const Travel = require("@s/movement/pathfinding/travel")
 
 const CYCLE_AMOUNT = 5
 local current_cycle: number?
@@ -94,17 +93,7 @@ const function Harvest(planters: { Types.Planter }): boolean
 		end
 	end
 
-	for _, planter in
-		Travel.Sort(ready, function(planter: Types.Planter): Vector3
-			return planter.Pos
-		end)
-	do
-		if Harvesting.Harvest(planter) then
-			return true
-		end
-	end
-
-	return false
+	return Harvesting.HarvestAny(ready)
 end
 
 const function Plant(): boolean

@@ -1,122 +1,76 @@
-const Types = require("@s/types")
 const State = require("@s/state")
-const StateConfig = require("@s/core/config").State
+const GetCosts = require("@s/movement/pathfinding").GetCosts
+const PlanTrip = require("@s/movement/pathfinding/plan_trip")
 
-const GetPath = require("@s/movement/pathfinding").GetPath
-const ShortcutCost = require("@s/movement/pathfinding/shortcut_cost")
-const CannonLinks = require("@s/movement/pathfinding/mesh_data/cannonlinks") :: { [number]: { [number]: string? } }
+--every stop needs a search and doubles the orders to compare, so the furthest ones are left for later
+const MAX_PLANNED = 8
 
-const shortcut_labels: { [string]: boolean? } = {}
-for _, links in CannonLinks do
-	for _, label in links do
-		shortcut_labels[label] = true
-	end
-end
+type Stop = { Index: number, Cost: number }
 
--- Length of a route in studs, with cannon and portal legs counted by the time they take.
-const function RouteCost(start: Vector3, path: Types.Path): number
-	const walk_speed = math.max(State.Humanoid.WalkSpeed, 16)
-	local previous = start
-	local cost = 0
-
-	for _, point in path do
-		const distance = (point.Position - previous).Magnitude
-		cost += if shortcut_labels[point.Label] then ShortcutCost(point.Label, distance, walk_speed) else distance
-		previous = point.Position
-	end
-
-	return cost
-end
-
-const function Cost(from: Vector3, to: Vector3): number
-	if (to - from).Magnitude <= 9 then
-		return 0
-	end
-
-	const path = GetPath(from, to, StateConfig.cannon, StateConfig.jump_shortcuts)
-	return if path then RouteCost(from, path) else math.huge
-end
-
--- Above this many stops the route searches add up, so just go closest first.
-const MAX_PLANNED = 5
-
--- Orders stops for the shortest total trip from the player.
--- Routes are only searched when there is a choice to make.
+--- Orders stops for the shortest trip around all of them and back to the field.
+--- Stops that can't be reached are last
 const function Sort<T>(items: { T }, position: (T) -> Vector3): { T }
 	const count = #items
-	if count < 2 then
-		return items
+	if count == 0 then
+		return {}
 	end
 
-	const start = State.Root.Position
-	const first: { number } = {}
+	const positions = table.create(count, Vector3.zero)
 	for i, item in items do
-		first[i] = Cost(start, position(item))
+		positions[i] = position(item)
 	end
 
-	local best: { number }?
-	local best_cost = math.huge
+	const reachable: { Stop } = {}
+	const unreachable: { T } = {}
 
-	if count <= MAX_PLANNED then
-		const between: { { number } } = {}
-		for i, from in items do
-			between[i] = {}
-			for j, to in items do
-				between[i][j] = if i == j then 0 else Cost(position(from), position(to))
-			end
+	for i, cost in GetCosts(State.Root.Position, positions) do
+		if cost < math.huge then
+			table.insert(reachable, { Index = i, Cost = cost })
+		else
+			table.insert(unreachable, items[i])
 		end
-
-		const order: { number } = {}
-		const used: { [number]: boolean? } = {}
-
-		const function search(cost: number)
-			if cost >= best_cost then
-				return
-			end
-
-			if #order == count then
-				best, best_cost = table.clone(order), cost
-				return
-			end
-
-			const last = order[#order]
-			for i = 1, count do
-				if not used[i] then
-					used[i] = true
-					table.insert(order, i)
-					search(cost + if last then between[last][i] else first[i])
-					table.remove(order)
-					used[i] = nil
-				end
-			end
-		end
-
-		search(0)
 	end
 
-	-- too many stops, or one of them has no route
-	if not best then
-		const closest: { number } = {}
-		for i = 1, count do
-			closest[i] = i
-		end
+	table.sort(reachable, function(a: Stop, b: Stop): boolean
+		return a.Cost < b.Cost
+	end)
 
-		table.sort(closest, function(a: number, b: number): boolean
-			return first[a] < first[b]
-		end)
-		best = closest
-	end
-
+	const planned = math.min(#reachable, MAX_PLANNED)
 	const sorted: { T } = {}
-	for i, index in assert(best) do
-		sorted[i] = items[index]
+
+	if planned > 1 then
+		const stops = table.create(planned, Vector3.zero)
+		const first = table.create(planned, 0)
+
+		for i = 1, planned do
+			const stop = reachable[i]
+			stops[i] = positions[stop.Index]
+			first[i] = stop.Cost
+		end
+
+		const field = State.FarmingField
+		if field then
+			table.insert(stops, field.Position)
+		end
+
+		const between: { { number } } = {}
+		for i = 1, planned do
+			between[i] = GetCosts(stops[i], stops)
+		end
+
+		for _, i in PlanTrip(first, between) do
+			table.insert(sorted, items[reachable[i].Index])
+		end
 	end
 
-	table.move(sorted, 1, count, 1, items)
-	return items
+	for i = #sorted + 1, #reachable do
+		table.insert(sorted, items[reachable[i].Index])
+	end
+
+	table.move(unreachable, 1, #unreachable, #sorted + 1, sorted)
+	return sorted
 end
 
 return {
-	RouteCost = RouteCost,
 	Sort = Sort,
 }

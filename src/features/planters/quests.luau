@@ -14,7 +14,6 @@ const Planting = require("@s/features/planters/plant")
 
 const PlanterItems = require("@s/utils/constants/planters/planter_items")
 const NectarFields = require("@s/utils/constants/planters/nectar_fields")
-const Travel = require("@s/movement/pathfinding/travel")
 
 const function is_for_quest(planter: Types.Planter, quest: Types.QuestData): boolean
 	const field = Field.Find(planter.Pos)
@@ -70,30 +69,20 @@ end
 
 const function Harvest(quests: { Types.QuestData }): boolean
 	const ready: { Types.Planter } = {}
+
 	for _, planter in GetPlanters() do
 		if not can_harvest(planter) then
 			continue
 		end
 
-		for _, quest in quests do
-			if is_wanted(planter, quest) then
-				table.insert(ready, planter)
-				break
-			end
+		--it was planted for a quest that is already finished
+		const field = QuestFields[planter.Type]
+		if IsForQuests(planter, quests) or field and field == Field.Find(planter.Pos) then
+			table.insert(ready, planter)
 		end
 	end
 
-	for _, planter in
-		Travel.Sort(ready, function(planter: Types.Planter): Vector3
-			return planter.Pos
-		end)
-	do
-		if Harvesting.Harvest(planter) then
-			return true
-		end
-	end
-
-	return false
+	return Harvesting.HarvestAny(ready)
 end
 
 const function find_best_item(item: string, available: Types.PlanterTypes): (Types.PlanterTypeName?, string?)
