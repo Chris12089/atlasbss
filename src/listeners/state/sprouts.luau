@@ -10,7 +10,7 @@ export type Sprout = {
 
 export type SproutsState = {
 	Sprout: { [Instance]: Sprout? },
-	SproutCurrentRarity: number?,
+	SproutCurrent: Instance?,
 	SproutLooting: boolean?,
 }
 

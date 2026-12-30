@@ -10,6 +10,7 @@ require("@s/tasks/tabs/10.config")
 -- main
 require("@s/tasks/main/2.menus")
 require("@s/tasks/main/13.sprouts")
+require("@s/tasks/main/14.puffshrooms")
 require("@s/tasks/main/15.passives")
 require("@s/tasks/main/17.planters")
 require("@s/tasks/main/18.claim_quests")

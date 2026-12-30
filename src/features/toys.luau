@@ -181,23 +181,28 @@ const function collect_loot(name: string): boolean
 	end
 
 	const options: Types.Context = {
-		Loot = true,
-		Loot2 = name ~= "Snow Machine",
-		IgnoreMask = true,
-		IgnoreMats = true,
-		IgnoreConvert = true,
-		IgnoreSprinklers = true,
-		IgnoreStatus = true,
+		NoFarm = true,
+		LootOnly = true,
+		LootTreats = name ~= "Snow Machine" and name ~= "Honeystorm",
+
+		SkipMask = true,
+		SkipMats = true,
+		SkipConvert = true,
+		SkipSprinklers = true,
+		SkipStatus = true,
 	}
 
 	if not field then
+		options.SkipFlower = true
 		options.Origin = State.Root.Position
 		options.Range = if name == "Wind Shrine" then 50 else 25
 
-		options.IgnoreField = true
-		options.IgnoreFlower = true
+		options.NoField = true
 		options.IgnorePrio = true
-		options.IgnoreHeight = name ~= "Onett's Lid Art"
+
+		if name == "Onett's Lid Art" then
+			options.IgnoreHeight = true
+		end
 	end
 
 	--todo snowflake priority.sprout["6087969886"] = true

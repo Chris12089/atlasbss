@@ -12,7 +12,7 @@ const Remotes = require("@s/remotes")
 const SecureCall = Remotes.SecureCall
 
 const LocalCollect = Remotes.LocalCollect
-const ClickManager = Remotes.ClickManager
+const Mask = require("@s/services").ReplicatedStorage.ClickManager
 
 const function autofarm(value: Types.ConfigValue?)
 	Context.Cancelled = true
@@ -29,8 +29,8 @@ const function autofarm(value: Types.ConfigValue?)
 					continue
 				end
 
-				SecureCall(LocalCollect.Run, ClickManager)
-				const t = SecureCall(LocalCollect.GetCollectorCooldown, ClickManager)
+				SecureCall(LocalCollect.Run, Mask)
+				const t = SecureCall(LocalCollect.GetCollectorCooldown, Mask)
 				task.wait(t)
 			end
 		end)

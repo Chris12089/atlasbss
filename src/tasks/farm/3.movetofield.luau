@@ -33,7 +33,7 @@ Manager.Add("movetofield", function(context)
 	end
 
 	return Field.Find(root.Position) == field
-end, true, { "IgnoreField" })
+end, true, { "NoField" })
 
 Manager.EnabledTasks.movetofield = true
 return nil

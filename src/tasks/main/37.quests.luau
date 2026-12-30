@@ -134,6 +134,10 @@ const BloomsToggle = require("@s/listeners/functions/blooms")
 Config.OnChange("quest_near_blooms", BloomsToggle)
 BloomsToggle()
 
+const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
+Config.OnChange("quest_puffs", PuffshroomsToggle)
+PuffshroomsToggle()
+
 const function refresh()
 	Quests.Reset()
 	Manager.Cancel("quests", StateConfig.quest_enabled, State.Task1, "Cancelled", true)
@@ -141,7 +145,6 @@ end
 
 for _, name in
 	{
-		"quest_enabled",
 		"quest_best_blue_field",
 		"quest_best_red_field",
 		"quest_best_white_field",
@@ -155,6 +158,11 @@ for _, name in
 do
 	Config.OnChange(name, refresh)
 end
+
+Config.OnChange("quest_enabled", function()
+	refresh()
+	PuffshroomsToggle()
+end)
 
 refresh()
 return nil
