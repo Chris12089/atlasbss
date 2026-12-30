@@ -11,6 +11,7 @@ local on_follow: ((name: string) -> ())?
 const FieldSearch: {
 	{
 		read name: string,
+		read height: number,
 		read min: Vector3,
 		read max: Vector3,
 	}
@@ -21,30 +22,25 @@ const BlueFields: { string } = {}
 const RedFields: { string } = {}
 const WhiteFields: { string } = {}
 
-const DEFAULT_SIZE_OFFSET = Vector3.new(-5, 0, -5)
+const DEFAULT_SIZE_OFFSET = Vector3.new(-4, 0, -4)
 const SIZE_OFFSETS: { read [string]: Vector3? } = {
 	["Ant Field"] = Vector3.new(1, 0, 9),
-	["Bamboo Field"] = Vector3.new(-11, 0, -13),
-	["Clover Field"] = Vector3.new(-10, 0, -10),
-	["Coconut Field"] = Vector3.new(-10, 0, -10),
-	["Dandelion Field"] = Vector3.new(-10, 0, -10),
-	["Mountain Top Field"] = Vector3.new(-10, 0, -10),
-	["Mushroom Field"] = Vector3.new(-10, 0, -10),
-	["Pine Tree Forest"] = Vector3.new(-10, 0, -10),
-	["Pineapple Patch"] = Vector3.new(-10, 0, -10),
-	["Pumpkin Patch"] = Vector3.new(-10, 0, -10),
-	["Rose Field"] = Vector3.new(-10, 0, -10),
-	["Spider Field"] = Vector3.new(-10, 0, -10),
-	["Strawberry Field"] = Vector3.new(-10, 0, -10),
+	["Bamboo Field"] = Vector3.new(-11, 0, -4),
+	["Blue Flower Field"] = Vector3.new(-4, 0, -5),
+	["Coconut Field"] = Vector3.new(-10, 0, -6),
+	["Rose Field"] = Vector3.new(-10, 0, -6),
+	["Spider Field"] = Vector3.new(-4, 0, -10),
+	["Strawberry Field"] = Vector3.new(-10, 0, -4),
 	["Stump Field"] = Vector3.new(-25, 0, -25),
-	["Sunflower Field"] = Vector3.new(-10, 0, -10),
 }
 
+const FIELD_DEPTH = 10
 const DEFAULT_HALF = Vector3.new(5, 100, 5)
+
 const HALF: { read [string]: Vector3? } = {
-	["Clover Field"] = Vector3.new(0, 100, 5),
-	["Blue Flower Field"] = Vector3.new(5, 100, 0),
-	["Stump Field"] = Vector3.new(-5, 100, -5),
+	["Clover Field"] = Vector3.new(2, 100, 5),
+	["Blue Flower Field"] = Vector3.new(5, 100, 2),
+	["Stump Field"] = Vector3.new(2, 100, 2),
 	["Pepper Patch"] = Vector3.new(5, 100, 15),
 }
 
@@ -86,13 +82,20 @@ end
 
 const function Find(pos: Vector3): string?
 	const px, py, pz = pos.X, pos.Y, pos.Z
+	local best: string?
+	local best_height = math.huge
+
 	for _, f in FieldSearch do
 		const min, max = f.min, f.max
 		if px >= min.X and px <= max.X and py >= min.Y and py <= max.Y and pz >= min.Z and pz <= max.Z then
-			return f.name
+			const height = math.abs(py - f.height)
+			if height < best_height then
+				best, best_height = f.name, height
+			end
 		end
 	end
-	return nil
+
+	return best
 end
 
 const function Load()
@@ -141,7 +144,8 @@ const function Load()
 		-- stylua: ignore
 		table.insert(FieldSearch, {
 			name = name,
-			min = pos - half,
+			height = pos.Y,
+			min = Vector3.new(pos.X - half.X, pos.Y - FIELD_DEPTH, pos.Z - half.Z),
 			max = pos + half,
 		})
 	end

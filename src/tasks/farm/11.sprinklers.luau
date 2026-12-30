@@ -5,6 +5,7 @@ const StateFollow = require("@s/features/follow")
 
 const Walk = require("@s/movement/walk")
 const FarmParticle = require("@s/movement").FarmParticle
+const Hit = require("@s/utils/hit")
 
 const Remotes = require("@s/remotes")
 const Event = Remotes.Event
@@ -57,6 +58,14 @@ Manager.Add("sprinklers", function(context)
 		positions = {}
 		for i, offset in offsets do
 			positions[i] = field_pos + offset
+		end
+	end
+
+	if context.Avoid then
+		for _, pos in positions do
+			if Hit(context.Avoid, State.Root.Position, pos) then
+				return true
+			end
 		end
 	end
 

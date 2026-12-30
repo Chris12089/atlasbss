@@ -62,7 +62,6 @@ export type Context = {
 	OneSprinkler: boolean?,
 
 	--tokens
-	IgnorePrio: boolean?,
 	IgnorePrioBuff: boolean?,
 	IgnoreHeight: boolean?,
 	LootOnly: boolean?,

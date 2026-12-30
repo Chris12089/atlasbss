@@ -20,6 +20,25 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 	drag.Parent = button
 
 	local drag_start: Vector2?
+	const hidden: { GuiObject } = {}
+
+	const function show()
+		for _, child in hidden do
+			child.Visible = true
+		end
+
+		table.clear(hidden)
+		main.Visible = true
+	end
+
+	const function hide()
+		for _, child in parent:GetChildren() do
+			if child:IsA("GuiObject") and child ~= button and child.Visible then
+				child.Visible = false
+				table.insert(hidden, child)
+			end
+		end
+	end
 
 	drag.DragStart:Connect(function(position: Vector2)
 		drag_start = position
@@ -27,7 +46,11 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 
 	drag.DragEnd:Connect(function(position: Vector2)
 		if drag_start and (position - drag_start).Magnitude < 4 then
-			main.Visible = not main.Visible
+			if main.Visible then
+				hide()
+			else
+				show()
+			end
 		end
 
 		drag_start = nil
@@ -38,7 +61,7 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 	return function(enabled: boolean)
 		-- without the button there would be no way to reopen the window on mobile
 		if button.Visible and not enabled then
-			main.Visible = true
+			show()
 		end
 
 		button.Visible = enabled
