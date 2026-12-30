@@ -40,6 +40,10 @@ return function(library: Types.UI)
 		Modals.FarmPriorities(library)
 	end)
 
+	OnChange("quest_bear_priority_open", function()
+		Modals.BearPriorities(library)
+	end)
+
 	OnChange("blooms_open", function()
 		Modals.Blooms(library)
 	end)
