@@ -59,7 +59,11 @@ return function(
 	local text = if initial_value == nil then "" else tostring(initial_value)
 
 	const function render_text(editing: boolean)
-		textbox.Text = if editing then text elseif text == "" then placeholder else `{placeholder}: {text}`
+		textbox.Text = if editing
+			then text
+			elseif text == "" then placeholder
+			elseif Config.IsPrivate(id) then `{placeholder}: [hidden]`
+			else `{placeholder}: {text}`
 	end
 
 	-- stylua: ignore start

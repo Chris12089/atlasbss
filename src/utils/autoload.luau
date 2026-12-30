@@ -7,6 +7,7 @@ const HttpService = Services.HttpService
 
 const DEFAULT = "default"
 const AUTOLOAD_PATH = "atlas/_autoload.json"
+const BACKUP_PATH = "atlas/_autoload_backup.json"
 const OWN_ID = tostring(Player.UserId)
 
 -- stylua: ignore
@@ -17,11 +18,11 @@ end
 
 type AutoloadMap = { [string]: { string }? }
 local autoload_map: AutoloadMap = {}
+local load_error: string?
 
 if isfile(AUTOLOAD_PATH) then
-	const ok, map = pcall(function()
-		return HttpService:JSONDecode(readfile(AUTOLOAD_PATH))
-	end)
+	const read_ok, raw = pcall(readfile, AUTOLOAD_PATH)
+	const ok, map = pcall(HttpService.JSONDecode, HttpService, raw)
 
 	if ok and type(map) == "table" then
 		for key, entry in map do
@@ -31,6 +32,11 @@ if isfile(AUTOLOAD_PATH) then
 					autoload_map[key] = { config, username }
 				end
 			end
+		end
+	else
+		load_error = "Autoload profiles could not be read"
+		if read_ok and pcall(writefile, BACKUP_PATH, raw) then
+			load_error = `Autoload profiles are corrupted, copy saved to {BACKUP_PATH}`
 		end
 	end
 end
@@ -58,9 +64,11 @@ if not own_entry or own_entry[2] ~= Player.Name or alias then
 		autoload_map[Player.Name] = nil
 	end
 
-	-- stylua: ignore start
-	const ok, err = save_autoload_file(autoload_map)
-	if not ok then warn(`Failed to save autoload map: {err}`) end
+	if not load_error then
+		-- stylua: ignore start
+		const ok, err = save_autoload_file(autoload_map)
+		if not ok then warn(`Failed to save autoload map: {err}`) end
+	end
 end
 
 const function GetMap(): { string }
@@ -167,10 +175,10 @@ const function Set(): (boolean, string?)
 	return true, nil
 end
 
-const function LoadPlayerConfig(load_config: (string) -> (boolean, string?))
+const function LoadPlayerConfig(load_config: (string) -> (boolean, string?)): string?
 	-- stylua: ignore start
 	const autoload = autoload_map[OWN_ID]
-	if not autoload then return end
+	if not autoload then return nil end
 	-- stylua: ignore end
 
 	const config = autoload[1]
@@ -178,14 +186,20 @@ const function LoadPlayerConfig(load_config: (string) -> (boolean, string?))
 	if ok then
 		State.SelectedProfile.Autoload = config
 		State.SelectedConfig = config
-		return
 	else
-		warn(`Failed to load autoload config: {err}`)
+		load_error = load_error or `Failed to load autoload config "{config}": {err}`
+		const ok2, err2 = load_config(DEFAULT)
+
+		if not ok2 then
+			warn(`Failed to load default config: {err2}`)
+		end
 	end
 
-	-- stylua: ignore start
-	const ok2, err2 = load_config(DEFAULT)
-	if not ok2 then warn(`Failed to load default config: {err2}`) end
+	if load_error then
+		Config.Set("autofarm", false, true)
+	end
+
+	return load_error
 end
 
 const function Redirect(name: string, replacement: string): (boolean, string?)
