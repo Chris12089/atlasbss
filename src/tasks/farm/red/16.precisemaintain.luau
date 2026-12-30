@@ -31,7 +31,7 @@ Manager.Add("precisemaintain", function(context)
 	end
 
 	return true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 
 const function flat_distance(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
@@ -104,5 +104,5 @@ Manager.Add("precisemark", function(context): boolean
 	end
 
 	return true
-end, true, { "Loot", "Range", "Origin" })
+end, true, { "NoFarm", "Range", "Origin" })
 return nil

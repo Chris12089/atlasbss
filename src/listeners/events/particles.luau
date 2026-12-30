@@ -42,7 +42,7 @@ const function added(instance: Instance)
 	elseif name == "DustBunnyInstance" and StateConfig.fuzzbombs and instance:IsA("BasePart") then
 		const plane = instance:WaitForChild("Plane", 2)
 
-		if plane and plane:IsA("BasePart") and instance.Parent and State.Active then
+		if plane and plane:IsA("BasePart") and instance.Parent and Listeners.Get("particles1") then
 			fuzzbombs[instance] = {
 				Plane = plane,
 			}

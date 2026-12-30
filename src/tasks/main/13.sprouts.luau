@@ -30,8 +30,6 @@ const Farm = require("@s/tasks").Farm
 const Config = require("@s/core/config")
 
 local plant_amount_left = 0
-local current_sprout: Instance?
-local current_data: Types.Sprout?
 
 const function update_amount_label()
 	const update = Config.GetUpdateEvent("sprouts_left")
@@ -82,11 +80,12 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 	Items.SproutLooting = true
 	Context.Priority = 0
 
+	const bucket = assert(Items.Field[data.Field])
 	local start = os.clock()
 	local last_loot, planted
 
 	const options: Types.Context = {
-		Loot = true,
+		NoFarm = true,
 	}
 
 	while not Context.Cancelled and os.clock() - start < 20 and RunService.Heartbeat:Wait() do
@@ -98,11 +97,12 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 		end
 
 		if not planted_by_me or StateConfig.sprouts_collect then
-			const bucket = Items.Field[data.Field]
-			const looting = bucket ~= nil and (next(bucket.PriorityTokenLoot) ~= nil or next(bucket.ItemToken) ~= nil)
+			const looting = next(bucket.Sticker) ~= nil or next(bucket.ItemToken) ~= nil
+			options.SkipFlower = looting
 
-			options.ItemsOnly = looting
-			options.IgnoreFlower = looting
+			options.LootOnly = looting
+			options.IgnorePrioBuff = looting
+			options.IgnoreTokenLink = looting
 
 			if looting then
 				last_loot = os.clock()
@@ -117,8 +117,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 			for i, data_new in Sprouts do
 				if data_new.Field == data.Field then
 					Items.SproutLooting = nil
-					current_sprout = i
-					current_data = data_new
+					Items.SproutCurrent = i
 
 					const console = assert(State.Console)
 					console.Status(nil, "Farming", data_new.RarityName, "Sprout in", data_new.Field)
@@ -222,93 +221,88 @@ const function plant_sprout(): boolean
 	return true
 end
 
+const function get_best_sprout(): (Instance?, Types.Sprout?)
+	local id
+	local nearest, nearestd
+	const start_pos = State.Root.Position
+
+	for i, data in Sprouts do
+		const field = data.Field
+		const rarity = data.Rarity
+
+		if
+			(
+				field == StateConfig.field
+				or StateConfig.sprouts_enabled and not StateConfig.sprouts_rarity_bl[data.RarityName]
+			)
+			and not (
+				field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field]
+				or field == "Stump Field" and IsMobReady("StumpSnail")
+				or field == "Coconut Field" and IsMobReady("CoconutCrab")
+				or field == "Mountain Top Field" and Items.Mondo
+			)
+		then
+			const pos = data.Pos
+			const dx = pos.X - start_pos.X
+			const dz = pos.Z - start_pos.Z
+			const distance = dx * dx + dz * dz
+
+			if
+				not nearest
+				or not nearestd
+				or rarity > nearest.Rarity
+				or rarity == nearest.Rarity and distance < nearestd
+			then
+				id = i
+				nearest = data
+				nearestd = distance
+			end
+		end
+	end
+
+	return id, nearest
+end
+
 Manager.Add("sprouts", function(context)
 	if not next(Sprouts) and not (StateConfig.sprouts_plant and plant_amount_left > 0) then
 		Manager.EnabledTasks.sprouts = nil
 		return true
 	end
 
-	if current_sprout and (not current_sprout.Parent or not Items.SproutCurrentRarity) then
-		current_sprout = nil
-		current_data = nil
-		Items.SproutCurrentRarity = nil
+	local current = Items.SproutCurrent
+	local data = if current then Sprouts[current] else nil
+	const is_new = data == nil
+
+	if not data then
+		current, data = get_best_sprout()
+		Items.SproutCurrent = current
 	end
 
-	const old = current_sprout ~= nil
-	if not old then
-		local id
-		local nearest, nearestd
-		const start_pos = State.Root.Position
-
-		for i, data in Sprouts do
-			const field = data.Field
-			const rarity = data.Rarity
-
-			if
-				(
-					field == StateConfig.field
-					or StateConfig.sprouts_enabled and not StateConfig.sprouts_rarity_bl[data.RarityName]
-				)
-				and not (
-					field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field]
-					or field == "Stump Field" and IsMobReady("StumpSnail")
-					or field == "Coconut Field" and IsMobReady("CoconutCrab")
-					or field == "Mountain Top Field" and Items.Mondo
-				)
-			then
-				const pos = data.Pos
-				const dx = pos.X - start_pos.X
-				const dz = pos.Z - start_pos.Z
-				const distance = dx * dx + dz * dz
-
-				if
-					not nearest
-					or not nearestd
-					or rarity > nearest.Rarity
-					or rarity == nearest.Rarity and distance < nearestd
-				then
-					id = i
-					nearest = data
-					nearestd = distance
-				end
-			end
+	if current and data then
+		if is_new then
+			--todo webhook.stats["Total Sprouts"] += 1
+			const console = assert(State.Console)
+			console.Status(nil, "Farming", data.RarityName, "Sprout in", data.Field)
 		end
 
-		if id and nearest then
-			current_sprout = id
-			current_data = nearest
-			Items.SproutCurrentRarity = nearest.Rarity
-		end
+		return farm_sprout(current, data)
 	end
 
-	const sprout = current_sprout
-	const data = current_data
-
-	if not sprout or not data then
-		if
-			StateConfig.sprouts_plant
-			and plant_amount_left > 0
-			and (StateConfig.field ~= "Stump Field" or not IsMobReady("StumpSnail"))
-			and (StateConfig.field ~= "Coconut Field" or not IsMobReady("CoconutCrab"))
-			and (StateConfig.field ~= "Mountain Top Field" or not Items.Mondo)
-			and (
-				not StateConfig.sprouts_plant_day and not StateConfig.sprouts_plant_night
-				or StateConfig.sprouts_plant_night and (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5)
-				or StateConfig.sprouts_plant_day and Lighting.ClockTime < 19 and Lighting.ClockTime > 5
-			)
-		then
-			return plant_sprout()
-		end
-
-		return true
+	if
+		StateConfig.sprouts_plant
+		and plant_amount_left > 0
+		and (StateConfig.field ~= "Stump Field" or not IsMobReady("StumpSnail"))
+		and (StateConfig.field ~= "Coconut Field" or not IsMobReady("CoconutCrab"))
+		and (StateConfig.field ~= "Mountain Top Field" or not Items.Mondo)
+		and (
+			not StateConfig.sprouts_plant_day and not StateConfig.sprouts_plant_night
+			or StateConfig.sprouts_plant_night and (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5)
+			or StateConfig.sprouts_plant_day and Lighting.ClockTime < 19 and Lighting.ClockTime > 5
+		)
+	then
+		return plant_sprout()
 	end
 
-	if not old then
-		--todo webhook.stats["Total Sprouts"] += 1
-		const console = assert(State.Console)
-		console.Status(nil, "Farming", data.RarityName, "Sprout in", data.Field)
-	end
-
-	return farm_sprout(sprout, data)
+	return true
 end)
 return nil

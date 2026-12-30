@@ -160,13 +160,15 @@ const function connect()
 	end)
 
 	socket.OnClose:Connect(function()
-		-- stylua: ignore start
+		-- stylua: ignore
 		if socket ~= r then return end
 		socket = nil
-		if not State.Active then return end
-		console.Warn("Connection to websocket closed")
-		-- stylua: ignore end
 
+		if not State.Active then
+			return
+		end
+
+		console.Warn("Connection to websocket closed")
 		clear_follow()
 
 		Tasks.Add("websocket", function()

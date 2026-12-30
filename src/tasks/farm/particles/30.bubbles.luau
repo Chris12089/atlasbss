@@ -66,5 +66,5 @@ Manager.Add("bubbles", function(context)
 	end
 
 	return if nearest and id then FarmParticle(nearest, RANGE, Bucket, id, true) else true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil
