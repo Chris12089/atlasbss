@@ -42,7 +42,7 @@ Manager.Add("tool", function(context)
 	end
 
 	return true
-end, true, { "ComboField", "IgnoreMask", "Loot" })
+end, true, { "ComboField", "SkipMask", "NoFarm" })
 
 Manager.EnabledTasks.tool = true
 
