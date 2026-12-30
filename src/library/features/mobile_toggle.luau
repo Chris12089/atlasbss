@@ -1,6 +1,6 @@
 const Utils = require("@s/library/utils")
 
-return function(parent: ScreenGui): (boolean) -> ()
+return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 	const button = Instance.new("ImageButton")
 	button.BackgroundTransparency = 1
 	button.Image = "rbxasset://textures/ui/TopBar/iconBase.png"
@@ -27,11 +27,7 @@ return function(parent: ScreenGui): (boolean) -> ()
 
 	drag.DragEnd:Connect(function(position: Vector2)
 		if drag_start and (position - drag_start).Magnitude < 4 then
-			for _, child in parent:GetChildren() do
-				if child:IsA("GuiObject") and child ~= button then
-					child.Visible = not child.Visible
-				end
-			end
+			main.Visible = not main.Visible
 		end
 
 		drag_start = nil
@@ -41,12 +37,8 @@ return function(parent: ScreenGui): (boolean) -> ()
 
 	return function(enabled: boolean)
 		-- without the button there would be no way to reopen the window on mobile
-		if not enabled then
-			for _, child in parent:GetChildren() do
-				if child:IsA("GuiObject") and child ~= button then
-					child.Visible = true
-				end
-			end
+		if button.Visible and not enabled then
+			main.Visible = true
 		end
 
 		button.Visible = enabled
