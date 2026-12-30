@@ -18,6 +18,7 @@ const Actions: { [string]: ActionCallback? } = {}
 const Events: { [string]: ConfigEvents? } = {}
 
 const PRIVATE_FIELDS: { [string]: boolean? } = {
+	private_server_link = true,
 	webhook_url = true,
 	webhook_graph_url = true,
 	dashboard_key = true,
