@@ -1,11 +1,9 @@
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 const StateQuests = require("@s/features/quests").State
-const Items = require("@s/listeners/state").Items
 
-const Remotes = require("@s/remotes")
-const IsMobReady = Remotes.IsMobReady
-const GetBuffInfo = Remotes.GetBuffInfo
+const FieldAvailable = require("@s/features/field_available")
+const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
 const RARITIES: { [string]: number? } = {
 	Common = 1,
@@ -68,12 +66,7 @@ const function IsPriorityField(field: string): boolean
 end
 
 const function IsFieldAllowed(field: string): boolean
-	if
-		StateConfig.puffs_fields_bl[field]
-		or field == "Stump Field" and IsMobReady("StumpSnail")
-		or field == "Coconut Field" and IsMobReady("CoconutCrab")
-		or field == "Mountain Top Field" and Items.Mondo
-	then
+	if StateConfig.puffs_fields_bl[field] or not FieldAvailable(field) then
 		return false
 	end
 
