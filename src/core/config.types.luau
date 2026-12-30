@@ -432,6 +432,7 @@ export type StateConfig = {
 	webhook_disconnect: boolean,
 	webhook_disconnect_id: string,
 	webhook_graph: boolean,
+	webhook_graph_natro: boolean,
 	webhook_graph_url: string,
 	dashboard: boolean,
 	dashboard_key: string,

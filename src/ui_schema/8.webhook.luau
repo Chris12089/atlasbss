@@ -20,11 +20,12 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 		UI.Switch("Send Digital Bee Drives", "webhook_drives", true),
 		UI.Switch("Send Dapper Bear Shop", "webhook_dappershop", true),
 		UI.Switch("Send Disconnect", "webhook_disconnect", false),
-		UI.TextBox("Disconnect Ping ID", "webhook_disconnect_id", ""),
+		UI.TextBox("Disconnect Ping ID", "webhook_disconnect_id", "", { ShowIf = { Id = "webhook_disconnect" } }),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Graph Settings", {
 		UI.Switch("Enabled", "webhook_graph", false),
+		UI.Switch("Natro Macro Branding", "webhook_graph_natro", false, { Indent = true, ShowIf = { Id = "webhook_graph" } }),
 		UI.TextBox("Webhook URL", "webhook_graph_url", ""),
 		UI.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
