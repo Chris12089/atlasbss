@@ -47,13 +47,20 @@ const function on_move(id: number, ...: unknown)
 	end
 end
 
-const function on_move_to_part(id: number, ...: unknown)
+const function on_move_to_part(
+	id: number,
+	part: unknown,
+	offset: unknown,
+	distance: unknown,
+	match_ground: unknown,
+	...: unknown
+)
 	local entity = Remotes.FlyingEntitiesByID[id] :: Types.Entity?
 	if entity then
 		const type_name = entity.TypeName
 		if type_name ~= "Bee" or not StateConfig.hide_bees then
-			--original function
-			(entity :: any):MoveToPart(...)
+			--original function, it swaps these two as well
+			(entity :: any):MoveToPart(part, offset, match_ground, distance, ...)
 		end
 
 		if (type_name == "Cogmower" or type_name == "Cogturret") and State.Status == "farm" then

@@ -2,38 +2,13 @@ const Types = require("@s/types")
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
 
-const PLANTER_NAMES = {
-	"Paper Planter",
-	"Ticket Planter",
-	"Sticker Planter",
-	"Festive Planter",
-	"Plastic Planter",
-	"Candy Planter",
-	"Red Clay Planter",
-	"Blue Clay Planter",
-	"Tacky Planter",
-	"Pesticide Planter",
-	"Petal Planter",
-	"Heat-Treated Planter",
-	"Hydroponic Planter",
-	"The Planter Of Plenty",
-}
-
-const PLANTERS_WAX = {
-	"Plastic Planter",
-	"Candy Planter",
-	"Red Clay Planter",
-	"Blue Clay Planter",
-	"Tacky Planter",
-	"Pesticide Planter",
-	"Heat-Treated Planter",
-	"Hydroponic Planter",
-	"Petal Planter",
-}
+const Nectars = require("@s/utils/constants/planters/nectars")
+const PlanterNames = require("@s/utils/constants/planters/planter_names")
+const WaxPlanters = require("@s/utils/constants/planters/wax_planters")
 
 --todo if no planters planted with more available show why it doesnt plant, like all motivating fields disabled
 const PLANTERS_WITH_NONE = { "None" }
-for _, name in PLANTER_NAMES do
+for _, name in PlanterNames do
 	table.insert(PLANTERS_WITH_NONE, name)
 end
 
@@ -59,7 +34,7 @@ const function manual_planter(index: number)
 	table.insert(children, UI.Switch("Don't Harvest Smoking", prefix .. "ignore_smoking", false))
 	table.insert(
 		children,
-		UI.Dropdown("Planter", prefix .. "planter", PLANTER_NAMES, "Plastic Planter", { Planter = true, Width = 250 })
+		UI.Dropdown("Planter", prefix .. "planter", PlanterNames, "Plastic Planter", { Planter = true, Width = 250 })
 	)
 
 	for field_index = 1, 4 do
@@ -107,14 +82,6 @@ const function cycle(index: number)
 	})
 end
 
-const NECTARS = {
-	"Comforting",
-	"Motivating",
-	"Satisfying",
-	"Refreshing",
-	"Invigorating",
-}
-
 return UI.Tab("Planters", "rbxassetid://10747362748", {
 	UI.Folder("Planters", {
 		UI.Switch("Auto Planters", "planters_enabled", false),
@@ -122,9 +89,9 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 	}, { Enabled = true }),
 
 	UI.Folder("Planter Timers", {
-		UI.Label("Planter 1: 0?"),
-		UI.Label("Planter 2: 0?"),
-		UI.Label("Planter 3: 0?"),
+		UI.Label("Planter 1: 0?", "planter_timer1"),
+		UI.Label("Planter 2: 0?", "planter_timer2"),
+		UI.Label("Planter 3: 0?", "planter_timer3"),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder(
@@ -134,10 +101,11 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 				UI.Switch("Farm In Field", "planters_nectar_farm_field", false),
 				UI.Switch("Don't Harvest Smoking", "planters_nectar_ignore_smoking", false),
 				UI.Switch("Ignore Field Degradation", "planters_nectar_ignore_field_degradation", true),
-				UI.Dropdown("Preset", "planters_nectar_preset", { "Blue", "Red", "White", "Custom" }, "Red", {
+				UI.Dropdown("Preset", "planters_nectar_preset", { "Blue", "Red", "White", "Custom" }, "Custom", {
 					Width = 250,
 				}),
-				UI.Dropdown("Allowed Planters", "planters_nectar_allowed_planters", PLANTER_NAMES, nil, {
+				UI.Dropdown("Allowed Planters", "planters_nectar_allowed_planters", PlanterNames, nil, {
+					Planter = true,
 					Multiple = true,
 					Width = 250,
 				}),
@@ -147,13 +115,13 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 					Blacklist = true,
 					Width = 250,
 				}),
-				UI.Switch("Harvest At Percentage", "planters_nectar_harvest_atpercentage", false),
+				UI.Switch("Harvest At Percentage", "planters_nectar_harvest_at_percentage", false),
 				UI.Slider("Harvest At", "planters_nectar_harvest_at", 1, 100, 100),
 				UI.Switch("Harvest After Time", "planters_nectar_harvest_after_time", true),
 				UI.Slider("Time To Harvest (hours)", "planters_nectar_time_to_harvest", 1, 6, 2),
 			}
 
-			for index, name in NECTARS do
+			for index, name in Nectars do
 				local key = string.lower(name)
 				table.insert(children, UI.Switch(`Farm {name} Nectar`, `planters_nectar_{key}`, false))
 				table.insert(children, UI.Slider("Priority", `planters_nectar_{key}_p`, 1, 5, index))
@@ -173,12 +141,12 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 		UI.Label("This is not done yet"),
 		UI.Switch("Auto Monthly Rewards", "planters_rewards_enabled", false),
 		UI.Switch("Farm Swirled Wax", "planters_rewards_swirled", false),
-		UI.Dropdown("Swirled Wax Planters", "planters_rewards_swirled_p", PLANTERS_WAX, nil, {
+		UI.Dropdown("Swirled Wax Planters", "planters_rewards_swirled_p", WaxPlanters, nil, {
 			Planter = true,
 			Multiple = true,
 		}),
 		UI.Switch("Farm Caustic Wax", "planters_rewards_caustic", false),
-		UI.Dropdown("Caustic Wax Planters", "planters_rewards_caustic_p", PLANTERS_WAX, nil, {
+		UI.Dropdown("Caustic Wax Planters", "planters_rewards_caustic_p", WaxPlanters, nil, {
 			Planter = true,
 			Multiple = true,
 		}),

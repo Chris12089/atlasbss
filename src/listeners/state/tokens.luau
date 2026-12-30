@@ -30,12 +30,14 @@ export type PetalData = {
 
 export type FieldBucket = {
 	read Token: { [number]: Vector3? },
-	read PriorityToken: { [number]: Vector3? },
-	read PriorityTokenLoot: { [number]: Vector3? },
-	read TreatToken: { [number]: Vector3? },
 	read TokenLink: { [number]: Vector3? },
-
+	read PriorityToken: { [number]: Vector3? },
 	read BuffToken: { [number]: BuffToken? },
+
+	read Sticker: { [number]: Vector3? },
+	read TreatToken: { [number]: Vector3? },
+	read ItemToken: { [number]: Vector3? },
+
 	read Petal: { [Vector3]: PetalData? },
 }
 
@@ -48,12 +50,14 @@ export type TokensState = {
 const function create_field_bucket(): FieldBucket
 	return {
 		Token = {},
-		PriorityToken = {},
-		PriorityTokenLoot = {},
-		TreatToken = {},
 		TokenLink = {},
-
+		PriorityToken = {},
 		BuffToken = {},
+
+		Sticker = {},
+		TreatToken = {},
+		ItemToken = {},
+
 		Petal = {},
 	}
 end

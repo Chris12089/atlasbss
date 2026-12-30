@@ -1,7 +1,5 @@
 const Manager = require("@s/core/manager")
 const Listeners = require("@s/core/listeners")
-
-const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
 const Items = require("@s/listeners/state").Items
@@ -10,7 +8,7 @@ const Clouds = Items.Cloud
 const function added(instance: Instance)
 	-- stylua: ignore start
 	local plane = instance:WaitForChild("Plane", 2)
-	if not plane or not plane:IsA("Part") or not State.Active then return end
+	if not plane or not plane:IsA("Part") or not instance.Parent or not Listeners.Get("clouds1") then return end
 	-- stylua: ignore end
 
 	Clouds[instance] = {

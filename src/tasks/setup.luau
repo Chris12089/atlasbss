@@ -3,18 +3,24 @@
 -- tabs
 require("@s/tasks/tabs/1.home")
 require("@s/tasks/tabs/2.farming")
+require("@s/tasks/tabs/5.planters")
 require("@s/tasks/tabs/9.settings")
 require("@s/tasks/tabs/10.config")
 
 -- main
 require("@s/tasks/main/2.menus")
 require("@s/tasks/main/13.sprouts")
+require("@s/tasks/main/14.puffshrooms")
 require("@s/tasks/main/15.passives")
+require("@s/tasks/main/17.planters")
 require("@s/tasks/main/18.claim_quests")
 require("@s/tasks/main/23.toys")
+require("@s/tasks/main/25.wreath")
 require("@s/tasks/main/30.follow")
+require("@s/tasks/main/36.planter_field")
 require("@s/tasks/main/37.quests")
-require("@s/tasks/main/39.setfield")
+require("@s/tasks/main/38.winds")
+require("@s/tasks/main/39.set_field")
 
 -- farm
 require("@s/tasks/farm/1.convert")

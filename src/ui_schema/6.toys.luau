@@ -1,5 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
+const Nectars = require("@s/utils/constants/planters/nectars")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 return UI.Tab("Toys", "rbxassetid://10747361919", {
@@ -89,6 +90,11 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Folder("Wind Shrine", {
 			UI.Switch("Auto Wind Shrine", "windshrine", false),
 			UI.Switch("Farm Winds", "winds_farm", false),
+			UI.Switch("Ignore Quests", "winds_ignore_quests", false, {
+				Tooltip = "Farms fields with winds before doing quests",
+				Indent = true,
+				ShowIf = { Id = "winds_farm" },
+			}),
 			UI.Dropdown(
 				"Allowed Fields",
 				"winds_fields_bl",
@@ -110,7 +116,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			UI.Switch("Auto Discard Stickers", "stacker_discard", false, {
 				Confirm = "Permanently discard unplaced stickers selected in Configure Stickers (Discard)?",
 			}),
-			UI.Button("Configure Stickers", "sticker_discard_open"),
+			UI.Button("Configure Stickers (Discard)", "sticker_discard_open"),
 
 			UI.Switch("Auto Sticker Printer", "printer", false),
 			UI.Dropdown("Egg Types", "printer_eggs", {
@@ -148,13 +154,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 
 		UI.Folder("Nectar Condenser", {
 			UI.Switch("Auto Nectar Condenser", "condenser", false),
-			UI.Dropdown("Nectars", "condenser_nectars", {
-				"Comforting",
-				"Motivating",
-				"Satisfying",
-				"Refreshing",
-				"Invigorating",
-			}, nil, { Multiple = true }),
+			UI.Dropdown("Nectars", "condenser_nectars", Nectars, nil, { Multiple = true }),
 		}, { Right = true, Enabled_D = true }),
 
 		--todo auto blender

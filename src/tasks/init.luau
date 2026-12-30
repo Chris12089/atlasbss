@@ -50,9 +50,13 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 		State.Task2 = nil
 	end
 
+	const identity = getthreadidentity()
+
 	const ok, result = xpcall(data.FN, function(message)
 		return debug.traceback(tostring(message), 2)
 	end, Context)
+
+	setthreadidentity(identity)
 	State.Status = nil
 
 	if fallback then
@@ -70,8 +74,14 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 	if not last or now - last >= TASK_ERROR_INTERVAL then
 		last_task_error[data.Name] = now
 
-		const notify = assert(State.Notify)
-		notify(`Task Error: {data.Name}`, tostring(result), { Type = "error", Persistent = true })
+		const shown, reason = pcall(function()
+			const notify = assert(State.Notify)
+			notify(`Task Error: {data.Name}`, tostring(result), { Type = "error", Persistent = true })
+		end)
+
+		if not shown then
+			warn("Task Error:", data.Name, result, "(not shown:", reason, ")")
+		end
 	end
 
 	return nil

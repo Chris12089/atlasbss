@@ -24,12 +24,23 @@ const DIRECTIONS: { [string]: Vector3? } = {
 	East = Vector3.new(1, 0, 0),
 }
 
+const function remove_gyro()
+	const gyro = State.Gyro
+	if gyro then
+		State.Humanoid.AutoRotate = true
+		gyro:Destroy()
+		State.Gyro = nil
+	end
+end
+
 const function face()
 	local was_locked = false
 	local shiftlock_cooldown = 0
 
 	while RunService.Heartbeat:Wait() do
 		if State.Status == "farm" then
+			State.StopDig = nil
+
 			const locked = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
 			if was_locked and not locked then
 				shiftlock_cooldown = os.clock() + 2
@@ -187,9 +198,14 @@ const function face()
 				end
 			end
 
+			if StateConfig.face_method ~= "BodyGyro" then
+				remove_gyro()
+			end
+
 			if StateConfig.face_method == "BodyGyro" then
 				local gyro = State.Gyro
 				if not gyro or not gyro.Parent then
+					ShiftLock(false)
 					gyro = Instance.new("BodyGyro")
 					State.Gyro = gyro
 
@@ -227,15 +243,8 @@ const function face()
 		else
 			was_locked = false
 			State.StopDig = nil
-			const gyro = State.Gyro
-
-			if gyro then
-				State.Humanoid.AutoRotate = true
-				gyro:Destroy()
-				State.Gyro = nil
-			else
-				ShiftLock(false)
-			end
+			remove_gyro()
+			ShiftLock(false)
 		end
 	end
 end
@@ -255,15 +264,8 @@ return function(enabled: Types.ConfigValue?)
 		and not StateConfig.face_fires
 	then
 		Tasks.Cancel("face")
-		ShiftLock(false)
-
 		State.StopDig = false
-		const gyro = State.Gyro
-
-		if gyro then
-			State.Humanoid.AutoRotate = true
-			gyro:Destroy()
-			State.Gyro = nil
-		end
+		remove_gyro()
+		ShiftLock(false)
 	end
 end

@@ -1,10 +1,14 @@
-const icons: { read { read Name: string, read Icon: string } } = {
-	--default
-	{ Name = "Inspire", Icon = "2000457501" },
-	{ Name = "Scratch", Icon = "1104415222" },
-	{ Name = "Festive Mark", Icon = "6077288982" },
+type Token = {
+	read Name: string,
+	read Icon: string,
+	read Default: boolean?,
+}
 
-	--choices
+const icons: { Token } = {
+	{ Name = "Inspire", Icon = "2000457501", Default = true },
+	{ Name = "Scratch", Icon = "1104415222", Default = true },
+	{ Name = "Festive Mark", Icon = "6077288982", Default = true },
+
 	{ Name = "Blue Boost", Icon = "1442863423" },
 	{ Name = "Red Boost", Icon = "1442859163" },
 	{ Name = "Haste", Icon = "65867881" },

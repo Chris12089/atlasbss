@@ -13,6 +13,11 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Tooltip = "This hides names at hives and alerts (client side)",
 		}),
 		UI.Switch("Auto Rejoin", "auto_rejoin", false),
+		UI.Switch("Public Server Fallback", "auto_rejoin_public_fallback", true, {
+			Indent = true,
+			ShowIf = { Id = "auto_rejoin" },
+			Tooltip = "Join a public server if the original server cannot be rejoined.",
+		}),
 		UI.Switch("Stuck Recovery", "stuck_recovery", false, {
 			Tooltip = "Skips a task, then resets, when nothing was earned for a few minutes",
 		}),
@@ -48,6 +53,8 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			"Bubbles",
 			"Showers",
 			"Star Saw",
+			"Petals",
+			"Triangulate",
 		}, nil, { Multiple = true, Blacklist = true, Width = 250 }),
 
 		UI.Switch("Hide Duped Tokens", "hide_duped_tokens", false),
@@ -56,8 +63,14 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Destroy Bees", "hide_bees", false),
 		UI.Switch("Destroy Flowers", "hide_flowers", false),
 		UI.Switch("Destroy Balloons", "hide_balloons", false),
-		UI.Switch("Destroy Textures", "hide_textures", false),
-		UI.Switch("Destroy Decorations", "hide_decorations", false),
+		UI.Switch("Destroy Textures", "hide_textures", false, {
+			Confirm = "Turn this off and rejoin to restore textures. Press again within 4 seconds to confirm.",
+			ConfirmOn = "Enable",
+		}),
+		UI.Switch("Destroy Decorations", "hide_decorations", false, {
+			Confirm = "Turn this off and rejoin to restore decorations. Press again within 4 seconds to confirm.",
+			ConfirmOn = "Enable",
+		}),
 		UI.Switch("Hide Other Players", "hide_other_players", false),
 		UI.Switch("Hide BSS UI", "hide_bss_ui", false),
 		UI.Switch("Anti Lag", "hide_main", false),

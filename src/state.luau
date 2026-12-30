@@ -26,18 +26,18 @@ export type AvoidMap = {
 }
 
 export type TaskSkipCondition =
-	"ComboField"
-	| "Loot"
+	"NoFarm"
+	| "NoField"
+	| "IgnoreTokenLink"
 	| "NoWait"
-	| "IgnoreConvert"
-	| "IgnoreSprinklers"
-	| "IgnoreField"
-	| "IgnoreFlower"
-	| "IgnorePrio"
-	| "IgnoreMask"
-	| "IgnoreMats"
-	| "IgnoreAvoidMobs"
-	| "IgnoreStatus"
+	| "SkipConvert"
+	| "SkipSprinklers"
+	| "SkipFlower"
+	| "SkipMask"
+	| "SkipMats"
+	| "SkipAvoidMobs"
+	| "SkipStatus"
+	| "ComboField"
 	| "Passive"
 	| "Avoid"
 	| "Origin"
@@ -47,16 +47,25 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
-	Priority: number?,
-
-	Gumdrops: boolean?,
-	IgnoreHeight: boolean?,
-	OneSprinkler: boolean?,
-	XFlame: boolean?,
-	Range: number?,
-	Origin: Vector3?,
-	Loot2: boolean?,
 	Avoid: AvoidMap?,
+	Origin: Vector3?,
+	Range: number?,
+
+	Priority: number?,
+	XFlame: boolean?,
+
+	--materials
+	Gumdrops: boolean?,
+
+	--puffs
+	OneSprinkler: boolean?,
+
+	--tokens
+	IgnorePrio: boolean?,
+	IgnorePrioBuff: boolean?,
+	IgnoreHeight: boolean?,
+	LootOnly: boolean?,
+	LootTreats: boolean?,
 
 	Precise: {
 		ID: number,
