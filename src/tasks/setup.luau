@@ -57,5 +57,6 @@ require("@s/tasks/farm/avoid/32.overlap")
 require("@s/tasks/farm/tokens/33.token")
 require("@s/tasks/farm/particles/34.leaves")
 require("@s/tasks/farm/avoid/35.flower")
+require("@s/tasks/farm/36.priorities")
 
 return true

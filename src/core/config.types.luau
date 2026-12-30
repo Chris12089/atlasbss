@@ -491,6 +491,7 @@ export type StateConfig = {
 	blooms_periwinkle: boolean,
 	blooms_periwinkle_prio: number,
 	duped_tokens_wl: { [string]: boolean? },
+	farm_priorities: string,
 	lobs_inspire: boolean,
 	lobs_inspire_prio: number,
 	lobs_glob: boolean,
