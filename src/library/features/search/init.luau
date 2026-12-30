@@ -19,6 +19,7 @@ export type SearchItem = {
 	read Path: string,
 	read Kind: SearchKind,
 	read ID: string?,
+	read Blacklist: boolean,
 	read SearchText: string,
 	read IsAvailable: () -> boolean,
 	read NavigateTo: () -> (),
@@ -163,7 +164,13 @@ return function(ui: Types.UI): Search
 					end
 
 					table.sort(selected)
-					button.Value.Text = if #selected > 0 then table.concat(selected, ", ") else "None"
+					const text = table.concat(selected, ", ")
+
+					if item.Blacklist then
+						button.Value.Text = if text == "" then "All" else `All except {text}`
+					else
+						button.Value.Text = if text == "" then "None" else text
+					end
 				else
 					button.Value.Text = tostring(value)
 				end
