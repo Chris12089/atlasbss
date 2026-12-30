@@ -27,14 +27,15 @@ const DARK_COLOR = Color3.fromRGB(62, 64, 70)
 const SELECTED_COLOR = Color3.fromRGB(60, 235, 80)
 const STAR_ICON = "rbxassetid://48256957"
 const LOCKED_SHADE = 0.25
+const WARNING_COLOR = Color3.fromRGB(255, 110, 100)
 
 const TITLES: { [Select.Mode]: string } = {
 	jelly = "Royal Jelly: Select Bees",
 	mutations = "Mutations: Select Bees",
 }
 const HINTS: { [Select.Mode]: string } = {
-	jelly = "Click bees to replace. Dark ones are locked.",
-	mutations = "Click bees to feed. Dark ones are done already.",
+	jelly = "Click bees to replace, %d can be. Dark ones are locked.",
+	mutations = "Click bees to feed, %d can be. Dark ones are done.",
 }
 
 type Tile = {
@@ -232,7 +233,6 @@ return function(library: Types.UI, mode: Select.Mode)
 	info.Font = Enum.Font.GothamMedium
 	info.LayoutOrder = 1
 	info.Size = UDim2.new(1, 0, 0, 48)
-	info.Text = HINTS[mode]
 	info.TextStrokeTransparency = 1
 	info.TextWrapped = true
 
@@ -247,15 +247,18 @@ return function(library: Types.UI, mode: Select.Mode)
 
 	const tiles: { Tile } = {}
 	local hovered: Tile?
+	local hint = ""
 
 	const function update()
 		const selected = Select.Selected(mode)
 		const cells = find_cells()
+		local free = 0
 
 		for _, tile in tiles do
 			const bee = Hive.Bee(tile.Slot)
 			const on = selected[tile.Key] == true
 			const usable = bee ~= nil and Select.Check(mode, bee) == "free"
+			free += if usable then 1 else 0
 			const gifted = bee ~= nil and Core.IsGifted(bee)
 			const back = find_part(cells, tile.Key, "Backplate")
 			const front = find_part(cells, tile.Key, "Faceplate")
@@ -282,7 +285,8 @@ return function(library: Types.UI, mode: Select.Mode)
 			tile.Check.Visible = on
 		end
 
-		info.Text = if hovered then describe(mode, hovered) else HINTS[mode]
+		hint = string.format(HINTS[mode], free)
+		info.Text = if hovered then describe(mode, hovered) else hint
 	end
 
 	for x = 1, Core.Columns do
@@ -293,11 +297,13 @@ return function(library: Types.UI, mode: Select.Mode)
 			tile.Button.MouseEnter:Connect(function()
 				hovered = tile
 				info.Text = describe(mode, tile)
+				info.TextColor3 = Color3.new(1, 1, 1)
 			end)
 			tile.Button.MouseLeave:Connect(function()
 				if hovered == tile then
 					hovered = nil
-					info.Text = HINTS[mode]
+					info.Text = hint
+					info.TextColor3 = Color3.new(1, 1, 1)
 				end
 			end)
 
@@ -306,9 +312,11 @@ return function(library: Types.UI, mode: Select.Mode)
 				const bee = Hive.Bee(tile.Slot)
 				--a bee that is selected can always be taken out again
 				if Select.Selected(mode)[tile.Key] or bee and Select.Check(mode, bee) == "free" then
+					info.TextColor3 = Color3.new(1, 1, 1)
 					Select.Toggle(mode, tile.Key)
 				else
 					info.Text = describe(mode, tile)
+					info.TextColor3 = WARNING_COLOR
 				end
 			end)
 		end

@@ -32,6 +32,7 @@ const function Check(mode: Mode, bee: Core.Bee): (Status, string?)
 		StateConfig.hive_rj_bee,
 		StateConfig.hive_rj_gifted,
 		StateConfig.hive_rj_mythic,
+		StateConfig.hive_rj_replace_gifted,
 		false
 	)
 	if action == "roll" then
@@ -39,7 +40,7 @@ const function Check(mode: Mode, bee: Core.Bee): (Status, string?)
 	elseif action == "done" then
 		return "done", nil
 	end
-	return "keep", Core.KeepReason(bee, rarity)
+	return "keep", Core.KeepReason(bee, rarity, StateConfig.hive_rj_replace_gifted)
 end
 
 const function Toggle(mode: Mode, key: string)

@@ -151,6 +151,7 @@ jelly = {
 				want,
 				StateConfig.hive_rj_gifted,
 				StateConfig.hive_rj_mythic,
+				StateConfig.hive_rj_replace_gifted,
 				ours[key] == true
 			)
 			if action == "roll" then

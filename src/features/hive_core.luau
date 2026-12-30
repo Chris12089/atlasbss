@@ -52,13 +52,14 @@ const function IsGifted(bee: Bee): boolean
 end
 
 --- What Royal Jelly may do with a bee: "done" is the wanted bee, "keep" a bee that must not be lost.
---- `ours` is true for a bee that these rolls brought. A gifted mythic is always kept.
+--- `ours` is true for a bee that these rolls brought. A gifted mythic needs both switches.
 const function Jelly(
 	bee: Bee,
 	rarity: string?,
 	want: string,
 	gifted: boolean,
 	replace_mythic: boolean,
+	replace_gifted: boolean,
 	ours: boolean
 ): "done" | "keep" | "roll"
 	if bee.Type == want and (not gifted or IsGifted(bee)) then
@@ -66,21 +67,21 @@ const function Jelly(
 	elseif not rarity or rarity == "Event" or bee.Equips and next(bee.Equips) ~= nil then
 		return "keep"
 	elseif rarity == "Mythic" then
-		return if replace_mythic and not IsGifted(bee) then "roll" else "keep"
+		return if replace_mythic and (replace_gifted or not IsGifted(bee)) then "roll" else "keep"
 	end
-	return if IsGifted(bee) and not ours then "keep" else "roll"
+	return if IsGifted(bee) and not ours and not replace_gifted then "keep" else "roll"
 end
 
 --- Why Royal Jelly leaves this bee alone.
-const function KeepReason(bee: Bee, rarity: string?): string
+const function KeepReason(bee: Bee, rarity: string?, replace_gifted: boolean): string
 	if not rarity or rarity == "Event" then
-		return "Event Bees are always kept"
+		return "Locked: Event Bees cannot be replaced"
 	elseif bee.Equips and next(bee.Equips) ~= nil then
-		return "Has a Beequip, take it off first"
-	elseif IsGifted(bee) then
-		return "Gifted Bees are always kept"
+		return "Locked: take its Beequip off first"
+	elseif IsGifted(bee) and not replace_gifted then
+		return "Locked: turn on Replace Gifted Bees first"
 	end
-	return "Mythic Bees are kept, see Replace Ungifted Mythic Bees"
+	return "Locked: turn on Replace Mythic Bees first"
 end
 
 const function Title(bee: Bee): string

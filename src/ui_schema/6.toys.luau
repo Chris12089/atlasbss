@@ -211,7 +211,8 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 				"Vector",
 			}, "Diamond"),
 			UI.Switch("Must Be Gifted", "hive_rj_gifted", true),
-			UI.Switch("Replace Ungifted Mythic Bees", "hive_rj_mythic", false),
+			UI.Switch("Replace Gifted Bees", "hive_rj_replace_gifted", false),
+			UI.Switch("Replace Mythic Bees", "hive_rj_mythic", false),
 			UI.Slider("Royal Jelly Limit (thousands)", "hive_rj_limit", 1, 500, 10),
 		}, { Enabled_D = true }),
 
