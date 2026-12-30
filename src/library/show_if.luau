@@ -31,6 +31,17 @@ const function Bind(instance: GuiObject, condition: Types.ShowIf?, set_visible: 
 
 	const id = condition.Id
 	const value = if condition.Value ~= nil then condition.Value else true
+	local ids: { string } = {}
+
+	if type(id) == "string" then
+		for other_id in (id :: string):gmatch("[^,%s]+") do
+			table.insert(ids, other_id)
+		end
+	elseif type(id) == "table" then
+		for _, other_id in id do
+			table.insert(ids, other_id)
+		end
+	end
 
 	const function update(visible: boolean, animate: boolean)
 		if set_visible then
@@ -43,10 +54,21 @@ const function Bind(instance: GuiObject, condition: Types.ShowIf?, set_visible: 
 	if type(id) == "boolean" then
 		update(id == value, false)
 	else
-		update(Config.Values[id] == value, false)
-		instance.Destroying:Once(Config.Subscribe(id, function(new_value)
-			update(new_value == value, true)
-		end))
+		const function is_visible(): boolean
+			for _, other_id in ids do
+				if Config.Values[other_id] ~= value then
+					return false
+				end
+			end
+			return true
+		end
+
+		update(is_visible(), false)
+		for _, subscribed_id in ids do
+			instance.Destroying:Once(Config.Subscribe(subscribed_id, function()
+				update(is_visible(), true)
+			end))
+		end
 	end
 end
 

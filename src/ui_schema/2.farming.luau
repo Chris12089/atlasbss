@@ -234,6 +234,15 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 		UI.Folder("Beesmas Settings", {
 			UI.Switch("Maintain Cool Breeze When Converting", "convert_cool_breeze", false),
+			UI.Switch("Balloon Only", "convert_cool_breeze_balloon", false, {
+				Tooltip = "0 uses this for every balloon.",
+				Indent = true,
+				ShowIf = { Id = "convert_cool_breeze" },
+			}),
+			UI.Slider("Blessing Minimum", "convert_cool_breeze_blessing_min", 0, 100, 0, {
+				Indent = true,
+				ShowIf = { Id = "convert_cool_breeze,convert_cool_breeze_balloon" },
+			}),
 			UI.Switch("Use Snowflake To Convert", "convert_snowflake", false),
 			UI.Slider("Use Snowflake At", "convert_snowflake_at", 1, 100, 95, {
 				Indent = true,
