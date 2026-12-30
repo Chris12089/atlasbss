@@ -104,7 +104,15 @@ do -- Tokens
 		overlap()
 	end)
 
-	for _, name in { "hide_marks", "smiley_marks" } do
+	for _, name in
+		{
+			"hide_marks",
+			"smiley_honey_marks",
+			"smiley_pollen_marks",
+			"smiley_precise_marks",
+			"smiley_festive_mark",
+		}
+	do
 		OnChange(name, MarksToggle)
 	end
 
