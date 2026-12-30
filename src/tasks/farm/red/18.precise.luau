@@ -141,8 +141,9 @@ Manager.Add("precise", function(context)
 				id = id2
 			end
 		end
-	elseif not FarmParticle(nearest, 6, Bucket, id, nil, true) then
-		return true
+	else
+		context.Priority = Manager.Priorities.preciseavoid
+		return FarmParticle(nearest, 6, Bucket, id, nil, true)
 	end
 
 	return true
