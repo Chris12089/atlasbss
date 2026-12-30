@@ -10,7 +10,7 @@ const Utils = require("@s/library/utils")
 const CreateModal = require("@s/library/elements/modal")
 const CreateButton = require("@s/library/elements/button")
 
---a cell is a hexagon with a flat top, and the cells touch like in the game
+--a cell is a hexagon with a flat top
 const CELL = Vector2.new(60, 52)
 const STEP = Vector2.new(CELL.X * 0.75, CELL.Y)
 const UPDATE_SECONDS = 0.5
@@ -18,10 +18,9 @@ const UPDATE_SECONDS = 0.5
 const WINDOW = Vector2.new(300, 670)
 const SCREEN_MARGIN = 16
 
---sizes and colors of the Hive Combo menu of the game
-const RING_SCALE = 0.84
-const GIFTED_SCALE = 0.68
-const CELL_COLOR = Color3.fromRGB(255, 176, 0)
+--colors of the Hive Combo menu of the game, without the wax around the cells
+const RING_SCALE = 0.92
+const GIFTED_SCALE = 0.76
 const GIFTED_COLOR = Color3.fromRGB(255, 213, 9)
 const EMPTY_COLOR = Color3.fromRGB(135, 114, 28)
 const DARK_COLOR = Color3.fromRGB(62, 64, 70)
@@ -40,10 +39,10 @@ const HINTS: { [Select.Mode]: string } = {
 
 type Tile = {
 	Button: TextButton,
-	--- Colors of the cell, its ring and the plate behind the face.
-	Cell: (Color3) -> (),
-	Ring: (Color3) -> (),
-	Plate: (Color3) -> (),
+	--- Colors of the frame around a selected bee, the gifted ring and the plate behind the face.
+	Frame: (Color3?) -> (),
+	Ring: (Color3?) -> (),
+	Plate: (Color3?) -> (),
 	Face: ImageLabel,
 	Star: ImageLabel,
 	Level: TextLabel,
@@ -82,8 +81,8 @@ const function create_label(parent: Instance, size: number): TextLabel
 end
 
 --- A hexagon made of four quarters, each with one corner cut off by a hard step in its gradient. Rotated frames would
---- not be clipped by the scrolling box. Returns the function that colors it.
-const function create_hexagon(parent: GuiObject, size: Vector2): (Color3) -> ()
+--- not be clipped by the scrolling box. Returns the function that colors it (nil hides it).
+const function create_hexagon(parent: GuiObject, size: Vector2): (Color3?) -> ()
 	const w, h = size.X / 2, size.Y / 2
 	--the cut goes from the middle of the flat edge to the corner at the side
 	const angle = math.deg(math.atan2(w / 2, h))
@@ -116,7 +115,10 @@ const function create_hexagon(parent: GuiObject, size: Vector2): (Color3) -> ()
 
 	return function(color)
 		for _, frame in quarters do
-			frame.BackgroundColor3 = color
+			frame.Visible = color ~= nil
+			if color then
+				frame.BackgroundColor3 = color
+			end
 		end
 	end
 end
@@ -134,7 +136,7 @@ const function create_tile(grid: Frame, x: number, y: number): Tile
 		(Core.Rows - y + (if x % 2 == 0 then 0 else 0.5)) * STEP.Y
 	)
 
-	const cell = create_hexagon(button, CELL + Vector2.one)
+	const frame = create_hexagon(button, CELL + Vector2.one * 2)
 	const ring = create_hexagon(button, CELL * RING_SCALE)
 	const plate = create_hexagon(button, CELL * GIFTED_SCALE)
 
@@ -168,7 +170,7 @@ const function create_tile(grid: Frame, x: number, y: number): Tile
 	button.Parent = grid
 	return {
 		Button = button,
-		Cell = cell,
+		Frame = frame,
 		Ring = ring,
 		Plate = plate,
 		Face = face,
@@ -266,7 +268,7 @@ return function(library: Types.UI, mode: Select.Mode)
 			end
 
 			const rarity = shade(if bee and back and back:IsA("BasePart") then back.Color else EMPTY_COLOR)
-			tile.Cell(if on then SELECTED_COLOR else shade(CELL_COLOR))
+			tile.Frame(if on then SELECTED_COLOR else nil)
 			tile.Ring(if gifted then shade(GIFTED_COLOR) else rarity)
 			tile.Plate(rarity)
 
