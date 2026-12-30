@@ -322,9 +322,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 
 	if toy_loot[name] then
 		wait_for_loot(name)
-		return not Context.Cancelled and collect_loot(name)
+		return not Context.Cancelled and collect_loot(name, toy.Position)
 	elseif name == "Snow Machine" or name == "Honeystorm" then
-		return collect_loot(name)
+		return collect_loot(name, toy.Position)
 	elseif name:find("Memory Match", 1, true) then
 		WaitWhile(function()
 			return not Context.Cancelled
