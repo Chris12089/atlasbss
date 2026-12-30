@@ -32,6 +32,8 @@ export type StateConfig = {
 	lobs: boolean,
 	fuzzbombs: boolean,
 	leaves: boolean,
+	sparkles: boolean,
+	fireflies: boolean,
 	marks: boolean,
 	clouds: boolean,
 	balloons: boolean,
