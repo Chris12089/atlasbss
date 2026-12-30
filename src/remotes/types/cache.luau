@@ -21,6 +21,7 @@ export type AbilityData = {
 export type ClientStatCache = {
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
+	Badges: CacheNumberMap?,
 	Collectors: { string },
 	Eggs: CacheNumberMap,
 	EquippedParachute: string,
