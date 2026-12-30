@@ -13,6 +13,7 @@ run("lune", {
 	".vscode/gen_config_types.luau",
 	"src/ui_schema",
 	"src/core/config.types.luau",
+	"src/ui_modals/schema/beequips.luau",
 	"src/ui_modals/schema/blooms.luau",
 	"src/ui_modals/schema/duped_tokens.luau",
 	"src/ui_modals/schema/lobs.luau",

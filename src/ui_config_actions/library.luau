@@ -64,6 +64,10 @@ return function(library: Types.UI)
 		Modals.Stickers(library, "discard")
 	end)
 
+	OnChange("bqs_del_open", function()
+		Modals.Beequips(library)
+	end)
+
 	OnChange("changelogs_open", function()
 		Modals.Changelogs(library)
 	end)
