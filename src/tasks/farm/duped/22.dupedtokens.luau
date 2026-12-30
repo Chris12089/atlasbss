@@ -5,7 +5,7 @@ const Bucket = require("@s/listeners/state").Items.DupedTokens
 
 const StateConfig = require("@s/core/config").State
 
-const FarmDuped = require("@s/tasks/farm/duped/farm_duped")
+const FarmDuped = require("@s/tasks/farm/duped/farm")
 
 Manager.Add("dupedtokens", function(context)
 	if not next(Bucket) then
@@ -18,12 +18,14 @@ Manager.Add("dupedtokens", function(context)
 	end
 
 	return FarmDuped(context, Bucket, function(id, data)
-		const name = data.Name
-		if QuestTasks.DupedTokens or name and StateConfig.duped_tokens_wl[name] then
-			return true
+		if not QuestTasks.DupedTokens then
+			const name = data.Name
+			if not name or not StateConfig.duped_tokens_wl[name] then
+				Bucket[id] = nil
+				return true
+			end
 		end
 
-		Bucket[id] = nil
 		return false
 	end)
 end, true, { "NoFarm" })

@@ -8,7 +8,7 @@ const BearMorphIcons = require("@s/utils/constants/bear_morph")
 
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
-const FarmDuped = require("@s/tasks/farm/duped/farm_duped")
+const FarmDuped = require("@s/tasks/farm/duped/farm")
 
 const icon_to_morph = {}
 for morph, icon in BearMorphIcons do
@@ -26,7 +26,7 @@ Manager.Add("dupedbear", function(context)
 	end
 
 	return FarmDuped(context, Bucket, function(_, data)
-		return data.End - os.clock() <= 6 or not GetBuffInfo(icon_to_morph[data.Icon])
+		return data.End - os.clock() > 6 and GetBuffInfo(icon_to_morph[data.Icon]) ~= nil
 	end)
 end, true, { "NoFarm" })
 return nil

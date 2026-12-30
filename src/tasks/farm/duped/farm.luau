@@ -13,12 +13,12 @@ const WaitWhile = Services.WaitWhile
 return function(
 	context: Types.Context,
 	bucket: Types.DupedBucket,
-	is_wanted: (number, Types.DupedToken) -> boolean
+	should_skip: (number, Types.DupedToken) -> boolean
 ): boolean
+	-- stylua: ignore start
 	const field = State.FieldName
-	if not field then
-		return false
-	end
+	if not field then return false end
+	-- stylua: ignore end
 
 	const start_pos = State.Root.Position
 
@@ -26,7 +26,7 @@ return function(
 	local nearest, nearestd
 
 	for i, data in bucket do
-		if not is_wanted(i, data) then
+		if should_skip(i, data) then
 			continue
 		end
 
