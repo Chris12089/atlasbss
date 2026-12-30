@@ -29,6 +29,7 @@ export type TaskSkipCondition =
 	"NoFarm"
 	| "NoField"
 	| "IgnoreTokenLink"
+	| "IgnorePrio"
 	| "NoWait"
 	| "SkipConvert"
 	| "SkipSprinklers"
