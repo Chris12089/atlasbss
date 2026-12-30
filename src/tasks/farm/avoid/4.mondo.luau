@@ -6,6 +6,11 @@ const Items = require("@s/listeners/state").Items
 
 const Materials = require("@s/features/materials").Run
 const AvoidContext = require("@s/tasks/farm/avoid/settings")
+const KeepAway = require("@s/features/keep_away")
+
+const RADIUS = 40
+--a hit lands at about 12 studs
+const PASS_RANGE = 28
 
 local mondo_body: BasePart?
 
@@ -43,9 +48,11 @@ Manager.Add("avoidmondo", function(context)
 	end
 
 	const avoid = AvoidContext(context)
-	avoid[mondo_body] = 40
+	avoid[mondo_body] = RADIUS
+	const mobs = { [mondo_body] = PASS_RANGE }
+	context.AvoidMobs = mobs
 
 	context.Range = nil
-	return true
+	return KeepAway(mobs, RADIUS)
 end, true, { "NoField" })
 return nil
