@@ -145,7 +145,7 @@ Manager.Add("prioritytoken", function(context)
 	end
 
 	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
-end, true)
+end, true, { "IgnorePrio" })
 
 Manager.EnabledTasks.prioritytoken = true
 return nil

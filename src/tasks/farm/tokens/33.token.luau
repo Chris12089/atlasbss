@@ -82,10 +82,6 @@ const function get_token(
 			table.insert(buckets2, field.Sticker)
 		end
 
-		if context.IgnorePrio or context.IgnorePrioBuff then
-			table.insert(buckets2, field.BuffToken)
-		end
-
 		if context.IgnorePrio or context.IgnoreTokenLink then
 			table.insert(buckets2, field.TokenLink)
 		end
