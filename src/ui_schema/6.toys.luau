@@ -155,6 +155,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Folder("Nectar Condenser", {
 			UI.Switch("Auto Nectar Condenser", "condenser", false),
 			UI.Dropdown("Nectars", "condenser_nectars", Nectars, nil, { Multiple = true }),
+			UI.Slider("Hours Of Nectar To Keep", "condenser_keep", 0, 12, 8),
 		}, { Right = true, Enabled_D = true }),
 
 		--todo auto blender
