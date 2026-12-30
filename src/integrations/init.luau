@@ -1,6 +1,7 @@
 const function GetUrl(subdomain: string, t: string?): string
 	if subdomain == "script.lua" then
-		return `loadstring(game:HttpGet("https://github.com/chris12089/atlasbss/releases/latest/download/script.lua"))()`
+		--todo update once 1.3 is no longer pre release
+		return `loadstring(game:HttpGet("https://github.com/chris12089/atlasbss/releases/download/v1.3.0/script.luau"))()`
 	elseif t == "dashboard" then
 		return `https://gumtune.net/{subdomain}`
 	elseif t == "dashboard_api" then
