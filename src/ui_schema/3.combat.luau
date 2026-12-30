@@ -89,8 +89,6 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Slider("Max Level", "windy_max", 1, 25, 25),
 		UI.Switch("Stop Farming Degraded Loot", "windy_degrade", false),
 		UI.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5),
-		UI.Switch("Auto Donate Cloud Vials", "vials_donate", false, { Tooltip = "Auto toys also needs to be enabled" }),
-		UI.Slider("Min Amount To Donate", "vials_min", 1, 10, 5),
 	}, { Right = true }),
 
 	UI.Folder("Coconut Crab", {
