@@ -13,16 +13,15 @@ for _, condition in Smiley do
 		UI.Switch(title, prefix .. value, false),
 	}
 
-	if value ~= "love" and value ~= "morph" then
-		const min = if value == "scorching" then 1 else 0
-		const max = if value == "scorching" then 250 else 10
-		const default = if value == "scorching" then 100 else 2
+	if condition.max then
+		const min = condition.min or 0
+		const default = condition.default or 2
 
 		-- stylua: ignore
-		table.insert(controls, UI.Slider("Minimum", prefix .. value .. "_min", min, max, default, {
+		table.insert(controls, UI.Slider("Minimum", prefix .. value .. "_min", min, condition.max, default, {
 			Scale = true,
 			Indent = true,
-			ShowIf = { Id = prefix .. value }
+			ShowIf = { Id = prefix .. value },
 		}))
 	end
 

@@ -9,7 +9,12 @@ const Hooks = StateHooks.List
 const Marks = StateHooks.Items.Mark
 const PreciseMarks = StateHooks.Items.PreciseMark
 
-const PRECISE_MARK_TEXTURE = "http://www.roblox.com/asset/?id=8173559749"
+const MARK_TEXTURES: { read [string]: Types.MarkType? } = {
+	["2499514197"] = "Honey",
+	["2499540966"] = "Pollen",
+	["6077288982"] = "Festive",
+	["8173559749"] = "Precise",
+}
 const Events = require("@s/remotes").Events
 
 const func = getconnections(Events.StationEvent.OnClientEvent)[1].Function
@@ -50,17 +55,26 @@ const function on_event(t: unknown, name: string, ...: unknown): ...unknown
 			return
 		end
 
-		Marks[id] = {
+		const entry: Types.MarkData = {
 			Position = base.Position,
 			Radius = data.Radius,
 			Model = if StateConfig.hide_marks then nil else model,
 		}
+		Marks[id] = entry
 
 		const sign = model:WaitForChild("Sign", 1)
 		const decal = if sign then sign:WaitForChild("FrontDecal", 1) else nil
 
-		if decal and decal:IsA("Decal") and State.Active and decal.Texture == PRECISE_MARK_TEXTURE then
-			PreciseMarks[id] = true
+		if decal and decal:IsA("Decal") and State.Active then
+			const asset_id = string.match(decal.Texture, "%d+")
+			const mark_type = if asset_id then MARK_TEXTURES[asset_id] else nil
+
+			if mark_type then
+				entry.Type = mark_type
+				if mark_type == "Precise" and Marks[id] == entry then
+					PreciseMarks[id] = true
+				end
+			end
 		end
 
 		if StateConfig.hide_marks then
@@ -100,7 +114,9 @@ return function()
 		if
 			not StateConfig.marks
 			and not StateConfig.hide_marks
-			and not StateConfig.smiley_marks
+			and not StateConfig.smiley_honey_marks
+			and not StateConfig.smiley_pollen_marks
+			and not StateConfig.smiley_festive_mark
 			and not StateConfig.scorching
 		then
 			if hooked then

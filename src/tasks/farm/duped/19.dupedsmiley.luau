@@ -1,3 +1,4 @@
+const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const Config = require("@s/core/config")
 const State = require("@s/state")
@@ -19,12 +20,25 @@ const Services = require("@s/services")
 const RunService = Services.RunService
 const WaitWhile = Services.WaitWhile
 
-const MAP = {
+const BUFF_MAP: { read [string]: string? } = {
 	scorching = "Scorching Star Aura",
 	inspire = "Inspire",
 	focus = "Focus",
+	haste = "Haste",
 	red = "Red Boost",
 	blue = "Blue Boost",
+	white = "White Boost",
+}
+
+const ACTIVE_BUFF: { read [string]: string? } = {
+	love = "Baby Love",
+	melody = "Melody",
+}
+
+const MARK_TYPE: { read [string]: Types.MarkType? } = {
+	honey_marks = "Honey",
+	pollen_marks = "Pollen",
+	festive_mark = "Festive",
 }
 
 Manager.Add("dupedsmiley", function(context)
@@ -46,6 +60,10 @@ Manager.Add("dupedsmiley", function(context)
 				continue
 			end
 
+			const active_buff = ACTIVE_BUFF[value]
+			const stack_buff = BUFF_MAP[value]
+			const mark_type = MARK_TYPE[value]
+
 			if value == "morph" then
 				for morph in BearMorphIcons do
 					if GetBuffInfo(morph) then
@@ -57,17 +75,39 @@ Manager.Add("dupedsmiley", function(context)
 				if not all_conditions_met then
 					break
 				end
-			elseif value == "love" and not GetBuffInfo("Baby Love") then
-				all_conditions_met = false
-				break
-			elseif MAP[value] then
+			elseif active_buff then
+				if not GetBuffInfo(active_buff) then
+					all_conditions_met = false
+					break
+				end
+			elseif stack_buff then
 				const min = Config.Values[`smiley_{value}_min`]
 				if type(min) ~= "number" then
 					continue
 				end
 
-				local _, combo = GetBuffInfo(MAP[value])
+				local _, combo = GetBuffInfo(stack_buff)
 				if not combo or combo < min then
+					all_conditions_met = false
+					break
+				end
+			elseif mark_type then
+				const min = if value == "festive_mark" then 1 else Config.Values[`smiley_{value}_min`]
+				if type(min) ~= "number" then
+					continue
+				end
+
+				local count = 0
+				for i, data in Items.Mark do
+					if data.Type == mark_type and GetField(data.Position, data, Items.Mark, i) == field then
+						count += 1
+						if count >= min then
+							break
+						end
+					end
+				end
+
+				if count < min then
 					all_conditions_met = false
 					break
 				end
@@ -79,17 +119,6 @@ Manager.Add("dupedsmiley", function(context)
 				end
 
 				if count < Config.State.smiley_duped_min then
-					all_conditions_met = false
-					break
-				end
-			elseif value == "marks" then
-				local count = 0
-
-				for _ in Items.Mark do
-					count += 1
-				end
-
-				if count < Config.State.smiley_marks_min then
 					all_conditions_met = false
 					break
 				end

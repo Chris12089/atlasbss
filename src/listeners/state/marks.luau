@@ -17,9 +17,12 @@ export type MarkCollectData = {
 	read Id: number,
 }
 
+export type MarkType = "Honey" | "Pollen" | "Festive" | "Precise"
+
 export type MarkData = {
 	read Position: Vector3,
 	read Radius: number,
+	Type: MarkType?,
 	Field: string?,
 	Model: Model?,
 }
