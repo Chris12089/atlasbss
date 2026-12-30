@@ -24,6 +24,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				Values = Field.List,
 			}),
 			UI.Switch("Autofarm", "autofarm", false),
+			UI.Slider("Max Gather Time (minutes, 0 = off)", "gather_time", 0, 60, 0),
 		}, { Enabled = true }),
 
 		UI.Folder("Face Settings", {

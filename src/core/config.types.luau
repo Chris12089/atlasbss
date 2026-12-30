@@ -3,6 +3,7 @@ export type StateConfig = {
 	dev_draw_paths: boolean,
 	field: string,
 	autofarm: boolean,
+	gather_time: number,
 	face_balloons: boolean,
 	face_gballoons: boolean,
 	face_bubbles: boolean,

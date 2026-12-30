@@ -21,6 +21,7 @@ const RunService = Services.RunService
 const Player = Services.LocalPlayer
 
 local lastfull: number?
+local gather_start: number?
 const function get_bag_percentage(): number
 	const pollen = Player.CoreStats.Pollen.Value
 	const capacity = Player.CoreStats.Capacity.Value
@@ -165,6 +166,16 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 		return nil
 	end
 
+	-- gather timer: starts when we enter the farming field, resets when we leave it
+	const in_field = State.FieldName ~= nil and FindField(State.Root.Position) == State.FieldName
+	if in_field then
+		if not gather_start then
+			gather_start = os.clock()
+		end
+	elseif gather_start then
+		gather_start = nil
+	end
+
 	const bag_percentage = get_bag_percentage()
 	const cache = if instant then Cache() else nil
 	const times = if cache then cache.PlayerActiveTimes else nil
@@ -229,9 +240,13 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 		return nil
 	end
 
+	const time_up = StateConfig.gather_time > 0 and
+		gather_start ~= nil and
+		os.clock() - gather_start >= StateConfig.gather_time * 60
+
 	if
 		(balloon or StateConfig.convert_honey)
-		and bag_percentage >= StateConfig.convert_honey_at
+		and (bag_percentage >= StateConfig.convert_honey_at or time_up)
 		and (
 			not StateConfig.convert_field
 			or lastfull == 0
