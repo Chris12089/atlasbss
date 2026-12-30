@@ -11,18 +11,44 @@ const Shops = require("@s/movement/shops")
 
 const Remotes = require("@s/remotes")
 const Toys = require("@s/features/toys")
+const Boosts = require("@s/features/boosts")
+const Player = require("@s/services").LocalPlayer
 const WindShrine = require("@s/features/wind_shrine")
 
 local next_wake, next_wealth_wake = 0, 0
 local gummy_platform: BasePart?
 
+-- A toy that could not be reached or used waits longer after each failure, so it cannot keep
+-- the account from farming.
 const failures: { [string]: number } = {}
 const retry_at: { [string]: number } = {}
 
 const function toy_failed(name: string)
 	const times = (failures[name] or 0) + 1
 	failures[name] = times
-	retry_at[name] = os.clock() + math.min(60 * 2 ^ (times - 1), 1800)
+	--a field boost is worth far more than the walk
+	const longest = if name:find("Field Booster", 1, true) then 240 else 1800
+	const wait = math.min(60 * 2 ^ (times - 1), longest)
+	retry_at[name] = os.clock() + wait
+	assert(State.Console).Warn(`Could not use {name}, next try in {wait} seconds`)
+end
+
+--a boost is wasted while a full bag is converted, so press a booster right after converting
+const booster_ready_at: { [string]: number? } = {}
+
+const function booster_waits(name: string): boolean
+	if not StateConfig.convert_after_boost or not StateConfig.convert_honey then
+		return false
+	end
+	const since = booster_ready_at[name] or os.clock()
+	booster_ready_at[name] = since
+	const stats = Player.CoreStats
+	return Boosts.WaitForConvert(stats.Pollen.Value, stats.Capacity.Value, os.clock() - since)
+end
+
+const function reset_failures()
+	table.clear(failures)
+	table.clear(retry_at)
 end
 
 type Route = {
@@ -62,6 +88,10 @@ const toy_configs: { [string]: string } = {
 	["Sticker Printer"] = "printer",
 	["Wind Shrine"] = "windshrine",
 
+	["Field Booster"] = "boosters_enabled",
+	["Blue Field Booster"] = "boosters_enabled",
+	["Red Field Booster"] = "boosters_enabled",
+
 	--["Gummy Beacon"] = "gummy_beacon_activate",
 	--["Sticker Stack"] = "stacker",
 	--["Dapper Shop"] = "dapper",
@@ -79,6 +109,8 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 	for name, config_key in configs do
 		if not Config.Values[config_key] then
 			continue
+		elseif config_key == "boosters_enabled" and not StateConfig.boosters_allowed[name] then
+			continue
 		end
 
 		const toy = if name == "Wind Shrine"
@@ -88,11 +120,15 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 		const platform = if p and p:IsA("BasePart") then p else nil
 
 		if toy and platform then
-			const retry_cooldown = (retry_at[name] or 0) - os.clock()
-			const remaining = math.max(Toys.GetCooldown(name, toy, data), retry_cooldown)
-
+			const remaining = math.max(Toys.GetCooldown(name, toy, data), (retry_at[name] or 0) - os.clock())
+			const booster = config_key == "boosters_enabled"
 			if remaining > 0 then
 				cooldown = math.min(cooldown, remaining)
+				if booster then
+					booster_ready_at[name] = nil
+				end
+			elseif booster and booster_waits(name) then
+				cooldown = math.min(cooldown, 3)
 			else
 				ready[name] = {
 					Instance = toy,
@@ -226,9 +262,7 @@ const function refresh(value: Types.ConfigValue?, _old: Types.ConfigValue?, load
 		Config.Set("toys_enabled", true, true)
 	end
 
-	table.clear(failures)
-	table.clear(retry_at)
-
+	reset_failures()
 	next_wake, next_wealth_wake = 0, 0
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
 end
@@ -246,6 +280,7 @@ const function recheck()
 end
 
 Config.OnChange("printer_eggs", recheck)
+Config.OnChange("boosters_allowed", recheck)
 Config.OnChange("windshrine_amount", recheck)
 
 Config.OnChange("windshrine_item", function(value, _, loaded)
