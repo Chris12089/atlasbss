@@ -1,6 +1,9 @@
-const StateConfig = require("@s/core/config").State
 const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
+
+const Config = require("@s/core/config")
+const StateConfig = Config.State
+const OnChange = Config.OnChange
 
 const State = require("@s/state")
 const Context = State.Context
@@ -12,14 +15,18 @@ const HttpRequest = Integrations.Req
 const Services = require("@s/services")
 const GuiService = Services.GuiService :: any
 const TeleportService = Services.TeleportService :: any
+const ExperienceService = Services.ExperienceService :: any
+
 const HttpService = Services.HttpService
 const Player = Services.LocalPlayer
 const WaitWhile = Services.WaitWhile
 
 const SAME_SERVER_ATTEMPTS = 3
 const PUBLIC_SERVER_ATTEMPTS = 5
-const TELEPORT_TIMEOUT = 15
 const MAX_DELAY = 60
+
+const TELEPORT_TIMEOUT = 15
+const PRIVATE_SERVER_TIMEOUT = 30
 
 local teleport_failed = false
 local gave_up = false
@@ -48,6 +55,44 @@ const queue = get_fn({
 	"queueteleport",
 })
 
+const WATCHER = "__WATCHER_SOURCE__"
+const LOADER = "const source = %q loadstring(source)(source, %q, %q, %d, %d, %q)"
+
+const function JoinPrivateServer(): boolean
+	const link = StateConfig.private_server_link
+	const code = link:match("[?&]privateServerLinkCode=([%w_%-]+)")
+		or link:match("[?&]linkCode=([%w_%-]+)")
+		or link:match("^%s*(%d+)%s*$")
+
+	if not code then
+		return false
+	end
+
+	if StateConfig.auto_rejoin_public_fallback then
+		if clear_queue then
+			clear_queue()
+		end
+
+		if queue then
+			const atlas = GetUrl("script.lua")
+			queue(atlas)
+			queue(LOADER:format(WATCHER, LOADER, atlas, PUBLIC_SERVER_ATTEMPTS, game.PlaceId, code))
+		end
+	end
+
+	const ok, err = pcall(ExperienceService.LaunchExperience, ExperienceService, {
+		placeId = game.PlaceId,
+		linkCode = code,
+	})
+
+	if not ok then
+		const notify = assert(State.Notify)
+		notify("Private Server", `Failed to join private server: {err}`, { Type = "error" })
+	end
+
+	return ok
+end
+
 const function try_teleport(attempts: number, teleport: () -> ())
 	local retry_delay = 5
 
@@ -74,8 +119,15 @@ const function try_teleport(attempts: number, teleport: () -> ())
 end
 
 const function rejoin()
+	teleport_failed = false
 	const place_id = game.PlaceId
 	const job_id = game.JobId
+
+	if StateConfig.auto_rejoin and JoinPrivateServer() then
+		WaitWhile(function()
+			return not teleport_failed
+		end, PRIVATE_SERVER_TIMEOUT)
+	end
 
 	try_teleport(SAME_SERVER_ATTEMPTS, function()
 		TeleportService:TeleportToPlaceInstance(place_id, job_id, Player)
@@ -164,6 +216,37 @@ const function on_changed(err: string?)
 	end
 end
 
+OnChange("private_server_link", function(value)
+	if type(value) ~= "string" or value == "" then
+		return
+	end
+
+	const code = value:match("[?&]privateServerLinkCode=([%w_%-]+)")
+		or value:match("[?&]linkCode=([%w_%-]+)")
+		or value:match("^%s*(%d+)%s*$")
+
+	if code then
+		return
+	end
+
+	const message = if value:find("share") and value:find("code=")
+		then "Open this link in a browser first and copy the address that has privateServerLinkCode in it"
+		else "The link needs to have privateServerLinkCode in it"
+
+	const notify = assert(State.Notify)
+	notify("Private Server", message, { Type = "error" })
+end)
+
+OnChange("private_server_join", function()
+	if StateConfig.private_server_link == "" then
+		const notify = assert(State.Notify)
+		notify("Private Server", "Add a private server link first", { Type = "error" })
+		return
+	end
+
+	JoinPrivateServer()
+end)
+
 -- stylua: ignore
 Listeners.Add("teleport_failed", TeleportService.TeleportInitFailed:Connect(function(player)
 	if player == Player then
@@ -172,4 +255,4 @@ Listeners.Add("teleport_failed", TeleportService.TeleportInitFailed:Connect(func
 end))
 
 Listeners.Add("disconnect", GuiService.ErrorMessageChanged:Connect(on_changed))
-return true
+return nil
