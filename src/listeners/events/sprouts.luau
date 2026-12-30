@@ -59,14 +59,15 @@ const function added(instance: Instance)
 		return
 	end
 
-	const current_rarity = Items.SproutCurrentRarity
+	const current = Items.SproutCurrent
+	const current_data = if current then Sprouts[current] else nil
 	const prio = Manager.Priorities.sprouts
 
 	if
-		(t1.Name ~= "sprouts" or not current_rarity) and prio and prio < t1.Priority
-		or t1.Name == "sprouts" and current_rarity and rarity > current_rarity
+		t1.Name ~= "sprouts" and prio and prio < t1.Priority
+		or t1.Name == "sprouts" and current_data and rarity > current_data.Rarity
 	then
-		Items.SproutCurrentRarity = nil
+		Items.SproutCurrent = nil
 		Context.Cancelled = true
 	end
 end
@@ -99,7 +100,7 @@ return function()
 		Listeners.Disconnect("sprouts2")
 	end
 
-	Items.SproutCurrentRarity = nil
+	Items.SproutCurrent = nil
 	Items.SproutLooting = nil
 
 	if StateConfig.sprouts_plant then

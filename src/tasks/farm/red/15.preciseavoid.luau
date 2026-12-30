@@ -135,5 +135,5 @@ Manager.Add("preciseavoid", function(context)
 	end
 
 	return true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil

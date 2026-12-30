@@ -193,7 +193,6 @@ return {
 	BlenderRecipes = debug.getupvalue(require(ReplicatedStorage.BlenderRecipes).Get, 1) :: Types.BlenderRecipes,
 
 	--for autodig
-	ClickManager = ReplicatedStorage.ClickManager,
 	LocalCollect = require(ReplicatedStorage.Collectors.LocalCollect),
 
 	--for .PlayerFrozen and .DisablePlayerMovement()

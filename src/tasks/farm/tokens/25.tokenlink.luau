@@ -10,10 +10,6 @@ const Bucket = Items.Field
 const TokensIdMap = Items.TokensIdMap
 
 Manager.Add("tokenlink", function(context)
-	if context.ItemsOnly then
-		return true
-	end
-
 	const field_name = State.FieldName
 	const field = if field_name then Bucket[field_name] else nil
 	const bucket = if field then field.TokenLink else nil
@@ -59,7 +55,7 @@ Manager.Add("tokenlink", function(context)
 	end
 
 	return if nearest and id then FarmParticle(nearest, 4, bucket, id, true) else true
-end, true, { "IgnorePrio" })
+end, true, { "IgnoreTokenLink" })
 
 Manager.EnabledTasks.tokenlink = true
 return nil

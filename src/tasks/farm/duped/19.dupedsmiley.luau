@@ -1,10 +1,10 @@
 const Manager = require("@s/core/manager")
+const Config = require("@s/core/config")
 const State = require("@s/state")
 
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.DupedSmiley
 
-const Config = require("@s/core/config")
 const Smiley = require("@s/utils/constants/smiley")
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
 
@@ -74,10 +74,8 @@ Manager.Add("dupedsmiley", function(context)
 			elseif value == "duped" then
 				local count = 0
 
-				for _, bucket in { Items.DupedBear, Items.DupedSmiley, Items.DupedTokens } do
-					for _ in bucket do
-						count += 1
-					end
+				for _ in Items.DupedIdMap do
+					count += 1
 				end
 
 				if count < Config.State.smiley_duped_min then
@@ -158,5 +156,5 @@ Manager.Add("dupedsmiley", function(context)
 	end
 
 	return not context.Cancelled and not context.Cancelled2
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil

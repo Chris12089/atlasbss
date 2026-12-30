@@ -21,22 +21,16 @@ const function build(entries: { Entry }): Node?
 	end
 
 	const first = entries[1].Position
-	local min_x, min_y, min_z = first.X, first.Y, first.Z
-	local max_x, max_y, max_z = min_x, min_y, min_z
+	local min_pos, max_pos = first, first
 
 	for i = 2, count do
 		const point = entries[i].Position
-		min_x = math.min(min_x, point.X)
-		min_y = math.min(min_y, point.Y)
-		min_z = math.min(min_z, point.Z)
-
-		max_x = math.max(max_x, point.X)
-		max_y = math.max(max_y, point.Y)
-		max_z = math.max(max_z, point.Z)
+		min_pos = min_pos:Min(point)
+		max_pos = max_pos:Max(point)
 	end
 
-	const x, y, z = max_x - min_x, max_y - min_y, max_z - min_z
-	const axis: Axis = if x >= y and x >= z then "X" elseif y >= z then "Y" else "Z"
+	const span = max_pos - min_pos
+	const axis: Axis = if span.X >= span.Y and span.X >= span.Z then "X" elseif span.Y >= span.Z then "Y" else "Z"
 
 	table.sort(entries, function(a: any, b: any)
 		return a.Position[axis] < b.Position[axis]
