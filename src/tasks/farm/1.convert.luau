@@ -154,6 +154,12 @@ const function prepare_balloon(instant: boolean?, character: Model, times: Types
 	return "balloon"
 end
 
+const function can_use_wreath(): boolean
+	const current = State.Task1
+	const prio = Manager.Priorities.wreath
+	return current ~= nil and prio ~= nil and current.Priority > prio and not Context.Passive and WreathReady()
+end
+
 const function should_convert(instant: boolean?, converting: boolean?): ("honey" | "balloon" | "wreath" | "restart")?
 	if Context.Cancelled or Context.Cancelled2 then
 		return nil
@@ -238,7 +244,7 @@ const function should_convert(instant: boolean?, converting: boolean?): ("honey"
 		end
 
 		if StateConfig.convert_honey and not Remotes.GetBuffInfo("Festive Blessing") then
-			if instant and WreathReady() then
+			if instant and can_use_wreath() then
 				return "wreath"
 			end
 
