@@ -30,13 +30,23 @@ const ConfigSchema = require("@s/ui_schema")
 const Config = require("@s/core/config")
 Config.GenerateDefaults(ConfigSchema)
 Config.GenerateDefaults(require("@s/ui_modals").Schemas)
-require("@s/utils/autoload").LoadPlayerConfig(require("@s/utils/config").LoadConfig)
+
+const LoadConfig = require("@s/utils/config").LoadConfig
+const autoload_err = require("@s/utils/autoload").LoadPlayerConfig(LoadConfig)
 
 const Title = require("@s/build_title")
 const Library = require("@s/library")(Title)
 Library:Load(ConfigSchema)
 LibraryConfigActions(Library)
 _G.loading = nil
+
+if autoload_err then
+	const notify = assert(require("@s/state").Notify)
+	notify("Autofarm not started", `{autoload_err}\nLoad a config and set it as your autoload.`, {
+		Type = "error",
+		Persistent = true,
+	})
+end
 
 const ClaimHive = require("@s/checks/hive")
 ClaimHive()

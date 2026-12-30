@@ -12,12 +12,6 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Anonymous Mode", "anonymous", false, {
 			Tooltip = "This hides names at hives and alerts (client side)",
 		}),
-		UI.Switch("Auto Rejoin", "auto_rejoin", false),
-		UI.Switch("Public Server Fallback", "auto_rejoin_public_fallback", true, {
-			Indent = true,
-			ShowIf = { Id = "auto_rejoin" },
-			Tooltip = "Join a public server if the original server cannot be rejoined.",
-		}),
 		UI.Switch("Stuck Recovery", "stuck_recovery", false, {
 			Tooltip = "Skips a task, then resets, when nothing was earned for a few minutes",
 		}),
@@ -26,6 +20,15 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			ConfirmOn = "Disable",
 		}),
 		UI.Button("Open Changelogs", "changelogs_open"),
+	}, { Enabled_D = true }),
+
+	UI.Folder("Auto Rejoin", {
+		UI.Switch("Auto Rejoin", "auto_rejoin", false),
+		UI.Switch("Public Server Fallback", "auto_rejoin_public_fallback", true, {
+			Tooltip = "Join a public server if the private server is unavailable or the original server cannot be rejoined.",
+		}),
+		UI.TextBox("Private Server Link", "private_server_link", ""),
+		UI.Button("Join Private Server", "private_server_join"),
 	}, { Enabled_D = true }),
 
 	UI.Folder("User Interface", {
@@ -41,7 +44,10 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 
 	UI.Folder("Anti Lag", {
 		UI.Switch("Hide Tokens", "hide_tokens", false),
-		UI.Switch("Only Hide Honey Tokens", "hide_honey_tokens", false, { Indent = true }),
+		UI.Switch("Only Hide Honey Tokens", "hide_honey_tokens", false, {
+			Indent = true,
+			ShowIf = { Id = "hide_tokens" },
+		}),
 
 		UI.Switch("Hide Particles", "hide_particles", false),
 		UI.Dropdown("Hidden Particles", "hide_particles_bl", {
