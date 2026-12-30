@@ -1,6 +1,6 @@
 const function GetUrl(subdomain: string, t: string?): string
-	if subdomain == "rewrite.lua" or subdomain == "hivehub.lua" then
-		return `https://raw.githubusercontent.com/Chris12089/atlasbss/main/{subdomain}`
+	if subdomain == "script.lua" then
+		return `loadstring(game:HttpGet("https://github.com/chris12089/atlasbss/releases/latest/download/script.lua"))()`
 	elseif t == "dashboard" then
 		return `https://gumtune.net/{subdomain}`
 	elseif t == "dashboard_api" then

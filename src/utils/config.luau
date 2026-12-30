@@ -106,7 +106,7 @@ end
 const function copy_config(name: string, new_name: string): (boolean, string?)
 	const raw, err = read_config(name, name == State.ActiveConfig)
 
-	if raw == nil then
+	if not raw then
 		return false, err
 	end
 
@@ -179,6 +179,10 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 	} = {}
 
 	for id, default in Defaults do
+		if not loaded_name and Config.IsPrivate(id) then
+			continue
+		end
+
 		const old = StateConfig[id]
 		const import: unknown = content[id]
 		local new = default
