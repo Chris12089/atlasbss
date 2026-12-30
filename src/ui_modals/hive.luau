@@ -27,7 +27,7 @@ const EMPTY_COLOR = Color3.fromRGB(135, 114, 28)
 const DARK_COLOR = Color3.fromRGB(62, 64, 70)
 const SELECTED_COLOR = Color3.fromRGB(255, 255, 255)
 const STAR_ICON = "rbxassetid://48256957"
-const LOCKED_SHADE = 0.45
+const LOCKED_SHADE = 0.25
 
 const TITLES: { [Select.Mode]: string } = {
 	jelly = "Royal Jelly: Select Bees",
