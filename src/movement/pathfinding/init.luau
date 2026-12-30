@@ -3,6 +3,7 @@ const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
 const Search = require("@s/movement/pathfinding/search")
+const Detours = require("@s/movement/pathfinding/detours")
 const Blocked = require("@s/movement/pathfinding/route_rules")
 const RunCustomPath = require("@s/movement/pathfinding/paths")
 const GetGliderRoute = require("@s/movement/pathfinding/glide").GetRoute
@@ -16,6 +17,7 @@ const DistanceSq = Walk.HorizontalDistanceSquared
 const Stopped = Walk.Stopped
 const InAir = Walk.InAir
 const Jump = Walk.Jump
+const MoveTowardFor = Walk.MoveTowardFor
 const WalkRoute = Walk.WalkRoute
 
 const Services = require("@s/services")
@@ -90,7 +92,8 @@ const function GetPath(
 		end
 		else nil
 
-	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked)
+	const detours = if not custom_connections then Detours.Get() else nil
+	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked, detours)
 end
 
 const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
@@ -127,6 +130,14 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	const path = if StateConfig.glider then GetGliderRoute(root.Position, walk_path) else walk_path
 	const overlay = if draw_route then draw_route.Draw(root.Position, path) else nil
 	local success = true
+	local last_id: number?
+
+	--the next route goes around it
+	const function report_stuck(id: number?, label: string)
+		if id and id ~= last_id and not Stopped(humanoid) then
+			Detours.Report(last_id, id, label)
+		end
+	end
 
 	for i, point in path do
 		if Stopped(humanoid) then
@@ -139,6 +150,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 
 		if label ~= "" and not should_jump then
 			if RunCustomPath(label, point.Position) == false then
+				report_stuck(point.Id, label)
 				success = false
 				break
 			end
@@ -169,11 +181,24 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			end
 
 			const next_point = path[i + 1]
-			if not WalkRoute(humanoid, root, target, next_point and next_point.Position, start_y) then
-				success = false
-				break
+			const next_pos = next_point and next_point.Position
+
+			if not WalkRoute(humanoid, root, target, next_pos, start_y) then
+				--most things in the way are low enough to jump over
+				if not Stopped(humanoid) then
+					Jump()
+					MoveTowardFor(humanoid, root, target, 0.3)
+				end
+
+				if Stopped(humanoid) or not WalkRoute(humanoid, root, target, next_pos, start_y) then
+					report_stuck(point.Id, "")
+					success = false
+					break
+				end
 			end
 		end
+
+		last_id = point.Id or last_id
 	end
 
 	humanoid:Move(Vector3.zero, false)

@@ -90,10 +90,8 @@ const function build_path(
 		const point = {
 			Position = waypoints[serial],
 			Label = node.Label,
+			Id = serial,
 		}
-		if _G.dev then
-			point.Id = serial
-		end
 
 		serial = parent
 		node = nodes[serial]
@@ -109,11 +107,8 @@ const function build_path(
 	const point = {
 		Position = destination,
 		Label = "",
+		Id = goal,
 	}
-
-	if _G.dev then
-		point.Id = goal
-	end
 
 	path[count + 1] = point
 
@@ -122,11 +117,8 @@ const function build_path(
 		const start_point = {
 			Position = waypoints[start_serial],
 			Label = "",
+			Id = start_serial,
 		}
-
-		if _G.dev then
-			start_point.Id = start_serial
-		end
 
 		table.insert(path, 1, start_point)
 	end
@@ -143,7 +135,8 @@ return function(
 	destination: Vector3,
 	shortcuts: Types.Connections?,
 	blocked: Types.Blocked?,
-	start_blocked: ((Vector3) -> boolean)?
+	start_blocked: ((Vector3) -> boolean)?,
+	detours: Types.Detours?
 ): Types.Path?
 	const blocked_edges = if blocked then blocked.Edges else nil
 	const blocked_nodes = if blocked then blocked.Nodes else nil
@@ -184,6 +177,7 @@ return function(
 		end
 
 		const position = waypoints[serial]
+		const edge_detours = if detours then detours.Edges[serial] else nil
 		const shortcuts_links = if shortcuts then shortcuts[serial] else nil
 
 		for neighbor, label in neighbors do
@@ -201,6 +195,14 @@ return function(
 			local edge_cost = (target - position).Magnitude
 			if shortcuts_links and shortcuts_links[neighbor] == label then
 				edge_cost = ShortcutCost(label, edge_cost, walk_speed)
+			end
+
+			if detours then
+				edge_cost += math.max(
+					detours.Nodes[neighbor] or 0,
+					detours.Shortcuts[label] or 0,
+					edge_detours and edge_detours[neighbor] or 0
+				)
 			end
 
 			const cost = current.Cost + edge_cost
