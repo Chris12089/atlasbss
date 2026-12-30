@@ -170,8 +170,10 @@ Manager.Add("menus", function(context)
 						if os.clock() >= next_match then
 							const ok = MemoryMatch()
 
-							if not ok and not Context.Cancelled then
-								next_match = os.clock() + STALL_COOLDOWN
+							if not ok then
+								if not Context.Cancelled then
+									next_match = os.clock() + STALL_COOLDOWN
+								end
 								break
 							end
 
@@ -186,6 +188,8 @@ Manager.Add("menus", function(context)
 		if not has_match then
 			next_match = 0
 		end
+	else
+		next_match = 0
 	end
 
 	return true
