@@ -138,7 +138,11 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			UI.Slider("Allowed Slots", "dapper_slots", 1, 5, 5),
 			UI.Button("Beequips To Buy", "bqs_buy_open"),
 
-			UI.Switch("Auto Delete Beequips", "bq_del", false),
+			UI.Switch("Auto Delete Beequips", "bq_del", false, {
+				Confirm = "Permanently delete beequips selected in Configure Delete?",
+				ConfirmOn = "Enable",
+				Tooltip = "Only deletes from Storage and Inbox. Equipped, case and kept inbox beequips are never deleted",
+			}),
 			UI.Button("Configure Delete", "bqs_del_open"),
 
 			UI.Switch("Show Real Potential", "bq_real_pot", false),

@@ -17,6 +17,10 @@ export type EggTypes = {
 	},
 }
 
+export type BeequipData = {
+	BeequipIDs: { number },
+}
+
 export type Events = {
 	-- RemoteEvents
 	PlayerActivesCommand: (data: ItemData) -> (),
@@ -28,4 +32,5 @@ export type Events = {
 	-- RemoteFunctions
 	WindShrineDonation: (item: string, amount: number) -> (),
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,
+	BeequipEvent: (action: string, data: BeequipData) -> ...unknown,
 }

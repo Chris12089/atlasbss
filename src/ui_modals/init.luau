@@ -12,6 +12,10 @@ return {
 	MemoryMatch = require("@s/ui_modals/memory_match"),
 	Stickers = require("@s/ui_modals/stickers"),
 
+	Beequips = CreateSettings(
+		require("@s/ui_modals/schema/beequips"),
+		"Permanently deletes the selected beequips from Storage and Inbox, up to the chosen amount of stars."
+	),
 	Blooms = CreateSettings(require("@s/ui_modals/schema/blooms")),
 	Lobs = CreateSettings(require("@s/ui_modals/schema/lobs")),
 	Petals = CreateSettings(require("@s/ui_modals/schema/petals")),
@@ -21,6 +25,7 @@ return {
 	),
 
 	Schemas = {
+		require("@s/ui_modals/schema/beequips"),
 		require("@s/ui_modals/schema/blooms"),
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/farm_priorities"),
