@@ -251,6 +251,7 @@ const function on_event(name: string, t: unknown): ...unknown
 					StateConfig.precise
 					or StateConfig.precise_mark
 					or StateConfig.convert_precise_stand
+					or StateConfig.convert_precise_scorching
 					or StateConfig.xflame
 				)
 			then

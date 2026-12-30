@@ -31,10 +31,11 @@ Manager.Add("preciseavoid", function(context)
 	-- stylua: ignore end
 
 	const scorching = GetBuffInfo("Scorching Star Aura")
+	const percent = Pollen.Value / Capacity.Value * 100
 
-	const convert = StateConfig.convert_precise_stand
-		and not (StateConfig.convert_precise_no_scorching and scorching)
-		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+	const convert = if scorching
+		then StateConfig.convert_precise_scorching and percent >= StateConfig.convert_precise_scorching_at
+		else StateConfig.convert_precise_stand and percent >= StateConfig.convert_precise_stand_at
 
 	if not StateConfig.precise and not convert then
 		return true
