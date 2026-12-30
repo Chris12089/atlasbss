@@ -28,6 +28,7 @@ const Flames = Items.Flame
 const CrabCoconuts = Items.CrabCoconut
 const ComboCoconuts = Items.ComboCoconut
 const Coconuts = Items.Coconut
+const Snowballs = Items.Snowball
 
 const Precise = Items.Precise
 const PreciseGroup = Items.PreciseGroup
@@ -70,7 +71,6 @@ const IGNORED = {
 	RectPulse = true,
 	RingPulse = true,
 	ScorchingStar = true,
-	SnowballThrow = true,
 	SnowflakeBreeze = true,
 	SpitBubble = true,
 	SpotlightBeam = true,
@@ -232,6 +232,17 @@ const function on_event(name: string, t: unknown): ...unknown
 		end
 
 		if radius ~= 20 and is_hidden(data.Combo and "Combo Coconuts" or "Coconuts") then
+			return
+		end
+	elseif name == "SnowballThrow" then
+		const data = t :: Types.SnowballEventData
+
+		Snowballs[data.End] = {
+			End = clock() + (data.End - data.Start).Magnitude ^ 0.7 / 10 + 0.2,
+			Radius = 16 * (1 + ((data.Scale or 1) - 1) * 0.2),
+		}
+
+		if StateConfig.hide_particles then
 			return
 		end
 	elseif name == "PrecisionPopUp" then
