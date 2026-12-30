@@ -22,13 +22,13 @@ const Capacity = CoreStats.Capacity
 const Pollen = CoreStats.Pollen
 
 const function should_convert(scorching: number?): boolean
-	const percent = Pollen.Value / Capacity.Value * 100
-
 	if scorching then
-		return StateConfig.convert_precise_scorching and percent >= StateConfig.convert_precise_scorching_at
+		return StateConfig.convert_precise_scorching
+			and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_scorching_at
 	end
 
-	return StateConfig.convert_precise_stand and percent >= StateConfig.convert_precise_stand_at
+	return StateConfig.convert_precise_stand
+		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
 end
 
 Manager.Add("precise", function(context)
