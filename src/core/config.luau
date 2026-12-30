@@ -17,6 +17,17 @@ const Sliders: { [string]: Types.SchemaSlider? } = {}
 const Actions: { [string]: ActionCallback? } = {}
 const Events: { [string]: ConfigEvents? } = {}
 
+-- Credentials are session-only and must never be serialized into a profile.
+const PRIVATE_FIELDS: { [string]: boolean? } = {
+	webhook_url = true,
+	webhook_graph_url = true,
+	dashboard_key = true,
+}
+
+const function IsPrivate(id: string): boolean
+	return PRIVATE_FIELDS[id] == true
+end
+
 const function values_equal(a: ConfigValue?, b: ConfigValue?): boolean
 	if a == b then
 		return true
@@ -106,12 +117,13 @@ const function Export()
 	for id, default in Defaults do
 		const current = StateConfig[id]
 
-		if not values_equal(current, default) then
+		if not IsPrivate(id) and not values_equal(current, default) then
 			config[id] = current
 		end
 	end
 
-	return HttpService:JSONEncode(config)
+	-- The empty profile is a JSON object, not an ambiguous empty array.
+	return if next(config) == nil then "{}" else HttpService:JSONEncode(config)
 end
 
 const function WriteConfig(name: string, contents: string?): (boolean, string?)
@@ -212,7 +224,7 @@ const function Set(id: string, value: ConfigValue, silent: boolean?): boolean
 	if not silent then
 		RunAction(id, value, old)
 
-		if Defaults[id] ~= nil then
+		if Defaults[id] ~= nil and not IsPrivate(id) then
 			SaveConfig()
 		end
 	end
@@ -272,6 +284,7 @@ return {
 	SaveConfig = SaveConfig,
 	WriteConfig = WriteConfig,
 	Export = Export,
+	IsPrivate = IsPrivate,
 
 	RunAction = RunAction,
 	RunLoadedAction = RunLoadedAction,

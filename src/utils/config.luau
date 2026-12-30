@@ -103,14 +103,66 @@ const function read_config(name: string, save: boolean): (string?, string?)
 	return raw, nil
 end
 
-const function copy_config(name: string, new_name: string): (boolean, string?)
-	const raw, err = read_config(name, name == State.ActiveConfig)
+const function decode_object(raw: string, legacy_file: boolean?): ({ [string]: unknown }?, string?)
+	if not raw:match("^%s*{") then
+		-- Older versions may have serialized an empty profile as [].
+		-- Only accept that legacy representation from an existing file,
+		-- not pasted JSON that could unintentionally reset a profile.
+		if legacy_file and raw:match("^%s*%[%s*%]%s*$") then
+			return {}, nil
+		end
+		return nil, "Expected a JSON object"
+	end
+
+	const ok, content = pcall(HttpService.JSONDecode, HttpService, raw)
+	if not ok or type(content) ~= "table" then
+		return nil, "Failed to decode config JSON"
+	end
+
+	for key in content do
+		if type(key) ~= "string" then
+			return nil, "Expected string config keys"
+		end
+	end
+
+	return content, nil
+end
+
+const function copy_config(name: string, new_name: string): (boolean, string?, string?)
+	local raw, err = read_config(name, name == State.ActiveConfig)
 
 	if raw == nil then
 		return false, err
 	end
 
-	return WriteConfig(new_name, raw)
+	const content, decode_err = decode_object(raw, true)
+	if not content then
+		return false, decode_err
+	end
+
+	-- Do not duplicate credentials from profiles created by older versions.
+	local sanitized = not raw:match("^%s*{")
+	for id in content do
+		if Config.IsPrivate(id) then
+			content[id] = nil
+			sanitized = true
+		end
+	end
+
+	if sanitized then
+		if next(content) == nil then
+			raw = "{}"
+		else
+			const ok, encoded = pcall(HttpService.JSONEncode, HttpService, content)
+			if not ok then
+				return false, "Failed to encode config without private values"
+			end
+			raw = encoded
+		end
+	end
+
+	const ok, write_err = WriteConfig(new_name, raw)
+	return ok, write_err, if ok then raw else nil
 end
 
 const function DuplicateConfig(name: string): (boolean, string?)
@@ -136,11 +188,26 @@ const function RenameConfig(old_name: string, new_name: string): (boolean, strin
 	const ok, err = validate_name(new_name)
 	if not ok then return false, err end
 
-	const ok2, err2 = copy_config(old_name, new_name)
+	const read_err = Autoload.GetReadError()
+	if read_err then return false, read_err end
+
+	const ok2, err2, copied = copy_config(old_name, new_name)
 	if not ok2 then return false, err2 end
 
-	const ok3, err3 = Autoload.Redirect(old_name, new_name)
-	if not ok3 then return false, err3 end
+	const ok3, err3, rolled_back = Autoload.Redirect(old_name, new_name)
+	if not ok3 then
+		-- Remove the new copy only when the original and its references are
+		-- confirmed intact and the new file still contains our own copy.
+		if rolled_back and copied then
+			const read_ok, current = pcall(readfile, `atlas/{new_name}.json`)
+			if read_ok and current == copied then
+				const removed = pcall(delfile, `atlas/{new_name}.json`)
+				if removed then return false, err3 end
+			end
+		end
+
+		return false, `{err3 or "Rename failed"}; new config retained for recovery`
+	end
 
 	if State.ActiveConfig == old_name then
 		State.ActiveConfig = new_name
@@ -162,8 +229,8 @@ end
 --- If called from LoadConfig then old config is already saved.
 const function ImportJSON(json_string: string, loaded_name: string?): (boolean, string?)
 	-- stylua: ignore start
-	const ok, content = pcall(HttpService.JSONDecode, HttpService, json_string)
-	if not ok or type(content) ~= "table" then return false, `Failed to decode JSON: {content}` end
+	const content, err = decode_object(json_string, loaded_name ~= nil)
+	if not content then return false, err end
 	-- stylua: ignore end
 
 	if loaded_name then
@@ -179,6 +246,10 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 	} = {}
 
 	for id, default in Defaults do
+		if Config.IsPrivate(id) then
+			continue
+		end
+
 		const old = StateConfig[id]
 		const import: unknown = content[id]
 		local new = default
