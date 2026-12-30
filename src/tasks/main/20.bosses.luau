@@ -24,8 +24,9 @@ const FIGHT_SECONDS = 300
 const KILL_SECONDS = 6
 --our stats show a new amulet a moment later
 const AMULET_SECONDS = 4
-const LOOT_SECONDS = 12
-const LOOT_RANGE = 45
+const LOOT_SECONDS = 60
+--done when no loot was left for this long
+const LOOT_QUIET = 4
 const RETRY_SECONDS = 1800
 const MIN_BEES = 25
 
@@ -34,6 +35,8 @@ type Boss = {
 	Setting: string,
 	Spawner: string,
 	Key: string,
+	--- How far from the boss its loot can lie.
+	LootRange: number,
 	--- Where the walk there ends.
 	Enter: Vector3,
 	--- The rest of the way, for a place that cannot be walked to.
@@ -74,6 +77,7 @@ const BOSSES: { Boss } = {
 		Setting = "king_beetle",
 		Spawner = "King Beetle Cave",
 		Key = "KingBeetle",
+		LootRange = 45,
 		Enter = Vector3.new(182, 4, 180),
 		Target = function(me, boss)
 			const next_point, next_way = Core.Orbit(me, boss, CAVE, way, State.Humanoid.WalkSpeed, 20)
@@ -86,6 +90,8 @@ const BOSSES: { Boss } = {
 		Setting = "tunnel_bear",
 		Spawner = "TunnelBear",
 		Key = "TunnelBear",
+		--its loot drops in a long line down the tunnel
+		LootRange = 300,
 		Enter = Vector3.new(284, 68, -72),
 		Inside = drop_into_tunnel,
 		--one hit kills, but it is slow: stay well away and let the bees do it
@@ -155,15 +161,31 @@ const function fight(boss: Boss): Vector3?
 	return nil
 end
 
-const function loot(origin: Vector3)
+const function loot_left(origin: Vector3, range: number): boolean
+	const buckets = {}
+	for _, field in Items.Field :: any do
+		table.insert(buckets, field.ItemToken)
+		table.insert(buckets, field.TreatToken)
+	end
+	return Core.LootLeft(buckets, function(id)
+		const token = Items.TokensIdMap[id]
+		return if token then token.End else nil
+	end, os.clock(), origin, range)
+end
+
+const function loot(origin: Vector3, range: number)
 	const start = os.clock()
-	while os.clock() - start < LOOT_SECONDS and not stopped() do
+	local last_seen = start
+	while os.clock() - start < LOOT_SECONDS and os.clock() - last_seen < LOOT_QUIET and not stopped() do
+		if loot_left(origin, range) then
+			last_seen = os.clock()
+		end
 		Farm({
 			NoFarm = true,
 			LootOnly = true,
 			LootTreats = true,
 			Origin = origin,
-			Range = LOOT_RANGE,
+			Range = range,
 			NoField = true,
 			SkipFlower = true,
 			IgnorePrioBuff = true,
@@ -217,7 +239,7 @@ Manager.Add("bosses", function()
 
 	if place and killed then
 		console.Log("Killed", boss.Name, "in", math.round(os.clock() - start), "seconds")
-		loot(place)
+		loot(place, boss.LootRange)
 
 		if boss.Key == "KingBeetle" and (StateConfig.amulet_kb or StateConfig.amulet_kb_old) then
 			task.wait(AMULET_SECONDS)

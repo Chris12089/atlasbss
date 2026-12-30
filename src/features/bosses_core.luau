@@ -60,4 +60,24 @@ const function Back(me_x: number, boss_x: number, keep: number, home: number, fa
 	return if math.abs(x - me_x) < 3 then nil else x
 end
 
-return { Orbit = Orbit, Back = Back }
+--- Whether loot that has not run out yet still lies within `range` of `origin`.
+const function LootLeft(
+	buckets: { { [number]: Point? } },
+	ends_at: (id: number) -> number?,
+	now: number,
+	origin: Point,
+	range: number
+): boolean
+	for _, bucket in buckets do
+		for id, point in bucket do
+			const ends = ends_at(id)
+			const x, z = point.X - origin.X, point.Z - origin.Z
+			if ends and ends > now and x * x + z * z <= range * range then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+return { LootLeft = LootLeft, Orbit = Orbit, Back = Back }
