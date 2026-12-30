@@ -3,6 +3,7 @@ const State = require("@s/state")
 
 const StateConfig = require("@s/core/config").State
 const FarmParticle = require("@s/movement").FarmParticle
+const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
 
 const Items = require("@s/listeners/state").Items
@@ -37,9 +38,6 @@ Manager.Add("precise", function(context)
 
 	context.Priority = Manager.Priorities.preciseavoid
 
-	local convert = StateConfig.convert_precise_stand
-		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
-
 	if data.Action == "Purple" then
 		const field_pos = State.FieldPosition
 		const field_size = State.FieldSize
@@ -66,7 +64,7 @@ Manager.Add("precise", function(context)
 				end
 			end
 
-			convert = StateConfig.convert_precise_stand
+			const convert = StateConfig.convert_precise_stand
 				and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
 
 			Collected[id] = true
@@ -82,7 +80,7 @@ Manager.Add("precise", function(context)
 
 			return true
 		end
-	elseif convert then
+	else
 		-- stylua: ignore start
 		const field = State.FieldName
 		if not field then return false end
@@ -107,7 +105,11 @@ Manager.Add("precise", function(context)
 					not instance.Touched
 					and instance.Field == field
 					and not Collected[i]
-					and not (context.Avoid and Hit(context.Avoid, root.Position, instance.Position))
+					and CheckRange(instance.Position, context.Origin, context.Range)
+					and not (
+						context.Avoid
+						and (context.Avoid[instance.Position] or Hit(context.Avoid, root.Position, instance.Position))
+					)
 				then
 					const dx = instance.Position.X - root.Position.X
 					const dz = instance.Position.Z - root.Position.Z
@@ -127,11 +129,14 @@ Manager.Add("precise", function(context)
 			end
 
 			if amount > 2 and valid == 0 then
-				context.Priority = Manager.Priorities.preciseavoid
-
-				WaitWhile(function()
-					return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
-				end, 4)
+				if
+					StateConfig.convert_precise_stand
+					and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+				then
+					WaitWhile(function()
+						return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
+					end, 4)
+				end
 
 				return true
 			else
@@ -139,9 +144,6 @@ Manager.Add("precise", function(context)
 				id = id2
 			end
 		end
-	else
-		FarmParticle(nearest, 6, Bucket, id, nil, true)
-		return false
 	end
 
 	return true
