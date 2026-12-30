@@ -122,8 +122,12 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Right = true }),
 
 	UI.Folder("Ant Challenge", {
-		UI.Switch("Auto Ant Challenge", "ant", false),
-		UI.Switch("Auto Buy Ant Pass", "ant_buy_pass", false),
+		UI.Switch("Auto Ant Challenge", "ant", false, { Tooltip = "Needs 20 bees and an Ant Pass" }),
+		UI.Switch("Auto Buy Ant Pass", "ant_buy_pass", false, {
+			Tooltip = "Spends tickets when you have no passes",
+			Indent = true,
+			ShowIf = { Id = "ant" },
+		}),
 		UI.Switch("Auto Ant Amulet", "amulet_ant", false),
 		UI.Switch("Auto Keep Old", "amulet_ant_old", false),
 		UI.Button("Configure Amulet", "amulet_ant_open"),
