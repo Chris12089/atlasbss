@@ -16,7 +16,6 @@ const Player = Services.LocalPlayer
 const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
-const IsMobReady = Remotes.IsMobReady
 const Cache = Remotes.Cache
 
 const Field = require("@s/movement/field")
@@ -27,9 +26,11 @@ const Movement = require("@s/movement")
 const Pathfind = require("@s/movement/pathfinding").Pathfind
 
 const Farm = require("@s/tasks").Farm
+const FieldAvailable = require("@s/features/field_available")
 const Config = require("@s/core/config")
 
 local plant_amount_left = 0
+local planted_sprout: Instance?
 
 const function update_amount_label()
 	const update = Config.GetUpdateEvent("sprouts_left")
@@ -49,24 +50,31 @@ Config.OnChange("sprouts_amount", function(value)
 	end
 end)
 
-const function get_sprout_amount()
-	local amount = 0
-	for _ in Sprouts do
-		amount += 1
-	end
-	return amount
-end
-
-const function sprout_in_field(field: string): boolean
-	for _, data in Sprouts do
+const function find_sprout(field: string): (Instance?, Types.Sprout?)
+	for instance, data in Sprouts do
 		if data.Field == field then
-			return true
+			return instance, data
 		end
 	end
-	return false
+	return nil, nil
 end
 
-const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me: boolean?): boolean
+const function can_plant(): boolean
+	if not StateConfig.sprouts_plant or plant_amount_left <= 0 or not FieldAvailable(StateConfig.field) then
+		return false
+	end
+
+	if (Cache().Eggs.MagicBean or 0) <= 0 then
+		return false
+	end
+
+	const day_only, night_only = StateConfig.sprouts_plant_day, StateConfig.sprouts_plant_night
+	const is_day = Lighting.ClockTime < 19 and Lighting.ClockTime > 5
+
+	return not day_only and not night_only or night_only and not is_day or day_only and is_day
+end
+
+const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 	SetField(data.Field, true)
 
 	while instance.Parent and RunService.Heartbeat:Wait() and not Context.Cancelled do
@@ -82,6 +90,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 
 	const bucket = assert(Items.Field[data.Field])
 	local start = os.clock()
+	const collect = instance ~= planted_sprout or StateConfig.sprouts_collect
 	local last_loot, planted
 
 	const options: Types.Context = {
@@ -96,7 +105,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 			continue
 		end
 
-		if not planted_by_me or StateConfig.sprouts_collect then
+		if collect then
 			const looting = next(bucket.Sticker) ~= nil or next(bucket.ItemToken) ~= nil
 			options.SkipFlower = looting
 
@@ -114,33 +123,24 @@ const function farm_sprout(instance: Instance, data: Types.Sprout, planted_by_me
 		end
 
 		if planted then
-			for i, data_new in Sprouts do
-				if data_new.Field == data.Field then
-					Items.SproutLooting = nil
-					Items.SproutCurrent = i
+			const new_sprout, data_new = find_sprout(data.Field)
+			if new_sprout and data_new then
+				Items.SproutLooting = nil
+				Items.SproutCurrent = new_sprout
+				planted_sprout = new_sprout
 
-					const console = assert(State.Console)
-					console.Status(nil, "Farming", data_new.RarityName, "Sprout in", data_new.Field)
-					return farm_sprout(i, data_new, true)
-				end
+				const console = assert(State.Console)
+				console.Status(nil, "Farming", data_new.RarityName, "Sprout in", data_new.Field)
+				return farm_sprout(new_sprout, data_new)
 			end
-		end
+		elseif StateConfig.field ~= data.Field or find_sprout(data.Field) or not can_plant() then
+			if not collect then
+				break
+			end
+		else
+			const last = Cache().PlayerActiveTimes["Magic Bean"]
 
-		if
-			StateConfig.sprouts_plant
-			and StateConfig.field == data.Field
-			and plant_amount_left > 0
-			and (data.Field ~= "Stump Field" or not IsMobReady("StumpSnail"))
-			and (data.Field ~= "Coconut Field" or not IsMobReady("CoconutCrab"))
-			and (data.Field ~= "Mountain Top Field" or not Items.Mondo)
-			and (not StateConfig.sprouts_plant_day and not StateConfig.sprouts_plant_night or StateConfig.sprouts_plant_night and (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5) or StateConfig.sprouts_plant_day and Lighting.ClockTime < 19 and Lighting.ClockTime > 5)
-			and not sprout_in_field(data.Field)
-		then
-			const cache = Cache()
-			const last = cache.PlayerActiveTimes["Magic Bean"]
-			const amount = cache.Eggs.MagicBean
-
-			if amount and amount > 0 and (not last or workspace:GetServerTimeNow() - last > 5) then
+			if not last or workspace:GetServerTimeNow() - last > 5 then
 				plant_amount_left -= 1
 				update_amount_label()
 				--todo webhook.stats["Total Sprouts"] += 1
@@ -166,7 +166,6 @@ end
 const function plant_sprout(): boolean
 	const data = Cache()
 	const magic_beans = data.Eggs.MagicBean
-	local amount = get_sprout_amount()
 
 	if magic_beans and magic_beans > 0 then
 		const console = assert(State.Console)
@@ -186,15 +185,12 @@ const function plant_sprout(): boolean
 		const last = data.PlayerActiveTimes["Magic Bean"]
 		if last and workspace:GetServerTimeNow() - last < 5 then
 			WaitWhile(function()
-				return not Context.Cancelled and get_sprout_amount() <= amount
+				return not Context.Cancelled and not find_sprout(StateConfig.field)
 			end, 5)
 
-			if Context.Cancelled then
-				return false
-			end
-
-			if get_sprout_amount() > amount then
-				return true
+			planted_sprout = find_sprout(StateConfig.field)
+			if planted_sprout or Context.Cancelled then
+				return not Context.Cancelled
 			end
 		end
 
@@ -206,19 +202,13 @@ const function plant_sprout(): boolean
 		})
 
 		WaitWhile(function()
-			return not Context.Cancelled and get_sprout_amount() <= amount
+			return not Context.Cancelled and not find_sprout(StateConfig.field)
 		end, 5)
 
-		if Context.Cancelled then
-			return false
-		end
-
-		if get_sprout_amount() > amount then
-			return true
-		end
+		planted_sprout = find_sprout(StateConfig.field)
 	end
 
-	return true
+	return not Context.Cancelled
 end
 
 const function get_best_sprout(): (Instance?, Types.Sprout?)
@@ -237,9 +227,7 @@ const function get_best_sprout(): (Instance?, Types.Sprout?)
 			)
 			and not (
 				field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field]
-				or field == "Stump Field" and IsMobReady("StumpSnail")
-				or field == "Coconut Field" and IsMobReady("CoconutCrab")
-				or field == "Mountain Top Field" and Items.Mondo
+				or not FieldAvailable(field)
 			)
 		then
 			const pos = data.Pos
@@ -288,21 +276,6 @@ Manager.Add("sprouts", function(context)
 		return farm_sprout(current, data)
 	end
 
-	if
-		StateConfig.sprouts_plant
-		and plant_amount_left > 0
-		and (StateConfig.field ~= "Stump Field" or not IsMobReady("StumpSnail"))
-		and (StateConfig.field ~= "Coconut Field" or not IsMobReady("CoconutCrab"))
-		and (StateConfig.field ~= "Mountain Top Field" or not Items.Mondo)
-		and (
-			not StateConfig.sprouts_plant_day and not StateConfig.sprouts_plant_night
-			or StateConfig.sprouts_plant_night and (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5)
-			or StateConfig.sprouts_plant_day and Lighting.ClockTime < 19 and Lighting.ClockTime > 5
-		)
-	then
-		return plant_sprout()
-	end
-
-	return true
+	return if can_plant() then plant_sprout() else true
 end)
 return nil
