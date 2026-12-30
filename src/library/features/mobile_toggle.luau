@@ -20,8 +20,25 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 	drag.Parent = button
 
 	local drag_start: Vector2?
-	local hidden = not main.Visible
-	local visibility: { [Instance]: boolean } = {}
+	const hidden: { GuiObject } = {}
+
+	const function show()
+		for _, child in hidden do
+			child.Visible = true
+		end
+
+		table.clear(hidden)
+		main.Visible = true
+	end
+
+	const function hide()
+		for _, child in parent:GetChildren() do
+			if child:IsA("GuiObject") and child ~= button and child.Visible then
+				child.Visible = false
+				table.insert(hidden, child)
+			end
+		end
+	end
 
 	drag.DragStart:Connect(function(position: Vector2)
 		drag_start = position
@@ -29,29 +46,10 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 
 	drag.DragEnd:Connect(function(position: Vector2)
 		if drag_start and (position - drag_start).Magnitude < 4 then
-			if hidden or not main.Visible then
-				main.Visible = true
-
-				for _, child in parent:GetChildren() do
-					if child:IsA("GuiObject") and child ~= button then
-						const was_visible = visibility[child]
-						child.Visible = if child == main then true else was_visible == true
-					end
-				end
-
-				table.clear(visibility)
-				hidden = false
+			if main.Visible then
+				hide()
 			else
-				table.clear(visibility)
-
-				for _, child in parent:GetChildren() do
-					if child:IsA("GuiObject") and child ~= button then
-						visibility[child] = child.Visible
-						child.Visible = false
-					end
-				end
-
-				hidden = true
+				show()
 			end
 		end
 
@@ -62,16 +60,8 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 
 	return function(enabled: boolean)
 		-- without the button there would be no way to reopen the window on mobile
-		if not enabled then
-			table.clear(visibility)
-			hidden = false
-
-			for _, child in parent:GetChildren() do
-				if child:IsA("GuiObject") and child ~= button then
-					const modal = child ~= main
-					child.Visible = not modal
-				end
-			end
+		if button.Visible and not enabled then
+			show()
 		end
 
 		button.Visible = enabled
