@@ -7,6 +7,7 @@ const HttpService = Services.HttpService
 
 const DEFAULT = "default"
 const AUTOLOAD_PATH = "atlas/_autoload.json"
+const BACKUP_PATH = "atlas/_autoload_backup.json"
 const OWN_ID = tostring(Player.UserId)
 
 -- stylua: ignore
@@ -17,16 +18,11 @@ end
 
 type AutoloadMap = { [string]: { string }? }
 local autoload_map: AutoloadMap = {}
-local autoload_read_error: string?
+local load_error: string?
 
 if isfile(AUTOLOAD_PATH) then
-	const ok, map = pcall(function()
-		const raw = readfile(AUTOLOAD_PATH)
-		if not raw:match("^%s*{") then
-			error("Expected a JSON object")
-		end
-		return HttpService:JSONDecode(raw)
-	end)
+	const read_ok, raw = pcall(readfile, AUTOLOAD_PATH)
+	const ok, map = pcall(HttpService.JSONDecode, HttpService, raw)
 
 	if ok and type(map) == "table" then
 		for key, entry in map do
@@ -34,35 +30,21 @@ if isfile(AUTOLOAD_PATH) then
 				const config, username = entry[1], entry[2]
 				if type(config) == "string" and config ~= "" and type(username) == "string" and username ~= "" then
 					autoload_map[key] = { config, username }
-					continue
 				end
 			end
-
-			autoload_read_error = "Invalid autoload profile; existing file preserved"
-			break
 		end
 	else
-		autoload_read_error = "Could not read autoload profiles; existing file preserved"
+		load_error = "Autoload profiles could not be read"
+		if read_ok and pcall(writefile, BACKUP_PATH, raw) then
+			load_error = `Autoload profiles are corrupted, copy saved to {BACKUP_PATH}`
+		end
 	end
-
-	if autoload_read_error then
-		table.clear(autoload_map)
-		warn(autoload_read_error)
-	end
-end
-
-const function GetReadError(): string?
-	return autoload_read_error
 end
 
 const own_entry = autoload_map[OWN_ID]
 const alias = autoload_map[Player.Name]
 
 const function save_autoload_file(map: AutoloadMap): (boolean, string?)
-	if autoload_read_error then
-		return false, autoload_read_error
-	end
-
 	const ok, err = pcall(function()
 		writefile(AUTOLOAD_PATH, HttpService:JSONEncode(map))
 	end)
@@ -70,7 +52,7 @@ const function save_autoload_file(map: AutoloadMap): (boolean, string?)
 	return ok, if ok then nil else tostring(err)
 end
 
-if not autoload_read_error and (not own_entry or own_entry[2] ~= Player.Name or alias) then
+if not own_entry or own_entry[2] ~= Player.Name or alias then
 	const old = own_entry or alias
 
 	autoload_map[OWN_ID] = {
@@ -82,9 +64,11 @@ if not autoload_read_error and (not own_entry or own_entry[2] ~= Player.Name or 
 		autoload_map[Player.Name] = nil
 	end
 
-	-- stylua: ignore start
-	const ok, err = save_autoload_file(autoload_map)
-	if not ok then warn(`Failed to save autoload map: {err}`) end
+	if not load_error then
+		-- stylua: ignore start
+		const ok, err = save_autoload_file(autoload_map)
+		if not ok then warn(`Failed to save autoload map: {err}`) end
+	end
 end
 
 const function GetMap(): { string }
@@ -191,10 +175,10 @@ const function Set(): (boolean, string?)
 	return true, nil
 end
 
-const function LoadPlayerConfig(load_config: (string) -> (boolean, string?))
+const function LoadPlayerConfig(load_config: (string) -> (boolean, string?)): string?
 	-- stylua: ignore start
 	const autoload = autoload_map[OWN_ID]
-	if not autoload then return end
+	if not autoload then return nil end
 	-- stylua: ignore end
 
 	const config = autoload[1]
@@ -202,21 +186,23 @@ const function LoadPlayerConfig(load_config: (string) -> (boolean, string?))
 	if ok then
 		State.SelectedProfile.Autoload = config
 		State.SelectedConfig = config
-		return
 	else
-		warn(`Failed to load autoload config: {err}`)
+		load_error = load_error or `Failed to load autoload config "{config}": {err}`
+		const ok2, err2 = load_config(DEFAULT)
+
+		if not ok2 then
+			warn(`Failed to load default config: {err2}`)
+		end
 	end
 
-	-- stylua: ignore start
-	const ok2, err2 = load_config(DEFAULT)
-	if not ok2 then warn(`Failed to load default config: {err2}`) end
+	if load_error then
+		Config.Set("autofarm", false, true)
+	end
+
+	return load_error
 end
 
-const function Redirect(name: string, replacement: string): (boolean, string?, boolean?)
-	if autoload_read_error then
-		return false, autoload_read_error
-	end
-
+const function Redirect(name: string, replacement: string): (boolean, string?)
 	const old_map = autoload_map
 	local updated: AutoloadMap?
 
@@ -239,50 +225,26 @@ const function Redirect(name: string, replacement: string): (boolean, string?, b
 	end
 
 	const selected = State.SelectedProfile
-	const path = `atlas/{name}.json`
-	const ok, err = pcall(delfile, path)
+	const ok, err = pcall(delfile, `atlas/{name}.json`)
 
-	if not ok then
-		const checked, original_exists = pcall(isfile, path)
-		if not checked or not original_exists then
-			if updated and selected.Autoload == name then
+	if not ok and updated then
+		const ok2, err2 = save_autoload(old_map)
+		if not ok2 then
+			if selected.Autoload == name then
 				selected.Autoload = replacement
 			end
-			return false, "Could not verify original config after failed deletion"
+
+			return false, `{err}\n{err2}`
 		end
-
-		if updated then
-			const ok2, err2 = save_autoload(old_map)
-			if not ok2 then
-				if selected.Autoload == name then
-					selected.Autoload = replacement
-				end
-
-				return false, `{err}\n{err2}`
-			end
-		end
-
-		-- A pre-existing reference to the destination prevents cleanup of its
-		-- recovery copy, even when the remaining changes were rolled back.
-		for _, entry in old_map do
-			if entry and entry[1] == replacement then
-				return false, `Failed to delete config file: {err}`
-			end
-		end
-
-		return false, `Failed to delete config file: {err}`, true
-	end
-
-	if updated and selected.Autoload == name then
+	elseif ok and updated and selected.Autoload == name then
 		selected.Autoload = replacement
 	end
 
-	return true, nil
+	return ok, if ok then nil else `Failed to delete config file: {err}`
 end
 
 return {
 	GetMap = GetMap,
-	GetReadError = GetReadError,
 	Add = Add,
 	Delete = Delete,
 
