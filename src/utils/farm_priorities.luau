@@ -9,6 +9,7 @@ const Tasks = {
 	{ Name = "lobs", Title = "Lobs" },
 	{ Name = "tokenlink", Title = "Token Link" },
 	{ Name = "prioritytoken", Title = "Priority Tokens" },
+	{ Name = "sparkles", Title = "Sparkles" },
 	{ Name = "clouds", Title = "Clouds" },
 	{ Name = "blooms", Title = "Blooms" },
 	{ Name = "fuzzbombs", Title = "Fuzz Bombs" },
