@@ -68,9 +68,10 @@ end
 return function(parent: ScreenGui, main_window: GuiObject?, title: string, min_size: Vector2?)
 	const main = clone_modal()
 	const box = main.ScrollingFrame
+	min_size = min_size or Vector2.new(300, 200)
 
-	const size = Vector2.new(300, if main_window then main_window.AbsoluteSize.Y else 520)
-	const window = SetupWindow(main, title, parent, size, min_size or Vector2.new(300, 200))
+	const size = Vector2.new(min_size.X, if main_window then main_window.AbsoluteSize.Y else 520)
+	const window = SetupWindow(main, title, parent, size, min_size)
 	const width = window.GetExpandedSize().X
 
 	-- clamp within viewport
