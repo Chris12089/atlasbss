@@ -2,6 +2,10 @@ const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
 
+const State = require("@s/state")
+const StatTools = require("@s/remotes").StatTools
+const LoadFields = require("@s/movement/field").Load
+
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
 
@@ -19,6 +23,14 @@ const expire_buckets = {
 Listeners.Add("antiafk", Player.Idled:Connect(function()
 	Services.VirtualUser:ClickButton2(Vector2.new())
 end))
+
+Tasks.Add("bees", function()
+	while task.wait(30) do
+		if (StatTools.CountBees() or 0) > State.Bees then
+			LoadFields()
+		end
+	end
+end)
 
 Tasks.Add("items", function()
 	const clock = os.clock
