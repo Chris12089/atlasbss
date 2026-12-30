@@ -77,7 +77,8 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 	const configs = if wealth_only then wealth_config else toy_configs
 
 	for name, config_key in configs do
-		if not Config.Values[config_key] then
+		const enabled = if name == "Wind Shrine" then WindShrine.IsEnabled() else Config.Values[config_key]
+		if not enabled then
 			continue
 		end
 
@@ -240,6 +241,8 @@ for _, key in toy_configs do
 	Config.OnChange(key, refresh)
 end
 
+Config.OnChange("vials_donate", refresh)
+
 const function recheck()
 	next_wake, next_wealth_wake = 0, 0
 	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
@@ -247,6 +250,7 @@ end
 
 Config.OnChange("printer_eggs", recheck)
 Config.OnChange("windshrine_amount", recheck)
+Config.OnChange("vials_min", recheck)
 
 Config.OnChange("windshrine_item", function(value, _, loaded)
 	const notify = State.Notify

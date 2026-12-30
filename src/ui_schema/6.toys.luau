@@ -104,6 +104,13 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			),
 			UI.TextBox("Item Name", "windshrine_item", "Gumdrops", { Width = 200 }),
 			UI.TextBox("Amount", "windshrine_amount", 1, { Width = 200, Number = true }),
+			UI.Switch("Auto Donate Cloud Vials", "vials_donate", false, {
+				Tooltip = "Donates all of your Cloud Vials. If Auto Wind Shrine is also on, it donates that item when there are not enough vials",
+			}),
+			UI.Slider("Min Amount To Donate", "vials_min", 1, 10, 5, {
+				Indent = true,
+				ShowIf = { Id = "vials_donate" },
+			}),
 			UI.Button("Check Favour", "windshrine_check_favour"),
 		}, { Right = true, Enabled_D = true }),
 	}),
