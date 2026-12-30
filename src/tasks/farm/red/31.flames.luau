@@ -108,7 +108,7 @@ const function build_mark_chains(field: string, fx: { number }, fz: { number }, 
 			continue
 		end
 
-		const sr = math.max(mr[m] - 5, 0)
+		const sr = math.max(mr[m] - 3, 0)
 		out_count += 1
 		x[out_count] = mx[m]
 		z[out_count] = mz[m]
@@ -318,6 +318,6 @@ Manager.Add("flames", function(context)
 		return true
 	end
 
-	return if best_x and best_z then FarmParticle(Vector3.new(best_x, 0, best_z), 5) else true
+	return if best_x and best_z then FarmParticle(Vector3.new(best_x, 0, best_z), 3) else true
 end, true, { "NoFarm" })
 return nil
