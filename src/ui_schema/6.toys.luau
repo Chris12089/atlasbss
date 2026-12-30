@@ -2,6 +2,7 @@ const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
 const Nectars = require("@s/utils/constants/planters/nectars")
 const IsBeesmas = require("@s/remotes").IsBeesmas
+const HiveSelect = require("@s/features/hive_select")
 
 return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Toys", {
@@ -158,6 +159,92 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		}, { Right = true, Enabled_D = true }),
 
 		--todo auto blender
+	}),
+
+	UI.NavBar("Hive", {
+		UI.Folder("Royal Jelly", {
+			UI.Label("Rolls the selected bees until each is the wanted one."),
+
+			UI.Switch("Auto Royal Jelly", "hive_rj", false, {
+				ConfirmOn = "Enable",
+				Confirm = function()
+					return HiveSelect.Confirm("jelly")
+				end,
+			}),
+			UI.Button("Select Bees", "hive_rj_slots_open"),
+			UI.Label("Selected: none", "hive_rj_slots_text"),
+			UI.Dropdown("Wanted Bee", "hive_rj_bee", {
+				"Basic",
+				"Bomber",
+				"Brave",
+				"Bumble",
+				"Cool",
+				"Hasty",
+				"Looker",
+				"Rad",
+				"Rascal",
+				"Stubborn",
+				"Bubble",
+				"Bucko",
+				"Commander",
+				"Demo",
+				"Exhausted",
+				"Fire",
+				"Frosty",
+				"Honey",
+				"Rage",
+				"Riley",
+				"Shocked",
+				"Baby",
+				"Carpenter",
+				"Demon",
+				"Diamond",
+				"Lion",
+				"Music",
+				"Ninja",
+				"Shy",
+				"Buoyant",
+				"Fuzzy",
+				"Precise",
+				"Spicy",
+				"Tadpole",
+				"Vector",
+			}, "Diamond"),
+			UI.Switch("Must Be Gifted", "hive_rj_gifted", true),
+			UI.Switch("Replace Gifted Bees", "hive_rj_replace_gifted", false),
+			UI.Switch("Replace Mythic Bees", "hive_rj_mythic", false),
+			UI.Slider("Royal Jelly Limit (thousands)", "hive_rj_limit", 1, 500, 10),
+		}, { Enabled_D = true }),
+
+		UI.Folder("Mutations", {
+			UI.Label("Feeds berries until each bee has a wanted mutation."),
+
+			UI.Switch("Auto Mutations", "hive_mutations", false, {
+				ConfirmOn = "Enable",
+				Confirm = function()
+					return HiveSelect.Confirm("mutations")
+				end,
+			}),
+			UI.Button("Select Bees", "hive_mutations_slots_open"),
+			UI.Label("Selected: none", "hive_mutations_slots_text"),
+			UI.Dropdown("Wanted Mutations", "hive_mutation_types", {
+				"Convert Amount x",
+				"Convert Amount +",
+				"Gather Amount x",
+				"Gather Amount +",
+				"Attack x",
+				"Attack +",
+				"Energy",
+				"Instant Conversion",
+				"Movespeed",
+				"Critical Chance",
+				"Ability Rate",
+			}, nil, { Multiple = true }),
+			UI.Switch("Use Neonberries", "hive_neonberry", true, {
+				Tooltip = "A radioactive bee mutates ten times as often. One Neonberry lasts about 10 minutes.",
+			}),
+			UI.Slider("Bitterberry Limit", "hive_berry_limit", 10, 5000, 500, { Step = 10 }),
+		}, { Right = true, Enabled_D = true }),
 	}),
 
 	--[[ UI.Folder("Progression", {
