@@ -37,6 +37,8 @@ const function get_token(
 
 	if not context.LootOnly then
 		table.insert(buckets, field.BuffToken)
+	elseif context.IgnorePrio then
+		table.insert(buckets, field.Sticker)
 	end
 
 	for _, bucket in buckets do
