@@ -23,6 +23,7 @@ const function create_search_item(
 	path: string,
 	kind: Types.SearchKind,
 	id: string?,
+	blacklist: boolean,
 	target: GuiObject,
 	tab: Types.Tab,
 	folder: Types.Folder2
@@ -58,6 +59,7 @@ const function create_search_item(
 		Path = path,
 		Kind = kind,
 		ID = id,
+		Blacklist = blacklist,
 		SearchText = string.lower(`{title}{id or ""}`),
 		IsAvailable = is_available,
 		NavigateTo = navigate_to,
@@ -130,6 +132,7 @@ return function(ui: Types.UI, schema: Types.Schema): { Types.SearchItem }
 			for _, item in folder_data.Children do
 				local target: GuiObject
 				local kind: Types.SearchKind
+				local blacklist = false
 
 				if item.Kind == "label" then
 					CreateLabel(folder.Box, item.Text, item.ID, item.Options)
@@ -152,6 +155,7 @@ return function(ui: Types.UI, schema: Types.Schema): { Types.SearchItem }
 
 					const options = item.Options
 					const on_change = if options and options.Clear then Config.RunAction else set_value
+					blacklist = options ~= nil and options.Blacklist == true
 
 					local dropdown: Frame
 					dropdown = CreateDropdown(
@@ -215,7 +219,10 @@ return function(ui: Types.UI, schema: Types.Schema): { Types.SearchItem }
 					continue
 				end
 
-				table.insert(search_items, create_search_item(item.Title, path, kind, item.ID, target, tab, folder))
+				table.insert(
+					search_items,
+					create_search_item(item.Title, path, kind, item.ID, blacklist, target, tab, folder)
+				)
 			end
 		end
 

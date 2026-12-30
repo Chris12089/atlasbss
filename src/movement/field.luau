@@ -3,6 +3,10 @@ const Remotes = require("@s/remotes")
 
 const flower_zones = workspace.FlowerZones :: any
 const FieldNames: { [string]: boolean? } = {}
+const FieldColors: { [string]: string? } = {}
+
+const StateFollow = require("@s/features/follow")
+local on_follow: ((name: string) -> ())?
 
 const FieldSearch: {
 	{
@@ -74,6 +78,10 @@ const function Set(name: string, farming: boolean?, follow: boolean?)
 		State.FarmingField = field
 		State.FarmingFieldName = name
 	end
+
+	if follow and on_follow and StateFollow.Followed then
+		on_follow(name)
+	end
 end
 
 const function Find(pos: Vector3): string?
@@ -111,7 +119,8 @@ const function Load()
 
 			if not SKIP_COLOR_GROUP[name] then
 				const color: StringValue? = flower_zones[name]:FindFirstChild("ColorGroup")
-				const group = if color then color.Value else nil
+				const group = if color then color.Value else "White"
+				FieldColors[name] = group
 
 				if group == "Blue" then
 					table.insert(BlueFields, name)
@@ -141,6 +150,7 @@ end
 return {
 	FieldSearch = FieldSearch,
 	FieldNames = FieldNames,
+	FieldColors = FieldColors,
 	AllFields = AllFields,
 
 	Set = Set,
@@ -152,4 +162,5 @@ return {
 	ListBlue = function() return BlueFields end,
 	ListRed = function() return RedFields end,
 	ListWhite = function() return WhiteFields end,
+	OnFollow = function(fn) on_follow = fn end,
 }

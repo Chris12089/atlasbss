@@ -25,8 +25,7 @@ const CAVE_RANGE = 500
 const JUMP_POS = Vector3.new(-2, 0, 8)
 
 const params = RaycastParams.new()
-params.FilterDescendantsInstances = { workspace.Cave }
-params.FilterType = Enum.RaycastFilterType.Include
+params.IncludeInstances = { workspace.Cave }
 
 local GummyLeave: () -> boolean
 local MoveToGlueDispenser: (Vector3) -> boolean

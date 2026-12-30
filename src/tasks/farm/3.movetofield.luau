@@ -24,7 +24,10 @@ Manager.Add("movetofield", function(context)
 		return false
 	end
 
-	if field == "Coconut Field" then
+	const origin = context.Origin
+	if origin and Field.Find(origin) == field then
+		pos = origin
+	elseif field == "Coconut Field" then
 		pos += Vector3.new(0, 0, -10)
 	end
 
@@ -33,7 +36,7 @@ Manager.Add("movetofield", function(context)
 	end
 
 	return Field.Find(root.Position) == field
-end, true, { "IgnoreField" })
+end, true, { "NoField" })
 
 Manager.EnabledTasks.movetofield = true
 return nil

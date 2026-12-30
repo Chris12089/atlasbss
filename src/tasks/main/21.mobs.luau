@@ -145,7 +145,7 @@ Manager.Add("mobs", function(context)
 			end
 		end
 		--no backing off: the bees kill a mob faster when we stay around
-		Farm({ IgnoreConvert = true, IgnoreSprinklers = true, IgnoreMats = true, Avoid = circles, AvoidMobs = avoid })
+		Farm({ SkipConvert = true, SkipSprinklers = true, SkipMats = true, Avoid = circles, AvoidMobs = avoid })
 		--dying cancels too, so look at that first
 		if died() or Context.Cancelled then
 			return false

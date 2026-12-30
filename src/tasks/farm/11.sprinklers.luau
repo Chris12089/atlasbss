@@ -36,7 +36,8 @@ Manager.Add("sprinklers", function(context)
 		return true
 	end
 
-	if State.SprinklersField == field or StateFollow.Field ~= field and StateConfig.follow_sprinkler_only then
+	const follow_only = StateConfig.follow ~= "None" and StateConfig.follow_sprinkler_only
+	if State.SprinklersField == field or follow_only and StateFollow.Field ~= field then
 		return true
 	end
 
@@ -87,5 +88,5 @@ Manager.Add("sprinklers", function(context)
 
 	State.SprinklersField = field
 	return true
-end, true, { "ComboField", "Loot", "IgnoreSprinklers" })
+end, true, { "ComboField", "NoFarm", "SkipSprinklers" })
 return nil

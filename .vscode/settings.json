@@ -1,6 +1,7 @@
 {
 	"editor.formatOnSave": true,
 	"editor.guides.highlightActiveIndentation": "always",
+	"search.useIgnoreFiles": false,
 	"liveServer.settings.port": 5501,
 	"luau-lsp.sourcemap.enabled": true,
 	"luau-lsp.sourcemap.autogenerate": false,

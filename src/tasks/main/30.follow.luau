@@ -7,6 +7,7 @@ const StateConfig = Config.State
 
 const Players = require("@s/services").Players
 const StateFollow = require("@s/features/follow")
+const Websocket = require("@s/integrations/websocket")
 
 Manager.Add("follow", function(context)
 	if not StateFollow.Field or not StateFollow.Following then
@@ -32,7 +33,7 @@ Manager.Add("follow", function(context)
 
 			return "farm"
 		elseif StateConfig.follow_sprinkler_only then
-			context.IgnoreSprinklers = true
+			context.SkipSprinklers = true
 		end
 	end
 
@@ -47,7 +48,9 @@ refresh()
 Config.OnChange("follow", function()
 	StateFollow.Field = nil
 	StateFollow.Following = nil
+
 	refresh()
+	Websocket.FollowPlayer()
 end)
 
 return nil
