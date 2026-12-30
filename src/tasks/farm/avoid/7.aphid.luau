@@ -38,5 +38,5 @@ Manager.Add("avoidaphid", function(context)
 	context.Range = 60
 
 	return true
-end, true, { "IgnoreField" })
+end, true, { "NoField" })
 return nil

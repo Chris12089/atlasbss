@@ -15,7 +15,7 @@ export type DupedToken = {
 	read Bucket: DupedBucket,
 	read Position: Vector3,
 	read Icon: string,
-	read IconId: string?,
+	read Name: string?,
 	read Start: number,
 	read End: number,
 

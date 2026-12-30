@@ -16,6 +16,7 @@ const BalloonsToggle = require("@s/listeners/events/balloons")
 const CloudsToggle = require("@s/listeners/events/clouds")
 const FlowersToggle = require("@s/listeners/events/flowers")
 const PassivesToggle = require("@s/listeners/events/passives")
+const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
 const SproutsToggle = require("@s/listeners/events/sprouts")
 
 const BloomsToggle = require("@s/listeners/functions/blooms")
@@ -136,5 +137,21 @@ end
 
 OnChange("sprouts_enabled", SproutsToggle)
 OnChange("sprouts_plant", SproutsToggle)
+
+for _, name in
+	{
+		"puffs_enabled",
+		"puffs_high_lvl_priority",
+		"puffs_maintain",
+		"puffs_min_lvl",
+		"puffs_max_lvl",
+		"puffs_min_time",
+		"puffs_min_rarity",
+		"puffs_fields_bl",
+		"puffs_priority_fields",
+	}
+do
+	OnChange(name, PuffshroomsToggle)
+end
 
 return true

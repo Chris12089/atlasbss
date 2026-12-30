@@ -13,7 +13,7 @@ Manager.Add("mask", function(context)
 
 	const cancelled = not char:FindFirstChild(mask) and not Equip(mask)
 	return not cancelled
-end, true, { "ComboField", "IgnoreMask" })
+end, true, { "ComboField", "SkipMask" })
 
 local previous_tool: string?
 

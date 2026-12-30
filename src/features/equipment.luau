@@ -39,7 +39,9 @@ const ShopMap = {
 	["Porcelain Dipper"] = Shops.Mountaintop,
 }
 
-const failed_end_times: { [string]: number? } = {}
+const failed_end_times: {
+	[string]: number?,
+} = {}
 
 const function is_mask(item: string): boolean
 	return string.find(item, "Mask") ~= nil
@@ -61,7 +63,6 @@ const function CanEquip(item: string): boolean
 	return ShopMap[item] ~= nil and table.find(items, item) ~= nil
 end
 
---- Returns false if context is cancelled. Retries are already handled
 const function Equip(item: string, silent: boolean?): boolean
 	if not CanEquip(item) then
 		return true

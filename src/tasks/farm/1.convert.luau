@@ -331,7 +331,7 @@ Manager.Add("convert", function(context, rbc: boolean?)
 	end, 5)
 
 	return not Context.Cancelled
-end, true, { "ComboField", "IgnoreField", "IgnoreConvert" })
+end, true, { "ComboField", "NoField", "SkipConvert" })
 
 Manager.EnabledTasks.convert = true
 return nil
