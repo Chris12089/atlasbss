@@ -15,6 +15,7 @@ run("lune", {
 	"src/core/config.types.luau",
 	"src/ui_modals/schema/blooms.luau",
 	"src/ui_modals/schema/duped_tokens.luau",
+	"src/ui_modals/schema/farm_priorities.luau",
 	"src/ui_modals/schema/lobs.luau",
 	"src/ui_modals/schema/materials.luau",
 	"src/ui_modals/schema/memory_match.luau",
@@ -30,6 +31,8 @@ run("darklua", { "process", "-c", "darklua.dev.json", "src/main.luau", "dist/dev
 run("darklua", { "process", "-c", "darklua.json", "src/main.luau", "dist/script.luau" })
 
 local outputs = { "dist/dev.luau", "dist/script.luau" }
+local watcher = string.format("%q", fs.readFile("src/listeners/events/watcher.luau"))
+
 if fs.isFile("priv/mesh_editor/main.luau") then
 	run("darklua", { "process", "-c", "darklua.dev.json", "priv/mesh_editor/main.luau", "dist/mesh_editor.luau" })
 	table.insert(outputs, "dist/mesh_editor.luau")
@@ -43,5 +46,9 @@ for _, path in outputs do
 	)
 	code = code:gsub("\n[ \t]*\n[ \t\n]*", "\n\n")
 	code = code:gsub("[ \t]+\n", "\n")
+
+	code = code:gsub("[\"']__WATCHER_SOURCE__[\"']", function()
+		return watcher
+	end)
 	fs.writeFile(path, code)
 end
