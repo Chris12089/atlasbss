@@ -176,6 +176,12 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				ShowIf = { Id = "convert_precise_stand" },
 			}),
 
+			UI.Switch("Stand In Precise (Scorching Star)", "convert_precise_scorching", false),
+			UI.Slider("Stand In Precise At", "convert_precise_scorching_at", 1, 100, 75, {
+				Indent = true,
+				ShowIf = { Id = "convert_precise_scorching" },
+			}),
+
 			UI.Switch("Stand In Coconut To Convert", "convert_coconut_stand", false),
 			UI.Slider("Stand In Coconut At", "convert_coconut_stand_at", 1, 100, 85, {
 				Indent = true,

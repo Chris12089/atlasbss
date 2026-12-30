@@ -3,6 +3,7 @@ const State = require("@s/state")
 
 const StateConfig = require("@s/core/config").State
 const FarmParticle = require("@s/movement").FarmParticle
+const CheckRange = require("@s/tasks/farm/check_range")
 const Hit = require("@s/utils/hit")
 
 const Items = require("@s/listeners/state").Items
@@ -21,17 +22,31 @@ const CoreStats = Services.LocalPlayer.CoreStats
 const Capacity = CoreStats.Capacity
 const Pollen = CoreStats.Pollen
 
+const function should_convert(scorching: boolean): boolean
+	if scorching then
+		return StateConfig.convert_precise_scorching
+			and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_scorching_at
+	end
+
+	return StateConfig.convert_precise_stand
+		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+end
+
 Manager.Add("precise", function(context)
 	const data = context.Precise
 	if not data then
 		return true
 	end
 
-	local convert = StateConfig.convert_precise_stand
-		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+	context.Precise = nil
 
 	local id = data.ID
 	local nearest = data.Pos
+	if not Bucket[id] or Collected[id] then
+		return true
+	end
+
+	context.Priority = Manager.Priorities.preciseavoid
 
 	if data.Action == "Purple" then
 		const field_pos = State.FieldPosition
@@ -59,12 +74,10 @@ Manager.Add("precise", function(context)
 				end
 			end
 
-			convert = StateConfig.convert_precise_stand
-				and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
-
+			const scorching = GetBuffInfo("Scorching Star Aura") ~= nil
 			Collected[id] = true
 
-			if convert or StateConfig.convert_precise_stand and not GetBuffInfo("Scorching Star Aura") then
+			if if scorching then should_convert(true) else StateConfig.convert_precise_stand then
 				context.Priority = Manager.Priorities.preciseavoid
 				const end_time = os.clock() + 4
 
@@ -75,7 +88,7 @@ Manager.Add("precise", function(context)
 
 			return true
 		end
-	elseif convert then
+	else
 		-- stylua: ignore start
 		const field = State.FieldName
 		if not field then return false end
@@ -85,7 +98,7 @@ Manager.Add("precise", function(context)
 		const speed = State.Humanoid.WalkSpeed
 		const end_time = os.clock() + 4
 
-		while nearest and os.clock() < end_time and RunService.Heartbeat:Wait() do
+		while nearest and os.clock() < end_time do
 			if not FarmParticle(nearest, 6, Bucket, id, nil, true) then
 				return false
 			end
@@ -100,7 +113,11 @@ Manager.Add("precise", function(context)
 					not instance.Touched
 					and instance.Field == field
 					and not Collected[i]
-					and not (context.Avoid and Hit(context.Avoid, root.Position, instance.Position))
+					and CheckRange(instance.Position, context.Origin, context.Range)
+					and not (
+						context.Avoid
+						and (context.Avoid[instance.Position] or Hit(context.Avoid, root.Position, instance.Position))
+					)
 				then
 					const dx = instance.Position.X - root.Position.X
 					const dz = instance.Position.Z - root.Position.Z
@@ -120,11 +137,11 @@ Manager.Add("precise", function(context)
 			end
 
 			if amount > 2 and valid == 0 then
-				context.Priority = Manager.Priorities.preciseavoid
-
-				WaitWhile(function()
-					return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
-				end, 4)
+				if should_convert(GetBuffInfo("Scorching Star Aura") ~= nil) then
+					WaitWhile(function()
+						return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
+					end, 4)
+				end
 
 				return true
 			else
@@ -132,8 +149,6 @@ Manager.Add("precise", function(context)
 				id = id2
 			end
 		end
-	elseif not FarmParticle(nearest, 6, Bucket, id, nil, true) then
-		return true
 	end
 
 	return true
