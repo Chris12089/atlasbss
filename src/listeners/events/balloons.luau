@@ -1,7 +1,5 @@
-const State = require("@s/state")
-const StateConfig = require("@s/core/config").State
-
 const Listeners = require("@s/core/listeners")
+const StateConfig = require("@s/core/config").State
 const PlayerName = require("@s/services").LocalPlayer.Name
 
 const Items = require("@s/listeners/state").Items
@@ -10,10 +8,10 @@ const Balloons = Items.Balloon
 const function added(instance: Instance)
 	-- stylua: ignore start
 	const name = instance:WaitForChild("PlayerName", 2)
-	if not name or not name:IsA("StringValue") or name.Value ~= PlayerName or not State.Active then return end
+	if not name or not name:IsA("StringValue") or name.Value ~= PlayerName or not instance.Parent or not Listeners.Get("balloons1") then return end
 
 	const body = instance:WaitForChild("BalloonBody", 2)
-	if not body or not body:IsA("Part") or not State.Active then return end
+	if not body or not body:IsA("Part") or not instance.Parent or not Listeners.Get("balloons1") then return end
 	-- stylua: ignore end
 
 	Balloons[instance] = {

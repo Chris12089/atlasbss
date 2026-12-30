@@ -219,7 +219,7 @@ export type Npc = {
 	AddEvent: (...any) -> ...any,
 	AddOverrideEvent: (...any) -> ...any,
 	Events: { NpcEvent },
-	Name: string,
+	Name: NpcName,
 	OverrideEvents: { NpcOverrideEvent },
 	Alert: Instance?,
 	DisplayName: string?,

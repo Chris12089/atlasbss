@@ -15,5 +15,5 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 		UI.Label("Dashboard by rosegoldisntgay"),
 		UI.Label("Thanks to everyone who donated!"),
 		UI.Button("Copy Discord", "discord_copy"),
-	}, { Right = true, Enabled_D = true }),
+	}, { Right = true, Enabled = true }),
 })

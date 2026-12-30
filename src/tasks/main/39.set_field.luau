@@ -4,7 +4,7 @@ const Field = require("@s/movement/field")
 const State = require("@s/state")
 const Boosts = require("@s/features/boosts")
 
-Manager.Add("setfield", function()
+Manager.Add("set_field", function()
 	const field = Boosts.FarmField() or StateConfig.field
 
 	if field ~= State.FieldName then
@@ -16,5 +16,5 @@ Manager.Add("setfield", function()
 	return "farm"
 end)
 
-Manager.EnabledTasks.setfield = true
+Manager.EnabledTasks.set_field = true
 return true

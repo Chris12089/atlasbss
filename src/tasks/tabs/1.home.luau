@@ -32,7 +32,7 @@ local tail = 0
 local last_hour_honey = 0
 local last_honey = honey.Value
 
-local honey_start = last_honey
+local session_gain = 0
 local start = os.clock()
 
 Tasks.Add("home", function()
@@ -41,8 +41,6 @@ Tasks.Add("home", function()
 		const elapsed = now - start
 
 		const current_honey = honey.Value
-		const gained = current_honey - honey_start
-
 		const delta = current_honey - last_honey
 		last_honey = current_honey
 
@@ -51,6 +49,7 @@ Tasks.Add("home", function()
 			history_time[tail] = now
 			history_gain[tail] = delta
 			last_hour_honey += delta
+			session_gain += delta
 		end
 
 		const cutoff = now - HOUR_SECONDS
@@ -69,19 +68,19 @@ Tasks.Add("home", function()
 
 		uptime(`Uptime: {FormatTime(elapsed)}`)
 		server_uptime(`Server Uptime: {FormatTime(server_time.Value)}`)
-		session_honey(`Session Honey: {FormatNum(gained)}`)
-		honey_per_hour(`Honey Per Hour: {FormatNum(gained / math.max(elapsed, 1) * 3600)}`)
+		session_honey(`Session Honey: {FormatNum(session_gain)}`)
+		honey_per_hour(`Honey Per Hour: {FormatNum(session_gain / math.max(elapsed, 1) * 3600)}`)
 		honey_last_hour(`Honey Last Hour: {FormatNum(math.max(0, last_hour_honey))}`)
 		task.wait(1)
 	end
 end)
 
 OnChange("reset_stats", function()
-	start = os.clock()
-	const current_honey = honey.Value
-	honey_start = current_honey
-	last_honey = current_honey
 	last_hour_honey = 0
+	session_gain = 0
+
+	start = os.clock()
+	last_honey = honey.Value
 
 	table.clear(history_time)
 	table.clear(history_gain)

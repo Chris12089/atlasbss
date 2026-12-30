@@ -11,10 +11,12 @@ const Manager = require("@s/core/manager")
 const EnabledTasks = Manager.EnabledTasks
 
 const FaceToggle = require("@s/features/face")
+const AlertsToggle = require("@s/listeners/events/alerts")
 const BalloonsToggle = require("@s/listeners/events/balloons")
 const CloudsToggle = require("@s/listeners/events/clouds")
 const FlowersToggle = require("@s/listeners/events/flowers")
 const PassivesToggle = require("@s/listeners/events/passives")
+const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
 const SproutsToggle = require("@s/listeners/events/sprouts")
 
 const BloomsToggle = require("@s/listeners/functions/blooms")
@@ -25,7 +27,7 @@ do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
 		const t1 = State.Task1
 
-		if value and t1 and t1.Name == "setfield" then
+		if value and t1 and t1.Name == "set_field" then
 			Context.Cancelled = true
 		end
 	end)
@@ -114,9 +116,14 @@ do -- Tokens
 
 	OnChange("xflame", PassivesToggle)
 
-	for _, name in { "smiley", "duped_tokens", "quest_duped_tokens", "hide_duped_tokens" } do
+	for _, name in { "smiley", "duped_tokens", "hide_duped_tokens" } do
 		OnChange(name, DupedToggle)
 	end
+
+	OnChange("quest_duped_tokens", function()
+		DupedToggle()
+		AlertsToggle(StateConfig.quest_duped_tokens)
+	end)
 
 	OnChange("blooms", function(value: Types.ConfigValue?)
 		BloomsToggle()
@@ -130,5 +137,21 @@ end
 
 OnChange("sprouts_enabled", SproutsToggle)
 OnChange("sprouts_plant", SproutsToggle)
+
+for _, name in
+	{
+		"puffs_enabled",
+		"puffs_high_lvl_priority",
+		"puffs_maintain",
+		"puffs_min_lvl",
+		"puffs_max_lvl",
+		"puffs_min_time",
+		"puffs_min_rarity",
+		"puffs_fields_bl",
+		"puffs_priority_fields",
+	}
+do
+	OnChange(name, PuffshroomsToggle)
+end
 
 return true

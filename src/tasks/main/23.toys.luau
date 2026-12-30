@@ -13,6 +13,7 @@ const Remotes = require("@s/remotes")
 const Toys = require("@s/features/toys")
 const Boosts = require("@s/features/boosts")
 const Player = require("@s/services").LocalPlayer
+const WindShrine = require("@s/features/wind_shrine")
 
 local next_wake, next_wealth_wake = 0, 0
 local gummy_platform: BasePart?
@@ -85,6 +86,7 @@ const toy_configs: { [string]: string } = {
 	["Extreme Memory Match"] = "memorymatch_extreme",
 	["Winter Memory Match"] = "memorymatch_winter",
 	["Sticker Printer"] = "printer",
+	["Wind Shrine"] = "windshrine",
 
 	["Field Booster"] = "boosters_enabled",
 	["Blue Field Booster"] = "boosters_enabled",
@@ -92,7 +94,6 @@ const toy_configs: { [string]: string } = {
 
 	--["Gummy Beacon"] = "gummy_beacon_activate",
 	--["Sticker Stack"] = "stacker",
-	--["Wind Shrine"] = "windshrine",
 	--["Dapper Shop"] = "dapper",
 }
 
@@ -112,7 +113,9 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 			continue
 		end
 
-		const toy = workspace.Toys:FindFirstChild(name)
+		const toy = if name == "Wind Shrine"
+			then workspace.NPCs:FindFirstChild(name)
+			else workspace.Toys:FindFirstChild(name)
 		const p = if toy then toy:FindFirstChild("Platform") else nil
 		const platform = if p and p:IsA("BasePart") then p else nil
 
@@ -271,11 +274,23 @@ for _, key in toy_configs do
 	Config.OnChange(key, refresh)
 end
 
-for _, key in { "printer_eggs", "boosters_allowed" } do
-	Config.OnChange(key, function()
-		next_wake, next_wealth_wake = 0, 0
-		Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
-	end)
+const function recheck()
+	next_wake, next_wealth_wake = 0, 0
+	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
 end
+
+Config.OnChange("printer_eggs", recheck)
+Config.OnChange("boosters_allowed", recheck)
+Config.OnChange("windshrine_amount", recheck)
+
+Config.OnChange("windshrine_item", function(value, _, loaded)
+	const notify = State.Notify
+	if not loaded and notify and not WindShrine.FindItem() then
+		notify("Wind Shrine", `"{value}" can't be donated`, { Type = "error" })
+	end
+	recheck()
+end)
+
+Config.OnChange("check_gingerbread_house", require("@s/features/gingerbread_house"))
 
 return nil

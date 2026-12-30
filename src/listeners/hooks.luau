@@ -12,7 +12,7 @@ const expire_buckets = {
 	Items.ComboCoconut,
 	Items.Coconut,
 	Items.Lob,
-	--Items.PuffshroomSpore,
+	Items.PuffshroomSpore,
 }
 
 -- stylua: ignore
@@ -132,6 +132,7 @@ Tasks.Add("items", function()
 	end
 end)
 
+require("@s/listeners/events/disconnect")
 require("@s/listeners/events/monsters")
 require("@s/listeners/events/particles")
 

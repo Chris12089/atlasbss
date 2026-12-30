@@ -12,8 +12,8 @@ const QuestTasks = StateQuests.Tasks
 const Field = require("@s/movement/field")
 const FieldNames = Field.FieldNames
 
-const Items = require("@s/listeners/state").Items
-const IsMobReady = require("@s/remotes").IsMobReady
+const FieldAvailable = require("@s/features/field_available")
+const FindWinds = require("@s/features/winds")
 const PetalFields = require("@s/utils/constants/petal_fields")
 
 const field_fallbacks: { [string]: { string }? } = {
@@ -21,17 +21,10 @@ const field_fallbacks: { [string]: { string }? } = {
 	["Coconut Field"] = { "Spider Field" },
 }
 
-const function field_available(field: string): boolean
-	return FieldNames[field] == true
-		and (field ~= "Stump Field" or not IsMobReady("StumpSnail"))
-		and (field ~= "Coconut Field" or not IsMobReady("CoconutCrab"))
-		and (field ~= "Mountain Top Field" or not Items.Mondo)
-end
-
 const function find_available(list: { string }?): string?
 	if list then
 		for _, field in list do
-			if field_available(field) then
+			if FieldAvailable(field) then
 				return field
 			end
 		end
@@ -62,13 +55,13 @@ const function get_best_field(color: string): string?
 		return nil
 	end
 
-	return if field_available(field) then field else find_available(field_fallbacks[field])
+	return if FieldAvailable(field) then field else find_available(field_fallbacks[field])
 end
 
 const function get_quest_field(quest: Types.QuestData): string?
 	const field = quest.Field
 	if field then
-		return if field_available(field) then field else nil
+		return if FieldAvailable(field) then field else nil
 	end
 
 	const color = quest.Color
@@ -76,7 +69,11 @@ const function get_quest_field(quest: Types.QuestData): string?
 		return nil
 	end
 
-	return if quest.Type == "Petals" then find_available(PetalFields[color]) else get_best_field(color)
+	if quest.Type ~= "Petals" then
+		return get_best_field(color)
+	end
+
+	return if color == "Any" then StateConfig.field else find_available(PetalFields[color])
 end
 
 const function get_target(quest: Types.QuestData): string
@@ -93,6 +90,11 @@ end
 Manager.Add("quests", function(context)
 	Quests.Refresh()
 	table.clear(QuestTasks)
+
+	if StateConfig.winds_farm and StateConfig.winds_ignore_quests and FindWinds() then
+		StateQuests.Current = nil
+		return true
+	end
 
 	for _, quest in StateQuests.List do
 		const field = get_quest_field(quest)
@@ -132,6 +134,10 @@ const BloomsToggle = require("@s/listeners/functions/blooms")
 Config.OnChange("quest_near_blooms", BloomsToggle)
 BloomsToggle()
 
+const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
+Config.OnChange("quest_puffs", PuffshroomsToggle)
+PuffshroomsToggle()
+
 const function refresh()
 	Quests.Reset()
 	Manager.Cancel("quests", StateConfig.quest_enabled, State.Task1, "Cancelled", true)
@@ -139,7 +145,6 @@ end
 
 for _, name in
 	{
-		"quest_enabled",
 		"quest_best_blue_field",
 		"quest_best_red_field",
 		"quest_best_white_field",
@@ -153,6 +158,11 @@ for _, name in
 do
 	Config.OnChange(name, refresh)
 end
+
+Config.OnChange("quest_enabled", function()
+	refresh()
+	PuffshroomsToggle()
+end)
 
 refresh()
 return nil
