@@ -137,5 +137,5 @@ Manager.Add("precise", function(context)
 	end
 
 	return true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil

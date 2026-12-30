@@ -47,5 +47,5 @@ Manager.Add("avoidmondo", function(context)
 
 	context.Range = nil
 	return true
-end, true, { "IgnoreField" })
+end, true, { "NoField" })
 return nil

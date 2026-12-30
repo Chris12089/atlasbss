@@ -33,7 +33,7 @@ Manager.Add("follow", function(context)
 
 			return "farm"
 		elseif StateConfig.follow_sprinkler_only then
-			context.IgnoreSprinklers = true
+			context.SkipSprinklers = true
 		end
 	end
 

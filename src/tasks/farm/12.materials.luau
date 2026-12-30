@@ -15,7 +15,7 @@ Manager.Add("materials", function(context)
 		Gumdrops = context.Gumdrops,
 		QuestItems = context.QuestItems,
 	})
-end, true, { "IgnoreMats" })
+end, true, { "SkipMats" })
 
 const function refresh()
 	Manager.Cancel("materials", StateConfig.materials, State.Task2, "Cancelled2", true)

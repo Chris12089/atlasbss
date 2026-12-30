@@ -170,7 +170,7 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 	return if text and color ~= "Red" then 0 else 30
 end
 
-const function collect_loot(name: string): boolean
+const function collect_loot(name: string, platform_pos: Vector3): boolean
 	-- stylua: ignore
 	const field = if name == "Snow Machine" then "Blue Flower Field"
 		elseif name == "Honeystorm" then "Clover Field"
@@ -181,23 +181,28 @@ const function collect_loot(name: string): boolean
 	end
 
 	const options: Types.Context = {
-		Loot = true,
-		Loot2 = name ~= "Snow Machine",
-		IgnoreMask = true,
-		IgnoreMats = true,
-		IgnoreConvert = true,
-		IgnoreSprinklers = true,
-		IgnoreStatus = true,
+		NoFarm = true,
+		LootOnly = true,
+		LootTreats = name ~= "Snow Machine" and name ~= "Honeystorm",
+
+		SkipMask = true,
+		SkipMats = true,
+		SkipConvert = true,
+		SkipSprinklers = true,
+		SkipStatus = true,
 	}
 
 	if not field then
-		options.Origin = State.Root.Position
+		options.SkipFlower = true
+		options.Origin = platform_pos
 		options.Range = if name == "Wind Shrine" then 50 else 25
 
-		options.IgnoreField = true
-		options.IgnoreFlower = true
+		options.NoField = true
 		options.IgnorePrio = true
-		options.IgnoreHeight = name ~= "Onett's Lid Art"
+
+		if name == "Onett's Lid Art" then
+			options.IgnoreHeight = true
+		end
 	end
 
 	--todo snowflake priority.sprout["6087969886"] = true
@@ -268,7 +273,7 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 	end
 
 	if name == "Wind Shrine" then
-		return WindShrine.Donate() and collect_loot(name)
+		return WindShrine.Donate() and collect_loot(name, toy.Position)
 	elseif name == "Sticker Printer" then
 		const egg = get_printer_egg(data)
 		const animator = Remotes.StickerPrinterAnimator
@@ -317,9 +322,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 
 	if toy_loot[name] then
 		wait_for_loot(name)
-		return not Context.Cancelled and collect_loot(name)
+		return not Context.Cancelled and collect_loot(name, toy.Position)
 	elseif name == "Snow Machine" or name == "Honeystorm" then
-		return collect_loot(name)
+		return collect_loot(name, toy.Position)
 	elseif name:find("Memory Match", 1, true) then
 		WaitWhile(function()
 			return not Context.Cancelled

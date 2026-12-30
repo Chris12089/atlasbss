@@ -3,7 +3,7 @@ const Config = require("@s/core/config")
 const CreateModal = require("@s/library/elements/modal")
 const CreateSwitch = require("@s/library/elements/switch")
 
-const Tokens = require("@s/utils/constants/duped_tokens")
+const DupedTokens = require("@s/utils/constants/priority/duped")
 local modal_instance: Frame?
 
 return function(library: Types.UI)
@@ -23,7 +23,7 @@ return function(library: Types.UI)
 	const switches: { [GuiObject]: string } = {}
 	const updates: { [string]: (Types.ConfigValue) -> () } = {}
 
-	for _, token in Tokens do
+	for _, token in DupedTokens do
 		const name = token.Name
 		const id = `duped_tokens_wl_{name}`
 		const enabled = type(saved) == "table" and saved[name] == true
