@@ -52,6 +52,14 @@ return function(library: Types.UI)
 		Modals.MemoryMatch(library)
 	end)
 
+	OnChange("hive_rj_slots_open", function()
+		Modals.Hive(library, "jelly")
+	end)
+
+	OnChange("hive_mutations_slots_open", function()
+		Modals.Hive(library, "mutations")
+	end)
+
 	OnChange("materials_open", function()
 		Modals.Materials(library)
 	end)

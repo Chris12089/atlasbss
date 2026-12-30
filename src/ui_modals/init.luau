@@ -7,6 +7,7 @@ return {
 	DupedTokens = require("@s/ui_modals/duped_tokens"),
 	PriorityTokens = require("@s/ui_modals/priority_tokens"),
 
+	Hive = require("@s/ui_modals/hive"),
 	Materials = require("@s/ui_modals/materials"),
 	MemoryMatch = require("@s/ui_modals/memory_match"),
 	Stickers = require("@s/ui_modals/stickers"),
@@ -22,6 +23,7 @@ return {
 	Schemas = {
 		require("@s/ui_modals/schema/blooms"),
 		require("@s/ui_modals/schema/duped_tokens"),
+		require("@s/ui_modals/schema/hive"),
 		require("@s/ui_modals/schema/lobs"),
 		require("@s/ui_modals/schema/materials"),
 		require("@s/ui_modals/schema/memory_match"),
