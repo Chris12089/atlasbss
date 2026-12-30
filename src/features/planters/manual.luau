@@ -32,6 +32,9 @@ const function Check(): string?
 end
 
 const function Harvest(planters: { Types.Planter }): boolean
+	const ready: { Types.Planter } = {}
+	const added: { [Types.Planter]: boolean? } = {}
+
 	for planter_index = 1, 3 do
 		const prefix = `planters_manual_planter{planter_index}_`
 		if not Values[prefix .. "harvest"] then
@@ -43,17 +46,18 @@ const function Harvest(planters: { Types.Planter }): boolean
 
 		for _, planter in planters do
 			if
-				Harvesting.GetName(planter) == name
+				not added[planter]
+				and Harvesting.GetName(planter) == name
 				and Harvesting.CanHarvest(planter, config)
 				and Harvesting.IsGrown(planter, config)
-				and Harvesting.Harvest(planter)
 			then
-				return true
+				added[planter] = true
+				table.insert(ready, planter)
 			end
 		end
 	end
 
-	return false
+	return Harvesting.HarvestAny(ready)
 end
 
 const function Plant(): boolean

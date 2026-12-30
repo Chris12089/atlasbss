@@ -86,17 +86,14 @@ const function Harvest(planters: { Types.Planter }): boolean
 	end
 
 	const config = Harvesting.GetConfig(`planters_cycles_cycle{current}_`)
+	const ready: { Types.Planter } = {}
 	for _, planter in planters do
-		if
-			Harvesting.CanHarvest(planter, config)
-			and (last or Harvesting.IsGrown(planter, config))
-			and Harvesting.Harvest(planter)
-		then
-			return true
+		if Harvesting.CanHarvest(planter, config) and (last or Harvesting.IsGrown(planter, config)) then
+			table.insert(ready, planter)
 		end
 	end
 
-	return false
+	return Harvesting.HarvestAny(ready)
 end
 
 const function Plant(): boolean

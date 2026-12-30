@@ -18,6 +18,7 @@ const PlanterTypes = Remotes.PlanterTypes
 
 const Field = require("@s/movement/field")
 const Move = require("@s/movement").Move
+const Travel = require("@s/movement/pathfinding/travel")
 const Farm = require("@s/tasks").Farm
 
 const FULLY_GROWN_ONLY: { [string]: boolean? } = {
@@ -177,6 +178,30 @@ const function Harvest(planter: Types.Planter): boolean
 	return true
 end
 
+--- Harvests the first one of the shortest trip around all of them
+const function HarvestAny(planters: { Types.Planter }): boolean
+	const now = os.clock()
+	const ready: { Types.Planter } = {}
+
+	for _, planter in planters do
+		if now >= (RetryAt[planter.ActorID] or 0) then
+			table.insert(ready, planter)
+		end
+	end
+
+	for _, planter in
+		Travel.Sort(ready, function(planter: Types.Planter): Vector3
+			return planter.Pos
+		end)
+	do
+		if Harvest(planter) then
+			return true
+		end
+	end
+
+	return false
+end
+
 return {
 	GetName = GetName,
 	GetConfig = GetConfig,
@@ -186,5 +211,5 @@ return {
 	FullyGrownOnly = FULLY_GROWN_ONLY,
 
 	CanHarvest = CanHarvest,
-	Harvest = Harvest,
+	HarvestAny = HarvestAny,
 }

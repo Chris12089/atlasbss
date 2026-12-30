@@ -90,10 +90,8 @@ const function build_path(
 		const point = {
 			Position = waypoints[serial],
 			Label = node.Label,
+			Id = serial,
 		}
-		if _G.dev then
-			point.Id = serial
-		end
 
 		serial = parent
 		node = nodes[serial]
@@ -109,11 +107,8 @@ const function build_path(
 	const point = {
 		Position = destination,
 		Label = "",
+		Id = goal,
 	}
-
-	if _G.dev then
-		point.Id = goal
-	end
 
 	path[count + 1] = point
 
@@ -122,11 +117,8 @@ const function build_path(
 		const start_point = {
 			Position = waypoints[start_serial],
 			Label = "",
+			Id = start_serial,
 		}
-
-		if _G.dev then
-			start_point.Id = start_serial
-		end
 
 		table.insert(path, 1, start_point)
 	end
@@ -134,25 +126,20 @@ const function build_path(
 	return path
 end
 
-return function(
+--- Visits nodes from the closest to the furthest, until `visit` returns true
+const function explore(
 	waypoints: Types.Waypoints,
 	connections: Types.Connections,
 	start_serial: number,
-	goal_serial: number,
-	start: Vector3,
-	destination: Vector3,
+	goal: Vector3?,
 	shortcuts: Types.Connections?,
 	blocked: Types.Blocked?,
-	start_blocked: ((Vector3) -> boolean)?
-): Types.Path?
+	detours: Types.Detours?,
+	visit: (node: SearchNode) -> boolean
+): SearchNodes
 	const blocked_edges = if blocked then blocked.Edges else nil
 	const blocked_nodes = if blocked then blocked.Nodes else nil
 
-	if blocked_nodes and (blocked_nodes[start_serial] or blocked_nodes[goal_serial]) then
-		return nil
-	end
-
-	const goal = waypoints[goal_serial]
 	const walk_speed = if shortcuts and State.Humanoid then math.max(State.Humanoid.WalkSpeed, 16) else 16
 
 	const first: SearchNode = {
@@ -171,8 +158,8 @@ return function(
 		const current = take_next(open_set)
 		const serial = current.Serial
 
-		if serial == goal_serial then
-			return build_path(nodes, waypoints, start_serial, serial, destination, start_blocked)
+		if visit(current) then
+			break
 		end
 
 		current.Index = 0
@@ -184,6 +171,7 @@ return function(
 		end
 
 		const position = waypoints[serial]
+		const edge_detours = if detours then detours.Edges[serial] else nil
 		const shortcuts_links = if shortcuts then shortcuts[serial] else nil
 
 		for neighbor, label in neighbors do
@@ -203,6 +191,14 @@ return function(
 				edge_cost = ShortcutCost(label, edge_cost, walk_speed)
 			end
 
+			if detours then
+				edge_cost += math.max(
+					detours.Nodes[neighbor] or 0,
+					detours.Shortcuts[label] or 0,
+					edge_detours and edge_detours[neighbor] or 0
+				)
+			end
+
 			const cost = current.Cost + edge_cost
 
 			if known then
@@ -216,7 +212,7 @@ return function(
 				known.Label = label
 				move_up(open_set, known)
 			else
-				const heuristic = if shortcuts then 0 else (target - goal).Magnitude
+				const heuristic = if goal and not shortcuts then (target - goal).Magnitude else 0
 
 				const node: SearchNode = {
 					Serial = neighbor,
@@ -234,5 +230,70 @@ return function(
 		end
 	end
 
-	return nil
+	return nodes
 end
+
+const function Search(
+	waypoints: Types.Waypoints,
+	connections: Types.Connections,
+	start_serial: number,
+	goal_serial: number,
+	destination: Vector3,
+	shortcuts: Types.Connections?,
+	blocked: Types.Blocked?,
+	start_blocked: ((Vector3) -> boolean)?,
+	detours: Types.Detours?
+): Types.Path?
+	const blocked_nodes = if blocked then blocked.Nodes else nil
+	if blocked_nodes and (blocked_nodes[start_serial] or blocked_nodes[goal_serial]) then
+		return nil
+	end
+
+	local found = false
+	const goal = waypoints[goal_serial]
+
+	const nodes = explore(waypoints, connections, start_serial, goal, shortcuts, blocked, detours, function(node)
+		found = node.Serial == goal_serial
+		return found
+	end)
+
+	return if found then build_path(nodes, waypoints, start_serial, goal_serial, destination, start_blocked) else nil
+end
+
+--- Costs to many places with one search, places that can't be reached are missing
+const function GetCosts(
+	waypoints: Types.Waypoints,
+	connections: Types.Connections,
+	start_serial: number,
+	goals: { [number]: boolean? },
+	shortcuts: Types.Connections?,
+	blocked: Types.Blocked?,
+	detours: Types.Detours?
+): { [number]: number? }
+	const costs: { [number]: number? } = {}
+	const blocked_nodes = if blocked then blocked.Nodes else nil
+
+	if blocked_nodes and blocked_nodes[start_serial] then
+		return costs
+	end
+
+	local left = 0
+	for _ in goals do
+		left += 1
+	end
+
+	explore(waypoints, connections, start_serial, nil, shortcuts, blocked, detours, function(node)
+		if goals[node.Serial] then
+			costs[node.Serial] = node.Cost
+			left -= 1
+		end
+		return left == 0
+	end)
+
+	return costs
+end
+
+return {
+	Search = Search,
+	GetCosts = GetCosts,
+}

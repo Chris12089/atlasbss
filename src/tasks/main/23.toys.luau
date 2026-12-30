@@ -7,6 +7,7 @@ const StateConfig = Config.State
 
 const Movement = require("@s/movement")
 const GetPath = require("@s/movement/pathfinding").GetPath
+const Travel = require("@s/movement/pathfinding/travel")
 const Shops = require("@s/movement/shops")
 
 const Remotes = require("@s/remotes")
@@ -105,69 +106,72 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 	return ready, cooldown
 end
 
-const function get_next(ready: { [string]: Types.Toy }): Route?
-	const start_pos = State.Root.Position
-	local best: Route?
-	local best_cost = math.huge
+const function get_target(name: string, toy: Types.Toy): Vector3?
+	if name ~= "Glue Dispenser" or (State.Root.Position - toy.Position).Magnitude <= 500 then
+		return toy.Position
+	end
 
+	--the way to it starts with the gummy bee
+	if not gummy_platform then
+		const claimer = workspace.Toys:FindFirstChild("Gummy Bee Claimer")
+		const platform = if claimer then claimer:FindFirstChild("Platform") else nil
+		gummy_platform = if platform and platform:IsA("BasePart") then platform else nil
+	end
+
+	return if gummy_platform then gummy_platform.Position else nil
+end
+
+type Stop = { Name: string, Target: Vector3 }
+
+const function plan_trip(ready: { [string]: Types.Toy }): { Stop }
+	const stops: { Stop } = {}
 	for name, toy in ready do
-		const glue = name == "Glue Dispenser"
-		const glue_claimer = glue and (start_pos - toy.Position).Magnitude > 500
-
-		if glue_claimer and not gummy_platform then
-			const claimer = workspace.Toys:FindFirstChild("Gummy Bee Claimer")
-			const platform = if claimer then claimer:FindFirstChild("Platform") else nil
-
-			if platform and platform:IsA("BasePart") then
-				gummy_platform = platform
-			else
-				continue
-			end
-		end
-
-		const target = if glue_claimer and gummy_platform then assert(gummy_platform).Position else toy.Position
-		const distance = (start_pos - target).Magnitude
-
-		local path: Types.Path?
-		local cost = distance
-
-		if distance > 9 and not (glue and target == toy.Position) then
-			path = GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
-
-			if not path then
-				toy_failed(name)
-				ready[name] = nil
-				continue
-			end
-
-			cost = 0
-			local previous = start_pos
-
-			for _, point in path do
-				cost += (point.Position - previous).Magnitude
-				previous = point.Position
-			end
-		end
-
-		if name == "Night Memory Match" then
-			return {
-				Name = name,
-				Waypoints = path,
-			}
-		end
-
-		if cost < best_cost then
-			const route: Route = {
-				Name = name,
-				Waypoints = if glue then nil else path,
-			}
-
-			best_cost = cost
-			best = route
+		const target = get_target(name, toy)
+		if target then
+			table.insert(stops, { Name = name, Target = target })
 		end
 	end
 
-	return best
+	const sorted = Travel.Sort(stops, function(stop: Stop): Vector3
+		return stop.Target
+	end)
+
+	--the night is short
+	for i, stop in sorted do
+		if stop.Name == "Night Memory Match" then
+			table.remove(sorted, i)
+			table.insert(sorted, 1, stop)
+			break
+		end
+	end
+
+	return sorted
+end
+
+const function get_next(ready: { [string]: Types.Toy }, plan: { Stop }): Route?
+	while #plan > 0 do
+		const stop = assert(table.remove(plan, 1))
+		const name, target = stop.Name, stop.Target
+
+		if not ready[name] then
+			continue
+		end
+
+		const start_pos = State.Root.Position
+		if name == "Glue Dispenser" or (start_pos - target).Magnitude <= 9 then
+			return { Name = name }
+		end
+
+		const path = GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
+		if path then
+			return { Name = name, Waypoints = path }
+		end
+
+		toy_failed(name)
+		ready[name] = nil
+	end
+
+	return nil
 end
 
 Manager.Add("toys", function(context, rbc)
@@ -178,8 +182,9 @@ Manager.Add("toys", function(context, rbc)
 		return true
 	end
 
-	const data = Remotes.Cache()
-	const ready, cooldown = get_ready(data, wealth_only)
+	local ready, cooldown = get_ready(Remotes.Cache(), wealth_only)
+	local plan: { Stop }?
+	const visited: { [string]: boolean? } = {}
 
 	while next(ready) and not context.Cancelled do
 		const in_cave = (State.Root.Position - Shops.GummyBearShop).Magnitude < 500
@@ -187,9 +192,14 @@ Manager.Add("toys", function(context, rbc)
 			return false
 		end
 
-		const route: Route? = if in_cave and ready["Glue Dispenser"]
-			then { Name = "Glue Dispenser" }
-			else get_next(ready)
+		local route: Route?
+		if in_cave and ready["Glue Dispenser"] then
+			route = { Name = "Glue Dispenser" }
+		else
+			const stops = plan or plan_trip(ready)
+			plan = stops
+			route = get_next(ready, stops)
+		end
 
 		if not route then
 			break
@@ -206,6 +216,20 @@ Manager.Add("toys", function(context, rbc)
 			return false
 		end
 		failures[name] = nil
+		visited[name] = true
+
+		--more can be ready since the trip started
+		if not next(ready) then
+			ready, cooldown = get_ready(Remotes.Cache(), wealth_only)
+			plan = nil
+
+			for done in visited do
+				if ready[done] then
+					ready[done] = nil
+					cooldown = math.min(cooldown, 30)
+				end
+			end
+		end
 	end
 
 	if context.Cancelled then

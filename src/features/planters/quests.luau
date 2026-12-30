@@ -68,23 +68,21 @@ const function IsForQuests(planter: Types.Planter, quests: { Types.QuestData }):
 end
 
 const function Harvest(quests: { Types.QuestData }): boolean
-	for _, quest in quests do
-		for _, planter in GetPlanters() do
-			if can_harvest(planter) and is_wanted(planter, quest) and Harvesting.Harvest(planter) then
-				return true
-			end
-		end
-	end
+	const ready: { Types.Planter } = {}
 
 	for _, planter in GetPlanters() do
-		const field = QuestFields[planter.Type]
+		if not can_harvest(planter) then
+			continue
+		end
 
-		if field and field == Field.Find(planter.Pos) and can_harvest(planter) and Harvesting.Harvest(planter) then
-			return true
+		--it was planted for a quest that is already finished
+		const field = QuestFields[planter.Type]
+		if IsForQuests(planter, quests) or field and field == Field.Find(planter.Pos) then
+			table.insert(ready, planter)
 		end
 	end
 
-	return false
+	return Harvesting.HarvestAny(ready)
 end
 
 const function find_best_item(item: string, available: Types.PlanterTypes): (Types.PlanterTypeName?, string?)

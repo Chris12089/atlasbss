@@ -2,7 +2,9 @@ const Types = require("@s/types")
 const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
-const Search = require("@s/movement/pathfinding/search")
+const SearchModule = require("@s/movement/pathfinding/search")
+const Search = SearchModule.Search
+const Detours = require("@s/movement/pathfinding/detours")
 const Blocked = require("@s/movement/pathfinding/route_rules")
 const RunCustomPath = require("@s/movement/pathfinding/paths")
 const GetGliderRoute = require("@s/movement/pathfinding/glide").GetRoute
@@ -16,6 +18,7 @@ const DistanceSq = Walk.HorizontalDistanceSquared
 const Stopped = Walk.Stopped
 const InAir = Walk.InAir
 const Jump = Walk.Jump
+const MoveTowardFor = Walk.MoveTowardFor
 const WalkRoute = Walk.WalkRoute
 
 const Services = require("@s/services")
@@ -52,6 +55,18 @@ const function apply_links(links: Connections, enabled: boolean)
 	end
 end
 
+const function use_links(use_cannon: boolean, use_jump: boolean)
+	if cannon_enabled ~= use_cannon then
+		cannon_enabled = use_cannon
+		apply_links(CannonLinks, use_cannon)
+	end
+
+	if jump_enabled ~= use_jump then
+		jump_enabled = use_jump
+		apply_links(JumpLinks, use_jump)
+	end
+end
+
 const function GetPath(
 	start: Vector3,
 	destination: Vector3,
@@ -61,17 +76,7 @@ const function GetPath(
 	custom_connections: Connections?
 ): Path?
 	if not custom_connections then
-		const use_cannon = cannon == true
-		if cannon_enabled ~= use_cannon then
-			cannon_enabled = use_cannon
-			apply_links(CannonLinks, use_cannon)
-		end
-
-		const use_jump = jump_shortcuts == true
-		if jump_enabled ~= use_jump then
-			jump_enabled = use_jump
-			apply_links(JumpLinks, use_jump)
-		end
+		use_links(cannon == true, jump_shortcuts == true)
 	end
 
 	const waypoints = custom_waypoints or Waypoints
@@ -90,7 +95,56 @@ const function GetPath(
 		end
 		else nil
 
-	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked)
+	const detours = if not custom_connections then Detours.Get() else nil
+	return Search(waypoints, connections, from, to, destination, cannon_links, blocked, start_blocked, detours)
+end
+
+--- Length of the route to every destination in studs, `math.huge` if there is none.
+--- Cannons and portals count as the distance that could be walked in the same time
+const function GetCosts(start: Vector3, destinations: { Vector3 }): { number }
+	const cannon = StateConfig.cannon == true
+	use_links(cannon, StateConfig.jump_shortcuts == true)
+
+	const blocked = Blocked(EdgeRules, NodeRules)
+	const goals: { [number]: boolean? } = {}
+	const serials: { number? } = {}
+	local from: number?
+
+	for i, destination in destinations do
+		const start_serial, serial = FindNodes(start, destination, Waypoints, blocked and blocked.Nodes)
+		from = from or start_serial
+		serials[i] = serial
+
+		if serial then
+			goals[serial] = true
+		end
+	end
+
+	const found = if from
+		then SearchModule.GetCosts(
+			Waypoints,
+			Connections,
+			from,
+			goals,
+			if cannon then CannonLinks else nil,
+			blocked,
+			Detours.Get()
+		)
+		else {}
+
+	const costs = table.create(#destinations, math.huge)
+	for i, destination in destinations do
+		const serial = serials[i]
+		const cost = if serial then found[serial] else nil
+
+		if (destination - start).Magnitude <= 9 then
+			costs[i] = 0
+		elseif cost and serial then
+			costs[i] = cost + (destination - Waypoints[serial]).Magnitude
+		end
+	end
+
+	return costs
 end
 
 const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
@@ -127,6 +181,14 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	const path = if StateConfig.glider then GetGliderRoute(root.Position, walk_path) else walk_path
 	const overlay = if draw_route then draw_route.Draw(root.Position, path) else nil
 	local success = true
+	local last_id: number?
+
+	--the next route goes around it
+	const function report_stuck(id: number?, label: string)
+		if id and id ~= last_id and not Stopped(humanoid) then
+			Detours.Report(last_id, id, label)
+		end
+	end
 
 	for i, point in path do
 		if Stopped(humanoid) then
@@ -139,6 +201,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 
 		if label ~= "" and not should_jump then
 			if RunCustomPath(label, point.Position) == false then
+				report_stuck(point.Id, label)
 				success = false
 				break
 			end
@@ -169,11 +232,24 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			end
 
 			const next_point = path[i + 1]
-			if not WalkRoute(humanoid, root, target, next_point and next_point.Position, start_y) then
-				success = false
-				break
+			const next_pos = next_point and next_point.Position
+
+			if not WalkRoute(humanoid, root, target, next_pos, start_y) then
+				--most things in the way are low enough to jump over
+				if not Stopped(humanoid) then
+					Jump()
+					MoveTowardFor(humanoid, root, target, 0.3)
+				end
+
+				if Stopped(humanoid) or not WalkRoute(humanoid, root, target, next_pos, start_y) then
+					report_stuck(point.Id, "")
+					success = false
+					break
+				end
 			end
 		end
+
+		last_id = point.Id or last_id
 	end
 
 	humanoid:Move(Vector3.zero, false)
@@ -186,5 +262,6 @@ end
 
 return {
 	GetPath = GetPath,
+	GetCosts = GetCosts,
 	Pathfind = Pathfind,
 }

@@ -13,6 +13,7 @@ const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
 const Move = require("@s/movement").Move
+const Travel = require("@s/movement/pathfinding/travel")
 const Dialog = require("@s/tasks/main/2.menus").Dialog
 
 const CHECK_INTERVAL = 1
@@ -45,6 +46,13 @@ const function is_unlocked(name: string, data: Types.ClientStatCache): boolean
 
 	return not reqs.Gate or Remotes.IsGateOpen(reqs.Gate, data)
 end
+
+type Ready = {
+	Name: string,
+	Npc: Types.Npc,
+	Phase: string,
+	Title: string?,
+}
 
 const function find_npc(name: string): Types.Npc?
 	if name ~= "Bee Bear" then
@@ -125,6 +133,7 @@ Manager.Add("claim_quests", function(context)
 	end
 
 	const data = Remotes.Cache()
+	const ready: { Ready } = {}
 
 	for name in StateConfig.quest_claim do
 		if os.clock() < (retry_at[name] or 0) or not is_unlocked(name, data) then
@@ -138,13 +147,24 @@ Manager.Add("claim_quests", function(context)
 
 		const phase, title = get_ready_quest(npc, data)
 		if phase then
-			if not claim(name, npc, phase, title) and not Context.Cancelled then
-				retry_at[name] = os.clock() + RETRY_COOLDOWN
-			end
-
-			-- menus task will handle it
-			return false
+			table.insert(ready, { Name = name, Npc = npc, Phase = phase, Title = title })
 		end
+	end
+
+	-- the first stop of the shortest trip around every ready bear
+	const best = Travel.Sort(ready, function(quest: Ready): Vector3
+		const model = quest.Npc.Model
+		const platform = if model then model:FindFirstChild("Platform") else nil
+		return if platform and platform:IsA("BasePart") then platform.Position else State.Root.Position
+	end)[1]
+
+	if best then
+		if not claim(best.Name, best.Npc, best.Phase, best.Title) and not Context.Cancelled then
+			retry_at[best.Name] = os.clock() + RETRY_COOLDOWN
+		end
+
+		-- menus task will handle it
+		return false
 	end
 
 	next_check = os.clock() + CHECK_INTERVAL
