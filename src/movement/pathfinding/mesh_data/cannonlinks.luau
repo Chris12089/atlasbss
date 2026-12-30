@@ -1,9 +1,9 @@
 return {
-	[2725] = {
-		[382] = "BluePortal",
+	[382] = {
+		[2725] = "BluePortal",
 	},
-	[2726] = {
-		[1916] = "RedPortal",
+	[1916] = {
+		[2726] = "RedPortal",
 	},
 	[2798] = {
 		[70] = "Bamboo Field",

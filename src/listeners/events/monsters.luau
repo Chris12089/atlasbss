@@ -69,7 +69,7 @@ const function added(instance: Instance)
 	const key = boss_keys[name]
 	if key then
 		const target = instance:WaitForChild("Target", 2)
-		if not target or not target:IsA("ObjectValue") or not instance.Parent or not State.Active then
+		if not target or not target:IsA("ObjectValue") or not instance.Parent or not Listeners.Get("monsters1") then
 			return
 		end
 
@@ -96,7 +96,7 @@ const function added(instance: Instance)
 		end
 
 		const root = instance:WaitForChild("HumanoidRootPart", 2)
-		if not root or not root:IsA("BasePart") or not instance.Parent or not State.Active then
+		if not root or not root:IsA("BasePart") or not instance.Parent or not Listeners.Get("monsters1") then
 			return
 		end
 
@@ -140,7 +140,7 @@ const function added(instance: Instance)
 			)
 		then
 			const target = instance:WaitForChild("Target", 2)
-			if target and target:IsA("ObjectValue") and instance.Parent and State.Active then
+			if target and target:IsA("ObjectValue") and instance.Parent and Listeners.Get("monsters1") then
 				const value = target.Value
 
 				if value and value.Name == Player.Name then

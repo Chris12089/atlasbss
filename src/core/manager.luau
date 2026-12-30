@@ -5,8 +5,8 @@ const Context = State.Context
 export type Task = {
 	read Name: string,
 	read SkipConditions: { Types.TaskSkipCondition? }?,
-	read Priority: number,
 	read FN: (Types.Context, ...any) -> boolean | string,
+	Priority: number,
 }
 
 const Queue: { Task } = {}
@@ -86,6 +86,33 @@ const function Remove(name: string, fallback: boolean?)
 	end
 end
 
+const function SetOrder(names: { string })
+	const indexes: { number } = {}
+	const priorities: { number } = {}
+	const entries: { [string]: Task? } = {}
+
+	for i, entry in Fallback do
+		if table.find(names, entry.Name) then
+			table.insert(indexes, i)
+			table.insert(priorities, entry.Priority)
+			entries[entry.Name] = entry
+		end
+	end
+
+	local slot = 0
+	for _, name in names do
+		const entry = entries[name]
+		if not entry then
+			continue
+		end
+
+		slot += 1
+		entry.Priority = priorities[slot]
+		Priorities[name] = priorities[slot]
+		Fallback[indexes[slot]] = entry
+	end
+end
+
 const function Cancel(name: string, bool: boolean?, task: Task?, cancel_key: Types.TaskCancelKey, set_value: boolean?)
 	if set_value then
 		EnabledTasks[name] = bool or nil
@@ -134,6 +161,8 @@ return {
 
 	Add = Add,
 	Remove = Remove,
+	SetOrder = SetOrder,
+
 	Cancel = Cancel,
 	CancelTask1 = CancelTask1,
 	CancelTask2 = CancelTask2,

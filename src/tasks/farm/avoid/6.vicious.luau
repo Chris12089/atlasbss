@@ -26,11 +26,11 @@ Manager.Add("avoidvicious", function(context)
 
 	local thorn = workspace.Particles.WTs:FindFirstChild("WaitingThorn")
 	if thorn and thorn:IsA("BasePart") then
-		context.Loot = true
+		context.NoFarm = true
 		context.Origin = thorn.Position + Vector3.new(0, 0, 5)
 		context.Range = 6
 	end
 
 	return true
-end, true, { "IgnoreField" })
+end, true, { "NoField" })
 return nil

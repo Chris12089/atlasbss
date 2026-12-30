@@ -92,5 +92,5 @@ Manager.Add("xflamelineup", function(context)
 	end, 4)
 
 	return true
-end, true, { "Avoid", "Loot", "Range", "Origin" })
+end, true, { "Avoid", "NoFarm", "Range", "Origin" })
 return nil

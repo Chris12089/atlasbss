@@ -45,7 +45,6 @@ Manager.Add("lobs", function(context)
 		const pos = data.Pos
 
 		if GetField(pos, data, Bucket, i) ~= field then
-			print("Skipping lob:", name, data.Field, "not in field:", field)
 			continue
 		end
 
@@ -82,5 +81,5 @@ Manager.Add("lobs", function(context)
 	end
 
 	return not context.Cancelled and not context.Cancelled2
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil

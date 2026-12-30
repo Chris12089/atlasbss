@@ -2,6 +2,10 @@ const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 
 const FindField = require("@s/movement/field").Find
+const BearMorphIcons = require("@s/utils/constants/bear_morph")
+
+const AbilityTokens = require("@s/utils/constants/priority/duped")
+const PriorityTokens = require("@s/utils/constants/priority/tokens")
 
 const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
@@ -10,15 +14,25 @@ const Items = StateHooks.Items
 const Fields = Items.Field
 const TokensIdMap = Items.TokensIdMap
 
-const clock = os.clock
-const strmatch = string.match
+const token_names: { [string]: string? } = {}
+for _, list in { AbilityTokens, PriorityTokens.Ability, PriorityTokens.Loot, PriorityTokens.Treats } do
+	for _, token in list do
+		token_names[`rbxassetid://{token.Icon}`] = token.Name
+		token_names[`http://www.roblox.com/asset/?id={token.Icon}`] = token.Name
+	end
+end
 
---todo const autofarm_prio = StateConfig.priority
---const loot_prio = StateConfig.priority_loot
+const icon_to_morph: { [string]: boolean? } = {}
+for _, icon in BearMorphIcons do
+	icon_to_morph[icon] = true
+end
 
-const icon_id_cache: {
-	[string]: number | false,
-} = {}
+const item_icons: { [string]: boolean? } = {}
+for _, decal in require("@s/services").ReplicatedStorage.EggTypes:GetChildren() do
+	if decal:IsA("Decal") then
+		item_icons[decal.Texture] = true
+	end
+end
 
 const buff_tokens: { read [string]: string? } = {
 	["rbxassetid://1629649299"] = "Focus",
@@ -30,6 +44,10 @@ const buff_tokens: { read [string]: string? } = {
 	["rbxassetid://1442859163"] = "Red Boost",
 	["rbxassetid://1442863423"] = "Blue Boost",
 }
+
+const HONEY = "rbxassetid://1472135114"
+const TREAT = "rbxassetid://2028574353"
+const TOKEN_LINK = "rbxassetid://1629547638"
 
 const Events = require("@s/remotes").Events
 const func = getconnections(Events.CollectibleEvent.OnClientEvent)[1].Function
@@ -49,62 +67,48 @@ const function on_event(name: string, t: unknown): ...unknown
 		const field_bucket = Fields[field]
 
 		if field_bucket then
-			local bucket1: Types.TokenBucket
-			local bucket2: Types.TokenBucket?
+			local bucket1: { [number]: any } = field_bucket.Token
+			local bucket2: { [number]: any }?
+			local value: any = pos
 
-			if icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353" then
-				const target_bucket = field_bucket.TreatToken
-				target_bucket[id] = pos
-				bucket1 = target_bucket
-			elseif icon == "rbxassetid://1629547638" then
-				const target_bucket = field_bucket.TokenLink
-				target_bucket[id] = pos
-				bucket1 = target_bucket
+			if icon == HONEY or icon == TREAT then
+				bucket1 = field_bucket.TreatToken
+			elseif icon == TOKEN_LINK then
+				bucket1 = field_bucket.TokenLink
+			elseif rainbow then
+				bucket1 = field_bucket.PriorityToken
+				bucket2 = field_bucket.Sticker
+			elseif icon_to_morph[icon] then
+				bucket1 = field_bucket.PriorityToken
 			else
 				const buff_name = buff_tokens[icon]
-				if buff_name then
-					const target_bucket = field_bucket.BuffToken
-					target_bucket[id] = { Pos = pos, Name = buff_name }
-					bucket1 = target_bucket
-				else
-					local asset_id = icon_id_cache[icon]
-					if asset_id == nil then
-						const match = strmatch(icon, "%d+")
-						asset_id = if match then tonumber(match) else nil
-						icon_id_cache[icon] = asset_id
-					end
+				local token_name = token_names[icon]
 
-					if rainbow then
-						const prio_bucket = field_bucket.PriorityToken
-						const loot_bucket = field_bucket.PriorityTokenLoot
-						prio_bucket[id] = pos
-						loot_bucket[id] = pos
-						bucket1 = prio_bucket
-						bucket2 = loot_bucket
-					--[[ elseif asset_id and autofarm_prio[asset_id] then
-						const prio_bucket = field_bucket.PriorityToken
-						prio_bucket[id] = pos
-						bucket1 = prio_bucket
-					elseif asset_id and loot_prio[asset_id] then
-						const loot_bucket = field_bucket.PriorityTokenLoot
-						loot_bucket[id] = pos
-						bucket1 = loot_bucket ]]
-					else
-						const token_bucket = field_bucket.Token
-						token_bucket[id] = pos
-						bucket1 = token_bucket
-					end
+				if token_name and StateConfig.priority_tokens[token_name] then
+					bucket1 = field_bucket.PriorityToken
+				elseif buff_name then
+					bucket1 = field_bucket.BuffToken
+					value = { Pos = pos, Name = buff_name }
+				end
+
+				if item_icons[icon] then
+					bucket2 = field_bucket.ItemToken
 				end
 			end
 
+			bucket1[id] = value
+			if bucket2 then
+				bucket2[id] = pos
+			end
+
 			TokensIdMap[id] = {
-				End = clock() + dur,
+				End = os.clock() + dur,
 				Bucket1 = bucket1,
 				Bucket2 = bucket2,
 			}
 		end
 
-		if not StateConfig.hide_tokens or StateConfig.hide_honey_tokens and icon ~= "rbxassetid://1472135114" then
+		if not StateConfig.hide_tokens or StateConfig.hide_honey_tokens and icon ~= HONEY then
 			return original(name, data)
 		end
 	elseif name == "Collect" then
