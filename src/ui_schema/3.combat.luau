@@ -130,7 +130,9 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Right = true }),
 
 	UI.Folder("Beesmas", {
-		UI.Switch("Auto Snowbear", "snowbear", false),
+		UI.Switch("Auto Snowbear", "snowbear", false, {
+			Tooltip = "Needs Panda Bear's Beesmas quest",
+		}),
 		UI.Switch("Auto Robo Party", "roboparty", false),
 		UI.Switch("Auto Spawn Robo Party", "roboparty_spawn", false),
 		UI.Dropdown("Mobs To Kill", "roboparty_mobs_bl", {
