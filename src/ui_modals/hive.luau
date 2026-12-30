@@ -24,7 +24,7 @@ const GIFTED_SCALE = 0.76
 const GIFTED_COLOR = Color3.fromRGB(255, 213, 9)
 const EMPTY_COLOR = Color3.fromRGB(135, 114, 28)
 const DARK_COLOR = Color3.fromRGB(62, 64, 70)
-const SELECTED_COLOR = Color3.fromRGB(255, 255, 255)
+const SELECTED_COLOR = Color3.fromRGB(60, 235, 80)
 const STAR_ICON = "rbxassetid://48256957"
 const LOCKED_SHADE = 0.25
 
