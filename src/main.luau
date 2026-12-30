@@ -18,27 +18,39 @@ end, 10)
 if _G.loading then return end
 _G.loading = true
 
-if not require("@s/checks/executor_support")() then
+local autoload_err: string?
+const ok, initialized = xpcall(function()
+	if not require("@s/checks/executor_support")() then
+		return false
+	end
+
+	-- This also loads other config actions.
+	const LibraryConfigActions = require("@s/ui_config_actions")
+	require("@s/movement/field").Load()
+
+	const ConfigSchema = require("@s/ui_schema")
+	const Config = require("@s/core/config")
+	Config.GenerateDefaults(ConfigSchema)
+	Config.GenerateDefaults(require("@s/ui_modals").Schemas)
+
+	const LoadConfig = require("@s/utils/config").LoadConfig
+	autoload_err = require("@s/utils/autoload").LoadPlayerConfig(LoadConfig)
+
+	const Title = require("@s/build_title")
+	const Library = require("@s/library")(Title)
+	Library:Load(ConfigSchema)
+	LibraryConfigActions(Library)
+	return true
+end, function(message)
+	return debug.traceback(tostring(message), 2)
+end)
+_G.loading = nil
+
+if not ok then
+	error(initialized, 0)
+elseif not initialized then
 	return
 end
-
---this also loads other config actions
-const LibraryConfigActions = require("@s/ui_config_actions")
-require("@s/movement/field").Load()
-
-const ConfigSchema = require("@s/ui_schema")
-const Config = require("@s/core/config")
-Config.GenerateDefaults(ConfigSchema)
-Config.GenerateDefaults(require("@s/ui_modals").Schemas)
-
-const LoadConfig = require("@s/utils/config").LoadConfig
-const autoload_err = require("@s/utils/autoload").LoadPlayerConfig(LoadConfig)
-
-const Title = require("@s/build_title")
-const Library = require("@s/library")(Title)
-Library:Load(ConfigSchema)
-LibraryConfigActions(Library)
-_G.loading = nil
 
 if autoload_err then
 	const notify = assert(require("@s/state").Notify)
