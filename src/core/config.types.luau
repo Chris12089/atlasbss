@@ -464,6 +464,7 @@ export type StateConfig = {
 	hide_other_players: boolean,
 	hide_bss_ui: boolean,
 	hide_main: boolean,
+	quest_bear_order: string,
 	blooms_red: boolean,
 	blooms_red_prio: number,
 	blooms_blue: boolean,
