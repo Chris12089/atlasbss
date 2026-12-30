@@ -134,6 +134,14 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				Indent = true,
 				ShowIf = { Id = "precise" },
 			}),
+			UI.Switch("Maintain Focus With Precise", "precise_focus", false, {
+				Indent = true,
+				ShowIf = { Id = "precise" },
+			}),
+			UI.Switch("Maintain Red Boost With Precise", "precise_red_boost", false, {
+				Indent = true,
+				ShowIf = { Id = "precise" },
+			}),
 			UI.Switch("Stand In Mark To Build Scorching Boost Tokens", "precise_mark_stand", false, {
 				Indent = true,
 				ShowIf = { Id = "precise" },
