@@ -259,9 +259,10 @@ Manager.Add("flames", function(context)
 	end
 
 	const half_x, half_z = field_size.X * 0.5, field_size.Z * 0.5
-	min_x = math.max(min_x, field_pos.X - half_x)
+	const field_min_x, field_min_z = field_pos.X - half_x, field_pos.Z - half_z
+	min_x = math.max(min_x, field_min_x)
 	max_x = math.min(max_x, field_pos.X + half_x)
-	min_z = math.max(min_z, field_pos.Z - half_z)
+	min_z = math.max(min_z, field_min_z)
 	max_z = math.min(max_z, field_pos.Z + half_z)
 
 	if origin and range then
@@ -270,6 +271,9 @@ Manager.Add("flames", function(context)
 		min_z = math.max(min_z, origin.Z - range)
 		max_z = math.min(max_z, origin.Z + range)
 	end
+
+	min_x = field_min_x + math.floor((min_x - field_min_x) / 3) * 3
+	min_z = field_min_z + math.floor((min_z - field_min_z) / 3) * 3
 
 	local best_count = 0
 	local best_pure = false
