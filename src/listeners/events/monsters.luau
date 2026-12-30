@@ -73,10 +73,22 @@ const function added(instance: Instance)
 			return
 		end
 
-		if target.Value == Player then
-			tracked_bosses[instance] = key
-			set_boss(key, instance)
+		--the target is the character, not the player, and can be set a moment after the boss appears
+		const function check()
+			const value = target.Value
+			if
+				value
+				and value.Name == Player.Name
+				and instance.Parent
+				and not tracked_bosses[instance]
+				and Listeners.Get("monsters1")
+			then
+				tracked_bosses[instance] = key
+				set_boss(key, instance)
+			end
 		end
+		target.Changed:Connect(check)
+		check()
 
 		return
 	end

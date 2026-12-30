@@ -57,9 +57,10 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Farm Baby Love", "baby_love_farm", false, { Indent = true }),
 		UI.Switch("Auto Kill Tunnel Bear", "tunnel_bear", false),
 		UI.Switch("Auto Kill King Beetle", "king_beetle", false),
-		UI.Switch("Auto King Beetle Amulet", "amulet_kb", false),
-		UI.Switch("Auto Keep Old", "amulet_kb_old", false),
-		UI.Button("Configure Amulet", "amulet_kb_open"),
+		UI.Switch("Auto King Beetle Amulet", "amulet_kb", false, {
+			Tooltip = "Takes a new amulet when it has more Convert Rate than yours, otherwise keeps yours.",
+		}),
+		UI.Switch("Always Keep Old", "amulet_kb_old", false),
 	}),
 
 	UI.Folder("Monsters", {
