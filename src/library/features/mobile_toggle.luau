@@ -1,6 +1,6 @@
 const Utils = require("@s/library/utils")
 
-return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
+return function(parent: ScreenGui): (boolean) -> ()
 	const button = Instance.new("ImageButton")
 	button.BackgroundTransparency = 1
 	button.Image = "rbxasset://textures/ui/TopBar/iconBase.png"
@@ -44,7 +44,7 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 		if not enabled then
 			for _, child in parent:GetChildren() do
 				if child:IsA("GuiObject") and child ~= button then
-					child.Visible = not child.Visible
+					child.Visible = true
 				end
 			end
 		end

@@ -108,7 +108,7 @@ return function(title_text: string): Types.UI
 	end
 
 	main.Position = Utils.CenteredPosition(screen.AbsoluteSize, window.GetExpandedSize())
-	const SetMobileToggle = CreateMobileToggle(screen, main)
+	const SetMobileToggle = CreateMobileToggle(screen)
 
 	State.Notify = CreateNotification(screen)
 	local search: Types.Search?
