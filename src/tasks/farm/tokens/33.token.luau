@@ -73,21 +73,25 @@ const function get_token(
 		end
 	end
 
-	if not context.LootOnly and (context.IgnorePrio or context.IgnorePrioBuff or context.IgnoreTokenLink) then
+	if context.IgnorePrio or context.IgnorePrioBuff or context.IgnoreTokenLink then
 		--ignore overlap check
 		const buckets2: { Types.TokenBucket } = {}
 
-		if context.IgnorePrio then
-			table.insert(buckets2, field.PriorityToken)
+		if not context.LootOnly then
+			if context.IgnorePrio then
+				table.insert(buckets2, field.PriorityToken)
+				table.insert(buckets2, field.Sticker)
+			end
+
+			if context.IgnorePrio or context.IgnorePrioBuff then
+				table.insert(buckets2, field.BuffToken)
+			end
+
+			if context.IgnorePrio or context.IgnoreTokenLink then
+				table.insert(buckets2, field.TokenLink)
+			end
+		elseif context.IgnorePrio then
 			table.insert(buckets2, field.Sticker)
-		end
-
-		if context.IgnorePrio or context.IgnorePrioBuff then
-			table.insert(buckets2, field.BuffToken)
-		end
-
-		if context.IgnorePrio or context.IgnoreTokenLink then
-			table.insert(buckets2, field.TokenLink)
 		end
 
 		for _, bucket in buckets2 do

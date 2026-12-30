@@ -199,6 +199,7 @@ const function collect_loot(name: string, platform_pos: Vector3): boolean
 
 		options.NoField = true
 		options.IgnorePrio = true
+		options.IgnoreTokenLink = true
 
 		if name == "Onett's Lid Art" then
 			options.IgnoreHeight = true

@@ -29,6 +29,7 @@ export type TaskSkipCondition =
 	"NoFarm"
 	| "NoField"
 	| "IgnoreTokenLink"
+	| "IgnorePrio"
 	| "NoWait"
 	| "SkipConvert"
 	| "SkipSprinklers"
@@ -61,7 +62,6 @@ export type Context = {
 	OneSprinkler: boolean?,
 
 	--tokens
-	IgnorePrio: boolean?,
 	IgnorePrioBuff: boolean?,
 	IgnoreHeight: boolean?,
 	LootOnly: boolean?,
