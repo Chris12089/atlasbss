@@ -15,6 +15,7 @@ const CELL_GAP = 4
 const ICON_SIZE = UDim2.fromScale(1, 1)
 const HOVER_SIZE = UDim2.fromScale(1.3, 1.3)
 local next_filter_id = 0
+const modal_instances: { [string]: Frame? } = {}
 
 type Tile = {
 	Button: ImageButton,
@@ -26,12 +27,20 @@ type Tile = {
 	Buff: string?,
 }
 
-return function(library: Types.UI, mode: "stacker" | "discard"): Frame
+return function(library: Types.UI, mode: "stacker" | "discard")
+	const modal_instance = modal_instances[mode]
+	if modal_instance then
+		modal_instance:Destroy()
+		modal_instances[mode] = nil
+		return
+	end
+
 	const stacker = mode == "stacker"
 	const id = if stacker then "stacker_stickers" else "discard_stickers"
 
 	const screen = library.Screen
 	const modal = CreateModal(screen, library.Main, if stacker then "Stacker Stickers" else "Discard Stickers")
+	modal_instances[mode] = modal.Instance
 
 	const box = modal.Box
 	const search = box.TextBox
@@ -214,9 +223,8 @@ return function(library: Types.UI, mode: "stacker" | "discard"): Frame
 	update()
 
 	modal.Instance.Destroying:Once(function()
+		modal_instances[mode] = nil
 		unsubscribe()
 		tooltip:Destroy()
 	end)
-
-	return modal.Instance
 end

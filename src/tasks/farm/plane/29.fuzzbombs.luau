@@ -50,5 +50,5 @@ Manager.Add("fuzzbombs", function(context)
 	end
 
 	return if nearest and id then FarmParticle(nearest, 2, Bucket, id, true, nil, true) else true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil

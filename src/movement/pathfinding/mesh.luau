@@ -18,7 +18,7 @@ end
 
 const function get_axis_bounds(center: number, size: number): (number, number)
 	const span = if size > SPACING then size - SPACING else size
-	const steps = math.floor(span / SPACING)
+	const steps = span // SPACING
 	const start = center - (steps * SPACING) * 0.5
 	return start, steps + 1
 end

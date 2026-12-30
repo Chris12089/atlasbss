@@ -65,7 +65,7 @@ Manager.Add("flower", function(context)
 		const range_sq = if range then range * range else math.huge
 
 		const origin = if range then context.Origin or start_pos else start_pos
-		const check_overlap = not context.Loot and (StateConfig.balloons or StateConfig.marks)
+		const skip_overlap = context.NoFarm or not StateConfig.balloons and not StateConfig.marks
 		const half_x, half_z = x / 2, z / 2
 
 		for _ = 1, ATTEMPTS do
@@ -78,7 +78,7 @@ Manager.Add("flower", function(context)
 
 			if distance > 36 and distance < range_sq then
 				const flower = Vector3.new(flower_x, 0, flower_z)
-				if not check_overlap or CheckOverlap(flower) then
+				if skip_overlap or CheckOverlap(flower) then
 					return FarmParticle(flower, 4)
 				end
 			end
@@ -91,7 +91,7 @@ Manager.Add("flower", function(context)
 	end, 0.25)
 
 	return true
-end, true, { "IgnoreFlower" })
+end, true, { "SkipFlower" })
 
 Manager.EnabledTasks.flower = true
 return nil

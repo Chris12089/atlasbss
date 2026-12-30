@@ -52,7 +52,7 @@ Manager.Add("mondo", function(context)
 			return false
 		end
 
-		Farm({ IgnoreConvert = true })
+		Farm({ SkipConvert = true })
 		if Context.Cancelled then
 			return false
 		end

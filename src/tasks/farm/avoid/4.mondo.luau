@@ -54,5 +54,5 @@ Manager.Add("avoidmondo", function(context)
 
 	context.Range = nil
 	return KeepAway(mobs, RADIUS)
-end, true, { "IgnoreField" })
+end, true, { "NoField" })
 return nil

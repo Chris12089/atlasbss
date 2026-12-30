@@ -111,6 +111,9 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		if DistanceSq(root.Position, Player.SpawnPos.Value.Position) > 81 then
 			humanoid.Health = 0
 			Player.CharacterAdded:Wait()
+
+			--dying cancels the current task but this task failed and not cancelled
+			State.Context.Cancelled = nil
 		end
 
 		task.wait(1)

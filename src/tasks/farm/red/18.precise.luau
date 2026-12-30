@@ -53,7 +53,7 @@ Manager.Add("precise", function(context)
 			Collected[id] = true
 			return false
 		else
-			for _, point in ipairs(waypoints) do
+			for _, point in waypoints do
 				if not FarmParticle(point.Position, 4, Bucket, id) then
 					return false
 				end
@@ -137,5 +137,5 @@ Manager.Add("precise", function(context)
 	end
 
 	return true
-end, true, { "Loot" })
+end, true, { "NoFarm" })
 return nil

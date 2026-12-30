@@ -10,7 +10,7 @@ const function CreateContents(parent: Frame)
 	text_box.ClearTextOnFocus = false
 	text_box.Font = Enum.Font.GothamMedium
 	text_box.PlaceholderColor3 = Color3.fromRGB(200, 200, 200)
-	text_box.PlaceholderText = "Placeholder..."
+	text_box.PlaceholderText = "Search"
 	text_box.TextColor3 = Color3.fromRGB(200, 200, 200)
 	text_box.TextSize = 13
 	text_box.TextXAlignment = Enum.TextXAlignment.Left

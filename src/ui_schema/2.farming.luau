@@ -96,7 +96,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 			UI.Switch("Farm Honey Tokens", "honey_tokens", false),
-			UI.Button("Configure Token Priority", "priority_tokens_open"),
+			UI.Button("Priority Tokens", "priority_tokens_open"),
 		}, { Enabled = true }),
 
 		UI.Folder("Farm Settings", {
@@ -216,6 +216,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Auto Honey Mask For Balloon", "convert_honey_mask", false),
 			UI.Switch("Auto Honey Mask For Honey Wreath", "convert_honey_mask_wreath", false, {
+				Tooltip = "Instant Convert also needs to be enabled with Honey Wreath selected",
 				ShowIf = { Id = IsBeesmas },
 			}),
 
@@ -264,6 +265,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Collect Tokens", "sprouts_collect", true, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
 			UI.TextBox("Amount To Plant", "sprouts_amount", nil, {
 				Number = true,
+				Clear = true,
 				Width = 178,
 				Indent = true,
 				ShowIf = { Id = "sprouts_plant" },

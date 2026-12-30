@@ -10,21 +10,12 @@ const Items = require("@s/listeners/state").Items
 const Field = require("@s/movement/field")
 const Farm = require("@s/tasks").Farm
 
-const LOOT_BUCKETS = { "Token", "BuffToken", "TreatToken", "PriorityToken", "PriorityTokenLoot", "TokenLink" }
-
 const function has_loot(field: string): boolean
 	const bucket = (Items.Field :: any)[field]
-	if bucket then
-		for _, name in LOOT_BUCKETS do
-			if bucket[name] and next(bucket[name]) ~= nil then
-				return true
-			end
-		end
-	end
-	return false
+	return bucket ~= nil and (next(bucket.Sticker) ~= nil or next(bucket.ItemToken) ~= nil)
 end
 
---collects tokens in a field until none are left for `quiet` seconds; false when cancelled or dead
+--collects items and treats in a field until no items are left for `quiet` seconds; false when cancelled or dead
 return function(field: string, max_seconds: number, quiet: number): boolean
 	Field.Set(field)
 
@@ -44,13 +35,17 @@ return function(field: string, max_seconds: number, quiet: number): boolean
 		end
 
 		Farm({
-			Loot = true,
-			Loot2 = true,
-			IgnorePrio = true,
-			IgnoreFlower = true,
-			IgnoreConvert = true,
-			IgnoreSprinklers = true,
-			IgnoreMats = true,
+			NoFarm = true,
+			LootOnly = true,
+			LootTreats = true,
+			IgnorePrioBuff = true,
+
+			SkipFlower = true,
+			SkipMask = true,
+			SkipMats = true,
+			SkipConvert = true,
+			SkipSprinklers = true,
+			SkipStatus = true,
 		})
 
 		--dying cancels too; the top of the loop waits for the respawn
