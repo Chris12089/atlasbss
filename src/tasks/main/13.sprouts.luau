@@ -225,10 +225,7 @@ const function get_best_sprout(): (Instance?, Types.Sprout?)
 				field == StateConfig.field
 				or StateConfig.sprouts_enabled and not StateConfig.sprouts_rarity_bl[data.RarityName]
 			)
-			and not (
-				field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field]
-				or not FieldAvailable(field)
-			)
+			and not (field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field] or not FieldAvailable(field))
 		then
 			const pos = data.Pos
 			const dx = pos.X - start_pos.X
