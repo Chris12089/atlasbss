@@ -41,7 +41,10 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 
 	UI.Folder("Anti Lag", {
 		UI.Switch("Hide Tokens", "hide_tokens", false),
-		UI.Switch("Only Hide Honey Tokens", "hide_honey_tokens", false, { Indent = true }),
+		UI.Switch("Only Hide Honey Tokens", "hide_honey_tokens", false, {
+			Indent = true,
+			ShowIf = { Id = "hide_tokens" },
+		}),
 
 		UI.Switch("Hide Particles", "hide_particles", false),
 		UI.Dropdown("Hidden Particles", "hide_particles_bl", {
