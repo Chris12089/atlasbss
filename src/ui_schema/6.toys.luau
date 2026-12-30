@@ -82,8 +82,8 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 				"Glitter",
 			}, nil, { Multiple = true }),
 
-			UI.Slider("Minimum Field Boost To Farm", "boosters_min", 1, 4, 1),
-			UI.Slider("Wanted Field Boost", "boosters_wanted", 1, 4, 1),
+			UI.Slider("Minimum Field Boost To Farm", "boosters_min", 1, 5, 1),
+			UI.Slider("Wanted Field Boost", "boosters_wanted", 1, 5, 1),
 			UI.Slider("Min Time Left To Roll Dice", "boosters_dice_time", 0, 120, 90),
 		}, { Enabled = true }),
 

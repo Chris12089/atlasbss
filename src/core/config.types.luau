@@ -648,6 +648,8 @@ export type StateConfig = {
 	smiley_honey_marks_min: number,
 	smiley_pollen_marks: boolean,
 	smiley_pollen_marks_min: number,
+	smiley_precise_marks: boolean,
+	smiley_precise_marks_min: number,
 	smiley_festive_mark: boolean,
 	stacker_stickers: { [string]: boolean? },
 	discard_stickers: { [string]: boolean? },

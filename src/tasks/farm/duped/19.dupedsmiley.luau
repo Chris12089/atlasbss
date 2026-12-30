@@ -38,6 +38,7 @@ const ACTIVE_BUFF: { read [string]: string? } = {
 const MARK_TYPE: { read [string]: Types.MarkType? } = {
 	honey_marks = "Honey",
 	pollen_marks = "Pollen",
+	precise_marks = "Precise",
 	festive_mark = "Festive",
 }
 

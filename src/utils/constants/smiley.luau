@@ -18,8 +18,9 @@ const Conditions: { read [number]: Condition } = {
 	{ title = "Blue boost", value = "blue", max = 15 },
 	{ title = "White boost", value = "white", max = 14 },
 	{ title = "Duped tokens in field", value = "duped", max = 10 },
-	{ title = "Honey marks", value = "honey_marks", max = 10 },
-	{ title = "Pollen marks", value = "pollen_marks", max = 10 },
+	{ title = "Honey marks", value = "honey_marks", max = 5 },
+	{ title = "Pollen marks", value = "pollen_marks", max = 5 },
+	{ title = "Precise marks", value = "precise_marks", max = 3 },
 	{ title = "Festive mark", value = "festive_mark" },
 }
 

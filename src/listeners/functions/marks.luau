@@ -116,6 +116,7 @@ return function()
 			and not StateConfig.hide_marks
 			and not StateConfig.smiley_honey_marks
 			and not StateConfig.smiley_pollen_marks
+			and not StateConfig.smiley_precise_marks
 			and not StateConfig.smiley_festive_mark
 			and not StateConfig.scorching
 		then
