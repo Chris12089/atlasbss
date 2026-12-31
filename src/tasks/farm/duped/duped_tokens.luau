@@ -17,16 +17,14 @@ Manager.Add("duped_tokens", function(context)
 		return true
 	end
 
-	return FarmDuped(context, Bucket, function(id, data)
-		if not QuestTasks.DupedTokens then
-			const name = data.Name
-			if not name or not StateConfig.duped_tokens_wl[name] then
-				Bucket[id] = nil
-				return true
-			end
+	return FarmDuped(context, Bucket, function(_, data)
+		-- A quest or allowlist change can make a live token eligible again.
+		if QuestTasks.DupedTokens then
+			return false
 		end
 
-		return false
+		const name = data.Name
+		return not name or not StateConfig.duped_tokens_wl[name]
 	end)
 end, { "NoFarm" })
 return nil
