@@ -1,11 +1,10 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
-const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 
-const Materials = require("@s/features/materials").Run
 const AvoidContext = require("@s/tasks/farm/avoid/context")
+const UseWeapons = require("@s/tasks/farm/avoid/weapons")
 
 local mondo_body: BasePart?
 
@@ -31,16 +30,7 @@ Manager.Add("avoid_mondo", function(context)
 		return true
 	end
 
-	const Stingers = if StateConfig.stingers then StateConfig.stingers_wl["Mondo Chick"] else nil
-	const StarSaw = if StateConfig.starsaw then StateConfig.starsaw_wl["Mondo Chick"] else nil
-
-	if Stingers or StarSaw then
-		Materials(context, {
-			Skip = true,
-			Stingers = Stingers,
-			StarSaw = StarSaw,
-		})
-	end
+	UseWeapons(context, "Mondo Chick")
 
 	const avoid = AvoidContext(context)
 	avoid[mondo_body] = 40
