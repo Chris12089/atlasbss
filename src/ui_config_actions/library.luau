@@ -5,7 +5,11 @@ const Config = require("@s/core/config")
 const StateConfig = Config.State
 const OnChange = Config.OnChange
 
+const CreateMiniStats = require("@s/library/features/mini_stats")
+
 return function(library: Types.UI)
+	CreateMiniStats(library.Screen)
+
 	const function update_title(value: Config.ConfigValue?)
 		library.SetTitle(if type(value) == "string" then value else nil)
 	end
