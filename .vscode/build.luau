@@ -25,8 +25,9 @@ run("lune", {
 	"src/ui_modals/schema/smiley.luau",
 	"src/ui_modals/schema/stickers.luau",
 })
-run("lune", { "run", ".vscode/gen_types.luau" })
+
 run("lune", { "run", ".vscode/gen_task_requires.luau" })
+run("lune", { "run", ".vscode/gen_types.luau" })
 
 run("darklua", { "process", "-c", "darklua.dev.json", "src/main.luau", "dist/dev.luau" })
 run("darklua", { "process", "-c", "darklua.json", "src/main.luau", "dist/script.luau" })
