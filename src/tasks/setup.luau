@@ -22,6 +22,7 @@ require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
 require("@s/tasks/main/vicious")
+require("@s/tasks/main/windy")
 require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
 require("@s/tasks/main/interrupt")
@@ -56,6 +57,7 @@ require("@s/tasks/farm/move_to_field")
 require("@s/tasks/farm/avoid/avoid_mondo")
 require("@s/tasks/farm/avoid/avoid_snail")
 require("@s/tasks/farm/avoid/avoid_vicious")
+require("@s/tasks/farm/avoid/avoid_windy")
 require("@s/tasks/farm/avoid/avoid_aphid")
 require("@s/tasks/farm/farm_graph_status")
 require("@s/tasks/farm/falling/combo")
@@ -102,6 +104,7 @@ export type TaskName =
 	| "boosters"
 	| "mondo"
 	| "vicious"
+	| "windy"
 	| "sprouts"
 	| "puffshrooms"
 	| "interrupt"
@@ -134,6 +137,7 @@ export type TaskName =
 	| "avoid_mondo"
 	| "avoid_snail"
 	| "avoid_vicious"
+	| "avoid_windy"
 	| "avoid_aphid"
 	| "farm_graph_status"
 	| "combo"
