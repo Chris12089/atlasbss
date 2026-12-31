@@ -2,7 +2,9 @@ const Config = require("@s/core/config")
 const Listeners = require("@s/core/listeners")
 const Session = require("@s/features/session").State
 const Services = require("@s/services")
-const Honey = Services.LocalPlayer.CoreStats.Honey
+const CoreStats = Services.LocalPlayer.CoreStats
+const State = require("@s/state")
+const IsPlayerFrozen = require("@s/remotes").IsPlayerFrozen
 const FormatNum = require("@s/utils/format").FormatNum
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
@@ -10,6 +12,51 @@ const AddCorner = Utils.AddCorner
 const WIDTH = 224
 const WHITE = Color3.new(1, 1, 1)
 const MUTED = Color3.fromRGB(200, 200, 200)
+
+const function activity(): (string, string)
+	if not Config.State.autofarm then
+		return "Off", "Autofarm is disabled"
+	end
+	if not State.Active then
+		return "Paused", "Atlas is inactive"
+	end
+	if not State.Humanoid or State.Humanoid.Health <= 0 then
+		return "Respawning", "Waiting for character"
+	end
+
+	const main, farm = State.Task1, State.Task2
+	if main and main.Name == "menus" then
+		return "In menu", "Handling menus"
+	end
+	if IsPlayerFrozen() then
+		return "Waiting", "Player movement is frozen"
+	end
+	if (main and State.Context.Cancelled) or (farm and State.Context.Cancelled2) then
+		return "Waiting", "Switching tasks"
+	end
+	if farm and farm.Name == "convert" then
+		return "Converting", "Hive conversion task"
+	end
+	if (main or farm) and State.Context.LootOnly then
+		return "Collecting loot", "Loot-only mode"
+	end
+	if farm and farm.Name == "move_to_field" then
+		return "Traveling", "Moving to field"
+	end
+	if farm then
+		if farm.Name == "flower" then
+			return "Farming", "Collecting pollen"
+		end
+		return "Farming", (string.gsub(farm.Name, "_", " "))
+	end
+	if main then
+		if main.Name == "set_field" then
+			return "Farming", "Selecting field"
+		end
+		return "Running task", (string.gsub(main.Name, "_", " "))
+	end
+	return "Idle", "Waiting for an eligible task"
+end
 
 const function label(parent: GuiObject, x: number, y: number, width: number, size: number, color: Color3)
 	const text = Instance.new("TextLabel")
@@ -62,6 +109,40 @@ return function(screen: ScreenGui)
 	const earned = label(details, 10, 21, 94, 14, WHITE)
 	const balance = label(details, 114, 21, 90, 14, WHITE)
 
+	const info = Instance.new("Frame")
+	info.BackgroundTransparency = 1
+	info.Position = UDim2.fromOffset(0, 86)
+	info.Size = UDim2.fromOffset(WIDTH, 86)
+	info.Parent = card
+	const current = label(info, 12, 5, 138, 12, WHITE)
+	const reason = label(info, 12, 23, 200, 11, MUTED)
+	label(info, 12, 46, 65, 12, WHITE).Text = "Backpack"
+	const amount = label(info, 78, 46, 134, 11, WHITE)
+	amount.TextXAlignment = Enum.TextXAlignment.Right
+
+	const bar = Instance.new("Frame")
+	bar.Position = UDim2.fromOffset(12, 68)
+	bar.Size = UDim2.fromOffset(WIDTH - 24, 7)
+	bar.BorderSizePixel = 0
+	bar.BackgroundColor3 = Utils.ObjectColor
+	bar.Parent = info
+	AddCorner(bar, 4)
+	const fill = Instance.new("Frame")
+	fill.BorderSizePixel = 0
+	Utils.BindMainColor(fill)
+	fill.Parent = bar
+	AddCorner(fill, 4)
+
+	const lock = Instance.new("TextButton")
+	lock.Position = UDim2.fromOffset(154, 5)
+	lock.Size = UDim2.fromOffset(58, 24)
+	lock.BackgroundColor3 = Utils.ObjectColor
+	lock.Font = Enum.Font.GothamMedium
+	lock.TextColor3 = WHITE
+	lock.TextSize = 11
+	lock.Parent = info
+	AddCorner(lock, 6)
+
 	const button = Instance.new("TextButton")
 	button.Name = "Autofarm"
 	button.BackgroundTransparency = 1
@@ -93,11 +174,32 @@ return function(screen: ScreenGui)
 	knob.Parent = track
 	AddCorner(knob, 7)
 
+	local last_activity, last_reason = "", ""
+	local since = os.clock()
+	const function show_activity()
+		const name, detail = activity()
+		const now = os.clock()
+		if name ~= last_activity or detail ~= last_reason then
+			last_activity, last_reason = name, detail
+			since = now
+		end
+		current.Text = name
+		const seconds = math.floor(now - since)
+		if seconds >= 30 and name ~= "Off" then
+			reason.Text = `{seconds}s · {detail}`
+		else
+			reason.Text = detail
+		end
+	end
+
 	const function sync(value: Config.ConfigValue?)
 		const on = value == true
 		status.Text = if on then "ON" else "OFF"
 		status.TextColor3 = if on then WHITE else MUTED
 		active.Visible = on
+		if panel.Visible and info.Visible then
+			show_activity()
+		end
 		knob.Position = UDim2.fromOffset(if on then 23 else 3, 3)
 	end
 
@@ -107,47 +209,132 @@ return function(screen: ScreenGui)
 	const unsubscribe = Config.Subscribe("autofarm", sync)
 	sync(Config.State.autofarm)
 
-	const function layout(expanded: boolean)
-		details.Visible = expanded
-		icon.Text = if expanded then "−" else "+"
-		const y = if expanded then 86 else 38
-		button.Position = UDim2.fromOffset(0, y)
-		card.Size = UDim2.fromOffset(WIDTH, y + 38)
-	end
-
-	layout(true)
-
-	-- Keep the drag detector separate from the autofarm button.
 	const header = Instance.new("TextButton")
 	header.BackgroundTransparency = 1
-	header.Position = UDim2.new(1, -WIDTH - 15, 0, 68)
 	header.Size = UDim2.fromOffset(WIDTH, 38)
 	header.Text = ""
 	header.Parent = panel
-	card.Position = header.Position
+	const drag = Instance.new("UIDragDetector")
+	drag.Parent = header
+
+	const path = `atlas/mini_stats_{Services.LocalPlayer.UserId}.txt`
+	local expanded = true
+	local locked = false
+	local x, y = -1, 68
+	local loaded = false
+
+	const function restore()
+		if loaded then
+			return
+		end
+		loaded = true
+		pcall(function()
+			const data = Services.HttpService:JSONDecode(readfile(path))
+			if type(data) ~= "table" then
+				return
+			end
+			if type(data.x) == "number" and type(data.y) == "number" then
+				x, y = data.x, data.y
+			end
+			expanded = data.expanded ~= false
+			locked = data.locked == true
+		end)
+	end
+
+	const function save()
+		pcall(function()
+			if not isfolder("atlas") then
+				makefolder("atlas")
+			end
+			const data = { x = x, y = y, expanded = expanded, locked = locked }
+			writefile(path, Services.HttpService:JSONEncode(data))
+		end)
+	end
+
+	const function position()
+		const size = panel.AbsoluteSize
+		const right = math.max(0, size.X - WIDTH)
+		const bottom = math.max(0, size.Y - card.Size.Y.Offset)
+		const left = if x < 0 then right - 15 else x
+		header.Position = UDim2.fromOffset(math.clamp(left, 0, right), math.clamp(y, 0, bottom))
+		card.Position = header.Position
+	end
+
+	const function layout()
+		details.Visible = expanded
+		info.Visible = expanded
+		icon.Text = if expanded then "−" else "+"
+		const offset = if expanded then 172 else 38
+		button.Position = UDim2.fromOffset(0, offset)
+		card.Size = UDim2.fromOffset(WIDTH, offset + 38)
+		drag.Enabled = not locked
+		lock.Text = if locked then "Unlock" else "Lock"
+		position()
+	end
+
+	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(position)
 	header:GetPropertyChangedSignal("Position"):Connect(function()
 		card.Position = header.Position
 	end)
 
-	const drag = Instance.new("UIDragDetector")
-	drag.Parent = header
-	local start: Vector2?
-	drag.DragStart:Connect(function(position: Vector2)
-		start = position
-	end)
-	drag.DragEnd:Connect(function(position: Vector2)
-		if start and (position - start).Magnitude < 4 then
-			layout(not details.Visible)
-		end
-		start = nil
+	lock.Activated:Connect(function()
+		locked = not locked
+		layout()
+		save()
 	end)
 
 	const function refresh()
 		const elapsed = math.max(1, os.clock() - Session.Start)
 		rate.Text = `{FormatNum(Session.Honey * 3600 / elapsed)} honey/h`
 		earned.Text = FormatNum(Session.Honey)
-		balance.Text = FormatNum(Honey.Value)
+		balance.Text = FormatNum(CoreStats.Honey.Value)
+		if expanded then
+			show_activity()
+			const pollen, capacity = CoreStats.Pollen.Value, CoreStats.Capacity.Value
+			const fraction = if capacity > 0 then math.clamp(pollen / capacity, 0, 1) else 0
+			fill.Size = UDim2.fromScale(fraction, 1)
+			if capacity > 0 then
+				const percent = math.floor(fraction * 100)
+				amount.Text = `{FormatNum(pollen)} / {FormatNum(capacity)} ({percent}%)`
+			else
+				amount.Text = "N/A"
+			end
+		end
 	end
+
+	const function collapse()
+		since = os.clock()
+		expanded = not expanded
+		layout()
+		refresh()
+		save()
+	end
+
+	header.Activated:Connect(function()
+		if locked then
+			collapse()
+		end
+	end)
+
+	local start: Vector2?
+	drag.DragStart:Connect(function(point: Vector2)
+		start = point
+	end)
+	drag.DragEnd:Connect(function(point: Vector2)
+		if locked or not start then
+			return
+		end
+		const tap = (point - start).Magnitude < 4
+		start = nil
+		if tap then
+			collapse()
+		else
+			const pos = header.AbsolutePosition - panel.AbsolutePosition
+			x, y = math.max(0, pos.X), math.max(0, pos.Y)
+			position()
+			save()
+		end
+	end)
 
 	local frames, seconds = 0, 0
 	const function sample(dt: number)
@@ -164,6 +351,9 @@ return function(screen: ScreenGui)
 		Listeners.Disconnect("mini_stats_fps")
 		panel.Visible = value == true
 		if panel.Visible then
+			restore()
+			since = os.clock()
+			layout()
 			frames, seconds = 0, 0
 			fps.Text = "– FPS"
 			refresh()
