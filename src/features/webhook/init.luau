@@ -208,7 +208,7 @@ const function split_text(text: string, limit: number): { string }
 end
 
 return function(test: boolean?)
-	if not State.Active or StateConfig.webhook_url == "" or not test and not Webhook.CanSend() then
+	if not Webhook.CanSend() then
 		return
 	end
 
