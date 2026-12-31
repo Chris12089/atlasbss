@@ -39,7 +39,7 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 
 	if fallback then
 		State.Task2 = data
-		const prio = Manager.Priorities.movetofield
+		const prio = Manager.Priorities.move_to_field
 
 		if prio and data.Priority > prio then
 			State.Status = "farm"
