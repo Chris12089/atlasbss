@@ -525,7 +525,15 @@ Manager.Add("rbc", function(context)
 		end
 		unknown_since = nil
 
-		if not challenge or now - StateRBC.PhaseAt < MENU_DELAY then
+		if not challenge then
+			--a menu with no challenge behind it would hang here forever
+			if now - StateRBC.PhaseAt > UNKNOWN_MENU_TIME * 6 then
+				RBC.ClearMenu()
+			end
+			return false
+		end
+
+		if now - StateRBC.PhaseAt < MENU_DELAY then
 			return false
 		end
 
@@ -590,6 +598,13 @@ const function refresh()
 	StateRBC.Starting = nil
 	StateRBC.Attempts = 0
 	failed_walks = 0
+	unknown_since = nil
+
+	--stale menu state would be answered again on the next enable, but keep it
+	--when turning on, the menu can already be open
+	if not StateConfig.rbc_enabled then
+		RBC.Reset()
+	end
 
 	Manager.Cancel("rbc", StateConfig.rbc_enabled, State.Task1, "Cancelled", true)
 end
