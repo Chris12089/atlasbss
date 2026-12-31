@@ -10,7 +10,7 @@ const GetPath = require("@s/movement/pathfinding").GetPath
 const Materials = require("@s/features/materials").Run
 const Farm = require("@s/tasks").Farm
 
-const CheckRange = require("@s/tasks/farm/check_range")
+const CheckRange = require("@s/tasks/farm/utils/check_range")
 const Heartbeat = require("@s/services").RunService.Heartbeat
 
 const EDGE_INSET = 10
