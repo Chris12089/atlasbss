@@ -45,24 +45,6 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 	const box = modal.Box
 	const search = box.TextBox
 
-	const names: { Types.StickerName } = {}
-	for name, def in StickerTypes do
-		if
-			def.CosmeticType == "Sticker"
-			and not (def.Test or def.System or def.HiddenFromIndex)
-			and not string.find(name, "Star Sign", 1, true)
-			and (not stacker or def.StackBuffDesc)
-		then
-			table.insert(names, name)
-		end
-	end
-
-	table.sort(names, function(a: Types.StickerName, b: Types.StickerName)
-		const first = StickerTypes[a].SortID or math.huge
-		const second = StickerTypes[b].SortID or math.huge
-		return if first == second then a < b else first < second
-	end)
-
 	const grid = Instance.new("Frame")
 	grid.AutomaticSize = Enum.AutomaticSize.XY
 	grid.BackgroundTransparency = 1
@@ -151,13 +133,14 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 	end, { Width = 150 })
 
 	for name, data in StickerTypes do
-		if
-			data.CosmeticType ~= "Sticker"
-			or data.Test
-			or data.System
-			or data.HiddenFromIndex
-			or string.find(name, "Star Sign", 1, true)
-		then
+		if data.CosmeticType == "Sticker" then
+			if data.Test or data.System or data.HiddenFromIndex then
+				continue
+			end
+			if not stacker and string.find(name, "Star Sign", 1, true) then
+				continue
+			end
+		elseif data.CosmeticType ~= "Cub Skin" or not stacker or data.System then
 			continue
 		end
 
@@ -189,7 +172,7 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 			Check = check,
 
 			Name = name,
-			SearchName = string.lower(name),
+			SearchName = if data.CosmeticType == "Cub Skin" then `{string.lower(name)} cub buddy` else string.lower(name),
 			Buff = data.StackBuffDesc,
 		}
 
