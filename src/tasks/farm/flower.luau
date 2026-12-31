@@ -66,6 +66,8 @@ Manager.Add("flower", function(context)
 
 		const origin = if range then context.Origin or start_pos else start_pos
 		const skip_overlap = context.NoFarm or not StateConfig.balloons and not StateConfig.marks
+		local best_flower: Vector3?
+		local best_score = -1
 		const half_x, half_z = x / 2, z / 2
 
 		for _ = 1, ATTEMPTS do
@@ -78,10 +80,23 @@ Manager.Add("flower", function(context)
 
 			if distance > 36 and distance < range_sq then
 				const flower = Vector3.new(flower_x, 0, flower_z)
-				if skip_overlap or CheckOverlap(flower) then
+				if skip_overlap then
 					return FarmParticle(flower, 4)
 				end
+
+				const inside, score, optimal = CheckOverlap(flower)
+				if inside and optimal then
+					return FarmParticle(flower, 4)
+				end
+				if inside and score > best_score then
+					best_flower = flower
+					best_score = score
+				end
 			end
+		end
+
+		if best_flower then
+			return FarmParticle(best_flower, 4)
 		end
 	end
 

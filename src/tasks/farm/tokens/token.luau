@@ -23,6 +23,7 @@ const function get_token(
 	local id_bucket: Types.TokenBucket?
 	local id, nearest
 
+	local best_score = 0
 	-- stylua: ignore
 	const skip_overlap = context.NoFarm or context.Avoid
 		or not StateConfig.balloons and not StateConfig.marks
@@ -47,15 +48,26 @@ const function get_token(
 			const dz = pos.Z - start_pos.Z
 			const distance = dx * dx + dz * dz
 
-			if
-				nearestd and distance >= nearestd
-				or not CheckRange(pos, context.Origin, context.Range)
-				or context.Avoid and Hit(context.Avoid, start_pos, pos)
-			then
+			const closer = not nearestd or distance < nearestd
+			if not closer and (skip_overlap or not StateConfig.marks) then
+				continue
+			end
+			if not CheckRange(pos, context.Origin, context.Range) then
+				continue
+			end
+			if context.Avoid and Hit(context.Avoid, start_pos, pos) then
 				continue
 			end
 
-			if skip_overlap or CheckOverlap(pos) then
+			local inside, score = true, 0
+			if not skip_overlap then
+				inside, score = CheckOverlap(pos)
+				if context.NoField then
+					score = 0
+				end
+			end
+
+			if inside and (score > best_score or score == best_score and closer) then
 				const token = TokensIdMap[i]
 				if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
 					continue
@@ -65,6 +77,7 @@ const function get_token(
 				id = i
 				nearest = pos
 				nearestd = distance
+				best_score = score
 			end
 		end
 	end

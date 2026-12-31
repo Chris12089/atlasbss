@@ -12,6 +12,7 @@ type Zone = {
 	x: number,
 	z: number,
 	radius_sq: number,
+	mark: boolean,
 }
 
 type ZoneData = {
@@ -20,6 +21,7 @@ type ZoneData = {
 	r: { number },
 	counts: { number },
 	count: number,
+	balloons: number,
 }
 
 const BALLOON_RADIUS = 10
@@ -62,6 +64,7 @@ const function collect_zones(field: string): ZoneData
 		r = {},
 		counts = {},
 		count = 0,
+		balloons = 0,
 	}
 
 	if StateConfig.balloons then
@@ -73,6 +76,7 @@ const function collect_zones(field: string): ZoneData
 		end
 	end
 
+	zone_data.balloons = zone_data.count
 	if StateConfig.marks then
 		for i, data in Marks do
 			const pos = data.Position
@@ -92,7 +96,12 @@ const function build_group(zone_data: ZoneData, center_index: number, expected_c
 	const center_radius = r[center_index]
 
 	const group = {
-		{ x = center_x, z = center_z, radius_sq = center_radius * center_radius },
+		{
+			x = center_x,
+			z = center_z,
+			radius_sq = center_radius * center_radius,
+			mark = center_index > zone_data.balloons,
+		},
 	}
 
 	if expected_count <= 1 then
@@ -114,7 +123,7 @@ const function build_group(zone_data: ZoneData, center_index: number, expected_c
 
 		if distance < radius_sum * radius_sum then
 			size += 1
-			group[size] = { x = x[i], z = z[i], radius_sq = radius * radius }
+			group[size] = { x = x[i], z = z[i], radius_sq = radius * radius, mark = i > zone_data.balloons }
 		end
 	end
 
@@ -133,8 +142,7 @@ const function find_best_overlap(zone_data: ZoneData): { Zone }?
 	const counts = zone_data.counts
 
 	if total_zones == 1 then
-		const radius = r[1]
-		return { { x = x[1], z = z[1], radius_sq = radius * radius } }
+		return build_group(zone_data, 1, 1)
 	end
 
 	local max_count = 0
@@ -195,24 +203,30 @@ const function find_best_overlap(zone_data: ZoneData): { Zone }?
 	return best_group
 end
 
-const function CheckOverlap(pos: Vector3): boolean
+-- Preserve zone eligibility and rank only stacked marks. Balloons still qualify as fallback targets.
+const function CheckOverlap(pos: Vector3): (boolean, number, boolean)
 	if not active_zones then
-		return true
+		return true, 0, true
 	end
 
-	const px = pos.X
-	const pz = pos.Z
-
+	local inside = false
+	local hits, marks = 0, 0
 	for _, zone in active_zones do
-		const dx = px - zone.x
-		const dz = pz - zone.z
+		if zone.mark then
+			marks += 1
+		end
 
+		const dx = pos.X - zone.x
+		const dz = pos.Z - zone.z
 		if dx * dx + dz * dz < zone.radius_sq then
-			return true
+			inside = true
+			if zone.mark then
+				hits += 1
+			end
 		end
 	end
 
-	return false
+	return inside, hits, hits == marks
 end
 
 Manager.Add("overlap", function(): boolean
