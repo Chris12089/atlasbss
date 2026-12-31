@@ -172,7 +172,9 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 			Check = check,
 
 			Name = name,
-			SearchName = if data.CosmeticType == "Cub Skin" then `{string.lower(name)} cub buddy` else string.lower(name),
+			SearchName = if data.CosmeticType == "Cub Skin"
+				then `{string.lower(name)} cub buddy`
+				else string.lower(name),
 			Buff = data.StackBuffDesc,
 		}
 
