@@ -104,9 +104,9 @@ const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 
 	while os.clock() - start < 20 and RunService.Heartbeat:Wait() do
 		if State.Humanoid.Health == 0 then
-			Context.Cancelled = nil
 			Player.CharacterAdded:Wait()
 			task.wait(1)
+			Context.Cancelled = nil
 
 			start = os.clock()
 			continue
