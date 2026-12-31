@@ -120,6 +120,7 @@ export type SchemaDropdown = {
 
 export type SliderOptions = {
 	read NoTextBox: boolean?,
+	read Release: boolean?,
 	read Scale: boolean?,
 	read Step: number?,
 	read Indent: boolean?,
