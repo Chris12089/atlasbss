@@ -1,14 +1,14 @@
 const Manager = require("@s/core/manager")
-const Config = require("@s/core/config")
 const State = require("@s/state")
+
+const Config = require("@s/core/config")
+const StateConfig = Config.State
 
 const Field = require("@s/movement/field")
 const FieldNames = Field.FieldNames
 
 const FieldAvailable = require("@s/features/field_available")
 const GetBuffTile = require("@s/remotes").GetBuffTile
-
-const StateConfig = Config.State
 
 const MIN_TIME_LEFT = 60
 
