@@ -27,69 +27,42 @@ Manager.Add("prio_token", function(context)
 	local id_bucket
 	local id, nearest, nearestd
 
-	const bucket_sticker = field.Sticker
-	for i, pos in bucket_sticker do
-		if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
-			continue
-		end
-
-		const dx = pos.X - start_pos.X
-		const dz = pos.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
-
-		if
-			nearestd and distance >= nearestd
-			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
-			or context.Avoid and Hit(context.Avoid, start_pos, pos)
-		then
-			continue
-		end
-
-		const token = TokensIdMap[i]
-		if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
-			continue
-		end
-
-		id_bucket = bucket_sticker
-		id = i
-		nearest = pos
-		nearestd = distance
-	end
-
 	const loot_only = context.LootOnly
 	const bucket_prio = field.PriorityToken
 	const bucket_items = field.ItemToken
 
-	for i, pos in bucket_prio do
-		if loot_only and not bucket_items[i] then
-			continue
+	for _, bucket in { field.Sticker, bucket_prio } do
+		for i, pos in bucket do
+			if loot_only and bucket == bucket_prio and not bucket_items[i] then
+				continue
+			end
+
+			if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
+				continue
+			end
+
+			const dx = pos.X - start_pos.X
+			const dz = pos.Z - start_pos.Z
+			const distance = dx * dx + dz * dz
+
+			if
+				nearestd and distance >= nearestd
+				or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
+				or context.Avoid and Hit(context.Avoid, start_pos, pos)
+			then
+				continue
+			end
+
+			const token = TokensIdMap[i]
+			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				continue
+			end
+
+			id_bucket = bucket
+			id = i
+			nearest = pos
+			nearestd = distance
 		end
-
-		if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
-			continue
-		end
-
-		const dx = pos.X - start_pos.X
-		const dz = pos.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
-
-		if
-			nearestd and distance >= nearestd
-			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
-			or context.Avoid and Hit(context.Avoid, start_pos, pos)
-		then
-			continue
-		end
-
-		const token = TokensIdMap[i]
-		if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
-			continue
-		end
-
-		id_bucket = bucket_prio
-		id = i
-		nearest = pos
-		nearestd = distance
 	end
 
 	if not context.IgnorePrioBuff then
