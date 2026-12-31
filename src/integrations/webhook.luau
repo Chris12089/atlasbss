@@ -99,6 +99,33 @@ const BEEQUIP_EMOJIS = {
 	Thumbtack = "<:Thumbtack:1348657159835222037>",
 	Whistle = "<:Whistle:1348657161697497200>",
 }
+const TREAT_NAMES = {
+	Treat = true,
+	["Sunflower Seed"] = true,
+	Strawberry = true,
+	Pineapple = true,
+	Blueberry = true,
+	Bitterberry = true,
+	Neonberry = true,
+	["Moon Charm"] = true,
+}
+const RARE_NAMES = {
+	["Gingerbread Bear"] = true,
+	["Tropical Drink"] = true,
+	["Marshmallow Bee"] = true,
+	["Super Smoothie"] = true,
+	["Purple Potion"] = true,
+	["Loaded Dice"] = true,
+	["Blue Extract"] = true,
+	["Red Extract"] = true,
+	["Atomic Treat"] = true,
+	["Star Treat"] = true,
+	["Magic Bean"] = true,
+	Enzymes = true,
+	Glitter = true,
+	Glue = true,
+	Oil = true,
+}
 
 const function executor_name(): string
 	const identify = identifyexecutor
@@ -264,14 +291,28 @@ const function dapper_shop(): string
 end
 
 const function items(): string
-	const lines = {}
+	local groups = { Eggs = {}, Treats = {}, Waxes = {}, Rares = {}, Others = {} }
 	for id, amount in earned_items do
 		if amount > 0 and not table.find(DRIVES, id) then
-			table.insert(lines, `{item_name(id)}: {FormatNum(amount)}`)
+			const name = item_name(id)
+			const group = if string.find(name, "Egg", 1, true) or string.find(name, "Royal Jelly", 1, true) then "Eggs"
+				elseif TREAT_NAMES[name] then "Treats"
+				elseif string.find(name, "Wax", 1, true) or string.find(name, "Turpentine", 1, true) then "Waxes"
+				elseif RARE_NAMES[name] then "Rares"
+				else "Others"
+			table.insert(groups[group], `{name}: {FormatNum(amount)}`)
 		end
 	end
-	table.sort(lines)
-	return table.concat(lines, "\n")
+
+	local sections = {}
+	for _, category in { "Eggs", "Treats", "Waxes", "Rares", "Others" } do
+		const lines = groups[category]
+		if #lines > 0 then
+			table.sort(lines)
+			table.insert(sections, `{category}:\n{table.concat(lines, "\n")}`)
+		end
+	end
+	return table.concat(sections, "\n\n")
 end
 
 const sections: { { id: string, name: string, build: () -> string } } = {
