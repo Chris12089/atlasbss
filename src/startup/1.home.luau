@@ -5,6 +5,8 @@ const Config = require("@s/core/config")
 const GetUpdateEvent = Config.GetUpdateEvent
 const OnChange = Config.OnChange
 
+const Session = require("@s/listeners/state/session")
+
 const format = require("@s/utils/format")
 const FormatNum = format.FormatNum
 const FormatTime = format.FormatTime
@@ -34,6 +36,8 @@ local last_honey = honey.Value
 
 local session_gain = 0
 local start = os.clock()
+Session.Start = start
+Session.Gain = 0
 
 Tasks.Add("home", function()
 	while true do
@@ -50,6 +54,7 @@ Tasks.Add("home", function()
 			history_gain[tail] = delta
 			last_hour_honey += delta
 			session_gain += delta
+			Session.Gain = session_gain
 		end
 
 		const cutoff = now - HOUR_SECONDS
@@ -81,6 +86,8 @@ OnChange("reset_stats", function()
 
 	start = os.clock()
 	last_honey = honey.Value
+	Session.Start = start
+	Session.Gain = 0
 
 	table.clear(history_time)
 	table.clear(history_gain)

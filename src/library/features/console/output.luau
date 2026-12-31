@@ -3,6 +3,7 @@ const RunService = require("@s/services").RunService
 
 const Serializer = require("@s/utils/leopard-syn")
 const Prefabs = require("@s/library/features/console/prefabs")
+const FormatDuration = require("@s/utils/format").FormatDuration
 
 const MAX_LOG_ROWS = 30
 const INFO_COLOR = Color3.new(1, 1, 1)
@@ -31,7 +32,9 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 
 	local status_label: TextLabel?
 	local status_text: string?
+	local status_started: number?
 	local status_print = false
+	local elapsed_update = 0
 
 	const function create_label(): TextLabel
 		return table.remove(label_pool) or Prefabs.CloneLogLabel()
@@ -67,6 +70,8 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 	end
 
 	const function clear()
+		State.ConsoleStatus = nil
+		State.ConsoleStatusSince = nil
 		for _, label in log_queue do
 			label.Parent = nil
 			table.insert(label_pool, label)
@@ -79,6 +84,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 			status_label = nil
 
 			status_text = nil
+			status_started = nil
 			status_print = false
 		end
 	end
@@ -199,6 +205,9 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		label.Text = output
 		status_print = not ignore
 		status_text = output
+		status_started = os.clock()
+		State.ConsoleStatus = output
+		State.ConsoleStatusSince = status_started
 
 		if not label.Parent then
 			const should_scroll = should_follow()
@@ -209,6 +218,17 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 			end
 		end
 	end
+
+	RunService.Heartbeat:Connect(function(delta: number)
+		elapsed_update += delta
+		if elapsed_update < 1 then
+			return
+		end
+		elapsed_update %= 1
+		if status_label and status_text and status_started then
+			status_label.Text = `{status_text} for {FormatDuration(os.clock() - status_started)}`
+		end
+	end)
 
 	-- stylua: ignore
 	return {
