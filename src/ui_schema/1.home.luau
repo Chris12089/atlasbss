@@ -11,6 +11,13 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 		UI.Button("Reset stats", "reset_stats"),
 	}, { Enabled = true }),
 
+	UI.Folder("Honey Goal", {
+		UI.TextBox("Target Honey", "honey_target", ""),
+		UI.Label("Enter a target, e.g. 1.5T", "goal_status"),
+		UI.Label("", "goal_fill", { ProgressBar = true }),
+		UI.Label("", "goal_eta"),
+	}, { SessionPanel = true, Enabled_D = true }),
+
 	UI.Folder("Credits", {
 		UI.Label("Script by chris12089"),
 		UI.Label("Dashboard by rosegoldisntgay"),

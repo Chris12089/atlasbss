@@ -30,6 +30,8 @@ then
 	return nil
 end
 
+const RefreshGoal = require("@s/features/honey_goal")
+
 const honey = Player.CoreStats.Honey
 const server_time = workspace.ServerTime
 
@@ -60,6 +62,8 @@ Tasks.Add("home", function()
 			last_hour_honey += delta
 			SessionState.Honey += delta
 		end
+
+		RefreshGoal(current_honey, elapsed)
 
 		const cutoff = now - HOUR_SECONDS
 		while head <= tail and history_time[head] <= cutoff do
