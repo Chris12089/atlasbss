@@ -409,7 +409,7 @@ const function ConvertLeft(quest: Types.RBCQuest, progress: { [number]: { number
 	return pollen, honey, only
 end
 
-const DRIVES: { [string]: { Tag: string, Item: string, Honey: number, Cogs: number } } = {
+const DRIVES: { [string]: { Tag: string, Item: Types.EggTypeName, Honey: number, Cogs: number } } = {
 	Blue = { Tag = "RBBDrive", Item = "BlueDrive", Honey = 250000, Cogs = 50 },
 	Red = { Tag = "RBRDrive", Item = "RedDrive", Honey = 250000, Cogs = 50 },
 	White = { Tag = "RBWDrive", Item = "WhiteDrive", Honey = 250000, Cogs = 50 },
