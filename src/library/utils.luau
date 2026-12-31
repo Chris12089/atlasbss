@@ -47,6 +47,19 @@ const function AddPadding(parent: Instance, values: PaddingValues)
 	return padding
 end
 
+const function AddSwitchIcon(
+	switch: Frame & { read TextButton: TextButton & { read TextLabel: TextLabel } },
+	image: string
+)
+	const icon = Instance.new("ImageLabel")
+	icon.BackgroundTransparency = 1
+	icon.Image = image
+	icon.Position = UDim2.fromOffset(25, 0)
+	icon.Size = UDim2.fromOffset(20, 20)
+	icon.Parent = switch
+	switch.TextButton.TextLabel.Position = UDim2.fromOffset(50, 0)
+end
+
 -- stylua: ignore
 const function CenteredPosition(viewport: Vector2, size: Vector2): UDim2
 	return UDim2.fromOffset(
@@ -102,6 +115,7 @@ return {
 	AddCorner = AddCorner,
 	AddListLayout = AddListLayout,
 	AddPadding = AddPadding,
+	AddSwitchIcon = AddSwitchIcon,
 	CenteredPosition = CenteredPosition,
 
 	Tween08 = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
