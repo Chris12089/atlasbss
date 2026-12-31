@@ -160,6 +160,7 @@ GummyLeave = function(): boolean
 	return not Context.Cancelled
 end
 
+const CLOUD_BOOST_TIMEOUT = 4
 const CLOUD_BOOSTS = {
 	"Cloud Boost",
 	"Cloud Boost+",
@@ -183,9 +184,14 @@ const function FarmParticle<K, V>(
 
 	local last, walking = root.Position, nil
 	local stuck = 0
+	local cloud_deadline: number?
 
 	while true do
 		if Context.Cancelled or Context.Cancelled2 or bucket and id and not bucket[id] then
+			return false
+		end
+
+		if cloud_deadline and os.clock() >= cloud_deadline then
 			return false
 		end
 
@@ -198,12 +204,12 @@ const function FarmParticle<K, V>(
 
 		if distance < range_sq then
 			if cloud then
+				cloud_deadline = cloud_deadline or os.clock() + CLOUD_BOOST_TIMEOUT
 				const now = workspace:GetServerTimeNow()
 				for _, v in CLOUD_BOOSTS do
 					const started = Remotes.GetBuffInfo(v)
 					if started and now - started < 1 then
-						cloud = nil
-						break
+						return true
 					end
 				end
 
