@@ -56,7 +56,6 @@ return function()
 		Items.XFlameActive = nil
 
 		Items.Scorching = nil
-
 		Listeners.Disconnect("passives")
 	end
 end

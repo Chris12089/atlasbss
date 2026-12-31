@@ -18,6 +18,16 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 		UI.Switch("Send Stickers", "webhook_stickers", false),
 		UI.Switch("Send Beequips", "webhook_beequips", false),
 		UI.Switch("Send Digital Bee Drives", "webhook_drives", true),
+		UI.Switch("Send Stump Snail Health", "webhook_snail", true),
+		UI.Switch("Only While Fighting", "webhook_snail_fighting", false, {
+			Indent = true,
+			ShowIf = { Id = "webhook_snail" },
+		}),
+		UI.Switch("Send Commando Chick Health", "webhook_commando", true),
+		UI.Switch("Only While Fighting", "webhook_commando_fighting", false, {
+			Indent = true,
+			ShowIf = { Id = "webhook_commando" },
+		}),
 		UI.Switch("Send Dapper Bear Shop", "webhook_dappershop", true),
 		UI.Switch("Send Disconnect", "webhook_disconnect", false),
 		UI.TextBox("Disconnect Ping ID", "webhook_disconnect_id", ""),
