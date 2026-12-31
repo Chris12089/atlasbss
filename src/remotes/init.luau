@@ -220,6 +220,9 @@ return {
 	NPCData = debug.getupvalue(NPCs.Get, 1) :: Types.Npcs,
 	QuestData = debug.getupvalue(Quests.Get, 1) :: Types.Quests,
 
+	--for claiming quests
+	StickersTaken = require(ReplicatedStorage.Gui.StickerGiveWarning).StickersTaken,
+
 	GetNextEventPhase = GetNextEventPhase,
 	ResolveOverrideEvent = ResolveOverrideEvent,
 	QuestProgress = QuestProgress,
