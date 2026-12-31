@@ -258,13 +258,18 @@ const function find_fastest_flights(ground_points: { GroundPoint }, player: Play
 		[count] = 0,
 	}
 
+	local candidates: { Candidate }?
 	for i = count - 1, 1, -1 do
 		const ground_point = ground_points[i]
 		const from = ground_point.Position
 		local best_time = ground_point.WalkTime + best[i + 1]
 
 		if ground_point.Usable then
-			const candidates: { Candidate } = {}
+			if candidates then
+				table.clear(candidates)
+			else
+				candidates = {}
+			end
 			local travelled = 0
 
 			for j = i + 1, count do
@@ -349,9 +354,13 @@ const function GetRoute(start: Vector3, path: Types.Path): Types.Path
 	const result: Types.Path = {}
 	local ground_points: { GroundPoint } = {}
 
-	const function add_path_point(position: Vector3, index: number?): Vector3
+	const function add_path_point(position: Vector3, index: number?, previous: Vector3?): Vector3
 		const ground = find_ground(position, LEDGE_HEIGHT, player.RootHeight)
 		const point = ground or position
+
+		if previous then
+			add_ground_between(ground_points, previous, point, player)
+		end
 
 		add_ground_point(ground_points, point, ground ~= nil, index, player)
 		return point
@@ -363,9 +372,7 @@ const function GetRoute(start: Vector3, path: Types.Path): Types.Path
 		const label = point.Label
 
 		if label == "" then
-			const ground = find_ground(point.Position, LEDGE_HEIGHT, player.RootHeight)
-			add_ground_between(ground_points, last, ground or point.Position, player)
-			last = add_path_point(point.Position, i)
+			last = add_path_point(point.Position, i, last)
 		elseif label == "Jump" or label == "Jump1" then
 			last = add_path_point(point.Position, i)
 		else
