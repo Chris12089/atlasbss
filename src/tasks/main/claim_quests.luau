@@ -14,6 +14,7 @@ const WaitWhile = Services.WaitWhile
 const Remotes = require("@s/remotes")
 const Move = require("@s/movement").Move
 const Dialog = require("@s/features/dialog").Gui
+const Question = Player.PlayerGui.ScreenGui.QuestionBox
 
 const CHECK_INTERVAL = 1
 const RETRY_COOLDOWN = 60
@@ -86,6 +87,10 @@ const function get_ready_quest(npc: Types.Npc, data: Types.ClientStatCache): (st
 	return nil, nil
 end
 
+const function is_asking_for_stickers(): boolean
+	return Question.Visible and Question.Box:FindFirstChild("StickerRow") ~= nil
+end
+
 const function claim(name: string, npc: Types.Npc, phase: string, title: string?): boolean
 	const model = npc.Model
 	const platform = if model then model:FindFirstChild("Platform") else nil
@@ -103,8 +108,20 @@ const function claim(name: string, npc: Types.Npc, phase: string, title: string?
 
 	Remotes.Button("NPCs", nil, Player, model)
 	WaitWhile(function()
-		return not Context.Cancelled and not Dialog.Visible
+		return not Context.Cancelled and not Dialog.Visible and not is_asking_for_stickers()
 	end, 4)
+
+	if is_asking_for_stickers() then
+		console.Log("Giving", name, "the stickers for", title or "the quest")
+
+		WaitWhile(function()
+			firesignal(Question.Box.YesButton.MouseButton1Click)
+			return is_asking_for_stickers()
+		end)
+		WaitWhile(function()
+			return not Context.Cancelled and not Dialog.Visible
+		end)
+	end
 
 	if Context.Cancelled then
 		return false
