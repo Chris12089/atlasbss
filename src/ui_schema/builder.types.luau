@@ -47,6 +47,7 @@ export type SchemaSpace = {
 }
 
 export type LabelOptions = {
+	read ProgressBar: boolean?,
 	read Indent: boolean?,
 	read ShowIf: ShowIf?,
 }
