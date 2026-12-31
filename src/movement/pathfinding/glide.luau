@@ -258,18 +258,14 @@ const function find_fastest_flights(ground_points: { GroundPoint }, player: Play
 		[count] = 0,
 	}
 
-	local candidates: { Candidate }?
+	const candidates: { Candidate } = {}
 	for i = count - 1, 1, -1 do
 		const ground_point = ground_points[i]
 		const from = ground_point.Position
 		local best_time = ground_point.WalkTime + best[i + 1]
 
 		if ground_point.Usable then
-			if candidates then
-				table.clear(candidates)
-			else
-				candidates = {}
-			end
+			table.clear(candidates)
 			local travelled = 0
 
 			for j = i + 1, count do
