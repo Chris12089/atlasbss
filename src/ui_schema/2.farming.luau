@@ -107,7 +107,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Farm Petals", "petals", true, { Settings = "petals_open" }),
 			UI.Switch("Farm Lobs", "lobs", true, { Settings = "lobs_open" }),
 
-			UI.Switch("Farm Fuzz Bombs", "fuzzbombs", false),
+			UI.Switch("Farm Fuzz Bombs", "fuzz_bombs", false),
 			UI.Switch("Farm Leaves", "leaves", false),
 			UI.Switch("Farm Sparkles", "sparkles", false),
 			UI.Switch("Chase Fireflies", "fireflies", false, { Tooltip = "Goes to the field they land in at night" }),
@@ -199,7 +199,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				"Micro Converter",
 				"Ticket Converters",
 				"Whirligig",
-			}, nil, { Multiple = true, Width = 250, ShowIf = { Id = "convert_instant" } }),
+			}, nil, { Multiple = true, Width = 250, Indent = true, ShowIf = { Id = "convert_instant" } }),
 
 			UI.Switch("Collect Festive Blessing", "convert_festive_gift", false),
 			UI.Switch("Convert Only When In Field", "convert_field", false),

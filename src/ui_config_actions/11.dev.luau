@@ -111,5 +111,4 @@ do -- Waypoints
 		end)
 	end
 end
-
-return true
+return nil

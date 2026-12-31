@@ -1,28 +1,38 @@
-const Tasks = {
-	{ Name = "showers", Title = "Showers" },
-	{ Name = "precise", Title = "Precise" },
-	{ Name = "dupedsmiley", Title = "Digital Smiley" },
-	{ Name = "dupedbear", Title = "Digital Bear Morphs" },
-	{ Name = "petals", Title = "Petals" },
-	{ Name = "dupedtokens", Title = "Digital Duped Tokens" },
-	{ Name = "coconuts", Title = "Coconuts" },
-	{ Name = "lobs", Title = "Lobs" },
-	{ Name = "tokenlink", Title = "Token Link" },
-	{ Name = "prioritytoken", Title = "Priority Tokens" },
-	{ Name = "sparkles", Title = "Sparkles" },
-	{ Name = "clouds", Title = "Clouds" },
-	{ Name = "blooms", Title = "Blooms" },
-	{ Name = "fuzzbombs", Title = "Fuzz Bombs" },
-	{ Name = "bubbles", Title = "Bubbles" },
-	{ Name = "flames", Title = "Fires" },
-	{ Name = "token", Title = "Other Tokens" },
-	{ Name = "leaves", Title = "Leaves" },
-	{ Name = "flower", Title = "Flowers" },
+const Types = require("@s/types")
+const Order = require("@s/tasks/order")
+
+const titles: { [Types.TaskName]: string? } = {
+	showers = "Showers",
+	precise = "Precise",
+	duped_smiley = "Digital Smiley",
+	duped_bear = "Digital Bear Morphs",
+	petals = "Petals",
+	duped_tokens = "Digital Duped Tokens",
+	coconuts = "Coconuts",
+	lobs = "Lobs",
+	token_link = "Token Link",
+	prio_token = "Priority Tokens",
+	sparkles = "Sparkles",
+	clouds = "Clouds",
+	blooms = "Blooms",
+	fuzz_bombs = "Fuzz Bombs",
+	bubbles = "Bubbles",
+	flames = "Fires",
+	token = "Other Tokens",
+	leaves = "Leaves",
+	flower = "Flowers",
 }
 
+const Tasks: { { read Name: string, read Title: string } } = {}
 const names: { string } = {}
-for _, data in Tasks do
-	table.insert(names, data.Name)
+
+for _, name in Order.farm :: { Types.TaskName } do
+	const title = titles[name]
+
+	if title then
+		table.insert(Tasks, { Name = name, Title = title })
+		table.insert(names, name)
+	end
 end
 
 const function Parse(value: string): { string }
