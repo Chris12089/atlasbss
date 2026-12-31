@@ -4,7 +4,7 @@ const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 
 const AvoidContext = require("@s/tasks/farm/avoid/context")
-const UseWeapons = require("@s/tasks/farm/avoid/weapons")
+const UseMaterials = require("@s/tasks/farm/avoid/materials")
 
 local mondo_body: BasePart?
 
@@ -30,7 +30,7 @@ Manager.Add("avoid_mondo", function(context)
 		return true
 	end
 
-	UseWeapons(context, "Mondo Chick")
+	UseMaterials(context, "Mondo Chick")
 
 	const avoid = AvoidContext(context)
 	avoid[mondo_body] = 40

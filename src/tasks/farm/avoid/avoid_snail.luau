@@ -4,7 +4,7 @@ const Items = require("@s/listeners/state").Items
 const Player = require("@s/services").LocalPlayer
 
 const AvoidContext = require("@s/tasks/farm/avoid/context")
-const UseWeapons = require("@s/tasks/farm/avoid/weapons")
+const UseMaterials = require("@s/tasks/farm/avoid/materials")
 
 local snail_body: BasePart?
 
@@ -43,7 +43,7 @@ Manager.Add("avoid_snail", function(context)
 		return true
 	end
 
-	UseWeapons(context, "Stump Snail")
+	UseMaterials(context, "Stump Snail")
 
 	const avoid = AvoidContext(context)
 	avoid[snail_body] = 25
