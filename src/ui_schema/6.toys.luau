@@ -91,18 +91,12 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Folder("Wind Shrine", {
 			UI.Switch("Auto Wind Shrine", "windshrine", false),
 			UI.Switch("Farm Winds", "winds_farm", false),
-			UI.Switch("Ignore Quests", "winds_ignore_quests", false, {
-				Tooltip = "Farms fields with winds before doing quests",
-				Indent = true,
-				ShowIf = { Id = "winds_farm" },
+			UI.Dropdown("Allowed Fields", "winds_fields_bl", nil, {}, {
+				Field = true,
+				Multiple = true,
+				Blacklist = true,
+				Values = Field.List,
 			}),
-			UI.Dropdown(
-				"Allowed Fields",
-				"winds_fields_bl",
-				nil,
-				{},
-				{ Field = true, Multiple = true, Blacklist = true, Values = Field.List }
-			),
 			UI.TextBox("Item Name", "windshrine_item", "Gumdrops", { Width = 200 }),
 			UI.TextBox("Amount", "windshrine_amount", 1, { Width = 200, Number = true }),
 			UI.Button("Check Favour", "windshrine_check_favour"),

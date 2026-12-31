@@ -1,7 +1,7 @@
-const Utils = require("@s/library/utils")
 const OnChange = require("@s/core/config").OnChange
-const Listeners = require("@s/core/listeners")
 const Hooks = require("@s/listeners/state").List
+const Listeners = require("@s/core/listeners")
+const Utils = require("@s/library/utils")
 
 const Services = require("@s/services")
 const Players = Services.Players
@@ -14,7 +14,7 @@ const SecureCall = Remotes.SecureCall
 const Mask = require("@s/services").ReplicatedStorage.LocalBees
 
 const Websocket = require("@s/integrations/websocket")
-const RBCMobsToggle = require("@s/listeners/functions/rbc_mobs")
+const RBCMobsToggle = require("@s/listeners/hooks/rbc_mobs")
 
 OnChange("enable_websocket", Websocket.Connect)
 
@@ -188,4 +188,4 @@ do -- Anti Lag
 		end
 	end)
 end
-return true
+return nil

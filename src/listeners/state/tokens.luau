@@ -45,6 +45,7 @@ export type TokensState = {
 	TokensIdMap: { [number]: Token? },
 	Field: { [string]: FieldBucket? },
 	Rare: { [number]: Vector3? },
+	TaskPrioTokens: { [string]: boolean? },
 }
 
 const function create_field_bucket(): FieldBucket
@@ -71,4 +72,5 @@ return function(items: Types.ItemsState)
 	items.Field = fields
 	items.TokensIdMap = {}
 	items.Rare = {}
+	items.TaskPrioTokens = {}
 end
