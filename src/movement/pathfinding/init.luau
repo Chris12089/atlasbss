@@ -93,8 +93,6 @@ const function GetPath(
 	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked)
 end
 
-const MAX_PATH_RETRIES = 2
-
 const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
 	const character = State.Character
 	const humanoid = State.Humanoid
@@ -104,7 +102,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		then require("@s/movement/pathfinding/draw_route")
 		else nil
 
-	for attempt = 0, if waypoints then 0 else MAX_PATH_RETRIES do
+	for attempt = 0, if waypoints then 0 else 2 do
 		-- stylua: ignore start
 		Walk.WaitUntilLanded(character, humanoid)
 		if Stopped(humanoid) then return false end
@@ -120,7 +118,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 					humanoid.Health = 0
 					Player.CharacterAdded:Wait()
 
-					--dying cancels the current task but this task failed and not cancelled
+					--dying cancels the current task but this task failed and shouldn't be cancelled
 					State.Context.Cancelled = nil
 				end
 
@@ -176,16 +174,10 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 
 				const next_point = path[i + 1]
 				const is_night_edge = next_point ~= nil and next_point.Label == "Night"
-				if
-					not WalkRoute(
-						humanoid,
-						root,
-						target,
-						if is_night_edge then nil else next_point and next_point.Position,
-						start_y,
-						if is_night_edge then 1.2 else nil
-					)
-				then
+				const next_target = if next_point and not is_night_edge then next_point.Position else nil
+				const radius = if is_night_edge then 1.2 else nil
+
+				if not WalkRoute(humanoid, root, target, next_target, start_y, radius) then
 					success = false
 					break
 				end
