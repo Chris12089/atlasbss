@@ -17,4 +17,15 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 		UI.Label("Thanks to everyone who donated!"),
 		UI.Button("Copy Discord", "discord_copy"),
 	}, { Right = true, Enabled = true }),
+
+	UI.Folder("Items Collected", {
+		UI.Label("No gains yet", "items_page"),
+		UI.Label("", "item_gain_1"),
+		UI.Label("", "item_gain_2"),
+		UI.Label("", "item_gain_3"),
+		UI.Label("", "item_gain_4"),
+		UI.Label("", "item_gain_5"),
+		UI.Button("Previous", "items_previous"),
+		UI.Button("Next", "items_next"),
+	}, { SessionPanel = true, Right = true, Enabled_D = true }),
 })

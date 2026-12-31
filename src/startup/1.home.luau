@@ -12,6 +12,8 @@ const format = require("@s/utils/format")
 const FormatNum = format.FormatNum
 const FormatTime = format.FormatTime
 
+const RefreshItems = require("@s/features/items_collected")
+
 const uptime = GetUpdateEvent("uptime")
 const server_uptime = GetUpdateEvent("server_uptime")
 const total_honey = GetUpdateEvent("total_honey")
@@ -74,6 +76,8 @@ Tasks.Add("home", function()
 			tail = 0
 			last_hour_honey = 0
 		end
+
+		RefreshItems()
 
 		const honey = SessionState.Honey
 		uptime(`Uptime: {FormatTime(elapsed)}`)
