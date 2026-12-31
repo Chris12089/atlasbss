@@ -12,7 +12,7 @@ const function normalize(name: string): string
 	return (string.gsub(string.lower(name), "%s", ""))
 end
 
-const function FindItem(): (string?, string?)
+const function FindItem(): (Types.EggTypeName?, string?)
 	const wanted = normalize(StateConfig.windshrine_item)
 
 	for name, item in Remotes.EggTypes do

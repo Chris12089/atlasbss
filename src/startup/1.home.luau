@@ -5,6 +5,9 @@ const Config = require("@s/core/config")
 const GetUpdateEvent = Config.GetUpdateEvent
 const OnChange = Config.OnChange
 
+const Session = require("@s/features/session")
+const SessionState = Session.State
+
 const format = require("@s/utils/format")
 const FormatNum = format.FormatNum
 const FormatTime = format.FormatTime
@@ -31,14 +34,12 @@ local tail = 0
 
 local last_hour_honey = 0
 local last_honey = honey.Value
-
-local session_gain = 0
-local start = os.clock()
+Session.Reset()
 
 Tasks.Add("home", function()
 	while true do
 		const now = os.clock()
-		const elapsed = now - start
+		const elapsed = now - SessionState.Start
 
 		const current_honey = honey.Value
 		const delta = current_honey - last_honey
@@ -49,7 +50,7 @@ Tasks.Add("home", function()
 			history_time[tail] = now
 			history_gain[tail] = delta
 			last_hour_honey += delta
-			session_gain += delta
+			SessionState.Honey += delta
 		end
 
 		const cutoff = now - HOUR_SECONDS
@@ -66,20 +67,19 @@ Tasks.Add("home", function()
 			last_hour_honey = 0
 		end
 
+		const honey = SessionState.Honey
 		uptime(`Uptime: {FormatTime(elapsed)}`)
 		server_uptime(`Server Uptime: {FormatTime(server_time.Value)}`)
-		session_honey(`Session Honey: {FormatNum(session_gain)}`)
-		honey_per_hour(`Honey Per Hour: {FormatNum(session_gain / math.max(elapsed, 1) * 3600)}`)
+		session_honey(`Session Honey: {FormatNum(honey)}`)
+		honey_per_hour(`Honey Per Hour: {FormatNum(honey / math.max(elapsed, 1) * 3600)}`)
 		honey_last_hour(`Honey Last Hour: {FormatNum(math.max(0, last_hour_honey))}`)
 		task.wait(1)
 	end
 end)
 
 OnChange("reset_stats", function()
+	Session.Reset()
 	last_hour_honey = 0
-	session_gain = 0
-
-	start = os.clock()
 	last_honey = honey.Value
 
 	table.clear(history_time)

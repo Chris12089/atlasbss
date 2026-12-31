@@ -1,5 +1,6 @@
 const CreateSettings = require("@s/ui_modals/settings")
 const CreateOrder = require("@s/ui_modals/order")
+const Blooms, Petals = unpack(require("@s/ui_modals/schema/petal_priorities"))
 
 return {
 	--no ui schema
@@ -14,9 +15,9 @@ return {
 	MemoryMatch = require("@s/ui_modals/memory_match"),
 	Stickers = require("@s/ui_modals/stickers"),
 
-	Blooms = CreateSettings(require("@s/ui_modals/schema/blooms")),
+	Blooms = CreateSettings(Blooms),
 	Lobs = CreateSettings(require("@s/ui_modals/schema/lobs")),
-	Petals = CreateSettings(require("@s/ui_modals/schema/petals")),
+	Petals = CreateSettings(Petals),
 	Smiley = CreateSettings(
 		require("@s/ui_modals/schema/smiley"),
 		"Will always collect if smiley expires in less than 6 seconds"
@@ -24,13 +25,13 @@ return {
 
 	Schemas = {
 		require("@s/ui_modals/schema/bear_priorities"),
-		require("@s/ui_modals/schema/blooms"),
+		Blooms,
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/farm_priorities"),
 		require("@s/ui_modals/schema/lobs"),
 		require("@s/ui_modals/schema/materials"),
 		require("@s/ui_modals/schema/memory_match"),
-		require("@s/ui_modals/schema/petals"),
+		Petals,
 		require("@s/ui_modals/schema/priority_tokens"),
 		require("@s/ui_modals/schema/smiley"),
 		require("@s/ui_modals/schema/stickers"),

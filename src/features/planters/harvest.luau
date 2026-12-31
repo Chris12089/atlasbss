@@ -159,14 +159,11 @@ const function Harvest(planter: Types.Planter): boolean
 	}
 
 	const bucket = assert(Items.Field[field])
-	const end_time = os.clock() + 8
-	local last_loot
+	local end_time = os.clock() + 8
 
 	while not Context.Cancelled and os.clock() < end_time do
 		if next(bucket.Sticker) or next(bucket.ItemToken) then
-			last_loot = os.clock()
-		elseif last_loot and os.clock() - last_loot > 0.5 then
-			break
+			end_time = os.clock() + 2
 		end
 
 		Farm(options)
