@@ -22,7 +22,7 @@ const MAP = {
 Manager.Add("duped_smiley", function(context)
 	if not next(Bucket) then
 		Manager.EnabledTasks.duped_smiley = nil
-		return false
+		return true
 	end
 
 	local all_conditions_met = true

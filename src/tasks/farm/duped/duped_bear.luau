@@ -18,7 +18,7 @@ end
 Manager.Add("duped_bear", function(context)
 	if not next(Bucket) then
 		Manager.EnabledTasks.duped_bear = nil
-		return false
+		return true
 	end
 
 	if not StateConfig.duped_tokens and not QuestTasks.DupedTokens then
