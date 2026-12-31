@@ -4,7 +4,7 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 	UI.Folder("Home", {
 		UI.Label("Uptime: 00:00:00", "uptime"),
 		UI.Label("Server Uptime: 00:00:00", "server_uptime"),
-		UI.Label("Total Honey: ...", "total_honey"),
+		UI.Label("Total Honey: 0?", "total_honey"),
 		UI.Label("Session Honey: 0?", "session_honey"),
 		UI.Label("Honey Per Hour: 0?", "honey_per_hour"),
 		UI.Label("Honey Last Hour: 0?", "honey_last_hour"),

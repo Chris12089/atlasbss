@@ -19,11 +19,14 @@ const session_honey = GetUpdateEvent("session_honey")
 const honey_per_hour = GetUpdateEvent("honey_per_hour")
 const honey_last_hour = GetUpdateEvent("honey_last_hour")
 
-if not uptime or not server_uptime or not total_honey then
-	return nil
-end
-
-if not session_honey or not honey_per_hour or not honey_last_hour then
+if
+	not uptime
+	or not server_uptime
+	or not total_honey
+	or not session_honey
+	or not honey_per_hour
+	or not honey_last_hour
+then
 	return nil
 end
 
