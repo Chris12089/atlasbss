@@ -168,17 +168,22 @@ return function(
 		const uigradient = Instance.new("UIGradient")
 		uigradient.Parent = slider
 
+		local rendered_h: number?
+		local rendered_s: number?
 		update_from_hsv = function(h: number, s: number, v: number, notify: boolean?)
 			current_h, current_s, current_v = h, s, v
 			const color = Color3.fromHSV(h, s, v)
 			current_color = color
 
-			uigradient.Color = ColorSequence.new(Color3.new(), Color3.fromHSV(h, s, 1))
-			bright_pointer.Position = UDim2.fromScale(v, 0.5)
+			if h ~= rendered_h or s ~= rendered_s then
+				uigradient.Color = ColorSequence.new(Color3.new(), Color3.fromHSV(h, s, 1))
 
-			const radius = s / 2
-			const angle = h * 2 * math.pi - math.pi
-			pointer.Position = UDim2.fromScale(0.5 + math.cos(angle) * radius, 0.5 - math.sin(angle) * radius)
+				const radius = s / 2
+				const angle = h * 2 * math.pi - math.pi
+				pointer.Position = UDim2.fromScale(0.5 + math.cos(angle) * radius, 0.5 - math.sin(angle) * radius)
+				rendered_h, rendered_s = h, s
+			end
+			bright_pointer.Position = UDim2.fromScale(v, 0.5)
 
 			if update_brightness then
 				update_brightness(v)
