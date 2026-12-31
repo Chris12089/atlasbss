@@ -84,13 +84,20 @@ return function(library: Types.UI)
 
 				if data.Icons then
 					const icon = Instance.new("ImageLabel")
-					icon.BackgroundTransparency = 1
-					icon.Image = `rbxassetid://{token.Icon}`
+					icon.BackgroundTransparency = if token.Color then 0 else 1
+					icon.Image = `rbxassetid://{token.DisplayIcon or token.Icon}`
 					icon.Position = UDim2.fromOffset(25, 0)
 					icon.Size = UDim2.fromOffset(20, 20)
 					icon.Parent = switch
 
-					-- in-game tokens are round discs; clip the raw art to a circle
+					if token.Color then
+						icon.BackgroundColor3 = token.Color
+					end
+
+					if token.IconColor then
+						icon.ImageColor3 = token.IconColor
+					end
+
 					const corner = Instance.new("UICorner")
 					corner.CornerRadius = UDim.new(0.5, 0)
 					corner.Parent = icon
