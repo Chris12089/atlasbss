@@ -24,8 +24,7 @@ end
 const function move_to_blender(platform: BasePart): boolean
 	const start, target = State.Root.Position, platform.Position
 	if
-		(start - target).Magnitude > 9
-		and not GetPath(start, target, StateConfig.cannon, StateConfig.jump_shortcuts)
+		(start - target).Magnitude > 9 and not GetPath(start, target, StateConfig.cannon, StateConfig.jump_shortcuts)
 	then
 		assert(State.Console).Error("No path to the blender")
 		return false
