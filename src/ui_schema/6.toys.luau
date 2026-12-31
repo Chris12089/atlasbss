@@ -124,7 +124,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 				"Gifted Gold Egg",
 				"Gifted Diamond Egg",
 				"Gifted Mythic Egg",
-			}, nil, { Multiple = true }),
+			}, nil, { Multiple = true, Indent = true, ShowIf = { Id = "printer" } }),
 		}, { Enabled = true }),
 
 		UI.Folder("Dapper Bear Shop", {

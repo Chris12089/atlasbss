@@ -42,6 +42,28 @@ const function Bind(instance: GuiObject, condition: Types.ShowIf?, set_visible: 
 
 	if type(id) == "boolean" then
 		update(id == value, false)
+	elseif type(id) == "table" then
+		const function is_visible(): boolean
+			for _, dependency in id do
+				if Config.Values[dependency] ~= value then
+					return false
+				end
+			end
+			return true
+		end
+
+		update(is_visible(), false)
+		const disconnectors = {}
+		for _, dependency in id do
+			table.insert(disconnectors, Config.Subscribe(dependency, function()
+				update(is_visible(), true)
+			end))
+		end
+		instance.Destroying:Once(function()
+			for _, disconnect in disconnectors do
+				disconnect()
+			end
+		end)
 	else
 		update(Config.Values[id] == value, false)
 		instance.Destroying:Once(Config.Subscribe(id, function(new_value)
