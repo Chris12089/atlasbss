@@ -26,7 +26,7 @@ for i, tab in tabs do
 end
 
 const destination = assert(tabs[index])
-const children: { Types.SchemaFolder | Types.SchemaNavBar } = {}
+local children: { Types.SchemaFolder | Types.SchemaNavBar } = {}
 const panels: { Types.SchemaFolder } = {}
 for _, child in home.Children do
 	if child.Kind == "folder" and child.Options and child.Options.SessionPanel then
