@@ -1,6 +1,6 @@
 const Remotes = require("@s/remotes")
 const StarterGui = require("@s/services").StarterGui
-const Dialog = require("@s/tasks/main/2.menus").Dialog
+const Dialog = require("@s/features/dialog").Gui
 
 return function(): boolean
 	if
