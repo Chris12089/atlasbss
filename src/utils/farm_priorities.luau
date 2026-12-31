@@ -3,6 +3,7 @@ const Order = require("@s/tasks/order")
 
 const titles: { [Types.TaskName]: string? } = {
 	showers = "Showers",
+	meteors = "Meteors",
 	precise = "Precise",
 	duped_smiley = "Digital Smiley",
 	duped_bear = "Digital Bear Morphs",

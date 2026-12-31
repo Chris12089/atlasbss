@@ -3,6 +3,7 @@
 -- startup
 require("@s/startup/1.home")
 require("@s/startup/2.farming")
+require("@s/startup/3.combat")
 require("@s/startup/5.planters")
 require("@s/startup/8.webhook")
 require("@s/startup/9.settings")
@@ -21,6 +22,7 @@ require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
 require("@s/tasks/main/vicious")
+require("@s/tasks/main/windy")
 require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
 require("@s/tasks/main/interrupt")
@@ -55,6 +57,7 @@ require("@s/tasks/farm/move_to_field")
 require("@s/tasks/farm/avoid/avoid_mondo")
 require("@s/tasks/farm/avoid/avoid_snail")
 require("@s/tasks/farm/avoid/avoid_vicious")
+require("@s/tasks/farm/avoid/avoid_windy")
 require("@s/tasks/farm/avoid/avoid_aphid")
 require("@s/tasks/farm/farm_graph_status")
 require("@s/tasks/farm/falling/combo")
@@ -66,6 +69,7 @@ require("@s/tasks/farm/red/xflame_lineup")
 require("@s/tasks/farm/red/precise_avoid")
 require("@s/tasks/farm/red/precise_maintain")
 require("@s/tasks/farm/falling/showers")
+require("@s/tasks/farm/falling/meteors")
 require("@s/tasks/farm/red/precise")
 require("@s/tasks/farm/duped/duped_smiley")
 require("@s/tasks/farm/duped/duped_bear")
@@ -101,6 +105,7 @@ export type TaskName =
 	| "boosters"
 	| "mondo"
 	| "vicious"
+	| "windy"
 	| "sprouts"
 	| "puffshrooms"
 	| "interrupt"
@@ -133,6 +138,7 @@ export type TaskName =
 	| "avoid_mondo"
 	| "avoid_snail"
 	| "avoid_vicious"
+	| "avoid_windy"
 	| "avoid_aphid"
 	| "farm_graph_status"
 	| "combo"
@@ -144,6 +150,7 @@ export type TaskName =
 	| "precise_avoid"
 	| "precise_maintain"
 	| "showers"
+	| "meteors"
 	| "precise"
 	| "duped_smiley"
 	| "duped_bear"

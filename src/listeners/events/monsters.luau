@@ -73,7 +73,8 @@ const function added(instance: Instance)
 			return
 		end
 
-		if target.Value == Player then
+		const value = target.Value
+		if value and value.Name == Player.Name then
 			tracked_bosses[instance] = key
 			set_boss(key, instance)
 		end
@@ -84,6 +85,12 @@ const function added(instance: Instance)
 	const bucket = find_bucket(name)
 	if bucket then
 		bucket[instance] = true
+
+		if bucket == Items.WindyMob then
+			EnabledTasks.windy = StateConfig.windy
+			EnabledTasks.avoid_windy = true
+		end
+
 		return
 	end
 
@@ -177,6 +184,15 @@ const function removed(instance: Instance)
 
 		if bucket then
 			bucket[instance] = nil
+
+			if bucket == Items.WindyMob and not next(Items.WindyMob) then
+				EnabledTasks.avoid_windy = nil
+
+				const npc_bees = workspace:FindFirstChild("NPCBees")
+				if not (npc_bees and npc_bees:FindFirstChild("Windy")) then
+					EnabledTasks.windy = nil
+				end
+			end
 		end
 	end
 end

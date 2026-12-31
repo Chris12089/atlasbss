@@ -24,6 +24,15 @@ Config.OnChange("dev_copy_pos", function()
 	setclipboard(tostring(State.Root.Position))
 end)
 
+Config.OnChange("dev_enable_night_platforms", function()
+	const events = Services.ReplicatedStorage:FindFirstChild("Events")
+	const event = if events then events:FindFirstChild("UpdateNightPlatforms") else nil
+
+	if event and event:IsA("RemoteEvent") then
+		firesignal(event.OnClientEvent, true)
+	end
+end)
+
 Config.OnChange("dev_open_mesh_editor", function()
 	load(game:HttpGet("http://localhost:5501/dist/mesh_editor.luau"))()
 end)
