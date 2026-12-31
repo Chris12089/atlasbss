@@ -1,6 +1,14 @@
 const UI = require("@s/ui_schema/builder")
 
 return UI.Tab("Home", "rbxassetid://10723415903", {
+	UI.Folder("Time Breakdown", {
+		UI.Label("Farming: 0%", "time_farming"),
+		UI.Label("Converting: 0%", "time_converting"),
+		UI.Label("Traveling: 0%", "time_traveling"),
+		UI.Label("Other tasks: 0%", "time_other"),
+		UI.Label("Idle: 0%", "time_idle"),
+	}, { SessionPanel = true, Enabled_D = true }),
+
 	UI.Folder("Home", {
 		UI.Label("Uptime: 00:00:00", "uptime"),
 		UI.Label("Server Uptime: 00:00:00", "server_uptime"),
