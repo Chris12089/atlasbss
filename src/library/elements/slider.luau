@@ -100,8 +100,7 @@ return function(
 	const drag_frame = instance.Drag
 	const text_box = instance.TextBox
 
-	const title_label = instance.Title
-	title_label.Text = `   {title}`
+	instance.Title.Text = `   {title}`
 
 	const indent = if options then options.Indent else nil
 	const scale = if options then options.Scale else nil
@@ -129,8 +128,7 @@ return function(
 		value_label.Text = tostring(rounded)
 		text_box.Text = value_label.Text
 
-		const ratio = if rounded == max then 1 else math.clamp((rounded - min) / (max - min), 0, 1)
-		current_ratio = ratio
+		current_ratio = if rounded == max then 1 else math.clamp((rounded - min) / (max - min), 0, 1)
 		apply_indicator_size()
 
 		if notify and on_changed then

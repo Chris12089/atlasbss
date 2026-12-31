@@ -14,11 +14,19 @@ const FormatTime = format.FormatTime
 
 const uptime = GetUpdateEvent("uptime")
 const server_uptime = GetUpdateEvent("server_uptime")
+const total_honey = GetUpdateEvent("total_honey")
 const session_honey = GetUpdateEvent("session_honey")
 const honey_per_hour = GetUpdateEvent("honey_per_hour")
 const honey_last_hour = GetUpdateEvent("honey_last_hour")
 
-if not uptime or not server_uptime or not session_honey or not honey_per_hour or not honey_last_hour then
+if
+	not uptime
+	or not server_uptime
+	or not total_honey
+	or not session_honey
+	or not honey_per_hour
+	or not honey_last_hour
+then
 	return nil
 end
 
@@ -70,6 +78,7 @@ Tasks.Add("home", function()
 		const honey = SessionState.Honey
 		uptime(`Uptime: {FormatTime(elapsed)}`)
 		server_uptime(`Server Uptime: {FormatTime(server_time.Value)}`)
+		total_honey(`Total Honey: {FormatNum(current_honey)}`)
 		session_honey(`Session Honey: {FormatNum(honey)}`)
 		honey_per_hour(`Honey Per Hour: {FormatNum(honey / math.max(elapsed, 1) * 3600)}`)
 		honey_last_hour(`Honey Last Hour: {FormatNum(math.max(0, last_hour_honey))}`)
