@@ -4,14 +4,12 @@ const Session = require("@s/features/session").State
 const Services = require("@s/services")
 const Honey = Services.LocalPlayer.CoreStats.Honey
 const FormatNum = require("@s/utils/format").FormatNum
-const AddCorner = require("@s/library/utils").AddCorner
+const Utils = require("@s/library/utils")
+const AddCorner = Utils.AddCorner
 
 const WIDTH = 224
-const WHITE = Color3.fromRGB(241, 245, 249)
-const MUTED = Color3.fromRGB(165, 181, 200)
-const GOLD = Color3.fromRGB(255, 213, 106)
-const GREEN = Color3.fromRGB(103, 232, 183)
-const SLATE = Color3.fromRGB(40, 54, 72)
+const WHITE = Color3.new(1, 1, 1)
+const MUTED = Color3.fromRGB(200, 200, 200)
 
 const function label(parent: GuiObject, x: number, y: number, width: number, size: number, color: Color3)
 	const text = Instance.new("TextLabel")
@@ -37,15 +35,15 @@ return function(screen: ScreenGui)
 	panel.Visible = false
 
 	const card = Instance.new("Frame")
-	card.BackgroundColor3 = Color3.fromRGB(18, 26, 38)
+	card.BackgroundColor3 = Utils.BackgroundColor
 	card.BorderSizePixel = 0
 	card.Parent = panel
 	AddCorner(card, 10)
 
-	const rate = label(card, 12, 9, 126, 14, GOLD)
+	const rate = label(card, 12, 9, 126, 14, WHITE)
 	rate.Font = Enum.Font.GothamBold
 	const fps = label(card, 140, 9, 52, 11, WHITE)
-	fps.BackgroundColor3 = SLATE
+	Utils.BindMainColor(fps)
 	fps.BackgroundTransparency = 0
 	fps.TextXAlignment = Enum.TextXAlignment.Center
 	AddCorner(fps, 6)
@@ -55,7 +53,7 @@ return function(screen: ScreenGui)
 	const details = Instance.new("Frame")
 	details.Position = UDim2.fromOffset(8, 38)
 	details.Size = UDim2.fromOffset(WIDTH - 16, 48)
-	details.BackgroundColor3 = Color3.fromRGB(28, 39, 55)
+	details.BackgroundColor3 = Utils.FolderColor
 	details.BorderSizePixel = 0
 	details.Parent = card
 	AddCorner(details, 6)
@@ -77,9 +75,17 @@ return function(screen: ScreenGui)
 	const track = Instance.new("Frame")
 	track.Position = UDim2.fromOffset(172, 9)
 	track.Size = UDim2.fromOffset(40, 20)
+	track.BackgroundColor3 = Utils.ObjectLightColor
 	track.BorderSizePixel = 0
 	track.Parent = button
 	AddCorner(track, 10)
+	const active = Instance.new("Frame")
+	active.Size = UDim2.fromScale(1, 1)
+	active.BorderSizePixel = 0
+	Utils.BindMainColor(active)
+	active.Parent = track
+	AddCorner(active, 10)
+
 	const knob = Instance.new("Frame")
 	knob.Size = UDim2.fromOffset(14, 14)
 	knob.BackgroundColor3 = WHITE
@@ -90,8 +96,8 @@ return function(screen: ScreenGui)
 	const function sync(value: Config.ConfigValue?)
 		const on = value == true
 		status.Text = if on then "ON" else "OFF"
-		status.TextColor3 = if on then GREEN else MUTED
-		track.BackgroundColor3 = if on then Color3.fromRGB(20, 158, 118) else SLATE
+		status.TextColor3 = if on then WHITE else MUTED
+		active.Visible = on
 		knob.Position = UDim2.fromOffset(if on then 23 else 3, 3)
 	end
 
