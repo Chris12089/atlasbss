@@ -14,7 +14,11 @@ const function get_field(): string?
 	local best_distance = math.huge
 
 	for star in Stars do
-		const field = if star:IsA("BasePart") then Field.Find(star.Position) else nil
+		if not star:IsA("BasePart") then
+			continue
+		end
+
+		const field = Field.Find(star.Position)
 		if not field or StateConfig.guidingfieldsbl[field] or not FieldAvailable(field) then
 			continue
 		end
