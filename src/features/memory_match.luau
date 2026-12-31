@@ -263,7 +263,6 @@ return function(): boolean
 					break
 				end
 
-				-- A flip can temporarily leave no selectable tiles. The loop checks for stalled progress.
 				task.wait(0.15)
 				continue
 			end
