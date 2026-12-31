@@ -51,6 +51,10 @@ return function(
 	const width = if options then options.Width else nil
 	const number_mode = if options then options.Number else nil
 	const clear_mode = if options then options.Clear else nil
+	const clear_after_submit = options and options.ClearAfterSubmit
+	if clear_after_submit then
+		textbox.PlaceholderText = placeholder
+	end
 
 	if width then
 		instance.Size = UDim2.fromOffset(width, 20)
@@ -59,6 +63,11 @@ return function(
 	local text = if initial_value == nil then "" else tostring(initial_value)
 
 	const function render_text(editing: boolean)
+		if clear_after_submit then
+			textbox.Text = ""
+			return
+		end
+
 		textbox.Text = if editing
 			then text
 			elseif text == "" then placeholder
@@ -71,7 +80,12 @@ return function(
 	textbox.Focused:Connect(function() render_text(true) end)
 	-- stylua: ignore end
 
-	textbox.FocusLost:Connect(function()
+	textbox.FocusLost:Connect(function(entered: boolean)
+		-- An untouched field keeps the saved value. Submit an empty field to reset it.
+		if clear_after_submit and not entered and textbox.Text == "" then
+			return
+		end
+
 		const value = if number_mode then tonumber(textbox.Text) else textbox.Text
 		if value then
 			text = tostring(value)
@@ -86,7 +100,7 @@ return function(
 	end)
 
 	Config.BindUpdate(instance, id, function(new_value)
-		if clear_mode then
+		if clear_mode or clear_after_submit then
 			return
 		end
 

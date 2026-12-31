@@ -140,6 +140,7 @@ export type SchemaSlider = {
 }
 
 export type TextBoxOptions = {
+	read ClearAfterSubmit: boolean?,
 	read Number: boolean?,
 	read Clear: boolean?,
 	read Width: number?,

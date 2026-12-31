@@ -12,7 +12,7 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 	}, { Enabled = true }),
 
 	UI.Folder("Honey Goal", {
-		UI.TextBox("Target Honey", "honey_target", ""),
+		UI.TextBox("Target Honey", "honey_target", "", { ClearAfterSubmit = true }),
 		UI.Label("Enter a target, e.g. 1.5T", "goal_status"),
 		UI.Label("", "goal_fill", { ProgressBar = true }),
 		UI.Label("", "goal_eta"),

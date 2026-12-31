@@ -30,6 +30,21 @@ const function target(value: string): number?
 	return if goal >= 1 and goal < 1e33 then goal else nil
 end
 
+const function format_eta(seconds: number): string
+	const days = seconds // 86400
+	const hours = seconds // 3600 % 24
+	const minutes = seconds // 60 % 60
+	const remaining = seconds % 60
+	if days > 0 then
+		return `{days}d {hours}h {minutes}m {remaining}s`
+	elseif hours > 0 then
+		return `{hours}h {minutes}m {remaining}s`
+	elseif minutes > 0 then
+		return `{minutes}m {remaining}s`
+	end
+	return `{remaining}s`
+end
+
 return function(balance: number, elapsed: number)
 	const status = Config.GetUpdateEvent("goal_status")
 	const fill = Config.GetUpdateEvent("goal_fill")
@@ -56,6 +71,6 @@ return function(balance: number, elapsed: number)
 		eta("ETA: waiting for earnings")
 	else
 		const seconds = math.ceil((goal - balance) / Session.Honey * elapsed)
-		eta(if seconds > 31536000 then "ETA: over a year" else `ETA: {Format.FormatTime(seconds)}`)
+		eta(if seconds > 31536000 then "ETA: over a year" else `ETA: {format_eta(seconds)}`)
 	end
 end
