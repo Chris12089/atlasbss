@@ -56,11 +56,14 @@ const queue = get_fn({
 const WATCHER = "__WATCHER_SOURCE__"
 const LOADER = "const source = %q loadstring(source)(source, %q, %q, %d, %d, %q)"
 
-const function JoinPrivateServer(): boolean
-	const link = StateConfig.private_server_link
-	const code = link:match("[?&]privateServerLinkCode=([%w_%-]+)")
+const function get_link_code(link: string): string?
+	return link:match("[?&]privateServerLinkCode=([%w_%-]+)")
 		or link:match("[?&]linkCode=([%w_%-]+)")
 		or link:match("^%s*(%d+)%s*$")
+end
+
+const function JoinPrivateServer(): boolean
+	const code = get_link_code(StateConfig.private_server_link)
 
 	if not code then
 		return false
@@ -210,11 +213,7 @@ OnChange("private_server_link", function(value)
 		return
 	end
 
-	const code = value:match("[?&]privateServerLinkCode=([%w_%-]+)")
-		or value:match("[?&]linkCode=([%w_%-]+)")
-		or value:match("^%s*(%d+)%s*$")
-
-	if code then
+	if get_link_code(value) then
 		return
 	end
 
