@@ -98,7 +98,7 @@ end
 
 const function get_printer_egg(data: Types.ClientStatCache): string?
 	for egg in StateConfig.printer_eggs do
-		const key = egg:gsub(" Egg", ""):gsub(" ", "")
+		const key = egg:gsub(" Egg", ""):gsub(" ", "") :: Types.EggTypeName
 		const amount = data.Eggs[key] or 0
 
 		if amount > 0 then

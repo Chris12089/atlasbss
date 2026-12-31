@@ -8,16 +8,14 @@ const OnChange = Config.OnChange
 const State = require("@s/state")
 const Context = State.Context
 
-const Integrations = require("@s/integrations")
-const GetUrl = Integrations.GetUrl
-const HttpRequest = Integrations.Req
+const GetUrl = require("@s/integrations").GetUrl
+const Webhook = require("@s/integrations/webhook")
 
 const Services = require("@s/services")
 const GuiService = Services.GuiService :: any
 const TeleportService = Services.TeleportService :: any
 const ExperienceService = Services.ExperienceService :: any
 
-const HttpService = Services.HttpService
 const Player = Services.LocalPlayer
 const WaitWhile = Services.WaitWhile
 
@@ -166,17 +164,8 @@ const function on_changed(err: string?)
 		task.spawn(function()
 			if StateConfig.webhook and StateConfig.webhook_disconnect and StateConfig.webhook_url ~= "" then
 				const discord_id = StateConfig.webhook_disconnect_id
-
-				HttpRequest({
-					Method = "POST",
-					Url = StateConfig.webhook_url,
-					Headers = { ["Content-Type"] = "application/json" },
-					Body = HttpService:JSONEncode({
-						username = "Atlas BSS",
-						avatar_url = GetUrl("icon.png"),
-						content = if discord_id then `<@{discord_id}> {err}` else err,
-					}),
-				}, "Failed to send disconnect webhook")
+				const content = if discord_id ~= "" then `<@{discord_id}> {err}` else err
+				Webhook.Post(nil, nil, content)
 			end
 
 			--todo dashboard
