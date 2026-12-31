@@ -182,6 +182,8 @@ Manager.Add("toys", function(context, rbc)
 
 	const data = Remotes.Cache()
 	const ready, cooldown = get_ready(data, wealth_only)
+	-- Other toys keep cooling down while this route is running.
+	const deadline = os.clock() + cooldown
 
 	while next(ready) and not context.Cancelled do
 		const in_cave = (State.Root.Position - Shops.GummyBearShop).Magnitude < 500
@@ -215,9 +217,9 @@ Manager.Add("toys", function(context, rbc)
 	end
 
 	if wealth_only then
-		next_wealth_wake = os.clock() + cooldown
+		next_wealth_wake = deadline
 	else
-		next_wake = os.clock() + cooldown
+		next_wake = deadline
 	end
 
 	return true
