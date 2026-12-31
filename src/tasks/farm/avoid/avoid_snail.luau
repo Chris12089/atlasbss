@@ -4,7 +4,7 @@ const Items = require("@s/listeners/state").Items
 const Player = require("@s/services").LocalPlayer
 
 const AvoidContext = require("@s/tasks/farm/avoid/context")
-const UseMaterials = require("@s/tasks/farm/avoid/materials")
+const UseMaterials = require("@s/tasks/farm/utils/mob_materials")
 
 local snail_body: BasePart?
 
