@@ -13,6 +13,7 @@ const Items = StateHooks.Items
 
 const Fields = Items.Field
 const TokensIdMap = Items.TokensIdMap
+const TaskPrioTokens = Items.TaskPrioTokens
 
 const token_names: { [string]: string? } = {}
 for _, list in { AbilityTokens, PriorityTokens.Ability, PriorityTokens.Loot, PriorityTokens.Treats } do
@@ -84,7 +85,7 @@ const function on_event(name: string, t: unknown): ...unknown
 				const buff_name = buff_tokens[icon]
 				local token_name = token_names[icon]
 
-				if token_name and StateConfig.priority_tokens[token_name] then
+				if token_name and (StateConfig.priority_tokens[token_name] or TaskPrioTokens[token_name]) then
 					bucket1 = field_bucket.PriorityToken
 				elseif buff_name then
 					bucket1 = field_bucket.BuffToken
