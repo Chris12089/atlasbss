@@ -226,7 +226,7 @@ const function collect_loot(name: string, platform_pos: Vector3): boolean
 	while not Context.Cancelled and os.clock() < end_time do
 		if next(bucket.Sticker) or next(bucket.ItemToken) then
 			last_loot = os.clock()
-		elseif last_loot and os.clock() - last_loot > 3 then
+		elseif last_loot and os.clock() - last_loot > 2 then
 			break
 		end
 
