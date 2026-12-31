@@ -3,7 +3,7 @@ const State = require("@s/state")
 const Session = require("@s/features/session").State
 const FormatTime = require("@s/utils/format").FormatTime
 
-const labels = {
+const labels: { [string]: string } = {
 	farming = "Farming",
 	converting = "Converting",
 	traveling = "Traveling",
