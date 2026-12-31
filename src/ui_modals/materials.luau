@@ -77,15 +77,7 @@ return function(library: Types.UI)
 						const decal = EggTypes:FindFirstChild(egg_type .. "Icon")
 
 						if decal and decal:IsA("Decal") then
-							const icon = Instance.new("ImageLabel")
-							icon.BackgroundTransparency = 1
-							icon.Image = decal.Texture
-							icon.Position = UDim2.fromOffset(25, 0)
-							icon.Size = UDim2.fromOffset(20, 20)
-							icon.Parent = switch
-
-							const label = switch.TextButton.TextLabel
-							label.Position = UDim2.fromOffset(50, 0)
+							Utils.AddSwitchIcon(switch, decal.Texture)
 						end
 					end
 				elseif kind == "slider" then
