@@ -86,16 +86,13 @@ const function collect_loot(data: Types.Puffshroom)
 
 	const bucket = assert(Items.Field[data.Field])
 	local end_time = os.clock() + 4
-	local last_loot
 
 	while not Context.Cancelled and os.clock() < end_time and RunService.Heartbeat:Wait() do
 		const sticker_loot = next(bucket.Sticker) ~= nil
 		options.Range = if sticker_loot then nil else 25
 
 		if sticker_loot or next(bucket.ItemToken) then
-			last_loot = os.clock()
-		elseif last_loot and os.clock() - last_loot > 3 then
-			break
+			end_time = os.clock() + 3
 		end
 
 		Farm(options)
