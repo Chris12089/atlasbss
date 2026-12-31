@@ -12,7 +12,6 @@ const Sprouts = Items.Sprout
 const Services = require("@s/services")
 const Lighting = Services.Lighting
 const RunService = Services.RunService
-const Player = Services.LocalPlayer
 const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
@@ -105,7 +104,6 @@ const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 	while not Context.Cancelled and os.clock() - start < 20 and RunService.Heartbeat:Wait() do
 		if State.Humanoid.Health == 0 then
 			Context.Cancelled = nil
-			Player.CharacterAdded:Wait()
 			task.wait(1)
 			continue
 		end
