@@ -1,3 +1,5 @@
+const StateRBC = require("@s/features/rbc").State
+
 const State = require("@s/state")
 const Context = State.Context
 
@@ -14,23 +16,12 @@ const Mask = Player.PlayerGui.Camera.Controllers.NPC
 const DIALOG_STALL_TIMEOUT = 10
 
 const function DoDialog(): boolean
-	const rbc = false --todo rbc:  quests.rbc and os.clock() - quests.rbc < 0.1
-	local cancel = not rbc
-	local first = rbc
+	const npc = Mask.ActiveNPC.Value
+	const rbc = StateRBC.Starting and npc and npc.Name == "Robo Bear"
 
 	local last_text = Dialog.TextBox.Text
 	local last_options = Options.Visible
 	local last_change = os.clock()
-
-	--[[ if
-		rbc
-		and not string.find(Dialog.TextBox.Text, "BEEP", 1, true)
-		and not string.find(Dialog.TextBox.Text, "Welcome User", 1, true)
-	then
-		window.ToggleSwitch(tabs.rbc.enabled, false)
-		cancel = true
-		first = nil
-	end ]]
 
 	while Dialog.Visible and RunService.Heartbeat:Wait() do
 		if Context.Cancelled then
@@ -53,8 +44,27 @@ const function DoDialog(): boolean
 		if Options.Visible then
 			local option = Options.Option1
 			local found_cancel = false
+			local found_rbc = false
 
-			if cancel then
+			--go by the text, events like beesmas add other options before it
+			if rbc then
+				for _, v in Options:GetChildren() do
+					if
+						v:IsA("TextButton")
+						and v.Visible
+						and (
+							string.find(v.Text, "Spend 1 Robo Pass", 1, true)
+							or string.find(v.Text, "Start Round", 1, true)
+						)
+					then
+						found_rbc = true
+						option = v
+						break
+					end
+				end
+			end
+
+			if not found_rbc then
 				for _, v in Options:GetChildren() do
 					if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then
 						found_cancel = true
@@ -62,11 +72,9 @@ const function DoDialog(): boolean
 						break
 					end
 				end
-			elseif first and string.find(option.Text, "Present", 1, true) and Options.Option2.Visible then
-				option = Options.Option2
 			end
 
-			if not first and not found_cancel then
+			if not found_rbc and not found_cancel then
 				const new_option = if Options.Option3.Visible
 					then Options.Option3
 					elseif Options.Option2.Visible then Options.Option2
