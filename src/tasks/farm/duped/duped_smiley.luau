@@ -84,10 +84,8 @@ Manager.Add("duped_smiley", function(context)
 		end
 	end
 
-	const farmed = FarmDuped(context, Bucket, function(_, data)
+	return FarmDuped(context, Bucket, function(_, data)
 		return not all_conditions_met and data.End - os.clock() > 6
 	end)
-
-	return farmed and not context.Cancelled and not context.Cancelled2
 end, { "NoFarm" })
 return nil
