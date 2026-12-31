@@ -128,9 +128,11 @@ const function buy_pass(): boolean
 		return false
 	end
 
-	return use_toy(DISPENSER) and WaitWhile(function()
-		return not Context.Cancelled and get_passes() == 0
-	end, 5) and get_passes() > 0
+	return use_toy(DISPENSER)
+		and WaitWhile(function()
+			return not Context.Cancelled and get_passes() == 0
+		end, 5)
+		and get_passes() > 0
 end
 
 const function flat(vector: Vector3): Vector3
