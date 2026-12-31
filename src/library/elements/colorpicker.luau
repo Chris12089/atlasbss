@@ -176,12 +176,12 @@ return function(
 			current_color = color
 
 			if h ~= rendered_h or s ~= rendered_s then
+				rendered_h, rendered_s = h, s
 				uigradient.Color = ColorSequence.new(Color3.new(), Color3.fromHSV(h, s, 1))
 
 				const radius = s / 2
 				const angle = h * 2 * math.pi - math.pi
 				pointer.Position = UDim2.fromScale(0.5 + math.cos(angle) * radius, 0.5 - math.sin(angle) * radius)
-				rendered_h, rendered_s = h, s
 			end
 			bright_pointer.Position = UDim2.fromScale(v, 0.5)
 
