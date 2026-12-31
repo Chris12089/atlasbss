@@ -86,6 +86,18 @@ return function(parent: ScreenGui, main_window: GuiObject?, title: string, min_s
 	main.Position = UDim2.fromOffset(x, y)
 	main.Parent = parent
 
+	-- mirror the main window's visibility so hiding it (mobile toggle) hides
+	-- this modal instead of leaving it floating on screen
+	if main_window then
+		main.Visible = main_window.Visible
+		const sync = main_window:GetPropertyChangedSignal("Visible"):Connect(function()
+			main.Visible = main_window.Visible
+		end)
+		main.Destroying:Once(function()
+			sync:Disconnect()
+		end)
+	end
+
 	const close_btn = CreateBarButton(window.Bar, "Close", UDim2.new(1, -90, 0, 3.5))
 	close_btn.Activated:Once(function()
 		main:Destroy()
