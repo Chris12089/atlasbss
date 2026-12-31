@@ -68,23 +68,28 @@ Manager.Add("leaves", function(context)
 		end
 	end
 
-	if not nearest or not id then
+	const target_id = id
+	if target_id == nil then
 		return true
 	end
 
-	const leaf = Bucket[id]
+	if not nearest then
+		return true
+	end
+
+	const leaf = Bucket[target_id]
 	if not leaf then
 		return true
 	end
 
-	const reached = FarmParticle(nearest, 4, Bucket, id)
+	const reached = FarmParticle(nearest, 4, Bucket, target_id)
 	if reached then
 		WaitWhile(function()
-			return not context.Cancelled and not context.Cancelled2 and Bucket[id] == leaf
+			return not context.Cancelled and not context.Cancelled2 and Bucket[target_id] == leaf
 		end, LEAF_TIMEOUT)
 	end
 
-	if not context.Cancelled and not context.Cancelled2 and Bucket[id] == leaf then
+	if not context.Cancelled and not context.Cancelled2 and Bucket[target_id] == leaf then
 		leaf.RetryAt = os.clock() + RETRY_DELAY
 	end
 
