@@ -13,12 +13,11 @@ const function on_event(text: string, ...: unknown): ...unknown
 		Items.GummyBee = os.clock()
 
 		task.spawn(function()
-			const root = State.Root
 			const claimer = workspace.Toys:FindFirstChild("Gummy Bee Claimer")
 			const platform = if claimer then claimer:FindFirstChild("Platform") else nil
 
 			if platform and platform:IsA("BasePart") then
-				while (root.Position - platform.Position).Magnitude < 50 do
+				while (State.Root.Position - platform.Position).Magnitude < 50 do
 					task.wait(1)
 				end
 			end
