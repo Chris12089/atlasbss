@@ -2,13 +2,22 @@ type Token = {
 	read Name: string,
 	read Icon: string,
 	read Default: boolean?,
+
+	read Color: Color3?,
+	read IconColor: Color3?,
+	read DisplayIcon: string?,
 }
 
 const ability: { Token } = {
-	{ Name = "Impale", Icon = "2319083910" },
-	{ Name = "Festive Nymph Blessing", Icon = "6299503651" },
-	{ Name = "Festive Blessing", Icon = "2652424740", Default = true },
-	{ Name = "Beesmas Cheer", Icon = "2652364563", Default = true },
+	{
+		Name = "Impale",
+		Icon = "2319083910",
+		Color = Color3.fromRGB(2, 2, 5),
+		IconColor = Color3.fromRGB(152, 211, 255),
+	},
+	{ Name = "Festive Nymph Blessing", Icon = "6299503651", Color = Color3.fromRGB(71, 172, 83) },
+	{ Name = "Festive Blessing", Icon = "2652424740", Default = true, Color = Color3.fromRGB(23, 181, 45) },
+	{ Name = "Beesmas Cheer", Icon = "2652364563", Default = true, Color = Color3.fromRGB(23, 181, 45) },
 }
 
 const loot: { Token } = {

@@ -13,9 +13,9 @@ const DupedTokens = require("@s/utils/constants/priority/duped")
 const Tokens = require("@s/utils/constants/priority/tokens")
 
 const folders = {
-	{ Title = "Ability Tokens", Lists = { DupedTokens, Tokens.Ability }, Icons = false },
-	{ Title = "Loot", Lists = { Tokens.Loot }, Icons = true },
-	{ Title = "Treats", Lists = { Tokens.Treats }, Icons = true },
+	{ Title = "Ability Tokens", Lists = { DupedTokens, Tokens.Ability } },
+	{ Title = "Loot", Lists = { Tokens.Loot } },
+	{ Title = "Treats", Lists = { Tokens.Treats } },
 }
 
 local modal_instance: Frame?
@@ -82,8 +82,20 @@ return function(library: Types.UI)
 					Config.Set("priority_tokens", updated)
 				end)
 
-				if data.Icons then
-					Utils.AddSwitchIcon(switch, `rbxassetid://{token.Icon}`)
+				const icon = Utils.AddSwitchIcon(switch, `rbxassetid://{token.DisplayIcon or token.Icon}`)
+				if i == 1 then
+					if token.Color then
+						icon.BackgroundTransparency = 0
+						icon.BackgroundColor3 = token.Color
+					end
+
+					if token.IconColor then
+						icon.ImageColor3 = token.IconColor
+					end
+
+					const corner = Instance.new("UICorner")
+					corner.CornerRadius = UDim.new(0.5, 0)
+					corner.Parent = icon
 				end
 
 				updates[name] = Config.GetUpdateEvent(id)
