@@ -241,11 +241,7 @@ return function(
 	const multiple = settings.Multiple == true or settings.Blacklist == true
 	const blacklist = settings.Blacklist == true
 	const clear = settings.Clear == true
-	-- stylua: ignore
-	const textures = if settings.Field then FIELD_TEXTURES
-		elseif settings.Planter then PLANTER_TEXTURES
-		elseif settings.Drives then DRIVES_TEXTURES
-		else nil
+	const has_icons = settings.Field or settings.Planter or settings.Drives
 
 	const instance = clone_dropdown()
 	ShowIf.Bind(instance, settings.ShowIf)
@@ -314,7 +310,7 @@ return function(
 		for _, option_btn in option_buttons do
 			const value = option_btn.Name
 			const selected = is_selected(value)
-			const icon = if textures then option_btn:FindFirstChildOfClass("ImageLabel") else nil
+			const icon = if has_icons then option_btn:FindFirstChildOfClass("ImageLabel") else nil
 
 			const text = if selected then SELECTED_ICON else "      "
 			const icon_padding = if icon and selected then "     " else ""
@@ -500,14 +496,20 @@ return function(
 					option_btn.LayoutOrder = index
 					option_btn.Parent = list
 
-					const image = if textures then textures[value] else nil
-					if image then
-						const icon = Instance.new("ImageLabel")
-						icon.BackgroundTransparency = 1
-						icon.Image = image
-						icon.Size = UDim2.fromOffset(15, 15)
-						icon.ZIndex = 2
-						icon.Parent = option_btn
+					if has_icons then
+						-- stylua: ignore
+						const image = if settings.Field then FIELD_TEXTURES[value]
+							elseif settings.Planter then PLANTER_TEXTURES[value]
+							else DRIVES_TEXTURES[value]
+
+						if image then
+							const icon = Instance.new("ImageLabel")
+							icon.BackgroundTransparency = 1
+							icon.Image = image
+							icon.Size = UDim2.fromOffset(15, 15)
+							icon.ZIndex = 2
+							icon.Parent = option_btn
+						end
 					end
 
 					-- stylua: ignore start
