@@ -12,6 +12,10 @@ const Sliders = Config.Sliders
 const WriteConfig = Config.WriteConfig
 const DEFAULT = "default"
 
+const OLD_IDS: { [string]: string? } = {
+	fuzz_bombs = "fuzzbombs",
+}
+
 const function ListConfigs(): { string }
 	if not isfolder("atlas") then
 		return { DEFAULT }
@@ -184,7 +188,8 @@ const function ImportJSON(json_string: string, loaded_name: string?): (boolean, 
 		end
 
 		const old = StateConfig[id]
-		const import: unknown = content[id]
+		const old_id = OLD_IDS[id]
+		const import: unknown = if content[id] == nil and old_id then content[old_id] else content[id]
 		local new = default
 
 		if type(import) == "table" and type(default) == "table" then

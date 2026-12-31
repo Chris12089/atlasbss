@@ -22,6 +22,15 @@ const titles: { [Types.TaskName]: string? } = {
 	flower = "Flowers",
 }
 
+const old_names: { [string]: string? } = {
+	dupedsmiley = "duped_smiley",
+	dupedbear = "duped_bear",
+	dupedtokens = "duped_tokens",
+	tokenlink = "token_link",
+	prioritytoken = "prio_token",
+	fuzzbombs = "fuzz_bombs",
+}
+
 const Tasks: { { read Name: string, read Title: string } } = {}
 const names: { string } = {}
 
@@ -37,7 +46,9 @@ end
 const function Parse(value: string): { string }
 	const order: { string } = {}
 
-	for name in string.gmatch(value, "[^,]+") do
+	for saved in string.gmatch(value, "[^,]+") do
+		const name = old_names[saved] or saved
+
 		if table.find(names, name) and not table.find(order, name) then
 			table.insert(order, name)
 		end
