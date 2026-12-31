@@ -69,13 +69,18 @@ Manager.Add("clouds", function(context)
 		nearestd = distance
 	end
 
-	if not nearest or not id then
+	const target_id = id
+	if target_id == nil then
 		return true
 	end
 
-	const cloud = Bucket[id]
-	const reached = FarmParticle(nearest, 8, Bucket, id, nil, nil, true, true)
-	if not reached and not context.Cancelled and not context.Cancelled2 and cloud and Bucket[id] == cloud then
+	if not nearest then
+		return true
+	end
+
+	const cloud = Bucket[target_id]
+	const reached = FarmParticle(nearest, 8, Bucket, target_id, nil, nil, true, true)
+	if not reached and not context.Cancelled and not context.Cancelled2 and cloud and Bucket[target_id] == cloud then
 		cloud.RetryAt = os.clock() + RETRY_DELAY
 	end
 
