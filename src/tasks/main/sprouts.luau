@@ -102,12 +102,18 @@ const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 		NoFarm = true,
 	}
 
-	while not Context.Cancelled and os.clock() - start < 20 and RunService.Heartbeat:Wait() do
+	while os.clock() - start < 20 and RunService.Heartbeat:Wait() do
 		if State.Humanoid.Health == 0 then
 			Context.Cancelled = nil
 			Player.CharacterAdded:Wait()
 			task.wait(1)
+
+			start = os.clock()
 			continue
+		end
+
+		if Context.Cancelled then
+			break
 		end
 
 		if collect then
@@ -125,6 +131,10 @@ const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 			end
 
 			Farm(options)
+
+			if Context.Cancelled then
+				continue
+			end
 		end
 
 		if planted then
