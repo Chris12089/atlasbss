@@ -90,6 +90,11 @@ return function(library: Types.UI)
 					icon.Size = UDim2.fromOffset(20, 20)
 					icon.Parent = switch
 
+					-- in-game tokens are round discs; clip the raw art to a circle
+					const corner = Instance.new("UICorner")
+					corner.CornerRadius = UDim.new(0.5, 0)
+					corner.Parent = icon
+
 					const label = switch.TextButton.TextLabel
 					label.Position = UDim2.fromOffset(50, 0)
 				end
