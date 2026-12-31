@@ -105,12 +105,23 @@ return function(ui: Types.UI): Search
 		if search_query == "" then
 			result_count.Text = "Search settings by name or section"
 		else
-			local total = 0
-			for _, item in items do
-				if not item.IsAvailable() or not item.SearchText:find(search_query, 1, true) then
-					continue
-				end
+			const matches: { SearchItem } = {}
+			const section_matches: { SearchItem } = {}
 
+			for _, item in items do
+				if not item.IsAvailable() then
+					continue
+				elseif item.SearchText:find(search_query, 1, true) then
+					table.insert(matches, item)
+				elseif item.Path:lower():find(search_query, 1, true) then
+					table.insert(section_matches, item)
+				end
+			end
+
+			table.move(section_matches, 1, #section_matches, #matches + 1, matches)
+			local total = 0
+
+			for _, item in matches do
 				total += 1
 				if total > MAX_RESULTS then
 					continue
