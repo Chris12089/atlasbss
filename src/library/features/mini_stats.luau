@@ -114,7 +114,7 @@ return function(screen: ScreenGui)
 	info.Position = UDim2.fromOffset(0, 86)
 	info.Size = UDim2.fromOffset(WIDTH, 86)
 	info.Parent = card
-	const current = label(info, 12, 5, 138, 12, WHITE)
+	const current = label(info, 12, 5, 200, 12, WHITE)
 	const reason = label(info, 12, 23, 200, 11, MUTED)
 	label(info, 12, 46, 65, 12, WHITE).Text = "Backpack"
 	const amount = label(info, 78, 46, 134, 11, WHITE)
@@ -132,16 +132,6 @@ return function(screen: ScreenGui)
 	Utils.BindMainColor(fill)
 	fill.Parent = bar
 	AddCorner(fill, 4)
-
-	const lock = Instance.new("TextButton")
-	lock.Position = UDim2.fromOffset(154, 5)
-	lock.Size = UDim2.fromOffset(58, 24)
-	lock.BackgroundColor3 = Utils.ObjectColor
-	lock.Font = Enum.Font.GothamMedium
-	lock.TextColor3 = WHITE
-	lock.TextSize = 11
-	lock.Parent = info
-	AddCorner(lock, 6)
 
 	const button = Instance.new("TextButton")
 	button.Name = "Autofarm"
@@ -219,7 +209,6 @@ return function(screen: ScreenGui)
 
 	const path = `atlas/mini_stats_{Services.LocalPlayer.UserId}.txt`
 	local expanded = true
-	local locked = false
 	local x, y = -1, 68
 	local loaded = false
 
@@ -237,7 +226,6 @@ return function(screen: ScreenGui)
 				x, y = data.x, data.y
 			end
 			expanded = data.expanded ~= false
-			locked = data.locked == true
 		end)
 	end
 
@@ -246,7 +234,7 @@ return function(screen: ScreenGui)
 			if not isfolder("atlas") then
 				makefolder("atlas")
 			end
-			const data = { x = x, y = y, expanded = expanded, locked = locked }
+			const data = { x = x, y = y, expanded = expanded }
 			writefile(path, Services.HttpService:JSONEncode(data))
 		end)
 	end
@@ -267,20 +255,12 @@ return function(screen: ScreenGui)
 		const offset = if expanded then 172 else 38
 		button.Position = UDim2.fromOffset(0, offset)
 		card.Size = UDim2.fromOffset(WIDTH, offset + 38)
-		drag.Enabled = not locked
-		lock.Text = if locked then "Unlock" else "Lock"
 		position()
 	end
 
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(position)
 	header:GetPropertyChangedSignal("Position"):Connect(function()
 		card.Position = header.Position
-	end)
-
-	lock.Activated:Connect(function()
-		locked = not locked
-		layout()
-		save()
 	end)
 
 	const function refresh()
@@ -310,12 +290,6 @@ return function(screen: ScreenGui)
 		save()
 	end
 
-	header.Activated:Connect(function()
-		if locked then
-			collapse()
-		end
-	end)
-
 	local start: Vector2?
 	drag.DragStart:Connect(function(point: Vector2)
 		start = point
@@ -323,7 +297,7 @@ return function(screen: ScreenGui)
 	drag.DragEnd:Connect(function(point: Vector2)
 		const origin = start
 		start = nil
-		if locked or not origin then
+		if not origin then
 			return
 		end
 		if (point - origin).Magnitude < 4 then
