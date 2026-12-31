@@ -10,10 +10,8 @@ const filter: { Instance } = {
 	workspace:FindFirstChild("Leaderboards"),
 }
 
-for _, v in workspace.Decorations:GetDescendants() do
-	if v:IsA("Model") then
-		table.insert(filter, v)
-	end
+for _, decoration in workspace.Decorations:QueryDescendants("Model") do
+	table.insert(filter, decoration)
 end
 
 const params = RaycastParams.new()
