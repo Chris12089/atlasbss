@@ -5,6 +5,7 @@ export type Session = {
 	Start: number,
 	Honey: number,
 	Inventory: { [string]: number },
+	ReceivedCursor: { [Types.EggTypeName]: number? }?,
 }
 
 const Session: Session = {
@@ -38,6 +39,8 @@ const function Reset()
 	Session.Start = os.clock()
 	Session.Honey = 0
 	Session.Inventory = GetInventory()
+	const received = Remotes.Cache().Totals.EggsReceived
+	Session.ReceivedCursor = if received then table.clone(received) else nil
 end
 
 return {
