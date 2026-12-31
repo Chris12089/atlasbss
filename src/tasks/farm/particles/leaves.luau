@@ -30,6 +30,7 @@ Manager.Add("leaves", function(context)
 	local id
 	local nearest, nearestd
 
+	local best_score = 0
 	-- stylua: ignore
 	const skip_overlap = context.NoFarm or context.Avoid
 		or not StateConfig.balloons and not StateConfig.marks
@@ -45,18 +46,27 @@ Manager.Add("leaves", function(context)
 		const dz = pos.Z - start_pos.Z
 		const distance = dx * dx + dz * dz
 
-		if
-			nearestd and distance >= nearestd
-			or not CheckRange(pos, context.Origin, context.Range)
-			or context.Avoid and Hit(context.Avoid, start_pos, pos)
-		then
+		const closer = not nearestd or distance < nearestd
+		if not closer and (skip_overlap or not StateConfig.marks) then
+			continue
+		end
+		if not CheckRange(pos, context.Origin, context.Range) then
+			continue
+		end
+		if context.Avoid and Hit(context.Avoid, start_pos, pos) then
 			continue
 		end
 
-		if skip_overlap or CheckOverlap(pos) then
+		local inside, score = true, 0
+		if not skip_overlap then
+			inside, score = CheckOverlap(pos)
+		end
+
+		if inside and (score > best_score or score == best_score and closer) then
 			id = i
 			nearest = pos
 			nearestd = distance
+			best_score = score
 		end
 	end
 
