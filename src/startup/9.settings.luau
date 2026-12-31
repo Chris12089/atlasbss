@@ -18,14 +18,7 @@ const function hide_textures(value: Types.ConfigValue?)
 	const Toys = workspace.Toys
 
 	for _, v in workspace:GetDescendants() do
-		if
-			v:IsA("BasePart")
-			or v:IsA("Part")
-			or v:IsA("WedgePart")
-			or v:IsA("TrussPart")
-			or v:IsA("UnionOperation")
-			or v:IsA("SpawnLocation")
-		then
+		if v:IsA("BasePart") then
 			if v.CollisionGroup == "BoostBallBarrier" then
 				v:Destroy()
 			else
