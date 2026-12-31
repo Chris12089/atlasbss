@@ -27,7 +27,7 @@ local retry_at = 0
 const function find_firefly(only_field: string?): (Instance?, Vector3?, string?)
 	const folder = workspace:FindFirstChild("NPCBees")
 	if not folder then
-		return nil
+		return nil, nil, nil
 	end
 
 	const start_pos = State.Root.Position

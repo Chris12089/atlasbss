@@ -2,7 +2,6 @@ const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
-const Items = require("@s/listeners/state").Items
 const StateConfig = require("@s/core/config").State
 
 const FarmParticle = require("@s/movement").FarmParticle
