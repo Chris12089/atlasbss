@@ -2,9 +2,9 @@ const Types = require("@s/types")
 const State = require("@s/state")
 const FarmParticle = require("@s/movement").FarmParticle
 
-const GetField = require("@s/tasks/farm/get_field")
-const CheckRange = require("@s/tasks/farm/check_range")
-const Hit = require("@s/utils/hit")
+const GetField = require("@s/listeners/get_item_field")
+const CheckRange = require("@s/tasks/farm/utils/check_range")
+const Hit = require("@s/tasks/farm/utils/hit")
 
 const Services = require("@s/services")
 const RunService = Services.RunService
