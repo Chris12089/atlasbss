@@ -1,5 +1,7 @@
 const Types = require("@s/types")
-const StateConfig = require("@s/core/config").State
+const Config = require("@s/core/config")
+const StateConfig = Config.State
+const SetActivity = require("@s/features/activity_clock").Set
 
 const State = require("@s/state")
 const Context = State.Context
@@ -30,6 +32,36 @@ const function running(): boolean
 	return State.Active and StateConfig.autofarm and State.Humanoid.Health > 0
 end
 
+const function track_activity()
+	const farm = State.Task2
+	if farm then
+		if farm.Name == "convert" then
+			SetActivity("converting")
+		elseif farm.Name == "move_to_field" then
+			SetActivity("traveling")
+		else
+			SetActivity("farming")
+		end
+		return
+	end
+
+	const main = State.Task1
+	if main then
+		SetActivity(if main.Name == "set_field" then "farming" else "other")
+	else
+		SetActivity("idle")
+	end
+end
+
+-- A task may yield across an autofarm toggle.
+Config.Subscribe("autofarm", function()
+	if running() then
+		track_activity()
+	else
+		SetActivity("idle")
+	end
+end)
+
 const function run_task(data: Types.Task, fallback: boolean): (boolean | string)?
 	Context.Cancelled = nil
 	Context.Cancelled2 = nil
@@ -46,6 +78,7 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 		State.Task2 = nil
 	end
 
+	track_activity()
 	const identity = getthreadidentity()
 
 	const ok, result = xpcall(data.FN, function(message)
@@ -58,6 +91,11 @@ const function run_task(data: Types.Task, fallback: boolean): (boolean | string)
 	if fallback then
 		State.Task2 = nil
 		Context.Priority = nil
+		if running() then
+			track_activity()
+		else
+			SetActivity("idle")
+		end
 	end
 
 	if ok then
@@ -137,6 +175,7 @@ const function Start()
 						const result = run_task(data, false)
 						if result == "farm" then run_fallback() end
 						State.Task1 = nil
+						SetActivity("idle")
 						-- stylua: ignore end
 
 						if not result or result == "farm" or Context.Cancelled then

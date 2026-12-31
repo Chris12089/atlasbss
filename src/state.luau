@@ -1,4 +1,5 @@
 const Types = require("@s/types")
+const Activity = require("@s/features/activity_clock")
 const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 
@@ -148,6 +149,7 @@ const State: State = {
 }
 
 const function died()
+	Activity.Set("idle")
 	State.SprinklersField = nil
 	State.Context.Cancelled = true
 end
