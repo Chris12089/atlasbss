@@ -1,4 +1,5 @@
-const OnChange = require("@s/core/config").OnChange
+const Config = require("@s/core/config")
+const OnChange = Config.OnChange
 const Hooks = require("@s/listeners/state").List
 const Listeners = require("@s/core/listeners")
 const Utils = require("@s/library/utils")
@@ -26,7 +27,7 @@ end)
 
 do -- Anti Lag
 	OnChange("hide_bees", function(value)
-		RBCMobsToggle(value)
+		RBCMobsToggle(value or Config.State.rbc_avoid_mobs)
 		const LocalBees = Remotes.LocalBees
 		const fn = LocalBees.UpdateAppearance
 

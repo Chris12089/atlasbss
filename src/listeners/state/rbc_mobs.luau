@@ -1,5 +1,10 @@
 const Types = require("@s/types")
-export type Entity = EntityData & {}
+export type Entity = EntityData & {
+	read ID: number,
+	read Alive: boolean?,
+	read Pos: Vector3?,
+	read Part: BasePart?,
+}
 
 export type EntityData = {
 	read TypeName: string,

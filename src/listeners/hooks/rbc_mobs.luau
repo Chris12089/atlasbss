@@ -139,7 +139,8 @@ const function get_existing()
 
 			if bucket then
 				const id = instance.Entity.ID
-				bucket[id] = instance
+				--the same value on_create stores
+				bucket[id] = instance.Entity
 				RbcMobsIdToBucket[id] = bucket
 			end
 		end

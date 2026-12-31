@@ -31,6 +31,12 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 		UI.Slider("Maximum Rerolls (Bees)", "rbc_reroll_bees_max", 0, 5, 2),
 		UI.Switch("Kill Gold Cogmowers", "rbc_gold_cog", true),
 		UI.Slider("Maximum Round (Gold Cog)", "rbc_gold_cog_max", 1, 22, 6),
+		UI.Switch(
+			"Avoid Cogmowers And Cogturrets",
+			"rbc_avoid_mobs",
+			true,
+			{ Tooltip = "Walks around the cogs while farming, except the gold cogmower it is hunting" }
+		),
 		UI.Switch("Auto Use Materials", "rbc_materials", false),
 		UI.Button("Configure Materials (RBC)", "rbc_materials_open"),
 		UI.Button("Configure Bee Priority", "rbc_beepriority_open"),
