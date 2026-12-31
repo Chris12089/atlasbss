@@ -36,11 +36,8 @@ jobs:
           unzip -o '/tmp/*.zip' -d /tmp/bin
           echo "/tmp/bin" >> "$GITHUB_PATH"
 
-      #todo - name: Check formatting
-      #  run: stylua --check src/
-
-      # todo - name: Check types
-      #  run: luau-lsp analyze src/
+      - name: Check formatting
+        run: stylua --check src/
 
       - name: Build
         id: build
@@ -54,6 +51,15 @@ jobs:
           printf 'return "Atlas #%s"' "$id" > src/build_title.luau
           lune run .vscode/build.luau
           test -s dist/dev.luau && test -s dist/script.luau
+
+      - name: Check types
+        run: |
+          curl -fsSL --retry 3 -o /tmp/roblox.d.luau https://luau-lsp.pages.dev/type-definitions/globalTypes.PluginSecurity.d.luau
+          luau-lsp analyze \
+            --settings=.vscode/settings.json \
+            --sourcemap=bss/sourcemap.json \
+            --definitions:@roblox=/tmp/roblox.d.luau \
+            src/
 
       - uses: actions/upload-artifact@v4
         with:

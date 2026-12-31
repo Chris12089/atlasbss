@@ -24,7 +24,7 @@ const ok, initialized = xpcall(function()
 		return false
 	end
 
-	-- This also loads other config actions.
+	--this also loads other config actions
 	const LibraryConfigActions = require("@s/ui_config_actions")
 	require("@s/movement/field").Load()
 
@@ -33,11 +33,17 @@ const ok, initialized = xpcall(function()
 	Config.GenerateDefaults(ConfigSchema)
 	Config.GenerateDefaults(require("@s/ui_modals").Schemas)
 
-	const LoadConfig = require("@s/utils/config").LoadConfig
-	autoload_err = require("@s/utils/autoload").LoadPlayerConfig(LoadConfig)
+	const LoadConfig = require("@s/features/config/files").LoadConfig
+	autoload_err = require("@s/features/config/autoload").LoadPlayerConfig(LoadConfig)
 
 	const Title = require("@s/build_title")
 	const Library = require("@s/library")(Title)
+
+	const Cleanup = require("@s/cleanup")
+	Library.Screen.Destroying:Connect(function()
+		Cleanup(Library.Screen)
+	end)
+
 	Library:Load(ConfigSchema)
 	LibraryConfigActions(Library)
 	return true
@@ -63,6 +69,6 @@ end
 const ClaimHive = require("@s/checks/hive")
 ClaimHive()
 
-require("@s/listeners/hooks")
+require("@s/listeners")
 require("@s/tasks/setup")
 require("@s/tasks").Start()

@@ -3,8 +3,8 @@ const Config = require("@s/core/config")
 const GetUpdateEvent = Config.GetUpdateEvent
 const OnChange = Config.OnChange
 
-const Autoload = require("@s/utils/autoload")
-const Utils = require("@s/utils/config")
+const Autoload = require("@s/features/config/autoload")
+const Utils = require("@s/features/config/files")
 
 const function update_config_labels()
 	Config.Set("config_select", State.SelectedConfig, true)
