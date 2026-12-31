@@ -120,7 +120,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 
 			if looting then
 				last_loot = os.clock()
-			elseif last_loot and os.clock() - last_loot > 3 then
+			elseif last_loot and os.clock() - last_loot > 2 then
 				break
 			end
 

@@ -92,7 +92,7 @@ const function collect_loot(data: Types.Puffshroom)
 		options.Range = if sticker_loot then nil else 25
 
 		if sticker_loot or next(bucket.ItemToken) then
-			end_time = os.clock() + 3
+			end_time = os.clock() + 2
 		end
 
 		Farm(options)
