@@ -119,7 +119,10 @@ const function Start()
 	Tasks.Add("farm", function()
 		while RunService.Heartbeat:Wait() do
 			if State.Humanoid.Health == 0 then
-				Player.CharacterAdded:Wait()
+				-- CharacterAdded may have fired while the new root part is still loading.
+				if not Player.Character or Player.Character == State.Character then
+					Player.CharacterAdded:Wait()
+				end
 				task.wait(1)
 				continue
 			end
