@@ -81,8 +81,8 @@ Manager.Add("sprinklers", function(context)
 			task.wait(0.2)
 		end
 
-		Walk.WaitUntilLanded(State.Character, State.Humanoid)
-		if context.Cancelled or context.Cancelled2 then
+		const landed = Walk.WaitUntilLanded(State.Character, State.Humanoid)
+		if not landed or context.Cancelled or context.Cancelled2 then
 			return false
 		end
 
