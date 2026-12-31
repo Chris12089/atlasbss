@@ -15,7 +15,6 @@ const tabs: { Types.SchemaTab? } = {
 	_G.dev and require("@s/ui_schema/11.dev") or nil,
 }
 
-
 -- Session panels stay on Home in builds without a dedicated Stats tab.
 const home = assert(tabs[1])
 local index = 1
