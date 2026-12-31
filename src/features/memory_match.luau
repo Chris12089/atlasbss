@@ -129,7 +129,10 @@ const function click_slot(
 	end
 
 	const ready = WaitWhile(function()
-		return not Context.Cancelled and not grid.InputActive and not active_game.Finished and grid.Alive
+		return not Context.Cancelled
+			and (not grid.InputActive or active_game.WaitingForResponse)
+			and not active_game.Finished
+			and grid.Alive
 	end, 4)
 
 	if Context.Cancelled then
@@ -164,7 +167,10 @@ return function(): boolean
 	console.Status(true, `Doing {map[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
 
 	const ready = WaitWhile(function()
-		return not Context.Cancelled and not grid.InputActive and not active_game.Finished and grid.Alive
+		return not Context.Cancelled
+			and (not grid.InputActive or active_game.WaitingForResponse)
+			and not active_game.Finished
+			and grid.Alive
 	end, 4)
 
 	if Context.Cancelled or not ready or active_game.Finished or not grid.Alive then

@@ -10,7 +10,7 @@ const CancelTask2 = Manager.CancelTask2
 
 const function cancel_lineup()
 	if StateConfig.xflame then
-		CancelTask2("xflamelineup")
+		CancelTask2("xflame_lineup")
 	end
 end
 
@@ -46,7 +46,7 @@ return function()
 	const enabled = StateConfig.scorching or StateConfig.xflame
 
 	Manager.EnabledTasks.xflame = StateConfig.scorching or nil
-	Manager.EnabledTasks.xflamelineup = StateConfig.xflame or nil
+	Manager.EnabledTasks.xflame_lineup = StateConfig.xflame or nil
 
 	if enabled and not Listeners.Get("passives") then
 		const event = Events.PlayerAbilityEvent.OnClientEvent
