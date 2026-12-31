@@ -112,7 +112,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			humanoid.Health = 0
 			Player.CharacterAdded:Wait()
 
-			--dying cancels the current task but this task failed and not cancelled
+			--dying cancels the current task but this task failed and shouldn't be cancelled
 			State.Context.Cancelled = nil
 		end
 
