@@ -13,7 +13,7 @@ const DupedTokens = require("@s/utils/constants/priority/duped")
 const Tokens = require("@s/utils/constants/priority/tokens")
 
 const folders = {
-	{ Title = "Ability Tokens", Lists = { DupedTokens, Tokens.Ability }, Icons = false },
+	{ Title = "Ability Tokens", Lists = { DupedTokens, Tokens.Ability }, Icons = true },
 	{ Title = "Loot", Lists = { Tokens.Loot }, Icons = true },
 	{ Title = "Treats", Lists = { Tokens.Treats }, Icons = true },
 }
