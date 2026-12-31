@@ -1,3 +1,4 @@
+const Types = require("@s/types")
 const INDICATOR = "https://www.roblox.com/Thumbs/Asset.ashx?width=420&height=420&assetId=4731371541"
 const SETTINGS_ICON = "rbxassetid://10734950309"
 const INDENT_ICON = "rbxassetid://10709812485"
@@ -47,17 +48,16 @@ const function AddPadding(parent: Instance, values: PaddingValues)
 	return padding
 end
 
-const function AddSwitchIcon(
-	switch: Frame & { read TextButton: TextButton & { read TextLabel: TextLabel } },
-	image: string
-)
+const function AddSwitchIcon(switch: Types.SwitchInstance, image: string)
 	const icon = Instance.new("ImageLabel")
 	icon.BackgroundTransparency = 1
 	icon.Image = image
 	icon.Position = UDim2.fromOffset(25, 0)
 	icon.Size = UDim2.fromOffset(20, 20)
 	icon.Parent = switch
-	switch.TextButton.TextLabel.Position = UDim2.fromOffset(50, 0)
+
+	const label = switch.TextButton.TextLabel
+	label.Position = UDim2.fromOffset(50, 0)
 end
 
 -- stylua: ignore
