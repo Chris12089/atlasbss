@@ -209,6 +209,9 @@ return {
 
 	EggTypes = debug.getupvalue(require(ReplicatedStorage.EggTypes).Get, 1) :: Types.EggTypes,
 
+	--for claiming quests
+	StickersTaken = require(ReplicatedStorage.Gui.StickerGiveWarning).StickersTaken,
+
 	--for quests
 	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).Get, 1) :: Types.Collectors,
 	NPCData = debug.getupvalue(NPCs.Get, 1) :: Types.Npcs,

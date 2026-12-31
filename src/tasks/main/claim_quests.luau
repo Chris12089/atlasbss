@@ -11,10 +11,14 @@ const Services = require("@s/services")
 const Player = Services.LocalPlayer
 const WaitWhile = Services.WaitWhile
 
-const Remotes = require("@s/remotes")
-const Move = require("@s/movement").Move
 const Dialog = require("@s/features/dialog").Gui
 const Question = Player.PlayerGui.ScreenGui.QuestionBox
+
+const Move = require("@s/movement").Move
+const Remotes = require("@s/remotes")
+
+const SecureCall = require("@s/remotes/secure_call")
+const Mask = Player.PlayerGui.Camera.Controllers.NPC
 
 const CHECK_INTERVAL = 1
 const RETRY_COOLDOWN = 60
@@ -67,21 +71,32 @@ const function get_quest_title(name: string): string
 	return if type(display_name) == "string" then display_name else name
 end
 
+const function get_active_quest(pool: string, data: Types.ClientStatCache): string?
+	for _, active in data.Quests.Active do
+		const quest = Remotes.QuestData[active.Name]
+		if quest and quest.Pool == pool then
+			return active.Name
+		end
+	end
+
+	return nil
+end
+
 const function get_ready_quest(npc: Types.Npc, data: Types.ClientStatCache): (string?, string?)
 	const index, phase = Remotes.GetNextEventPhase(npc.Name, data)
 	const event = if index then npc.Events[index] else nil
 
 	if event and (phase == "Start" or phase == "Finish") then
 		if event.Type == "Single Quest" then
-			return phase, get_quest_title(event.Quest)
+			return phase, event.Quest
 		elseif event.Type == "Repeat Quest" then
-			return phase, nil
+			return phase, get_active_quest(event.QuestPool, data)
 		end
 	end
 
 	const override, override_phase = Remotes.ResolveOverrideEvent(npc.Name)
 	if override and override.Type == "Single Quest" and (override_phase == "Start" or override_phase == "Finish") then
-		return override_phase, get_quest_title(override.Quest)
+		return override_phase, override.Quest
 	end
 
 	return nil, nil
@@ -91,7 +106,28 @@ const function is_asking_for_stickers(): boolean
 	return Question.Visible and Question.Box:FindFirstChild("StickerRow") ~= nil
 end
 
-const function claim(name: string, npc: Types.Npc, phase: string, title: string?): boolean
+type StickerTaken = {
+	Type: string,
+	Amount: number,
+}
+
+const function get_stickers(quest: string?): string
+	const data = Remotes.Cache()
+	const stickers = SecureCall(Remotes.StickersTaken, Mask, { CompleteQuest = quest }, data) :: { StickerTaken }?
+
+	if not stickers then
+		return "stickers"
+	end
+
+	const names: { string } = {}
+	for _, sticker in stickers do
+		table.insert(names, `{sticker.Amount}x {sticker.Type}`)
+	end
+
+	return table.concat(names, ", ")
+end
+
+const function claim(name: string, npc: Types.Npc, phase: string, quest: string?): boolean
 	const model = npc.Model
 	const platform = if model then model:FindFirstChild("Platform") else nil
 
@@ -100,7 +136,8 @@ const function claim(name: string, npc: Types.Npc, phase: string, title: string?
 	end
 
 	const console = assert(State.Console)
-	console.Status(nil, if phase == "Start" then "Starting" else "Claiming", title or "quest", "from", name)
+	const title = if quest then get_quest_title(quest) else "quest"
+	console.Status(nil, if phase == "Start" then "Starting" else "Claiming", title, "from", name)
 
 	if not Move(platform.Position, name) then
 		return false
@@ -112,12 +149,21 @@ const function claim(name: string, npc: Types.Npc, phase: string, title: string?
 	end, 4)
 
 	if is_asking_for_stickers() then
-		console.Log("Giving", name, "the stickers for", title or "the quest")
+		console.Log("Giving", name, get_stickers(quest), "for", title)
+		const option = Question.Box.YesButton
 
 		WaitWhile(function()
-			firesignal(Question.Box.YesButton.MouseButton1Click)
+			const conns = getconnections(option.MouseButton1Click)
+			for _, conn in conns do
+				const fn = conn.Function
+				if fn then
+					SecureCall(fn, Mask)
+				end
+			end
+
 			return is_asking_for_stickers()
 		end)
+
 		WaitWhile(function()
 			return not Context.Cancelled and not Dialog.Visible
 		end)
@@ -153,9 +199,9 @@ Manager.Add("claim_quests", function(context)
 			continue
 		end
 
-		const phase, title = get_ready_quest(npc, data)
+		const phase, quest = get_ready_quest(npc, data)
 		if phase then
-			if not claim(name, npc, phase, title) and not Context.Cancelled then
+			if not claim(name, npc, phase, quest) and not Context.Cancelled then
 				retry_at[name] = os.clock() + RETRY_COOLDOWN
 			end
 
