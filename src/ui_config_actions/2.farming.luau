@@ -19,9 +19,9 @@ const PassivesToggle = require("@s/listeners/events/passives")
 const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
 const SproutsToggle = require("@s/listeners/events/sprouts")
 
-const BloomsToggle = require("@s/listeners/functions/blooms")
-const DupedToggle = require("@s/listeners/functions/duped")
-const MarksToggle = require("@s/listeners/functions/marks")
+const BloomsToggle = require("@s/listeners/hooks/blooms")
+const DupedToggle = require("@s/listeners/hooks/duped")
+const MarksToggle = require("@s/listeners/hooks/marks")
 
 do -- Features
 	OnChange("field", function(value: Types.ConfigValue?)
@@ -55,7 +55,7 @@ end
 
 do -- Tokens
 	const simple_tasks = {
-		"fuzzbombs",
+		"fuzz_bombs",
 		"combo",
 		"coconuts",
 		"showers",
@@ -110,7 +110,7 @@ do -- Tokens
 
 	OnChange("precise_mark_stand", function(value: Types.ConfigValue?)
 		MarksToggle()
-		EnabledTasks.precisemark = value == true or nil
+		EnabledTasks.precise_mark = value == true or nil
 	end)
 
 	OnChange("scorching", function()
@@ -159,4 +159,4 @@ do
 	OnChange(name, PuffshroomsToggle)
 end
 
-return true
+return nil
