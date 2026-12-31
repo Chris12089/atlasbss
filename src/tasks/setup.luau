@@ -4,6 +4,7 @@
 require("@s/startup/1.home")
 require("@s/startup/2.farming")
 require("@s/startup/5.planters")
+require("@s/startup/8.webhook")
 require("@s/startup/9.settings")
 require("@s/startup/10.config")
 

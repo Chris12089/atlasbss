@@ -26,6 +26,7 @@ const BALLOON_RADIUS = 10
 const CHECK_INTERVAL = 0.25
 
 local active_zones: { Zone }?
+local cached_field: string?
 local next_check = 0
 
 const function get_min_dist_sq(origin: Vector3, group: { Zone }): number
@@ -218,23 +219,26 @@ end
 Manager.Add("overlap", function(context): boolean
 	if context.PreciseMark then
 		active_zones = nil
-		next_check = 0
+		cached_field = nil
 		return true
 	end
 
-	const now = os.clock()
-	if now < next_check then
-		return true
-	end
-
-	next_check = now + CHECK_INTERVAL
 	const field = State.FieldName
-
 	if not field then
+		cached_field = nil
+		active_zones = nil
 		return false
 	end
 
+	const now = os.clock()
+	if cached_field == field and now < next_check then
+		return true
+	end
+
 	active_zones = find_best_overlap(collect_zones(field))
+	cached_field = field
+
+	next_check = now + CHECK_INTERVAL
 	return true
 end, { "NoFarm" })
 

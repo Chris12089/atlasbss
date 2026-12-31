@@ -85,15 +85,24 @@ const function get_time_left(planter: Types.Planter): number?
 	return math.max(target - planter.GrowthPercent * data.MaxGrowth, 0)
 end
 
-return function(planter: Types.Planter): string
-	const name = Harvesting.GetName(planter)
-	const field = Field.Find(planter.Pos) or "Unknown Field"
+const function GetTimer(planter: Types.Planter): string
 	const time_left = get_time_left(planter)
 
 	if time_left then
-		return `{name}: {FormatTime(time_left)} left ({field})`
+		return `{FormatTime(time_left)} left`
 	end
 
 	const percent = math.floor(planter.GrowthPercent * 1000) / 10
-	return `{name}: {string.format("%.1f", percent)}% ({field})`
+	return `{string.format("%.1f", percent)}%`
 end
+
+const function GetText(planter: Types.Planter): string
+	const name = Harvesting.GetName(planter)
+	const field = Field.Find(planter.Pos) or "Unknown Field"
+	return `{name}: {GetTimer(planter)} ({field})`
+end
+
+return {
+	GetTimer = GetTimer,
+	GetText = GetText,
+}
