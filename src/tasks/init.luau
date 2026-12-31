@@ -9,12 +9,9 @@ const EnabledTasks = Manager.EnabledTasks
 const Queue = Manager.Queue
 const Fallback = Manager.Fallback
 
-const IsPlayerFrozen = require("@s/remotes").IsPlayerFrozen
 const Tasks = require("@s/core/tasks")
-
-const Services = require("@s/services")
-const Player = Services.LocalPlayer
-const RunService = Services.RunService
+const IsPlayerFrozen = require("@s/remotes").IsPlayerFrozen
+const RunService = require("@s/services").RunService
 
 const TASK_ERROR_INTERVAL = 1
 const last_task_error: { [string]: number? } = {}
@@ -119,10 +116,6 @@ const function Start()
 	Tasks.Add("farm", function()
 		while RunService.Heartbeat:Wait() do
 			if State.Humanoid.Health == 0 then
-				-- CharacterAdded may have fired while the new root part is still loading.
-				if not Player.Character or Player.Character == State.Character then
-					Player.CharacterAdded:Wait()
-				end
 				task.wait(1)
 				continue
 			end

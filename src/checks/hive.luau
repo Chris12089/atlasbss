@@ -22,8 +22,7 @@ const function claimhive(i: number): boolean
 				break
 			end
 
-			if State.Humanoid.Health == 0 then
-				Player.CharacterAdded:Wait()
+			while State.Humanoid.Health == 0 do
 				task.wait(1)
 			end
 
