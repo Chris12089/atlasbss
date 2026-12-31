@@ -139,7 +139,7 @@ const function claim(name: string, npc: Types.Npc, phase: string, quest: string?
 	const title = if quest then get_quest_title(quest) else "quest"
 	console.Status(nil, if phase == "Start" then "Starting" else "Claiming", title, "from", name)
 
-	if not Move(platform.Position, name) then
+	if not Move(platform.Position, name) or Context.Cancelled or is_asking_for_stickers() then
 		return false
 	end
 
@@ -148,20 +148,28 @@ const function claim(name: string, npc: Types.Npc, phase: string, quest: string?
 		return not Context.Cancelled and not Dialog.Visible and not is_asking_for_stickers()
 	end, 4)
 
+	if Context.Cancelled then
+		return false
+	end
+
 	if is_asking_for_stickers() then
 		console.Log("Giving", name, get_stickers(quest), "for", title)
 		const option = Question.Box.YesButton
 
 		WaitWhile(function()
+			if Context.Cancelled or not is_asking_for_stickers() then
+				return false
+			end
+
 			const conns = getconnections(option.MouseButton1Click)
 			for _, conn in conns do
 				const fn = conn.Function
-				if fn then
+				if fn and not Context.Cancelled and is_asking_for_stickers() then
 					SecureCall(fn, Mask)
 				end
 			end
 
-			return is_asking_for_stickers()
+			return not Context.Cancelled and is_asking_for_stickers()
 		end)
 
 		WaitWhile(function()
