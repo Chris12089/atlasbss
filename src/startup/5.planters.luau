@@ -2,7 +2,7 @@ const Tasks = require("@s/core/tasks")
 const GetUpdateEvent = require("@s/core/config").GetUpdateEvent
 
 const GetPlanters = require("@s/remotes").GetPlanters
-const GetPlanterText = require("@s/features/planters/timer")
+const GetPlanterText = require("@s/features/planters/timer").GetText
 
 const updates = {
 	GetUpdateEvent("planter_timer1"),

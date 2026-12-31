@@ -97,15 +97,7 @@ return function(library: Types.UI)
 				else nil
 
 			if image then
-				const icon = Instance.new("ImageLabel")
-				icon.BackgroundTransparency = 1
-				icon.Image = image
-				icon.Position = UDim2.fromOffset(25, 0)
-				icon.Size = UDim2.fromOffset(20, 20)
-				icon.Parent = switch
-
-				const label = switch.TextButton.TextLabel
-				label.Position = UDim2.fromOffset(50, 0)
+				Utils.AddSwitchIcon(switch, image)
 			end
 
 			switches[switch] = string.lower(pool.Prize.Type) .. string.lower(name)

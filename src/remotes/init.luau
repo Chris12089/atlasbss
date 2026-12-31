@@ -3,6 +3,7 @@ const Services = require("@s/services")
 const SecureCall = require("@s/remotes/secure_call")
 
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const IsBeesmas = Services.ReplicatedFirst.IsBeesmas.Value
 const Activatables = ReplicatedStorage.Activatables
 
 const Events = ReplicatedStorage.Events
@@ -14,7 +15,7 @@ const StatTools2 = require(ReplicatedStorage.StatTools)
 const BuffTile = require(ReplicatedStorage.Gui.TileDisplay.BuffTile)
 const ClientMonsterTools = require(ReplicatedStorage.ClientMonsterTools)
 const LocalPlanters = require(ReplicatedStorage.LocalPlanters).CheckForNearbyHarvestablePlanters
-const IsBeesmas = Services.ReplicatedFirst.IsBeesmas.Value
+const StickerModule = require(ReplicatedStorage.Stickers.StickerTypes)
 
 const CameraTools = require(ReplicatedStorage.CameraTools)
 const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
@@ -204,7 +205,8 @@ return {
 	MemoryMatchGameTypes = require(ReplicatedStorage.MemoryMatchGameTypes),
 
 	--for stickers
-	StickerTypes = debug.getupvalue(require(ReplicatedStorage.Stickers.StickerTypes).GetTypes, 1) :: Types.Stickers,
+	StickerModule = StickerModule,
+	StickerTypes = debug.getupvalue(StickerModule.GetTypes, 1) :: Types.Stickers,
 
 	--for IsAnimating upvalue
 	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
@@ -214,10 +216,17 @@ return {
 
 	EggTypes = debug.getupvalue(require(ReplicatedStorage.EggTypes).Get, 1) :: Types.EggTypes,
 
+	--for webhook
+	BeequipTypes = debug.getupvalue(require(ReplicatedStorage.Beequips.BeequipTypes).GetTypes, 1) :: Types.BeequipTypes,
+	CyclingShop = debug.getupvalue(require(ReplicatedStorage.ShopTools.CyclingShopTools).GetCache, 1) :: Types.CyclingShops,
+
 	--for quests
 	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).Get, 1) :: Types.Collectors,
 	NPCData = debug.getupvalue(NPCs.Get, 1) :: Types.Npcs,
 	QuestData = debug.getupvalue(Quests.Get, 1) :: Types.Quests,
+
+	--for claiming quests
+	StickersTaken = require(ReplicatedStorage.Gui.StickerGiveWarning).StickersTaken,
 
 	GetNextEventPhase = GetNextEventPhase,
 	ResolveOverrideEvent = ResolveOverrideEvent,

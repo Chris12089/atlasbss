@@ -70,7 +70,7 @@ return function()
 			Listeners.Add("flowers1", flowers.DescendantAdded:Connect(added))
 			Listeners.Add("flowers2", flowers.DescendantRemoving:Connect(removing))
 
-			for _, instance in flowers:GetDescendants() do
+			for _, instance in flowers:QueryDescendants("#FireParticles,#LeafBurst,#Sparkles") do
 				added(instance)
 			end
 		end

@@ -21,7 +21,12 @@ const function autofarm(value: Types.ConfigValue?)
 		Manager.Cancel("sprinklers", value, State.Task2, "Cancelled2", true)
 	end
 
-	if value and not Tasks.Get("autodig") then
+	if not value then
+		Tasks.Cancel("autodig")
+		return
+	end
+
+	if not Tasks.Get("autodig") then
 		Tasks.Add("autodig", function()
 			while true do
 				if State.StopDig then
@@ -34,8 +39,6 @@ const function autofarm(value: Types.ConfigValue?)
 				task.wait(t)
 			end
 		end)
-	elseif not value then
-		Tasks.Cancel("autodig")
 	end
 end
 

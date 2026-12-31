@@ -83,15 +83,7 @@ return function(library: Types.UI)
 				end)
 
 				if data.Icons then
-					const icon = Instance.new("ImageLabel")
-					icon.BackgroundTransparency = 1
-					icon.Image = `rbxassetid://{token.Icon}`
-					icon.Position = UDim2.fromOffset(25, 0)
-					icon.Size = UDim2.fromOffset(20, 20)
-					icon.Parent = switch
-
-					const label = switch.TextButton.TextLabel
-					label.Position = UDim2.fromOffset(50, 0)
+					Utils.AddSwitchIcon(switch, `rbxassetid://{token.Icon}`)
 				end
 
 				updates[name] = Config.GetUpdateEvent(id)
