@@ -24,6 +24,7 @@ const LocalBees = require(LocalAnimation.LocalBees) :: any
 
 const Quests = require(ReplicatedStorage.Quests)
 const NPCs = require(ReplicatedStorage.NPCs)
+const CyclingShopTools = require(ReplicatedStorage.ShopTools.CyclingShopTools)
 const GateReqs = {}
 
 const activatables_fns = {
@@ -150,6 +151,10 @@ const function GetPlanters(): { Types.Planter }
 	return debug.getupvalue(LocalPlanters, 1)
 end
 
+const function GetDapperShop(): { [string]: any }
+	return SecureCall(CyclingShopTools.GetCache, ReplicatedStorage.ShopTools.CyclingShopTools)
+end
+
 const function CreateLocalFlyingEntity(
 	id: number,
 	pos: Vector3?,
@@ -183,6 +188,7 @@ return {
 
 	--for planters
 	GetPlanters = GetPlanters,
+	GetDapperShop = GetDapperShop,
 	PlanterTypes = debug.getupvalue(require(ReplicatedStorage.PlanterTypes).GetTypes, 1) :: Types.PlanterTypes,
 
 	--for autodig
