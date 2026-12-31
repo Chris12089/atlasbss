@@ -454,29 +454,29 @@ const function do_glide(
 		const position = root.Position
 		const offset = Vector3.new(target.X - position.X, 0, target.Z - position.Z)
 
-		const remaining = offset:Dot(direction)
 		const elapsed = os.clock() - started
 
 		if elapsed > MIN_OPEN_TIME and humanoid.FloorMaterial ~= Enum.Material.Air then
 			break
 		end
 
-		if offset.Magnitude > 1 then
-			humanoid:Move(offset.Unit, false)
-		else
-			humanoid:Move(Vector3.zero, false)
-		end
+		const distance = offset.Magnitude
+		const move_direction = if distance > 0 then offset.Unit else Vector3.zero
+		humanoid:Move(if distance > 1 then move_direction else Vector3.zero, false)
 
 		if not opened then
-			const facing = root.CFrame.LookVector:Dot(offset.Unit) > 0.97
-			opening = opening or (elapsed >= open_time and facing)
+			if not opening and elapsed >= open_time then
+				opening = root.CFrame.LookVector:Dot(move_direction) > 0.97
+			end
 
 			if opening then
 				opened = toggle_glider(humanoid, root, true)
 			end
 		elseif not closed then
-			const fall = fall_time(player, position.Y - target.Y)
-			closing = closing or remaining <= coast_distance(player, fall)
+			if not closing then
+				const fall = fall_time(player, position.Y - target.Y)
+				closing = offset:Dot(direction) <= coast_distance(player, fall)
+			end
 
 			if closing then
 				closed = toggle_glider(humanoid, root, false)
