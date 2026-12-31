@@ -8,6 +8,7 @@ return {
 	require("@s/ui_schema/7.rbc"),
 	require("@s/ui_schema/8.webhook"),
 	require("@s/ui_schema/9.settings"),
+	require("@s/ui_schema/favorites"),
 	require("@s/ui_schema/10.config"),
 	_G.dev and require("@s/ui_schema/11.dev") or nil,
 }
