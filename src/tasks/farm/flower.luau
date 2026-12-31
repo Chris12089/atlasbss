@@ -64,7 +64,7 @@ Manager.Add("flower", function(context)
 		const range = if context.Origin then context.Range else nil
 		const range_sq = if range then range * range else math.huge
 
-		const origin = if range then context.Origin or start_pos else start_pos
+		const origin = context.Origin
 		const skip_overlap = context.NoFarm or not StateConfig.balloons and not StateConfig.marks
 		const half_x, half_z = x / 2, z / 2
 
@@ -72,11 +72,17 @@ Manager.Add("flower", function(context)
 			const flower_x = field_pos.X + math.random(-half_x, half_x)
 			const flower_z = field_pos.Z + math.random(-half_z, half_z)
 
-			const dx = flower_x - origin.X
-			const dz = flower_z - origin.Z
-			const distance = dx * dx + dz * dz
+			if origin and range then
+				const ox = flower_x - origin.X
+				const oz = flower_z - origin.Z
+				if ox * ox + oz * oz >= range_sq then
+					continue
+				end
+			end
 
-			if distance > 36 and distance < range_sq then
+			const dx = flower_x - start_pos.X
+			const dz = flower_z - start_pos.Z
+			if dx * dx + dz * dz > 36 then
 				const flower = Vector3.new(flower_x, 0, flower_z)
 				if skip_overlap or CheckOverlap(flower) then
 					return FarmParticle(flower, 4)
