@@ -41,15 +41,18 @@ local pending_gain = 0
 Session.Reset()
 
 -- Track separate changes even when earnings and spending occur in the same display interval.
-Listeners.Add("session_honey", honey.Changed:Connect(function(value)
-	const delta = value - last_honey
-	last_honey = value
-	if delta < 0 then
-		spent -= delta
-	else
-		pending_gain += delta
-	end
-end))
+Listeners.Add(
+	"session_honey",
+	honey.Changed:Connect(function(value)
+		const delta = value - last_honey
+		last_honey = value
+		if delta < 0 then
+			spent -= delta
+		else
+			pending_gain += delta
+		end
+	end)
+)
 
 Tasks.Add("home", function()
 	while true do
