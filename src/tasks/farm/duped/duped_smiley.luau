@@ -1,6 +1,5 @@
 const Manager = require("@s/core/manager")
 const Config = require("@s/core/config")
-const State = require("@s/state")
 
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.DupedSmiley
@@ -8,16 +7,9 @@ const Bucket = Items.DupedSmiley
 const Smiley = require("@s/utils/constants/smiley")
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
 
-const FarmParticle = require("@s/movement").FarmParticle
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
-const GetField = require("@s/listeners/get_item_field")
-const CheckRange = require("@s/tasks/farm/utils/check_range")
-const Hit = require("@s/tasks/farm/utils/hit")
-
-const Services = require("@s/services")
-const RunService = Services.RunService
-const WaitWhile = Services.WaitWhile
+const FarmDuped = require("@s/tasks/farm/duped/farm")
 
 const MAP = {
 	scorching = "Scorching Star Aura",
@@ -32,11 +24,6 @@ Manager.Add("duped_smiley", function(context)
 		Manager.EnabledTasks.duped_smiley = nil
 		return false
 	end
-
-	-- stylua: ignore start
-	const field = State.FieldName
-	if not field then return false end
-	-- stylua: ignore end
 
 	local all_conditions_met = true
 	if Config.State.smiley then
@@ -97,64 +84,8 @@ Manager.Add("duped_smiley", function(context)
 		end
 	end
 
-	const start_pos = State.Root.Position
-
-	local id
-	local nearest, nearestd
-
-	for i, data in Bucket do
-		if not all_conditions_met and data.End - os.clock() > 6 then
-			continue
-		end
-
-		const pos = data.Position
-		if GetField(pos, data, Bucket, i) ~= field then
-			continue
-		end
-
-		const dx = pos.X - start_pos.X
-		const dz = pos.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
-
-		if
-			nearestd and distance >= nearestd
-			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
-			or context.Avoid and Hit(context.Avoid, start_pos, pos)
-		then
-			continue
-		end
-
-		id = i
-		nearest = data
-		nearestd = distance
-	end
-
-	if not nearest then
-		return true
-	end
-
-	if not FarmParticle(nearest.Position, 4, Bucket, id) then
-		return false
-	end
-
-	WaitWhile(function()
-		return not context.Cancelled
-			and not context.Cancelled2
-			and nearest ~= nil
-			and not nearest.ChargeStart
-			and id ~= nil
-			and Bucket[id] ~= nil
-	end, 1.5)
-
-	while
-		not context.Cancelled
-		and not context.Cancelled2
-		and nearest.ChargeStart
-		and os.clock() - nearest.ChargeStart < 1
-	do
-		RunService.Heartbeat:Wait()
-	end
-
-	return not context.Cancelled and not context.Cancelled2
+	return FarmDuped(context, Bucket, function(_, data)
+		return not all_conditions_met and data.End - os.clock() > 6
+	end)
 end, { "NoFarm" })
 return nil

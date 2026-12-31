@@ -51,24 +51,25 @@ end
 
 const function GetNextOrder(data: Types.ClientStatCache, refused: { [string]: boolean? }): Types.BlenderOrder?
 	const target = StateConfig.blender_target
+	const eggs: Types.CacheNumberMap = data.Eggs :: any
 	local best: Types.BlenderOrder?
 	local best_owned = math.huge
 
 	for item in StateConfig.blender_items do
 		const name = item:gsub(" ", "")
-		const owned = data.Eggs[name] or 0
+		const owned = eggs[name] or 0
 
 		if not Recipes[name] or owned >= target or owned >= best_owned then
 			continue
 		end
 
-		const affordable = get_affordable(name, data.Eggs)
+		const affordable = get_affordable(name, eggs)
 		local order: Types.BlenderOrder?
 
 		if affordable >= 1 then
 			order = { Recipe = name, Count = math.min(affordable, math.ceil(target - owned)) }
 		elseif StateConfig.blender_ingredients then
-			order = get_first_order(name, 1, table.clone(data.Eggs))
+			order = get_first_order(name, 1, table.clone(eggs))
 		end
 
 		if order and not refused[order.Recipe] then

@@ -12,44 +12,46 @@ const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
 
 const GROUP_ID = 3982592
-local switch_instance: Frame?
+local switch_instance: SwitchInstance?
+
+export type SwitchInstance = Frame & {
+	read TextButton: TextButton & {
+		read TextLabel: TextLabel,
+	},
+}
 
 const function clone_switch()
-	if not switch_instance then
-		const frame = Instance.new("Frame")
-		switch_instance = frame
-
-		frame.BackgroundTransparency = 1
-		frame.Size = UDim2.new(1, -20, 0, 20)
-
-		const switch = Instance.new("TextButton")
-		switch.AutoButtonColor = false
-		switch.BackgroundTransparency = 0.4
-		switch.BorderSizePixel = 0
-		switch.Font = Enum.Font.SourceSans
-		switch.TextColor3 = Color3.new(1, 1, 1)
-		switch.TextSize = 18
-		switch.Size = UDim2.fromOffset(20, 20)
-		AddCorner(switch, 4)
-		switch.Parent = frame
-
-		const label = Instance.new("TextLabel")
-		label.BackgroundTransparency = 1
-		label.Font = Enum.Font.GothamMedium
-		label.TextColor3 = Color3.fromRGB(200, 200, 200)
-		label.TextSize = 13
-		label.TextXAlignment = Enum.TextXAlignment.Left
-		label.Position = UDim2.fromOffset(25, 0)
-		label.Size = UDim2.fromOffset(0, 20)
-		label.Parent = switch
+	if switch_instance then
+		return switch_instance:Clone()
 	end
 
-	return (switch_instance :: Frame & {
-		read TextButton: TextButton & {
-			read UICorner: UICorner,
-			read TextLabel: TextLabel,
-		},
-	}):Clone()
+	const frame = Instance.new("Frame") :: SwitchInstance
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.new(1, -20, 0, 20)
+
+	const switch = Instance.new("TextButton")
+	switch.AutoButtonColor = false
+	switch.BackgroundTransparency = 0.4
+	switch.BorderSizePixel = 0
+	switch.Font = Enum.Font.SourceSans
+	switch.TextColor3 = Color3.new(1, 1, 1)
+	switch.TextSize = 18
+	switch.Size = UDim2.fromOffset(20, 20)
+	AddCorner(switch, 4)
+	switch.Parent = frame
+
+	const label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamMedium
+	label.TextColor3 = Color3.fromRGB(200, 200, 200)
+	label.TextSize = 13
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Position = UDim2.fromOffset(25, 0)
+	label.Size = UDim2.fromOffset(0, 20)
+	label.Parent = switch
+
+	switch_instance = frame
+	return frame:Clone()
 end
 
 return function(

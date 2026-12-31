@@ -6,7 +6,6 @@ const Field = require("@s/movement/field")
 const FieldNames = Field.FieldNames
 
 const Integrations = require("@s/integrations")
-const HttpRequest = Integrations.Req
 const GetUrl = Integrations.GetUrl
 
 const State = require("@s/state")
@@ -16,8 +15,10 @@ const Services = require("@s/services")
 const Players = Services.Players
 const Player = Services.LocalPlayer
 const HttpService = Services.HttpService
+const WaitWhile = Services.WaitWhile
 
 local socket: typeof(WebSocket.connect(nil :: any))?
+const honey_images: { [number]: (string | false)? } = {}
 
 const function Send(msg: { [string]: any })
 	if not socket then
@@ -34,6 +35,36 @@ const function Send(msg: { [string]: any })
 			socket:Send(json)
 		end
 	end)
+end
+
+const function GetHoneyImage(data: { [string]: string | number }): string?
+	if not socket then
+		return nil
+	end
+
+	const id = math.random(1, 1000000)
+	honey_images[id] = false
+
+	Send({
+		type = "honey_image",
+		data = data,
+		id = id,
+	})
+
+	WaitWhile(function()
+		return socket ~= nil and honey_images[id] == false
+	end, 5)
+
+	const image = honey_images[id]
+	honey_images[id] = nil
+
+	if not image then
+		const console = assert(State.Console)
+		console.Error("Failed to get honey image")
+		return nil
+	end
+
+	return image
 end
 
 Field.OnFollow(function(name)
@@ -125,37 +156,11 @@ const function connect()
 					type = "ack",
 				}))
 			end
-		elseif char == "g" then
-			const json = HttpService:JSONEncode({
-				username = "Atlas BSS",
-				avatar_url = GetUrl("icon.png"),
-				embeds = {
-					{
-						author = {
-							name = `{if string.sub(message, 2, 2) == "t" then "Webhook Test" else "Atlas BSS"} - {identifyexecutor()}`,
-							icon_url = GetUrl("icon.png"),
-						},
-						image = {
-							url = "attachment://image.png",
-						},
-					},
-				},
-			})
-
-			const formData = '--boundary\nContent-Disposition: form-data; name="payload_json"\n\n'
-				.. json
-				.. "\n"
-				.. '--boundary\nContent-Disposition: form-data; name="file[0]"; filename="image.png"\n'
-				.. "Content-Type: image/png\n\n"
-				.. string.sub(message, 3)
-				.. "\n--boundary--"
-
-			HttpRequest({
-				Method = "POST",
-				Url = StateConfig.webhook_graph_url,
-				Headers = { ["Content-Type"] = "multipart/form-data; boundary=boundary" },
-				Body = formData,
-			}, "Failed to send graph:")
+		elseif char == "h" then
+			const ok, id, start = pcall(string.unpack, ">I8", message, 2)
+			if ok and type(id) == "number" and type(start) == "number" and honey_images[id] == false then
+				honey_images[id] = string.sub(message, start)
+			end
 		end
 	end)
 
@@ -203,5 +208,6 @@ return {
 	Close = Close,
 	Connect = Refresh,
 	FollowPlayer = FollowPlayer,
+	GetHoneyImage = GetHoneyImage,
 	Send = Send,
 }

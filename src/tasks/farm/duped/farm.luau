@@ -78,5 +78,5 @@ return function(
 		RunService.Heartbeat:Wait()
 	end
 
-	return true
+	return not context.Cancelled and not context.Cancelled2
 end
