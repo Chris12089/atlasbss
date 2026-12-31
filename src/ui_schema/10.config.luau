@@ -1,8 +1,8 @@
 const UI = require("@s/ui_schema/builder")
 const State = require("@s/state")
 
-const Autoload = require("@s/utils/autoload")
-const Utils = require("@s/utils/config")
+const Autoload = require("@s/features/config/autoload")
+const Utils = require("@s/features/config/files")
 
 return UI.Tab("Config", "rbxassetid://10747372167", {
 	UI.Folder("Config", {

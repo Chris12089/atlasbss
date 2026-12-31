@@ -90,18 +90,12 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Folder("Wind Shrine", {
 			UI.Switch("Auto Wind Shrine", "windshrine", false),
 			UI.Switch("Farm Winds", "winds_farm", false),
-			UI.Switch("Ignore Quests", "winds_ignore_quests", false, {
-				Tooltip = "Farms fields with winds before doing quests",
-				Indent = true,
-				ShowIf = { Id = "winds_farm" },
+			UI.Dropdown("Allowed Fields", "winds_fields_bl", nil, {}, {
+				Field = true,
+				Multiple = true,
+				Blacklist = true,
+				Values = Field.List,
 			}),
-			UI.Dropdown(
-				"Allowed Fields",
-				"winds_fields_bl",
-				nil,
-				{},
-				{ Field = true, Multiple = true, Blacklist = true, Values = Field.List }
-			),
 			UI.TextBox("Item Name", "windshrine_item", "Gumdrops", { Width = 200 }),
 			UI.TextBox("Amount", "windshrine_amount", 1, { Width = 200, Number = true }),
 			UI.Button("Check Favour", "windshrine_check_favour"),
@@ -110,7 +104,10 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Items", {
 		UI.Folder("Stickers", {
 			UI.Switch("Auto Sticker Stacker", "stacker", false),
-			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true),
+			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true, {
+				Indent = true,
+				ShowIf = { Id = "stacker" },
+			}),
 			UI.Button("Configure Stickers", "sticker_stacker_open"),
 
 			UI.Switch("Auto Discard Stickers", "stacker_discard", false, {
@@ -130,7 +127,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 				"Gifted Gold Egg",
 				"Gifted Diamond Egg",
 				"Gifted Mythic Egg",
-			}, nil, { Multiple = true }),
+			}, nil, { Multiple = true, Indent = true, ShowIf = { Id = "printer" } }),
 		}, { Enabled = true }),
 
 		UI.Folder("Dapper Bear Shop", {

@@ -21,7 +21,10 @@ const PRIVATE_FIELDS: { [string]: boolean? } = {
 	private_server_link = true,
 	webhook_url = true,
 	webhook_graph_url = true,
+	webhook_disconnect_id = true,
 	dashboard_key = true,
+	stacker_discard = true,
+	discard_stickers = true,
 }
 
 const function IsPrivate(id: string): boolean

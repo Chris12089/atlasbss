@@ -11,10 +11,10 @@
 	"luau-lsp.studioPlugin.enabled": false,
 	"luau-lsp.fflags.enableNewSolver": true,
 	"luau-lsp.types.definitionFiles": {
-		"exploit": ".vscode/exploit.types.luau",
+		"exploit": ".vscode/exploit.types.luau"
 	},
 	"luau-lsp.fflags.override": {
-		"LuauTableTypeMaximumStringifierLength": "1000",
+		"LuauTableTypeMaximumStringifierLength": "1000"
 	},
 	"luau-lsp.diagnostics.workspace": true,
 	"luau-lsp.ignoreGlobs": [
@@ -23,5 +23,5 @@
 		"dist/**",
 		"priv/backup/**",
 		"*.lua"
-	],
+	]
 }

@@ -13,9 +13,9 @@ const DupedTokens = require("@s/utils/constants/priority/duped")
 const Tokens = require("@s/utils/constants/priority/tokens")
 
 const folders = {
-	{ Title = "Ability Tokens", Lists = { DupedTokens, Tokens.Ability }, Icons = true },
-	{ Title = "Loot", Lists = { Tokens.Loot }, Icons = true },
-	{ Title = "Treats", Lists = { Tokens.Treats }, Icons = true },
+	{ Title = "Ability Tokens", Lists = { DupedTokens, Tokens.Ability } },
+	{ Title = "Loot", Lists = { Tokens.Loot } },
+	{ Title = "Treats", Lists = { Tokens.Treats } },
 }
 
 local modal_instance: Frame?
@@ -82,15 +82,10 @@ return function(library: Types.UI)
 					Config.Set("priority_tokens", updated)
 				end)
 
-				if data.Icons then
-					const icon = Instance.new("ImageLabel")
-					icon.BackgroundTransparency = if token.Color then 0 else 1
-					icon.Image = `rbxassetid://{token.DisplayIcon or token.Icon}`
-					icon.Position = UDim2.fromOffset(25, 0)
-					icon.Size = UDim2.fromOffset(20, 20)
-					icon.Parent = switch
-
+				const icon = Utils.AddSwitchIcon(switch, `rbxassetid://{token.DisplayIcon or token.Icon}`)
+				if i == 1 then
 					if token.Color then
+						icon.BackgroundTransparency = 0
 						icon.BackgroundColor3 = token.Color
 					end
 
@@ -101,9 +96,6 @@ return function(library: Types.UI)
 					const corner = Instance.new("UICorner")
 					corner.CornerRadius = UDim.new(0.5, 0)
 					corner.Parent = icon
-
-					const label = switch.TextButton.TextLabel
-					label.Position = UDim2.fromOffset(50, 0)
 				end
 
 				updates[name] = Config.GetUpdateEvent(id)

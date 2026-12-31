@@ -100,13 +100,14 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		}, { Enabled = true }),
 
 		UI.Folder("Farm Settings", {
+			UI.Button("Farming Priorities", "farm_priorities_open"),
 			UI.Switch("Auto Gummy Star", "gummy_star", true),
 
 			UI.Switch("Farm Blooms", "blooms", false, { Settings = "blooms_open" }),
 			UI.Switch("Farm Petals", "petals", true, { Settings = "petals_open" }),
 			UI.Switch("Farm Lobs", "lobs", true, { Settings = "lobs_open" }),
 
-			UI.Switch("Farm Fuzz Bombs", "fuzzbombs", false),
+			UI.Switch("Farm Fuzz Bombs", "fuzz_bombs", false),
 			UI.Switch("Farm Leaves", "leaves", false),
 			UI.Switch("Farm Marks", "marks", false),
 
@@ -196,7 +197,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				"Micro Converter",
 				"Ticket Converters",
 				"Whirligig",
-			}, nil, { Multiple = true, Width = 250, ShowIf = { Id = "convert_instant" } }),
+			}, nil, { Multiple = true, Width = 250, Indent = true, ShowIf = { Id = "convert_instant" } }),
 
 			UI.Switch("Collect Festive Blessing", "convert_festive_gift", false),
 			UI.Switch("Convert Only When In Field", "convert_field", false),
@@ -205,7 +206,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 		UI.Folder("Balloon Settings", {
 			UI.Switch("Convert Hive Balloon", "convert_balloon", false),
-			UI.Slider("Convert Balloon At (blessing minutes)", "convert_balloon_at", 5, 55, 30),
+			UI.Slider("Convert Balloon At (blessing minutes)", "convert_balloon_at", 5, 55, 30, { Indent = true, ShowIf = { Id = "convert_balloon" } }),
 			UI.Switch("Use Enzymes For Converting Balloon", "convert_enzymes", false),
 
 			UI.Switch("Convert Balloon When Bag Full", "convert_balloon_bag", false),
