@@ -4,7 +4,7 @@ const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 
 const AvoidContext = require("@s/tasks/farm/avoid/context")
-const UseMaterials = require("@s/tasks/farm/utils/mob_materials")
+const UseMaterials = require("@s/tasks/farm/avoid/mob_materials")
 
 local mondo_body: BasePart?
 

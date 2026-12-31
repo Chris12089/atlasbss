@@ -103,7 +103,7 @@ return function(ui: Types.UI): Search
 		shown = 0
 
 		if search_query == "" then
-			result_count.Text = "Search settings by name or section"
+			result_count.Text = "Search settings by name"
 		else
 			local total = 0
 			for _, item in items do

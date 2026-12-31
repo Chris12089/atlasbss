@@ -259,7 +259,12 @@ return function(): boolean
 			end
 
 			if #available == 0 then
-				break
+				if count(matched) == num_tiles then
+					break
+				end
+
+				task.wait(0.15)
+				continue
 			end
 
 			const index = available[math.random(#available)]
