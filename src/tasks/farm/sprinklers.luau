@@ -37,16 +37,19 @@ Manager.Add("sprinklers", function(context)
 		return true
 	end
 
+	const spot = context.OneSprinkler
+	const placed = if spot then State.SprinklersSpot == spot else State.SprinklersField == field
+
 	const follow_only = StateConfig.follow ~= "None" and StateConfig.follow_sprinkler_only
-	if State.SprinklersField == field or follow_only and StateFollow.Field ~= field then
+	if placed or follow_only and StateFollow.Field ~= field then
 		return true
 	end
 
 	const sprinkler = Cache().EquippedSprinkler
 	local positions: { Vector3 }
 
-	if context.OneSprinkler and context.Origin then
-		positions = { context.Origin }
+	if spot then
+		positions = { spot }
 	elseif sprinkler == "The Supreme Saturator" or sprinkler == "Basic Sprinkler" then
 		positions = { field_pos }
 	else
@@ -95,7 +98,8 @@ Manager.Add("sprinklers", function(context)
 		end
 	end
 
-	State.SprinklersField = field
+	State.SprinklersField = if spot then nil else field
+	State.SprinklersSpot = spot
 	return true
 end, { "ComboField", "NoFarm", "SkipSprinklers" })
 return nil
