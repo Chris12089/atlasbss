@@ -30,6 +30,7 @@
 					"search.exclude": {
 						"priv/backup/": true,
 						"priv/types_gen/": true,
+						"priv/1.0/": true,
 						"priv/1.2/": true
 					}
 				},

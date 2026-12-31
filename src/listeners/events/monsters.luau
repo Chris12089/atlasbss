@@ -43,7 +43,7 @@ const function set_boss(key: BossKey, model: Model?)
 	Items[key] = model
 
 	if key == "StumpSnail" then
-		EnabledTasks.avoidsnail = if model then true else nil
+		EnabledTasks.avoid_snail = if model then true else nil
 	end
 end
 
@@ -55,7 +55,7 @@ const function added(instance: Instance)
 	const name = instance.Name
 	if name == "Mondo Chick (Lvl 8)" then
 		Items.Mondo = instance
-		EnabledTasks.avoidmondo = true
+		EnabledTasks.avoid_mondo = true
 
 		if State.Task1 and EnabledTasks.mondo then
 			Context.Cancelled = true
@@ -115,18 +115,13 @@ const function added(instance: Instance)
 			}
 
 			EnabledTasks.vicious = StateConfig.vicious
-			EnabledTasks.avoidvicious = true
+			EnabledTasks.avoid_vicious = true
 		else
 			Items.Aphid[instance] = { Field = field, Root = root }
-			EnabledTasks.avoidaphid = true
+			EnabledTasks.avoid_aphid = true
 		end
 	else
 		Mobs[instance] = true
-		const t1 = State.Task1
-
-		if t1 and t1.Name == "antchallenge" then
-			Context.Cancelled = true
-		end
 
 		if
 			StateConfig.avoid_mobs
@@ -144,7 +139,7 @@ const function added(instance: Instance)
 				const value = target.Value
 
 				if value and value.Name == Player.Name then
-					Manager.Cancel("avoidmobs", true, State.Task2, "Cancelled2", true)
+					Manager.Cancel("avoid_mobs", true, State.Task2, "Cancelled2", true)
 				end
 			end
 		end
@@ -160,15 +155,15 @@ const function removed(instance: Instance)
 		set_boss(key, nil)
 	elseif Items.Mondo == instance then
 		Items.Mondo = nil
-		EnabledTasks.avoidmondo = nil
+		EnabledTasks.avoid_mondo = nil
 	elseif vicious and vicious.Instance == instance then
 		Items.Vicious = nil
-		EnabledTasks.avoidvicious = nil
+		EnabledTasks.avoid_vicious = nil
 		EnabledTasks.vicious = nil
 	elseif Items.Aphid[instance] then
 		Items.Aphid[instance] = nil
 		if not next(Items.Aphid) then
-			EnabledTasks.avoidaphid = nil
+			EnabledTasks.avoid_aphid = nil
 		end
 	elseif Mobs[instance] then
 		Mobs[instance] = nil
@@ -189,4 +184,4 @@ for _, instance in monsters:GetChildren() do
 	task.spawn(added, instance)
 end
 
-return true
+return nil

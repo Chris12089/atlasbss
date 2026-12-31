@@ -1,11 +1,12 @@
-const State = require("@s/state")
-const Context = State.Context
+const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 
-const Types = require("@s/types")
+const State = require("@s/state")
+const Context = State.Context
+
 const Remotes = require("@s/remotes")
-const FormatNum = require("@s/utils/format").FormatNum
 const WaitWhile = require("@s/services").WaitWhile
+const FormatNum = require("@s/utils/format").FormatNum
 
 const function normalize(name: string): string
 	return (string.gsub(string.lower(name), "%s", ""))
@@ -43,22 +44,24 @@ const function GetCooldown(data: Types.ClientStatCache): number
 
 	const item = FindItem()
 	const amount = math.floor(StateConfig.windshrine_amount)
+
 	const can_donate = item and amount >= 1 and (data.Eggs[item] or 0) >= amount
 	return if can_donate then 0 else 30
 end
 
 const function Donate(): boolean
-	const console = assert(State.Console)
 	const item, display_name = FindItem()
 	const amount = math.floor(StateConfig.windshrine_amount)
 
-	console.Status(nil, "Donating", amount, display_name, "to Wind Shrine")
+	const console = assert(State.Console)
+	console.Status(nil, `Donating {amount}x {display_name} to Wind Shrine`)
+
 	Remotes.Event.WindShrineDonation(assert(item), amount)
 	Remotes.Event.WindShrineTrigger()
 
 	return WaitWhile(function()
 		return not Context.Cancelled and time_left(Remotes.Cache()) <= 0
-	end, 5) and not Context.Cancelled
+	end, 4) and not Context.Cancelled
 end
 
 const function CheckFavour()
