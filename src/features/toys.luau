@@ -73,7 +73,11 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 		return false
 	elseif
 		name == "Night Memory Match"
-		and (Lighting.ClockTime < 19 and Lighting.ClockTime > 5 or State.Humanoid.WalkSpeed > 50)
+		and (
+			Lighting.ClockTime < 19 and Lighting.ClockTime > 5
+			or State.Humanoid.WalkSpeed < 29
+			or State.Humanoid.WalkSpeed > 50
+		)
 	then
 		return false
 	elseif
