@@ -231,6 +231,7 @@ Manager.Add("overlap", function(): boolean
 
 	active_zones = find_best_overlap(collect_zones(field))
 	cached_field = field
+
 	next_check = now + CHECK_INTERVAL
 	return true
 end, { "NoFarm" })
