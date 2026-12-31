@@ -154,6 +154,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Farm Coconuts", "coconuts", true),
 			UI.Switch("Farm Showers", "showers", true),
+			UI.Switch("Farm Meteors", "meteors", true),
 		}, { Right = true, Enabled_D = true }),
 	}),
 
