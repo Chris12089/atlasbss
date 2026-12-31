@@ -48,7 +48,7 @@ const function AddPadding(parent: Instance, values: PaddingValues)
 	return padding
 end
 
-const function AddSwitchIcon(switch: Types.SwitchInstance, image: string)
+const function AddSwitchIcon(switch: Types.SwitchInstance, image: string): ImageLabel
 	const icon = Instance.new("ImageLabel")
 	icon.BackgroundTransparency = 1
 	icon.Image = image
@@ -58,6 +58,7 @@ const function AddSwitchIcon(switch: Types.SwitchInstance, image: string)
 
 	const label = switch.TextButton.TextLabel
 	label.Position = UDim2.fromOffset(50, 0)
+	return icon
 end
 
 -- stylua: ignore
