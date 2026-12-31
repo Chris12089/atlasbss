@@ -24,6 +24,8 @@ require("@s/listeners/events/rbc")
 
 --the game ignores clicks right after a menu opens
 const MENU_DELAY = 0.5
+--the amulet popup ignores its buttons for the first half second
+const AMULET_DELAY = 0.7
 const START_TIMEOUT = 15
 const MAX_START_ATTEMPTS = 4
 const GOLD_COG_TIME = 120
@@ -39,6 +41,7 @@ local others_can_run = false
 local next_pass = 0
 local notified: string?
 local unknown_since: number?
+local amulet_seen: number?
 
 const function wait_for(seconds: number, let_others_run: boolean?)
 	next_action = os.clock() + seconds
@@ -74,6 +77,16 @@ const function amulet_waiting(): boolean
 	const frame = popup:FindFirstChild("AmuletFrame")
 	const info = if frame then frame:FindFirstChild("InfoNew") else nil
 	return info ~= nil and info:IsA("TextLabel") and info.Text ~= ""
+end
+
+--- Presses No on the amulet popup, the same thing the button does: keeps the old amulet
+const function keep_old_amulet()
+	const popup = ScreenGui:FindFirstChild("RewardsPopUp")
+	const button = if popup then popup:FindFirstChild("NoButton") else nil
+
+	if button and button:IsA("GuiButton") then
+		firesignal(button.MouseButton1Click)
+	end
 end
 
 const function field_available(name: string): boolean
@@ -497,6 +510,24 @@ Manager.Add("rbc", function(context)
 		Remotes.CloseRBCPrompt()
 		wait_for(3)
 		return false
+	end
+
+	--the rewards popup can offer a new amulet, with Auto Keep Old it is answered here so nothing waits on it
+	if amulet_waiting() then
+		if StateConfig.amulet_cog_old then
+			const seen = amulet_seen or now
+			amulet_seen = seen
+
+			if now - seen >= AMULET_DELAY then
+				status("Keeping your old amulet")
+				keep_old_amulet()
+				amulet_seen = nil
+				wait_for(1)
+			end
+			return false
+		end
+	else
+		amulet_seen = nil
 	end
 
 	--menus come first, the round state isn't reliable while one is open
