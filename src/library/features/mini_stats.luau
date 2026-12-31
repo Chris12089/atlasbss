@@ -321,12 +321,12 @@ return function(screen: ScreenGui)
 		start = point
 	end)
 	drag.DragEnd:Connect(function(point: Vector2)
-		if locked or not start then
+		const origin = start
+		start = nil
+		if locked or not origin then
 			return
 		end
-		const tap = (point - start).Magnitude < 4
-		start = nil
-		if tap then
+		if (point - origin).Magnitude < 4 then
 			collapse()
 		else
 			const pos = header.AbsolutePosition - panel.AbsolutePosition
