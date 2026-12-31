@@ -1,6 +1,6 @@
 export type Schema = { read SchemaTab? }
 export type ShowIf = {
-	read Id: string | boolean | { string },
+	read Id: string | boolean,
 	read Value: (string | boolean)?,
 }
 
