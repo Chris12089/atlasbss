@@ -4,7 +4,7 @@ const UI = require("@s/ui_schema/builder")
 const Petals = require("@s/utils/constants/petals")
 const Total = #Petals
 
-return function(title: string, prefix: string)
+const function create(title: string, prefix: string): Types.SchemaTab
 	const folders: { Types.SchemaFolder } = {}
 
 	for _, petal in Petals do
@@ -25,3 +25,8 @@ return function(title: string, prefix: string)
 
 	return UI.Tab(title, "", folders)
 end
+
+return {
+	create("Bloom Priorities", "blooms_"),
+	create("Petal Priorities", "petals_"),
+}
