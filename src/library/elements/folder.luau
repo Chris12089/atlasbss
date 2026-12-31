@@ -200,8 +200,23 @@ return function(
 		}):Play()
 	end
 
-	header.Activated:Connect(function()
-		SetOpen(not is_open)
+	-- taps must register on touch devices, where Activated is unreliable;
+	-- mirror the mobile toggle's drag-magnitude tap detection
+	const drag = Instance.new("UIDragDetector")
+	drag.Parent = header
+
+	local drag_start: Vector2?
+
+	drag.DragStart:Connect(function(position: Vector2)
+		drag_start = position
+	end)
+
+	drag.DragEnd:Connect(function(position: Vector2)
+		if drag_start and (position - drag_start).Magnitude < 4 then
+			SetOpen(not is_open)
+		end
+
+		drag_start = nil
 	end)
 
 	if enabled or enabled_when_desktop and State.Desktop then
