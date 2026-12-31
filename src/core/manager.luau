@@ -16,6 +16,17 @@ const Fallback: { Task } = {}
 const EnabledTasks: { [Types.TaskName]: boolean? } = {}
 const Priorities: { [Types.TaskName]: number? } = {}
 
+const function index_priorities(names: { string }): { [string]: number? }
+	const indexes: { [string]: number? } = {}
+	for i, name in names do
+		indexes[name] = indexes[name] or i
+	end
+	return indexes
+end
+
+const farm_priorities = index_priorities(Order.farm)
+const main_priorities = index_priorities(Order.main)
+
 const function find_priority_index(list: { Task }, target_prio: number, high: number, inclusive: boolean): number
 	local low = 1
 
@@ -38,8 +49,8 @@ const function Add(
 	fn: (Types.Context, ...any) -> boolean | string,
 	skip_conditions: { Types.TaskSkipCondition? }?
 )
-	const farm_priority = table.find(Order.farm, name)
-	const priority = farm_priority or assert(table.find(Order.main, name))
+	const farm_priority = farm_priorities[name]
+	const priority = farm_priority or assert(main_priorities[name])
 	const target_queue = if farm_priority then Fallback else Queue
 
 	Priorities[name] = priority
@@ -68,7 +79,7 @@ const function Remove(name: Types.TaskName)
 	-- stylua: ignore end
 
 	Priorities[name] = nil
-	const target_queue = if table.find(Order.farm, name) then Fallback else Queue
+	const target_queue = if farm_priorities[name] then Fallback else Queue
 	const start_index = find_priority_index(target_queue, prio, #target_queue, false)
 
 	for i = start_index, #target_queue do
@@ -85,12 +96,13 @@ const function Remove(name: Types.TaskName)
 end
 
 const function SetOrder(names: { string })
+	const requested = index_priorities(names)
 	const indexes: { number } = {}
 	const priorities: { number } = {}
 	const entries: { [string]: Task? } = {}
 
 	for i, entry in Fallback do
-		if table.find(names, entry.Name) then
+		if requested[entry.Name] then
 			table.insert(indexes, i)
 			table.insert(priorities, entry.Priority)
 			entries[entry.Name] = entry
