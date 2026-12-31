@@ -322,7 +322,10 @@ const function on_event(name: string, t: unknown): ...unknown
 		if is_hidden("Flames") then
 			return
 		end
-	elseif name == "PuffshroomSporeThrow" and StateConfig.puffs_enabled then
+	elseif
+		name == "PuffshroomSporeThrow"
+		and (StateConfig.puffs_enabled or StateConfig.quest_enabled and StateConfig.quest_puffs)
+	then
 		const data = t :: Types.PuffshroomSporeEventData
 		const start_pos, end_pos = data.Start, data.End
 
