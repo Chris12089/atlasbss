@@ -29,6 +29,8 @@ const FieldAvailable = require("@s/features/field_available")
 const Config = require("@s/core/config")
 
 local plant_amount_left = 0
+local amount_version = 0
+local pending_until = 0
 local planted_sprout: Instance?
 
 const function update_amount_label()
@@ -40,6 +42,7 @@ end
 
 Config.OnChange("sprouts_amount", function(value)
 	if type(value) == "number" and value >= 0 and value % 1 == 0 then
+		amount_version += 1
 		plant_amount_left = value
 		update_amount_label()
 
@@ -59,6 +62,10 @@ const function find_sprout(field: string): (Instance?, Types.Sprout?)
 end
 
 const function can_plant(): boolean
+	if os.clock() < pending_until then
+		return false
+	end
+
 	if not StateConfig.sprouts_plant or plant_amount_left <= 0 or not FieldAvailable(StateConfig.field) then
 		return false
 	end
@@ -75,6 +82,41 @@ const function can_plant(): boolean
 	return not day_only and not night_only
 		or night_only and not is_day
 		or day_only and is_day
+end
+
+const function request_bean(): boolean
+	if not can_plant() or Context.Cancelled then
+		return false
+	end
+
+	const before = Cache()
+	const beans = before.Eggs.MagicBean or 0
+	const last = before.PlayerActiveTimes["Magic Bean"] or 0
+	const version = amount_version
+	const deadline = os.clock() + 5
+	pending_until = deadline
+	Remotes.Event.PlayerActivesCommand({
+		Name = "Magic Bean",
+	})
+
+	-- A sprout can belong to another player. Only count a change in our own stats.
+	task.defer(function()
+		while pending_until == deadline and os.clock() <= deadline do
+			const stats = Cache()
+			const used = stats.PlayerActiveTimes["Magic Bean"] or 0
+			if used > last or (stats.Eggs.MagicBean or 0) < beans then
+				pending_until = 0
+				if version == amount_version then
+					plant_amount_left -= 1
+					update_amount_label()
+				end
+				return
+			end
+			RunService.Heartbeat:Wait()
+		end
+	end)
+
+	return true
 end
 
 const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
@@ -152,15 +194,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 		else
 			const last = Cache().PlayerActiveTimes["Magic Bean"]
 
-			if not last or workspace:GetServerTimeNow() - last > 5 then
-				plant_amount_left -= 1
-				update_amount_label()
-				--todo webhook.stats["Total Sprouts"] += 1
-
-				Remotes.Event.PlayerActivesCommand({
-					Name = "Magic Bean",
-				})
-
+			if (not last or workspace:GetServerTimeNow() - last > 5) and request_bean() then
 				const console = assert(State.Console)
 				console.Log("Planting sprout in", data.Field)
 
@@ -206,12 +240,9 @@ const function plant_sprout(): boolean
 			end
 		end
 
-		plant_amount_left -= 1
-		update_amount_label()
-
-		Remotes.Event.PlayerActivesCommand({
-			Name = "Magic Bean",
-		})
+		if not request_bean() then
+			return not Context.Cancelled
+		end
 
 		WaitWhile(function()
 			return not Context.Cancelled and not find_sprout(StateConfig.field)
