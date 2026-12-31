@@ -5,6 +5,7 @@ export type CacheTotals = {
 	GBCRem: number?,
 	Kills: CacheNumberMap,
 	QuestPoolCounts: { [string]: number },
+	Bundles: CacheNumberMap?,
 }
 
 export type HiveBalloonData = {
@@ -74,7 +75,6 @@ export type BeeFile = {
 
 export type ClientStatCache = {
 	RoboChallenges: { ActiveChallenge: RBCChallenge? }?,
-	Totals: { Bundles: CacheNumberMap? }?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Beequips: {

@@ -441,14 +441,14 @@ const function play_round(
 
 	if StateConfig.rbc_mask and round >= StateConfig.rbc_mask_min_round then
 		--or the convert mask task would swap it back
-		context.IgnoreMask = true
+		context.SkipMask = true
 	end
 
 	for i, task in quest.Tasks do
 		const done = progress[i]
 		if (task.Type == "Collect Tokens" or task.Type == "Make Honey") and not (done and done[1] >= 1) then
 			--also collect honey tokens
-			context.Loot2 = true
+			context.LootTreats = true
 			break
 		end
 	end
