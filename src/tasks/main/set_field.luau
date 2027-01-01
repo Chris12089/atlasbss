@@ -1,9 +1,11 @@
 const Manager = require("@s/core/manager")
+const State = require("@s/state")
+
+const Field = require("@s/movement/field")
+const IsMobReady = require("@s/remotes").IsMobReady
+
 const Config = require("@s/core/config")
 const StateConfig = Config.State
-const IsMobReady = require("@s/remotes").IsMobReady
-const Field = require("@s/movement/field")
-const State = require("@s/state")
 
 Manager.Add("set_field", function()
 	local field = StateConfig.field
@@ -21,6 +23,7 @@ Manager.Add("set_field", function()
 	if reason then
 		const previous = StateConfig.field
 		Config.Set("field", field, true)
+
 		const notify = assert(State.Notify)
 		notify("Field switched", `Switched from {previous} to {field} because {reason}.`, { Persistent = true })
 		console.Log(`Switched from {previous} to {field} ({reason})`)
