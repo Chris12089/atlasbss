@@ -42,5 +42,5 @@ return function(target: Vector3, delay: number, duration: number): boolean
 		humanoid.Jump = true
 	end
 
-	return WaitUntilLanded(character, humanoid)
+	return WaitUntilLanded(character, humanoid) and root.Position.Y >= target.Y - 6
 end
