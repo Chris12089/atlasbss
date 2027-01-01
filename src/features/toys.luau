@@ -6,9 +6,13 @@ const Context = State.Context
 const StateConfig = require("@s/core/config").State
 
 const Remotes = require("@s/remotes")
+const WindShrine = require("@s/features/wind_shrine")
+
+const Items = require("@s/listeners/state").Items
+const Farm = require("@s/tasks").Farm
+
 const Movement = require("@s/movement")
 const Field = require("@s/movement/field")
-const Farm = require("@s/tasks").Farm
 
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
@@ -29,6 +33,7 @@ const bee_reqs: { [string]: number? } = {
 	["Snow Machine"] = 10,
 	["Treat Dispenser"] = 10,
 	["Memory Match"] = 10,
+	["Instant Converter B"] = 10,
 
 	["Sprout Summoner"] = 15,
 	["Mythic Meteor Shower"] = 15,
@@ -41,10 +46,12 @@ const bee_reqs: { [string]: number? } = {
 	["Free Ant Pass Dispenser"] = 20,
 
 	["Sticker Printer"] = 25,
+	["Instant Converter C"] = 25,
 	["Onett's Lid Art"] = 30,
 	["Night Memory Match"] = 30,
 	["Free Robo Pass Dispenser"] = 30,
 
+	["Wind Shrine"] = 35,
 	["Extreme Memory Match"] = 35,
 	["Coconut Dispenser"] = 35,
 }
@@ -66,7 +73,11 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 		return false
 	elseif
 		name == "Night Memory Match"
-		and (Lighting.ClockTime < 19 and Lighting.ClockTime > 5 or State.Humanoid.WalkSpeed > 50)
+		and (
+			Lighting.ClockTime < 19 and Lighting.ClockTime > 5
+			or State.Humanoid.WalkSpeed < 29
+			or State.Humanoid.WalkSpeed > 50
+		)
 	then
 		return false
 	elseif
@@ -91,7 +102,7 @@ end
 
 const function get_printer_egg(data: Types.ClientStatCache): string?
 	for egg in StateConfig.printer_eggs do
-		const key = egg:gsub(" Egg", ""):gsub(" ", "")
+		const key = egg:gsub(" Egg", ""):gsub(" ", "") :: Types.EggTypeName
 		const amount = data.Eggs[key] or 0
 
 		if amount > 0 then
@@ -104,6 +115,10 @@ end
 const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCache): number
 	if not checks(name, data) or name == "Glue Dispenser" and (data.Eggs.Gumdrops or 0) <= 0 then
 		return 30
+	end
+
+	if name == "Wind Shrine" then
+		return WindShrine.GetCooldown(data)
 	end
 
 	const now = workspace:GetServerTimeNow()
@@ -165,7 +180,7 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 	return if text and color ~= "Red" then 0 else 30
 end
 
-const function collect_loot(name: string): boolean
+const function collect_loot(name: string, platform_pos: Vector3): boolean
 	-- stylua: ignore
 	const field = if name == "Snow Machine" then "Blue Flower Field"
 		elseif name == "Honeystorm" then "Clover Field"
@@ -176,33 +191,55 @@ const function collect_loot(name: string): boolean
 	end
 
 	const options: Types.Context = {
-		Loot = true,
-		Loot2 = name ~= "Snow Machine",
-		IgnoreMask = true,
-		IgnoreMats = true,
-		IgnoreConvert = true,
-		IgnoreSprinklers = true,
-		IgnoreStatus = true,
+		NoFarm = true,
+		LootOnly = name ~= "Wind Shrine",
+		LootTreats = name ~= "Snow Machine" and name ~= "Honeystorm",
+
+		SkipMask = true,
+		SkipMats = true,
+		SkipConvert = true,
+		SkipSprinklers = true,
+		SkipStatus = true,
 	}
 
 	if not field then
-		options.Origin = State.Root.Position
-		options.Range = 25
+		options.SkipFlower = true
+		options.Origin = platform_pos
+		options.Range = if name == "Wind Shrine" then 50 else 25
 
-		options.IgnoreField = true
-		options.IgnoreFlower = true
+		options.NoField = true
 		options.IgnorePrio = true
-		options.IgnoreHeight = name ~= "Onett's Lid Art"
+		options.IgnoreTokenLink = true
+
+		if name == "Onett's Lid Art" then
+			options.IgnoreHeight = true
+		end
 	end
 
-	--todo snowflake priority.sprout["6087969886"] = true
+	const priority = if name == "Snow Machine" then "Snowflake" else nil
+	if priority then
+		Items.TaskPrioTokens[priority] = true
+	end
 
 	const old = table.clone(Context)
-	const end_time = os.clock() + (if field then 35 else 5)
+	const end_time = os.clock() + (if field then 35 else 8)
 
-	while not Context.Cancelled and State.Active and StateConfig.autofarm and os.clock() < end_time do
+	const bucket = assert(Items.Field[field or "None"])
+	local last_loot
+
+	while not Context.Cancelled and os.clock() < end_time do
+		if next(bucket.Sticker) or next(bucket.ItemToken) then
+			last_loot = os.clock()
+		elseif last_loot and os.clock() - last_loot > 2 then
+			break
+		end
+
 		Farm(options)
 		Heartbeat:Wait()
+	end
+
+	if priority then
+		Items.TaskPrioTokens[priority] = nil
 	end
 
 	if Context.Cancelled then
@@ -262,7 +299,9 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		return true
 	end
 
-	if name == "Sticker Printer" then
+	if name == "Wind Shrine" then
+		return WindShrine.Donate() and collect_loot(name, toy.Position)
+	elseif name == "Sticker Printer" then
 		const egg = get_printer_egg(data)
 		const animator = Remotes.StickerPrinterAnimator
 
@@ -304,19 +343,18 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 	end
 
 	if not activated then
-		--todo add a cooldown for individual toys
 		return true
 	end
 
 	if toy_loot[name] then
 		wait_for_loot(name)
-		return not Context.Cancelled and collect_loot(name)
+		return not Context.Cancelled and collect_loot(name, toy.Position)
 	elseif name == "Snow Machine" or name == "Honeystorm" then
-		return collect_loot(name)
+		return collect_loot(name, toy.Position)
 	elseif name:find("Memory Match", 1, true) then
 		WaitWhile(function()
 			return not Context.Cancelled
-		end, 2)
+		end, 4)
 
 		-- menus task will handle it
 		return false
@@ -333,7 +371,7 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 			end
 
 			return true
-		end, 2)
+		end, 4)
 
 		return activated2 and not Context.Cancelled
 	end

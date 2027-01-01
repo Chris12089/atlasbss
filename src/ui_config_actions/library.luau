@@ -32,6 +32,14 @@ return function(library: Types.UI)
 		Modals.Smiley(library)
 	end)
 
+	OnChange("priority_tokens_open", function()
+		Modals.PriorityTokens(library)
+	end)
+
+	OnChange("farm_priorities_open", function()
+		Modals.FarmPriorities(library)
+	end)
+
 	OnChange("blooms_open", function()
 		Modals.Blooms(library)
 	end)

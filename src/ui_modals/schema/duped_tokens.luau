@@ -1,18 +1,20 @@
 const UI = require("@s/ui_schema/builder")
-const Tokens = require("@s/utils/constants/duped_tokens")
+const DupedTokens = require("@s/utils/constants/priority/duped")
 
 const names: { string } = {}
-for _, token in Tokens do
+const default: { [string]: boolean? } = {}
+
+for _, token in DupedTokens do
 	table.insert(names, token.Name)
+
+	if token.Default then
+		default[token.Name] = true
+	end
 end
 
 return UI.Tab("Duped Tokens", "", {
 	UI.Folder("Duped Tokens", {
-		UI.Dropdown("Allowed Duped Tokens", "duped_tokens_wl", names, {
-			Inspire = true,
-			Scratch = true,
-			["Festive Mark"] = true,
-		}, {
+		UI.Dropdown("Allowed Duped Tokens", "duped_tokens_wl", names, default, {
 			Multiple = true,
 		}),
 	}),

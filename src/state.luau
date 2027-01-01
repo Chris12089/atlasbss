@@ -26,18 +26,19 @@ export type AvoidMap = {
 }
 
 export type TaskSkipCondition =
-	"ComboField"
-	| "Loot"
-	| "NoWait"
-	| "IgnoreConvert"
-	| "IgnoreSprinklers"
-	| "IgnoreField"
-	| "IgnoreFlower"
+	"NoFarm"
+	| "NoField"
+	| "IgnoreTokenLink"
 	| "IgnorePrio"
-	| "IgnoreMask"
-	| "IgnoreMats"
-	| "IgnoreAvoidMobs"
-	| "IgnoreStatus"
+	| "NoWait"
+	| "SkipConvert"
+	| "SkipSprinklers"
+	| "SkipFlower"
+	| "SkipMask"
+	| "SkipMats"
+	| "SkipAvoidMobs"
+	| "SkipStatus"
+	| "ComboField"
 	| "Passive"
 	| "Avoid"
 	| "Origin"
@@ -47,16 +48,26 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
-	Priority: number?,
-
-	Gumdrops: boolean?,
-	IgnoreHeight: boolean?,
-	OneSprinkler: boolean?,
-	XFlame: boolean?,
-	Range: number?,
-	Origin: Vector3?,
-	Loot2: boolean?,
 	Avoid: AvoidMap?,
+	AvoidMobs: boolean?,
+
+	Origin: Vector3?,
+	Range: number?,
+
+	Priority: number?,
+	XFlame: boolean?,
+
+	--materials
+	Gumdrops: boolean?,
+
+	--puffs
+	OneSprinkler: Vector3?,
+
+	--tokens
+	IgnorePrioBuff: boolean?,
+	IgnoreHeight: boolean?,
+	LootOnly: boolean?,
+	LootTreats: boolean?,
 
 	Precise: {
 		ID: number,
@@ -108,6 +119,7 @@ export type State = {
 	FarmingField: BasePart?,
 	FarmingFieldName: string?,
 	SprinklersField: string?,
+	SprinklersSpot: Vector3?,
 
 	StopDig: boolean?,
 	Gyro: BodyGyro?,
@@ -140,6 +152,7 @@ const State: State = {
 
 const function died()
 	State.SprinklersField = nil
+	State.SprinklersSpot = nil
 	State.Context.Cancelled = true
 end
 

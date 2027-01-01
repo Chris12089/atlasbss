@@ -37,7 +37,6 @@ return function(library: Types.UI)
 	const search = box.TextBox
 
 	const switches: { [GuiObject]: string } = {}
-	const updates: { [string]: (Types.ConfigValue) -> () } = {}
 	const unsubscribes: { () -> () } = {}
 
 	for name: string, data: typeof(GameTypes.Basic) in GameTypes do
@@ -65,6 +64,7 @@ return function(library: Types.UI)
 
 		const id = `memorymatch_bl_{name}`
 		const saved = Config.Values[id]
+		const updates: { [string]: (Types.ConfigValue) -> () } = {}
 
 		for _, pool in data.Pool do
 			const item_name = pool.Name
@@ -90,15 +90,7 @@ return function(library: Types.UI)
 				else nil
 
 			if image then
-				const icon = Instance.new("ImageLabel")
-				icon.BackgroundTransparency = 1
-				icon.Image = image
-				icon.Position = UDim2.fromOffset(25, 0)
-				icon.Size = UDim2.fromOffset(20, 20)
-				icon.Parent = switch
-
-				const label = switch.TextButton.TextLabel
-				label.Position = UDim2.fromOffset(50, 0)
+				Utils.AddSwitchIcon(switch, image)
 			end
 
 			switches[switch] = string.lower(pool.Prize.Type) .. string.lower(name)

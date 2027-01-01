@@ -100,12 +100,12 @@ return function(
 	const drag_frame = instance.Drag
 	const text_box = instance.TextBox
 
-	const title_label = instance.Title
-	title_label.Text = `   {title}`
+	instance.Title.Text = `   {title}`
 
 	const indent = if options then options.Indent else nil
 	const scale = if options then options.Scale else nil
 	const step = if options then options.Step else nil
+	const release = if options then options.Release else nil
 
 	local current_value: number? = nil
 	local current_ratio = 0
@@ -128,8 +128,7 @@ return function(
 		value_label.Text = tostring(rounded)
 		text_box.Text = value_label.Text
 
-		const ratio = if rounded == max then 1 else math.clamp((rounded - min) / (max - min), 0, 1)
-		current_ratio = ratio
+		current_ratio = if rounded == max then 1 else math.clamp((rounded - min) / (max - min), 0, 1)
 		apply_indicator_size()
 
 		if notify and on_changed then
@@ -148,9 +147,15 @@ return function(
 	drag.DragContinue:Connect(function(position: Vector2)
 		if drag_start and size_start and size_start > 0 then
 			const progress = math.clamp((position.X - drag_start) / size_start, 0, 1)
-			set_value(min + progress * (max - min), true)
+			set_value(min + progress * (max - min), not release)
 		end
 	end)
+
+	if release and on_changed then
+		drag.DragEnd:Connect(function()
+			on_changed(id, current_value or min)
+		end)
+	end
 
 	text_box.FocusLost:Connect(function()
 		const value = tonumber(text_box.Text)

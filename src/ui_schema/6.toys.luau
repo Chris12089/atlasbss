@@ -1,5 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
+const Nectars = require("@s/utils/constants/planters/nectars")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 return UI.Tab("Toys", "rbxassetid://10747361919", {
@@ -89,13 +90,12 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Folder("Wind Shrine", {
 			UI.Switch("Auto Wind Shrine", "windshrine", false),
 			UI.Switch("Farm Winds", "winds_farm", false),
-			UI.Dropdown(
-				"Allowed Fields",
-				"winds_fields_bl",
-				nil,
-				{},
-				{ Field = true, Multiple = true, Blacklist = true, Values = Field.List }
-			),
+			UI.Dropdown("Allowed Fields", "winds_fields_bl", nil, {}, {
+				Field = true,
+				Multiple = true,
+				Blacklist = true,
+				Values = Field.List,
+			}),
 			UI.TextBox("Item Name", "windshrine_item", "Gumdrops", { Width = 200 }),
 			UI.TextBox("Amount", "windshrine_amount", 1, { Width = 200, Number = true }),
 			UI.Button("Check Favour", "windshrine_check_favour"),
@@ -104,7 +104,10 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Items", {
 		UI.Folder("Stickers", {
 			UI.Switch("Auto Sticker Stacker", "stacker", false),
-			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true),
+			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true, {
+				Indent = true,
+				ShowIf = { Id = "stacker" },
+			}),
 			UI.Button("Configure Stickers", "sticker_stacker_open"),
 
 			UI.Switch("Auto Discard Stickers", "stacker_discard", false, {
@@ -124,7 +127,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 				"Gifted Gold Egg",
 				"Gifted Diamond Egg",
 				"Gifted Mythic Egg",
-			}, nil, { Multiple = true }),
+			}, nil, { Multiple = true, Indent = true, ShowIf = { Id = "printer" } }),
 		}, { Enabled = true }),
 
 		UI.Folder("Dapper Bear Shop", {
@@ -148,13 +151,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 
 		UI.Folder("Nectar Condenser", {
 			UI.Switch("Auto Nectar Condenser", "condenser", false),
-			UI.Dropdown("Nectars", "condenser_nectars", {
-				"Comforting",
-				"Motivating",
-				"Satisfying",
-				"Refreshing",
-				"Invigorating",
-			}, nil, { Multiple = true }),
+			UI.Dropdown("Nectars", "condenser_nectars", Nectars, nil, { Multiple = true }),
 		}, { Right = true, Enabled_D = true }),
 
 		--todo auto blender

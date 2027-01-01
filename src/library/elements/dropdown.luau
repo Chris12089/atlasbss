@@ -211,6 +211,7 @@ return function(
 	const multiple = settings.Multiple == true or settings.Blacklist == true
 	const blacklist = settings.Blacklist == true
 	const clear = settings.Clear == true
+	const has_icons = settings.Field or settings.Planter or settings.Drives
 
 	const instance = clone_dropdown()
 	ShowIf.Bind(instance, settings.ShowIf)
@@ -279,7 +280,7 @@ return function(
 		for _, option_btn in option_buttons do
 			const value = option_btn.Name
 			const selected = is_selected(value)
-			const icon = option_btn:FindFirstChildOfClass("ImageLabel")
+			const icon = if has_icons then option_btn:FindFirstChildOfClass("ImageLabel") else nil
 
 			const text = if selected then SELECTED_ICON else "      "
 			const icon_padding = if icon and selected then "     " else ""
@@ -464,7 +465,7 @@ return function(
 					option_btn.LayoutOrder = index
 					option_btn.Parent = list
 
-					if settings.Field or settings.Planter or settings.Drives then
+					if has_icons then
 						-- stylua: ignore
 						const image = if settings.Field then FIELD_TEXTURES[value]
 							elseif settings.Planter then PLANTER_TEXTURES[value]
@@ -474,7 +475,6 @@ return function(
 							const icon = Instance.new("ImageLabel")
 							icon.BackgroundTransparency = 1
 							icon.Image = image
-							icon.Position = UDim2.new(0, if is_selected(value) then 20 else 5, 0.5, -7.5)
 							icon.Size = UDim2.fromOffset(15, 15)
 							icon.ZIndex = 2
 							icon.Parent = option_btn

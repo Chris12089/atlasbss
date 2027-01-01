@@ -13,19 +13,19 @@ const Remotes = require("@s/remotes")
 const Shops = require("@s/movement/shops")
 
 const Pathfind = require("@s/movement/pathfinding").Pathfind
+const Hit = require("@s/tasks/farm/utils/hit")
+
 const Walk = require("@s/movement/walk")
 const Stopped = Walk.Stopped
 
-const MenuTask = require("@s/tasks/main/2.menus")
-const DoDialog = MenuTask.DoDialog
-const Dialog = MenuTask.Dialog
+const Dialog = require("@s/features/dialog")
+const DoDialog = Dialog.Run
 
 const CAVE_RANGE = 500
 const JUMP_POS = Vector3.new(-2, 0, 8)
 
 const params = RaycastParams.new()
-params.FilterDescendantsInstances = { workspace.Cave }
-params.FilterType = Enum.RaycastFilterType.Include
+params.IncludeInstances = { workspace.Cave }
 
 local GummyLeave: () -> boolean
 local MoveToGlueDispenser: (Vector3) -> boolean
@@ -132,7 +132,7 @@ GummyLeave = function(): boolean
 
 		-- stylua: ignore start
 		Remotes.Button("NPCs", nil, Player, npc)
-		const visible = WaitWhile(function() return not Dialog.Visible end, 4)
+		const visible = WaitWhile(function() return not Dialog.Gui.Visible end, 4)
 		-- stylua: ignore end
 
 		if not visible then
@@ -192,7 +192,7 @@ const function FarmParticle<K, V>(
 		end
 
 		const player_pos = root.Position
-		const pos = if moving then target.Position else target
+		const pos = if moving then target.Position else target :: Vector3
 
 		const dx = pos.X - player_pos.X
 		const dz = pos.Z - player_pos.Z
@@ -223,6 +223,11 @@ const function FarmParticle<K, V>(
 
 				return true
 			end
+		end
+
+		const avoid = if Context.AvoidMobs then Context.Avoid else nil
+		if avoid and Hit(avoid, player_pos, pos) then
+			return false
 		end
 
 		walking = true

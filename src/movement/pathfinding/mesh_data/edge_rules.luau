@@ -1,60 +1,4 @@
 return {
-	DecorationsDestroyed = {
-		{
-			BothWays = true,
-			From = 555,
-			To = 566,
-		},
-		{
-			BothWays = true,
-			From = 554,
-			To = 555,
-		},
-		{
-			BothWays = true,
-			From = 543,
-			To = 555,
-		},
-		{
-			BothWays = true,
-			From = 519,
-			To = 506,
-		},
-		{
-			BothWays = true,
-			From = 507,
-			To = 518,
-		},
-		{
-			BothWays = true,
-			From = 507,
-			To = 519,
-		},
-		{
-			From = 1301,
-			To = 2441,
-		},
-		{
-			From = 1301,
-			To = 2432,
-		},
-		{
-			From = 1301,
-			To = 2423,
-		},
-		{
-			From = 1290,
-			To = 2432,
-		},
-		{
-			From = 1290,
-			To = 2423,
-		},
-		{
-			From = 1290,
-			To = 2414,
-		},
-	},
 	Requires35Bees = {
 		{
 			From = 2048,
@@ -83,6 +27,32 @@ return {
 		{
 			From = 2059,
 			To = 3468,
+		},
+	},
+	RequiresDecorationsDestroyed = {
+		{
+			From = 1301,
+			To = 2441,
+		},
+		{
+			From = 1301,
+			To = 2432,
+		},
+		{
+			From = 1301,
+			To = 2423,
+		},
+		{
+			From = 1290,
+			To = 2432,
+		},
+		{
+			From = 1290,
+			To = 2423,
+		},
+		{
+			From = 1290,
+			To = 2414,
 		},
 	},
 }

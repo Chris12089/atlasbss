@@ -22,9 +22,12 @@ const function claimhive(i: number): boolean
 				break
 			end
 
-			if State.Humanoid.Health == 0 then
-				Player.CharacterAdded:Wait()
+			while State.Active and State.Humanoid.Health == 0 do
 				task.wait(1)
+			end
+
+			if not State.Active then
+				return false
 			end
 
 			table.clear(State.Context)
@@ -62,7 +65,7 @@ return function()
 		start, finish, step = 1, 6, 1
 	end
 
-	while not Player:FindFirstChild("Honeycomb") and RunService.Heartbeat:Wait() do
+	while State.Active and not Player:FindFirstChild("Honeycomb") and RunService.Heartbeat:Wait() do
 		if hive_num and claimhive(hive_num) then
 			break
 		end

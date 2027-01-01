@@ -1,5 +1,8 @@
 const State = require("@s/state")
+const StateConfig = require("@s/core/config").State
+
 const RunService = require("@s/services").RunService
+const Webhook = require("@s/integrations/webhook")
 
 const Serializer = require("@s/utils/leopard-syn")
 const Prefabs = require("@s/library/features/console/prefabs")
@@ -9,6 +12,31 @@ const INFO_COLOR = Color3.new(1, 1, 1)
 const WARN_COLOR = Color3.fromRGB(255, 230, 30)
 const ERROR_COLOR = Color3.fromRGB(255, 0, 0)
 const TABLE_COLOR = Color3.fromRGB(200, 200, 255)
+
+const function clean_text(text: string): string
+	local stripped = string.gsub(text, '<font color="#00ff00">', "")
+	stripped = string.gsub(stripped, '<font color="#ffff00">', "")
+	stripped = string.gsub(stripped, "</font>", "")
+	return stripped
+end
+
+const WEBHOOK_ROWS = 20
+const MAX_WEBHOOK_TEXT = 4000
+const webhook_queue: { string } = {}
+
+const function queue_webhook(line: string)
+	if not StateConfig.webhook_console or not Webhook.CanSend() then
+		return
+	end
+
+	table.insert(webhook_queue, clean_text(line))
+
+	if #webhook_queue >= WEBHOOK_ROWS then
+		const text = string.sub(table.concat(webhook_queue, "\n"), 1, MAX_WEBHOOK_TEXT)
+		table.clear(webhook_queue)
+		task.spawn(Webhook.SendEmbed, `Atlas Console - {identifyexecutor()}`, `\`\`\`{text}\`\`\``)
+	end
+end
 
 const function format_values(...: unknown): string
 	-- stylua: ignore start
@@ -88,10 +116,7 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		const lines = table.create(#log_queue)
 
 		for i, label in log_queue do
-			local text = string.gsub(label.Text, '<font color="#00ff00">', "")
-			text = string.gsub(text, '<font color="#ffff00">', "")
-			text = string.gsub(text, "</font>", "")
-			lines[i] = text
+			lines[i] = clean_text(label.Text)
 		end
 
 		if #lines == 0 then
@@ -114,6 +139,10 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		for _, line in lines do
 			const old = if #log_queue == MAX_LOG_ROWS then table.remove(log_queue, 1) else nil
 			const label = old or create_label()
+
+			if old then
+				queue_webhook(old.Text)
+			end
 
 			label.LayoutOrder = next_order
 			next_order += 1

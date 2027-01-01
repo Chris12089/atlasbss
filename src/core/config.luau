@@ -18,6 +18,20 @@ const Sliders: { [string]: Types.SchemaSlider? } = {}
 const Actions: { [string]: ActionCallback? } = {}
 const Events: { [string]: ConfigEvents? } = {}
 
+const PRIVATE_FIELDS: { [string]: boolean? } = {
+	private_server_link = true,
+	webhook_url = true,
+	webhook_graph_url = true,
+	webhook_disconnect_id = true,
+	dashboard_key = true,
+	stacker_discard = true,
+	discard_stickers = true,
+}
+
+const function IsPrivate(id: string): boolean
+	return PRIVATE_FIELDS[id] == true
+end
+
 const function values_equal(a: ConfigValue?, b: ConfigValue?): boolean
 	if a == b then
 		return true
@@ -101,13 +115,13 @@ const function GenerateDefaults(schema: Types.Schema)
 	end
 end
 
-const function Export()
+const function Export(include_private: boolean?): string
 	const config = {}
 
 	for id, default in Defaults do
 		const current = StateConfig[id]
 
-		if not values_equal(current, default) then
+		if (include_private or not IsPrivate(id)) and not values_equal(current, default) then
 			config[id] = current
 		end
 	end
@@ -119,7 +133,7 @@ const function WriteConfig(name: string, contents: string?): (boolean, string?)
 	const ok, err = pcall(function()
 		-- stylua: ignore
 		if not isfolder("atlas") then makefolder("atlas") end
-		writefile(`atlas/{name}.json`, contents or Export())
+		writefile(`atlas/{name}.json`, contents or Export(true))
 	end)
 
 	return ok, if ok then nil else tostring(err)
@@ -283,6 +297,7 @@ return {
 	Sliders = Sliders,
 	Events = Events,
 
+	IsPrivate = IsPrivate,
 	GenerateDefaults = GenerateDefaults,
 	GetSliderValue = GetSliderValue,
 	SaveConfig = SaveConfig,

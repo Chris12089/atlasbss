@@ -1,11 +1,11 @@
 const StateConfig = require("@s/core/config").State
 const StateFollow = require("@s/features/follow")
-
 const Tasks = require("@s/core/tasks")
-const FieldNames = require("@s/movement/field").FieldNames
+
+const Field = require("@s/movement/field")
+const FieldNames = Field.FieldNames
 
 const Integrations = require("@s/integrations")
-const HttpRequest = Integrations.Req
 const GetUrl = Integrations.GetUrl
 
 const State = require("@s/state")
@@ -15,9 +15,86 @@ const Services = require("@s/services")
 const Players = Services.Players
 const Player = Services.LocalPlayer
 const HttpService = Services.HttpService
+const WaitWhile = Services.WaitWhile
 
-local closing: boolean?
 local socket: typeof(WebSocket.connect(nil :: any))?
+const honey_images: { [number]: (string | false)? } = {}
+
+const function Send(msg: { [string]: any })
+	if not socket then
+		return
+	end
+
+	task.spawn(function()
+		const json = HttpService:JSONEncode(msg)
+		if _G.dev then
+			assert(State.Console).Log("Sending", json)
+		end
+
+		if socket then
+			socket:Send(json)
+		end
+	end)
+end
+
+const function GetHoneyImage(data: { [string]: string | number }): string?
+	if not socket then
+		return nil
+	end
+
+	const id = math.random(1, 1000000)
+	honey_images[id] = false
+
+	Send({
+		type = "honey_image",
+		data = data,
+		id = id,
+	})
+
+	WaitWhile(function()
+		return socket ~= nil and honey_images[id] == false
+	end, 5)
+
+	const image = honey_images[id]
+	honey_images[id] = nil
+
+	if not image then
+		const console = assert(State.Console)
+		console.Error("Failed to get honey image")
+		return nil
+	end
+
+	return image
+end
+
+Field.OnFollow(function(name)
+	Send({ type = "farm_field", field = name })
+end)
+
+const function FollowPlayer()
+	if not socket then
+		return
+	end
+
+	const saved = StateConfig.follow
+	const player = if saved ~= "None" then Players:FindFirstChild(saved) else nil
+
+	Send({
+		type = "follow",
+		data = if saved ~= "None" and player and player:IsA("Player") then player.UserId else nil,
+	})
+end
+
+const function clear_follow()
+	StateFollow.Field = nil
+	StateFollow.Following = nil
+	StateFollow.Followed = nil
+
+	const t1 = State.Task1
+	if t1 and t1.Name == "set_field" then
+		Context.Cancelled = true
+	end
+end
 
 const function connect()
 	const start = os.clock()
@@ -58,7 +135,7 @@ const function connect()
 				StateFollow.Following = true
 
 				const t1 = State.Task1
-				if t1 and t1.Name == "setfield" then
+				if t1 and t1.Name == "set_field" then
 					Context.Cancelled = true
 				end
 
@@ -79,60 +156,25 @@ const function connect()
 					type = "ack",
 				}))
 			end
-		elseif char == "g" then
-			const json = HttpService:JSONEncode({
-				username = "Atlas BSS",
-				avatar_url = GetUrl("icon.png"),
-				embeds = {
-					{
-						author = {
-							name = `{if string.sub(message, 2, 2) == "t" then "Webhook Test" else "Atlas BSS"} - {identifyexecutor()}`,
-							icon_url = GetUrl("icon.png"),
-						},
-						image = {
-							url = "attachment://image.png",
-						},
-					},
-				},
-			})
-
-			const formData = '--boundary\nContent-Disposition: form-data; name="payload_json"\n\n'
-				.. json
-				.. "\n"
-				.. '--boundary\nContent-Disposition: form-data; name="file[0]"; filename="image.png"\n'
-				.. "Content-Type: image/png\n\n"
-				.. string.sub(message, 3)
-				.. "\n--boundary--"
-
-			HttpRequest({
-				Method = "POST",
-				Url = StateConfig.webhook_graph_url,
-				Headers = { ["Content-Type"] = "multipart/form-data; boundary=boundary" },
-				Body = formData,
-			}, "Failed to send graph:")
+		elseif char == "h" then
+			const ok, id, start = pcall(string.unpack, ">I8", message, 2)
+			if ok and type(id) == "number" and type(start) == "number" and honey_images[id] == false then
+				honey_images[id] = string.sub(message, start)
+			end
 		end
 	end)
 
 	socket.OnClose:Connect(function()
-		-- stylua: ignore start
+		-- stylua: ignore
+		if socket ~= r then return end
 		socket = nil
-		if not State.Active then return end
-		console.Warn("Connection to websocket closed")
-		-- stylua: ignore end
 
-		StateFollow.Field = nil
-		StateFollow.Following = nil
-		StateFollow.Followed = nil
-
-		const t1 = State.Task1
-		if t1 and t1.Name == "setfield" then
-			Context.Cancelled = true
-		end
-
-		if closing then
-			closing = nil
+		if not State.Active then
 			return
 		end
+
+		console.Warn("Connection to websocket closed")
+		clear_follow()
 
 		Tasks.Add("websocket", function()
 			task.wait(15)
@@ -140,27 +182,16 @@ const function connect()
 		end)
 	end)
 
-	const saved = StateConfig.follow
-	const player = if saved ~= "None" then Players:FindFirstChild(saved) else nil
-
-	const msg = HttpService:JSONEncode({
-		type = "follow",
-		data = if saved ~= "None" and player and player:IsA("Player") then player.UserId else nil,
-	})
-
-	if _G.dev then
-		console.Log("Sending", msg)
-	end
-
-	socket:Send(msg)
+	FollowPlayer()
 	return true
 end
 
 const function Close()
-	if socket then
-		closing = true
-		socket:Close()
+	const old = socket
+	if old then
 		socket = nil
+		old:Close()
+		clear_follow()
 	end
 end
 
@@ -176,4 +207,7 @@ end
 return {
 	Close = Close,
 	Connect = Refresh,
+	FollowPlayer = FollowPlayer,
+	GetHoneyImage = GetHoneyImage,
+	Send = Send,
 }

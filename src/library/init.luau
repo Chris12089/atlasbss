@@ -1,16 +1,11 @@
 const Types = require("@s/types")
 const State = require("@s/state")
+const Listeners = require("@s/core/listeners")
 
 const Services = require("@s/services")
 const CoreGui = Services.CoreGui
 const UserInputService = Services.UserInputService
 const WaitWhile = Services.WaitWhile
-
-const Listeners = require("@s/core/listeners")
-const Tasks = require("@s/core/tasks")
-const Hooks = require("@s/listeners/state").List
-const CloseWebsocket = require("@s/integrations/websocket").Close
-const CloseDashboard = require("@s/integrations/dashboard").Close
 
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
@@ -149,39 +144,6 @@ return function(title_text: string): Types.UI
 			end
 		end
 	end))
-
-	screen.Destroying:Connect(function()
-		State.Active = false
-		CloseWebsocket()
-		CloseDashboard()
-
-		Listeners.DisconnectAll()
-		Tasks.CancelAll()
-
-		if _G.dev then
-			require("@s/movement/pathfinding/draw_route").Destroy()
-		end
-
-		const gyro = State.Gyro
-		const root = State.Root
-
-		if gyro then
-			gyro:Destroy()
-			State.Gyro = nil
-		end
-
-		WaitWhile(function()
-			return root.AssemblyLinearVelocity.Magnitude > 0.1
-		end, 2)
-
-		for hook in Hooks do
-			restorefunction(hook)
-		end
-
-		if _G.atlas == screen then
-			_G.atlas = nil
-		end
-	end)
 
 	export type UI = {
 		read Screen: ScreenGui,

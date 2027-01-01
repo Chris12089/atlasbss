@@ -1,3 +1,0 @@
-[submodule "priv"]
-	path = priv
-	url = git@github.com:Chris12089/atlas-priv.git

@@ -3,8 +3,8 @@ const Services = require("@s/services")
 const SecureCall = require("@s/remotes/secure_call")
 
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const IsBeesmas = Services.ReplicatedFirst.IsBeesmas.Value
 const Activatables = ReplicatedStorage.Activatables
-const LocalAnimation = ReplicatedStorage.LocalAnimation
 
 const Events = ReplicatedStorage.Events
 const ClientCall = require(Events).ClientCall
@@ -15,10 +15,13 @@ const StatTools2 = require(ReplicatedStorage.StatTools)
 const BuffTile = require(ReplicatedStorage.Gui.TileDisplay.BuffTile)
 const ClientMonsterTools = require(ReplicatedStorage.ClientMonsterTools)
 const LocalPlanters = require(ReplicatedStorage.LocalPlanters).CheckForNearbyHarvestablePlanters
-const IsBeesmas = Services.ReplicatedFirst.IsBeesmas.Value
+const StickerModule = require(ReplicatedStorage.Stickers.StickerTypes)
 
 const CameraTools = require(ReplicatedStorage.CameraTools)
 const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
+
+const LocalAnimation = ReplicatedStorage.LocalAnimation
+const LocalBees = require(LocalAnimation.LocalBees) :: any
 
 const Quests = require(ReplicatedStorage.Quests)
 const NPCs = require(ReplicatedStorage.NPCs)
@@ -103,7 +106,7 @@ const function IsGateOpen(gate_name: string, data: Types.ClientStatCache): boole
 	return false
 end
 
-const function IsMobReady(mob: string): boolean
+const function GetMobCooldown(mob: string): number?
 	const cooldown = SecureCall(
 		ClientMonsterTools.GetSpawnerCooldown,
 		ReplicatedStorage.ClientScripts.Listeners.MonsterListener,
@@ -111,12 +114,21 @@ const function IsMobReady(mob: string): boolean
 	)
 
 	if not cooldown then
-		return false
+		return nil
 	end
 
 	const last = Cache().MonsterTimes[mob]
+	if type(last) ~= "number" then
+		return 0
+	end
+
 	const now = workspace:GetServerTimeNow()
-	return type(last) ~= "number" or now - last > cooldown
+	return math.max(0, cooldown - (now - last))
+end
+
+const function IsMobReady(mob: string): boolean
+	const remaining = GetMobCooldown(mob)
+	return remaining ~= nil and remaining <= 0
 end
 
 const function QuestProgress(
@@ -144,6 +156,10 @@ const function ResolveOverrideEvent(name: string): (Types.NpcOverrideEvent?, str
 	return SecureCall(NPCs.ResolveOverrideEvent, ReplicatedStorage.NPCs, name)
 end
 
+const function GetPlanters(): { Types.Planter }
+	return debug.getupvalue(LocalPlanters, 1)
+end
+
 const function CreateLocalFlyingEntity(
 	id: number,
 	pos: Vector3?,
@@ -168,6 +184,8 @@ return {
 
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,
+
+	GetMobCooldown = GetMobCooldown,
 	IsMobReady = IsMobReady,
 
 	--for rbc mobs
@@ -175,11 +193,11 @@ return {
 	CreateLocalFlyingEntity = CreateLocalFlyingEntity,
 	FlyingEntitiesByID = debug.getupvalue(require(ReplicatedStorage.LocalFlyingEntity).new, 1),
 
-	--for planters upvalue
-	LocalPlanters = LocalPlanters,
+	--for planters
+	GetPlanters = GetPlanters,
+	PlanterTypes = debug.getupvalue(require(ReplicatedStorage.PlanterTypes).GetTypes, 1) :: Types.PlanterTypes,
 
 	--for autodig
-	ClickManager = ReplicatedStorage.ClickManager,
 	LocalCollect = require(ReplicatedStorage.Collectors.LocalCollect),
 
 	--for .PlayerFrozen and .DisablePlayerMovement()
@@ -193,7 +211,8 @@ return {
 	MemoryMatchGameTypes = require(ReplicatedStorage.MemoryMatchGameTypes),
 
 	--for stickers
-	StickerTypes = debug.getupvalue(require(ReplicatedStorage.Stickers.StickerTypes).GetTypes, 1) :: Types.Stickers,
+	StickerModule = StickerModule,
+	StickerTypes = debug.getupvalue(StickerModule.GetTypes, 1) :: Types.Stickers,
 
 	--for IsAnimating upvalue
 	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
@@ -201,16 +220,25 @@ return {
 	--for making types
 	--StatReqs = debug.getupvalue(require(ReplicatedStorage.StatReqs).Get, 1) :: Types.StatReqs,
 
+	EggTypes = debug.getupvalue(require(ReplicatedStorage.EggTypes).Get, 1) :: Types.EggTypes,
+
+	--for webhook
+	BeequipTypes = debug.getupvalue(require(ReplicatedStorage.Beequips.BeequipTypes).GetTypes, 1) :: Types.BeequipTypes,
+	CyclingShop = debug.getupvalue(require(ReplicatedStorage.ShopTools.CyclingShopTools).GetCache, 1) :: Types.CyclingShops,
+
 	--for quests
 	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).Get, 1) :: Types.Collectors,
 	NPCData = debug.getupvalue(NPCs.Get, 1) :: Types.Npcs,
 	QuestData = debug.getupvalue(Quests.Get, 1) :: Types.Quests,
+
+	--for claiming quests
+	StickersTaken = require(ReplicatedStorage.Gui.StickerGiveWarning).StickersTaken,
 
 	GetNextEventPhase = GetNextEventPhase,
 	ResolveOverrideEvent = ResolveOverrideEvent,
 	QuestProgress = QuestProgress,
 
 	--for antilag
-	LocalBees = (require(LocalAnimation.LocalBees) :: any).UpdateAppearance,
+	LocalBees = LocalBees,
 	UpdateFieldBoostParticles = require(ReplicatedStorage.LocalFlowerTools).UpdateFieldBoostParticles,
 }

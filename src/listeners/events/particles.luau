@@ -12,7 +12,7 @@ const CancelTask2 = Manager.CancelTask2
 
 const avoid = Items.Avoid
 const guiding = Items.Guiding
-const fuzzbombs = Items.Fuzzbomb
+const fuzz_bombs = Items.Fuzzbomb
 
 const clock = os.clock
 const task_delay = task.delay
@@ -39,16 +39,16 @@ const function added(instance: Instance)
 	elseif name == "Guiding Star" then
 		guiding[instance] = {}
 		Cancel("guiding", StateConfig.guiding, State.Task1, "Cancelled", true)
-	elseif name == "DustBunnyInstance" and StateConfig.fuzzbombs and instance:IsA("BasePart") then
+	elseif name == "DustBunnyInstance" and StateConfig.fuzz_bombs and instance:IsA("BasePart") then
 		const plane = instance:WaitForChild("Plane", 2)
 
-		if plane and plane:IsA("BasePart") and instance.Parent and State.Active then
-			fuzzbombs[instance] = {
+		if plane and plane:IsA("BasePart") and instance.Parent and Listeners.Get("particles1") then
+			fuzz_bombs[instance] = {
 				Plane = plane,
 			}
 
-			EnabledTasks.fuzzbombs = true
-			CancelTask2("fuzzbombs")
+			EnabledTasks.fuzz_bombs = true
+			CancelTask2("fuzz_bombs")
 		end
 	end
 end
@@ -69,11 +69,11 @@ const function removed(instance: Instance)
 	elseif name == "Guiding Star" then
 		guiding[instance] = nil
 	elseif name == "DustBunnyInstance" then
-		fuzzbombs[instance] = nil
+		fuzz_bombs[instance] = nil
 	end
 end
 
 const particles = workspace.Particles
 Listeners.Add("particles1", particles.ChildAdded:Connect(added))
 Listeners.Add("particles2", particles.ChildRemoved:Connect(removed))
-return true
+return nil
