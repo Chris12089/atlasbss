@@ -6,6 +6,7 @@ const Config = require("@s/core/config")
 const StateConfig = Config.State
 
 const Quests = require("@s/features/quests")
+const CanEquip = require("@s/features/equipment").CanEquip
 const StateQuests = Quests.State
 const QuestTasks = StateQuests.Tasks
 
@@ -13,6 +14,7 @@ const Field = require("@s/movement/field")
 const FieldNames = Field.FieldNames
 
 const FieldAvailable = require("@s/features/field_available")
+const Cache = require("@s/remotes").Cache
 const PetalFields = require("@s/utils/constants/petal_fields")
 
 const field_fallbacks: { [string]: { string }? } = {
@@ -65,7 +67,7 @@ const function get_quest_field(quest: Types.QuestData): string?
 
 	const color = quest.Color
 	if not color then
-		return nil
+		return if quest.Tool then StateConfig.field else nil
 	end
 
 	if quest.Type ~= "Petals" then
@@ -91,6 +93,11 @@ Manager.Add("quests", function(context)
 	table.clear(QuestTasks)
 
 	for _, quest in StateQuests.List do
+		const tool = quest.Tool
+		if tool and not (CanEquip(tool) and CanEquip(Cache().EquippedCollector)) then
+			continue
+		end
+
 		const field = get_quest_field(quest)
 		if not field then
 			continue
@@ -110,6 +117,7 @@ Manager.Add("quests", function(context)
 			Manager.EnabledTasks.materials = true
 		end
 
+		context.Tool = tool
 		StateQuests.Current = quest
 		const console = assert(State.Console)
 		console.Status(true, `Auto Quest: Collecting {get_target(quest)} in {field} ({quest.Title})`)
@@ -150,6 +158,7 @@ for _, name in
 		"quest_pollen",
 		"quest_goo",
 		"quest_petals",
+		"quest_tools",
 	}
 do
 	Config.OnChange(name, refresh)

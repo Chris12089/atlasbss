@@ -43,6 +43,7 @@ return {
 	farm = {
 		"convert",
 		"mask",
+		"tool",
 		"move_to_field",
 		"avoid_mondo",
 		"avoid_snail",

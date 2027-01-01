@@ -19,41 +19,52 @@ const ShopMap = {
 	["Demon Mask"] = Shops.LavaShop,
 	["Honey Mask"] = Shops.MasterRoomShop,
 	["Petal Wand"] = Shops["Petal Shop"],
+	["Scythe"] = Shops.RedHQ,
+	["Bubble Wand"] = Shops.BlueHQ,
+
+	["Scooper"] = Shops.BasicShop,
+	["Rake"] = Shops.BasicShop,
+	["Clippers"] = Shops.BasicShop,
+	["Magnet"] = Shops.BasicShop,
+	["Vacuum"] = Shops.BasicShop,
+
+	["Super-Scooper"] = Shops.ProShop,
+	["Pulsar"] = Shops.ProShop,
+	["Electro-Magnet"] = Shops.ProShop,
+	["Scissors"] = Shops.ProShop,
+	["Honey Dipper"] = Shops.ProShop,
+
+	["Golden Rake"] = Shops.Mountaintop,
+	["Spark Staff"] = Shops.Mountaintop,
+	["Porcelain Dipper"] = Shops.Mountaintop,
 }
 
 const failed_end_times: {
 	[string]: number?,
 } = {}
 
-const function Equip(item: string, silent: boolean?): boolean
+const function is_mask(item: string): boolean
+	return string.find(item, "Mask") ~= nil
+end
+
+const function CanEquip(item: string): boolean
 	const failed_end_time = failed_end_times[item]
 	if failed_end_time then
 		if os.clock() < failed_end_time then
-			return true
+			return false
 		end
 
 		failed_end_times[item] = nil
 	end
 
-	const shop = ShopMap[item]
-	local owned
-
-	if not shop then
-		return true
-	end
-
 	const cache = Remotes.Cache()
-	const mask = string.find(item, "Mask") ~= nil
-	const items = if mask then cache.Accessories else cache.Collectors
+	const items = if is_mask(item) then cache.Accessories else cache.Collectors
 
-	for _, v in items do
-		if v == item then
-			owned = true
-			break
-		end
-	end
+	return ShopMap[item] ~= nil and table.find(items, item) ~= nil
+end
 
-	if not owned then
+const function Equip(item: string, silent: boolean?): boolean
+	if not CanEquip(item) then
 		return true
 	end
 
@@ -80,7 +91,7 @@ const function Equip(item: string, silent: boolean?): boolean
 
 	const data: Types.EquipData = {
 		Type = item,
-		Category = if mask then "Accessory" else "Collector",
+		Category = if is_mask(item) then "Accessory" else "Collector",
 	}
 
 	if Remotes.Event.ItemPackageEvent("Equip", data) then
@@ -104,6 +115,7 @@ end
 end ]]
 
 return {
+	CanEquip = CanEquip,
 	Equip = Equip,
 	--DemonMask = DemonMask,
 }

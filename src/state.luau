@@ -56,6 +56,7 @@ export type Context = {
 
 	Priority: number?,
 	XFlame: boolean?,
+	Tool: string?,
 
 	--materials
 	Gumdrops: boolean?,

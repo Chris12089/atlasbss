@@ -52,6 +52,7 @@ require("@s/tasks/main/set_field")
 -- farm
 require("@s/tasks/farm/convert")
 require("@s/tasks/farm/mask")
+require("@s/tasks/farm/tool")
 require("@s/tasks/farm/move_to_field")
 require("@s/tasks/farm/avoid/avoid_mondo")
 require("@s/tasks/farm/avoid/avoid_snail")
@@ -130,6 +131,7 @@ export type TaskName =
 	| "set_field"
 	| "convert"
 	| "mask"
+	| "tool"
 	| "move_to_field"
 	| "avoid_mondo"
 	| "avoid_snail"
