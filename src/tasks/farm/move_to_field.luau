@@ -4,6 +4,7 @@ const State = require("@s/state")
 const Movement = require("@s/movement")
 const Pathfind = require("@s/movement/pathfinding").Pathfind
 const Field = require("@s/movement/field")
+const SprinklerCheck = require("@s/features/sprinkler_check")
 
 Manager.Add("move_to_field", function(context)
 	const root = State.Root
@@ -35,6 +36,7 @@ Manager.Add("move_to_field", function(context)
 		return false
 	end
 
+	SprinklerCheck.Arrived()
 	return Field.Find(root.Position) == field
 end, { "NoField" })
 
