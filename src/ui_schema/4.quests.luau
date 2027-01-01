@@ -73,6 +73,10 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			Indent = true,
 			ShowIf = { Id = "bean_sync" },
 		}),
+		UI.Label("Sync: Waiting for alt", "bean_sync_status", {
+			Indent = true,
+			ShowIf = { Id = "bean_sync" },
+		}),
 		UI.Switch("Craft Items", "quest_craft", false),
 		UI.Switch("Use Items", "quest_items", false),
 		UI.Switch("Use Toys", "quest_toys", false),
