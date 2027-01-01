@@ -263,6 +263,7 @@ return function(screen: ScreenGui)
 		card.Position = header.Position
 	end)
 
+	local last_pollen, last_capacity = -1, -1
 	const function refresh()
 		const elapsed = math.max(1, os.clock() - Session.Start)
 		rate.Text = `{FormatNum(Session.Honey * 3600 / elapsed)} honey/h`
@@ -271,6 +272,10 @@ return function(screen: ScreenGui)
 		if expanded then
 			show_activity()
 			const pollen, capacity = CoreStats.Pollen.Value, CoreStats.Capacity.Value
+			if pollen == last_pollen and capacity == last_capacity then
+				return
+			end
+			last_pollen, last_capacity = pollen, capacity
 			const fraction = if capacity > 0 then math.clamp(pollen / capacity, 0, 1) else 0
 			fill.Size = UDim2.fromScale(fraction, 1)
 			if capacity > 0 then
@@ -315,7 +320,10 @@ return function(screen: ScreenGui)
 		frames += 1
 		seconds += dt
 		if seconds >= 1 then
-			fps.Text = `{math.round(frames / seconds)} FPS`
+			const text = `{math.round(frames / seconds)} FPS`
+			if fps.Text ~= text then
+				fps.Text = text
+			end
 			frames, seconds = 0, 0
 			refresh()
 		end
