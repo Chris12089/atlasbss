@@ -4,10 +4,9 @@ const CreateBarButton = require("@s/library/elements/button_bar")
 local log_label_instance: TextLabel?
 
 const function create_action_button(parent: GuiObject, name: string, x: number): TextButton
-	const button = CreateBarButton(parent, name, UDim2.fromOffset(x, 2))
+	const button = CreateBarButton(parent, name, UDim.new(0, x))
 	button.Name = name .. "Button"
 	button.BackgroundTransparency = 0
-	button.Size = UDim2.fromOffset(60, 20)
 	return button
 end
 

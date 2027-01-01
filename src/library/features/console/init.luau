@@ -23,7 +23,7 @@ return function(parent: ScreenGui, main_window: GuiObject): Console
 	const size = Vector2.new(450, main_window.AbsoluteSize.Y)
 	const window = SetupWindow(main, "Atlas Console", parent, size, Vector2.new(300, 180))
 
-	const close_btn = CreateBarButton(window.Bar, "Close", UDim2.new(1, -90, 0, 3.5))
+	const close_btn = CreateBarButton(window.Bar, "Close", UDim.new(1, -90))
 	close_btn.Activated:Connect(function()
 		main.Visible = false
 	end)

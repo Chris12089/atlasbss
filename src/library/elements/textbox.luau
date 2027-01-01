@@ -13,7 +13,7 @@ const function clone_textbox()
 
 		frame.BackgroundColor3 = Utils.ObjectColor
 		frame.BorderSizePixel = 0
-		frame.Size = UDim2.new(1, -15, 0, 20)
+		frame.Size = UDim2.new(1, 0, 0, 20)
 		AddCorner(frame, 4)
 
 		const textbox = Instance.new("TextBox")
@@ -27,7 +27,7 @@ const function clone_textbox()
 		textbox.TextXAlignment = Enum.TextXAlignment.Left
 		textbox.Text = ""
 		textbox.Position = UDim2.fromOffset(10, 0)
-		textbox.Size = UDim2.new(1, -10, 1, 0)
+		textbox.Size = UDim2.new(1, -20, 1, 0)
 		textbox.Parent = frame
 	end
 

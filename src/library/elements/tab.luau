@@ -51,7 +51,8 @@ const function clone_tab_button()
 
 	const icon = Instance.new("ImageLabel")
 	icon.BackgroundTransparency = 1
-	icon.Position = UDim2.fromOffset(6, 6)
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Position = UDim2.new(0, 6, 0.5, 0)
 	icon.Size = UDim2.fromOffset(12, 12)
 	icon.Parent = button
 

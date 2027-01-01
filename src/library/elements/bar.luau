@@ -35,7 +35,8 @@ const function clone_bar()
 	title.TextColor3 = Color3.new(1, 1, 1)
 	title.TextSize = 14
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Position = UDim2.fromOffset(10, -1.5)
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	title.Position = UDim2.fromOffset(10, 0)
 	title.Size = UDim2.new(1, -45, 1, 0)
 	title.Parent = bar
 

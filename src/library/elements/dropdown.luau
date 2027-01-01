@@ -11,9 +11,26 @@ const AddPadding = Utils.AddPadding
 const AddListLayout = Utils.AddListLayout
 
 local dropdown_instance: Frame?
-local option_instance: TextButton?
+type OptionButton = TextButton & {
+	read Check: TextLabel,
+	read Caption: TextLabel,
+}
+local option_instance: OptionButton?
 
-const SELECTED_ICON = `  {utf8.char(10003)}  `
+const function add_caption(button: TextButton, left: number, right: number)
+	const caption = Instance.new("TextLabel")
+	caption.Name = "Caption"
+	caption.BackgroundTransparency = 1
+	caption.Font = button.Font
+	caption.TextSize = button.TextSize
+	caption.TextColor3 = button.TextColor3
+	caption.TextXAlignment = Enum.TextXAlignment.Left
+	caption.TextTruncate = Enum.TextTruncate.AtEnd
+	caption.Position = UDim2.fromOffset(left, 0)
+	caption.Size = UDim2.new(1, -left - right, 1, 0)
+	caption.Text = ""
+	caption.Parent = button
+end
 
 --todo move these
 const FIELD_TEXTURES = {
@@ -78,7 +95,8 @@ const function clone_dropdown()
 		button.Font = Enum.Font.GothamBold
 		button.TextColor3 = Color3.fromRGB(200, 200, 200)
 		button.TextSize = 13
-		button.TextXAlignment = Enum.TextXAlignment.Left
+		button.Text = ""
+		add_caption(button, 10, 25)
 		button.Size = UDim2.new(1, 0, 0, 20)
 		AddCorner(button, 4)
 		button.Parent = frame
@@ -87,7 +105,7 @@ const function clone_dropdown()
 		indicator.BackgroundTransparency = 1
 		indicator.Image = Utils.Indicator
 		indicator.Rotation = 180
-		indicator.Position = UDim2.new(1, -20, 0, 3)
+		indicator.Position = UDim2.new(1, -20, 0.5, -7.5)
 		indicator.Size = UDim2.fromOffset(15, 15)
 		indicator.Parent = button
 
@@ -135,7 +153,7 @@ const function clone_dropdown()
 		search_box.Size = UDim2.new(1, -8, 0, 20)
 		search_box.Visible = false
 		AddCorner(search_box, 4)
-		AddPadding(search_box, { Left = 7 })
+		AddPadding(search_box, { Left = 6, Right = 6 })
 		search_box.Parent = box
 
 		const list = Instance.new("ScrollingFrame")
@@ -154,6 +172,7 @@ const function clone_dropdown()
 
 	return (dropdown_instance :: Frame & {
 		read TextButton: TextButton & {
+			read Caption: TextLabel,
 			read UICorner: UICorner,
 			read ImageLabel: ImageLabel,
 			read Frame: Frame & {
@@ -185,12 +204,24 @@ const function clone_option()
 	button.Font = Enum.Font.GothamBold
 	button.TextColor3 = Color3.fromRGB(200, 200, 200)
 	button.TextSize = 14
-	button.TextXAlignment = Enum.TextXAlignment.Left
+	button.Text = ""
+	add_caption(button, 24, 10)
+	const check = Instance.new("TextLabel")
+	check.Name = "Check"
+	check.BackgroundTransparency = 1
+	check.Font = button.Font
+	check.TextSize = button.TextSize
+	check.TextColor3 = button.TextColor3
+	check.Text = utf8.char(10003)
+	check.Position = UDim2.fromOffset(4, 0)
+	check.Size = UDim2.fromOffset(16, 20)
+	check.Parent = button
 	button.Size = UDim2.new(1, 0, 0, 20)
 	AddCorner(button, 4)
 
-	option_instance = button
-	return button:Clone()
+	const template = button :: OptionButton
+	option_instance = template
+	return template:Clone()
 end
 
 const function get_values(values: unknown, start_value: string?): { string }
@@ -257,7 +288,7 @@ return function(
 	const search_box = box.TextBox
 
 	if settings.Full then
-		instance.Size = UDim2.new(1, -20, 0, 20)
+		instance.Size = UDim2.new(1, 0, 0, 20)
 	elseif settings.Width then
 		instance.Size = UDim2.fromOffset(settings.Width, 20)
 	end
@@ -272,13 +303,17 @@ return function(
 
 		box.Position = UDim2.fromOffset(22, 24)
 		button.Position = UDim2.fromOffset(22, 0)
+		button.Size = UDim2.new(1, -22, 0, 20)
+		if not settings.Full then
+			instance.Size = UDim2.fromOffset(instance.Size.X.Offset + 22, 20)
+		end
 	end
 
 	local is_open = false
 	local search_query = ""
 	local current_value = if clear then nil else initial_value
 
-	const option_buttons: { TextButton } = {}
+	const option_buttons: { OptionButton } = {}
 	const search_labels: { string } = {}
 
 	const function is_selected(value: string): boolean
@@ -301,24 +336,17 @@ return function(
 
 			badge.Visible = true
 			badge_label.Text = `{count}/{#choices}`
-			button.Text = `   {title}`
+			button.Caption.Text = title
+			const width =
+				Services.TextService:GetTextSize(badge_label.Text, 11, badge_label.Font, Vector2.new(500, 20)).X
+			button.Caption.Size = UDim2.new(1, -50 - width, 1, 0)
 		else
 			const selected = if type(current_value) == "string" then current_value else nil
-			button.Text = if selected then `   {title}: {selected}` else `   {title}`
+			button.Caption.Text = if selected then `{title}: {selected}` else title
 		end
 
 		for _, option_btn in option_buttons do
-			const value = option_btn.Name
-			const selected = is_selected(value)
-			const icon = if has_icons then option_btn:FindFirstChildOfClass("ImageLabel") else nil
-
-			const text = if selected then SELECTED_ICON else "      "
-			const icon_padding = if icon and selected then "     " else ""
-			option_btn.Text = text .. icon_padding .. value
-
-			if icon then
-				icon.Position = UDim2.new(0, if selected then 20 else 5, 0.5, -7.5)
-			end
+			option_btn.Check.Visible = is_selected(option_btn.Name)
 		end
 	end
 
@@ -372,7 +400,7 @@ return function(
 		list.Visible = open
 
 		const open_box_height = (if has_search then 28 else 0) + list_height
-		box.Size = UDim2.new(1, 0, 0, if open then open_box_height else 0)
+		box.Size = UDim2.new(1, button.Size.X.Offset, 0, if open then open_box_height else 0)
 
 		-- stylua: ignore start
 		const target_height = if open then 24 + open_box_height else 20
@@ -468,7 +496,7 @@ return function(
 
 		if refresh_options then
 			const has_search = #choices > 8
-			const existing: { [string]: TextButton? } = {}
+			const existing: { [string]: OptionButton? } = {}
 
 			for _, option_btn in option_buttons do
 				existing[option_btn.Name] = option_btn
@@ -492,6 +520,12 @@ return function(
 					option_buttons[index] = option_btn
 
 					option_btn.Name = value
+					const caption = option_btn.Caption
+					caption.Text = value
+					if has_icons then
+						caption.Position = UDim2.fromOffset(43, 0)
+						caption.Size = UDim2.new(1, -53, 1, 0)
+					end
 					Utils.BindMainColor(option_btn)
 					option_btn.LayoutOrder = index
 					option_btn.Parent = list
@@ -507,6 +541,7 @@ return function(
 							icon.BackgroundTransparency = 1
 							icon.Image = image
 							icon.Size = UDim2.fromOffset(15, 15)
+							icon.Position = UDim2.new(0, 23, 0.5, -7.5)
 							icon.ZIndex = 2
 							icon.Parent = option_btn
 						end

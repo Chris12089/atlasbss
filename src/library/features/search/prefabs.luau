@@ -16,7 +16,7 @@ const function CreateContents(parent: Frame)
 	text_box.TextXAlignment = Enum.TextXAlignment.Left
 	text_box.Size = UDim2.new(1, -15, 0, 30)
 	AddCorner(text_box, 4)
-	AddPadding(text_box, { Left = 7 })
+	AddPadding(text_box, { Left = 10, Right = 10 })
 	text_box.Parent = parent
 
 	const result_count = Instance.new("TextLabel")
@@ -27,6 +27,7 @@ const function CreateContents(parent: Frame)
 	result_count.TextXAlignment = Enum.TextXAlignment.Left
 	result_count.Text = "Search settings by name or section."
 	result_count.Size = UDim2.new(1, -15, 0, 16)
+	AddPadding(result_count, { Left = 10, Right = 10 })
 	result_count.Parent = parent
 
 	return {
@@ -61,8 +62,8 @@ const function CloneResult()
 		title.TextSize = 15
 		title.TextTruncate = Enum.TextTruncate.AtEnd
 		title.TextXAlignment = Enum.TextXAlignment.Left
-		title.Position = UDim2.fromOffset(10, 5)
-		title.Size = UDim2.new(1, -190, 0, 18)
+		title.Position = UDim2.fromOffset(10, 6)
+		title.Size = UDim2.new(1, -202, 0, 18)
 		title.Parent = button
 
 		const path = Instance.new("TextLabel")
@@ -74,8 +75,8 @@ const function CloneResult()
 		path.TextSize = 13
 		path.TextTruncate = Enum.TextTruncate.AtEnd
 		path.TextXAlignment = Enum.TextXAlignment.Left
-		path.Position = UDim2.fromOffset(10, 25)
-		path.Size = UDim2.new(1, -190, 0, 16)
+		path.Position = UDim2.fromOffset(10, 26)
+		path.Size = UDim2.new(1, -202, 0, 16)
 		path.Parent = button
 
 		const value = Instance.new("TextLabel")
@@ -88,6 +89,7 @@ const function CloneResult()
 		value.TextTruncate = Enum.TextTruncate.AtEnd
 		value.Position = UDim2.new(1, -182, 0.25, 0)
 		value.Size = UDim2.new(0, 146, 0.5, 0)
+		AddPadding(value, { Left = 6, Right = 6 })
 		AddCorner(value, 4)
 		value.Parent = button
 

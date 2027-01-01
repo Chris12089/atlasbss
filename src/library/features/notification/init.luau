@@ -70,7 +70,11 @@ return function(parent: ScreenGui): Notify
 
 		const header = message.Header
 		header.Title.Text = title
-		header.Title.Size = UDim2.new(1, if timed then -84 else -23, 0, 18)
+		header.Status.BackgroundColor3 = fill.BackgroundColor3
+		const right_inset = if timed
+			then header.Countdown.Size.X.Offset - header.Countdown.Position.X.Offset + 8
+			else 28
+		header.Title.Size = UDim2.new(1, -header.Title.Position.X.Offset - right_inset, 0, 18)
 		header.Countdown.Visible = timed
 
 		const function dismiss()
@@ -121,7 +125,7 @@ return function(parent: ScreenGui): Notify
 			end)
 		end
 
-		header.ImageButton.Activated:Once(dismiss)
+		header.Close.Activated:Once(dismiss)
 		notification.Parent = container
 		return dismiss
 	end

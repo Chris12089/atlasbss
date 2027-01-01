@@ -1,6 +1,7 @@
 const Utils = require("@s/library/utils")
 
 const BUTTON = Color3.fromRGB(44, 47, 61)
+const MUTED = Color3.fromRGB(167, 174, 187)
 const GAP = 8
 
 const function label(parent: Instance, name: string, font: Enum.Font, size: number): TextLabel
@@ -41,42 +42,59 @@ const function clone_notification()
 		frame.Size = UDim2.fromScale(1, 0)
 		Utils.AddCorner(frame, 10)
 		Utils.AddPadding(frame, { Top = 14, Bottom = 14, Left = 14, Right = 14 })
-		Utils.AddListLayout(frame, 8)
+		Utils.AddListLayout(frame, 10)
+
+		const outline = Instance.new("UIStroke")
+		outline.Color = Color3.new(1, 1, 1)
+		outline.Transparency = 0.9
+		outline.Parent = frame
 
 		const message = row(frame, "Message", 0)
 		message.AutomaticSize = Enum.AutomaticSize.Y
-		Utils.AddListLayout(message, 3)
+		Utils.AddListLayout(message, 5)
 
 		const header = row(message, "Header", 18)
 		header.AutomaticSize = Enum.AutomaticSize.Y
 
+		const status = row(header, "Status", 8)
+		status.Size = UDim2.fromOffset(8, 8)
+		status.Position = UDim2.fromOffset(0, 5)
+		status.BackgroundTransparency = 0
+		Utils.AddCorner(status, 4)
+
 		const title = label(header, "Title", Enum.Font.GothamBold, 14)
 		title.AutomaticSize = Enum.AutomaticSize.Y
-		title.Size = UDim2.fromScale(1, 0)
+		title.Position = UDim2.fromOffset(15, 0)
+		title.TextYAlignment = Enum.TextYAlignment.Center
 		title.TextWrapped = true
 
 		const countdown = label(header, "Countdown", Enum.Font.GothamMedium, 11)
 		countdown.AnchorPoint = Vector2.new(1, 0)
 		countdown.TextXAlignment = Enum.TextXAlignment.Right
 		countdown.TextYAlignment = Enum.TextYAlignment.Center
-		countdown.Position = UDim2.new(1, -20, 0, -3)
+		countdown.TextColor3 = MUTED
+		countdown.Position = UDim2.new(1, -26, 0, 0)
 		countdown.Size = UDim2.fromOffset(56, 18)
 
-		const close = Instance.new("ImageButton")
+		const close = Instance.new("TextButton")
+		close.Name = "Close"
 		close.AnchorPoint = Vector2.new(1, 0)
 		close.BackgroundTransparency = 1
-		close.Image = Utils.Indicator
-		close.Rotation = 90
-		close.Position = UDim2.fromScale(1, 0)
-		close.Size = UDim2.fromOffset(16, 16)
+		close.Font = Enum.Font.Arial
+		close.Text = "×"
+		close.TextSize = 22
+		close.TextColor3 = MUTED
+		close.Position = UDim2.new(1, 4, 0, -3)
+		close.Size = UDim2.fromOffset(24, 24)
 		close.Parent = header
 
-		const description = label(message, "Description", Enum.Font.Gotham, 12)
+		const description = label(message, "Description", Enum.Font.Gotham, 13)
+		description.TextColor3 = Color3.fromRGB(206, 211, 221)
 		description.AutomaticSize = Enum.AutomaticSize.Y
 		description.Size = UDim2.fromScale(1, 0)
 		description.TextWrapped = true
 
-		const actions = row(frame, "Actions", 30)
+		const actions = row(frame, "Actions", 32)
 		Utils.AddListLayout(actions, GAP).FillDirection = Enum.FillDirection.Horizontal
 
 		const progress = row(frame, "Progress", 3)
@@ -94,7 +112,8 @@ const function clone_notification()
 			read Header: Frame & {
 				read Title: TextLabel,
 				read Countdown: TextLabel,
-				read ImageButton: ImageButton,
+				read Status: Frame,
+				read Close: TextButton,
 			},
 			read Description: TextLabel,
 		},
@@ -110,7 +129,7 @@ const function create_action(text: string, order: number, count: number): TextBu
 	button.BorderSizePixel = 0
 	button.Font = Enum.Font.GothamMedium
 	button.TextColor3 = Color3.new(1, 1, 1)
-	button.TextSize = 12
+	button.TextSize = 13
 	button.Text = text
 	button.TextTruncate = Enum.TextTruncate.AtEnd
 

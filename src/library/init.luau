@@ -71,7 +71,7 @@ return function(title_text: string): Types.UI
 	tab_buttons.ScrollingDirection = Enum.ScrollingDirection.Y
 	tab_buttons.Position = UDim2.fromOffset(5, 5)
 	tab_buttons.Size = UDim2.new(1, -5, 1, -10)
-	AddPadding(tab_buttons, { Right = 10, Bottom = 10 })
+	AddPadding(tab_buttons, { Right = 5, Bottom = 5 })
 	AddListLayout(tab_buttons, 4)
 	tab_buttons.Parent = tabs_frame
 
@@ -110,7 +110,7 @@ return function(title_text: string): Types.UI
 	local search: Types.Search?
 
 	const console = CreateConsole(screen, main)
-	const console_btn = CreateBarButton(title_bar, "Console", UDim2.new(1, -90, 0.1, 0))
+	const console_btn = CreateBarButton(title_bar, "Console", UDim.new(1, -90))
 	console_btn.Activated:Connect(console.Toggle)
 	State.Console = console
 
@@ -157,7 +157,7 @@ return function(title_text: string): Types.UI
 
 	const Load: index<UI, "Load"> = function(self, schema)
 		search = CreateSearch(self)
-		const search_btn = CreateBarButton(title_bar, "Search", UDim2.new(1, -155, 0.1, 0))
+		const search_btn = CreateBarButton(title_bar, "Search", UDim.new(1, -155))
 		search_btn.Activated:Connect(search.Toggle)
 
 		const search_items = RenderSchema(self, schema)
