@@ -55,11 +55,11 @@ return function(func: (...any) -> ...any, mask: Instance, ...: any): ...any
 	end
 
 	local sentinel = cached
-	local snapshot: { unknown } = debug.getupvalues(func)
+	local masked: { [number]: Instance } = {}
 
-	for index = 1, #snapshot do
-		local value = snapshot[index]
+	for index, value in debug.getupvalues(func) do
 		if typeof(value) == "Instance" and value:IsA("LuaSourceContainer") then
+			masked[index] = value
 			debug.setupvalue(func, index, mask)
 		end
 	end
@@ -75,8 +75,9 @@ return function(func: (...any) -> ...any, mask: Instance, ...: any): ...any
 		pcall(setfenv, 0, savedThreadEnv)
 	end
 
-	for index = 1, #snapshot do
-		debug.setupvalue(func, index, snapshot[index])
+	--only the masked ones, the function may have changed the others itself
+	for index, value in masked do
+		debug.setupvalue(func, index, value)
 	end
 
 	if not response[1] then
