@@ -65,6 +65,8 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Do Memory Match", "quest_memory_match", true),
 		UI.Switch("Share Jelly Beans", "quest_share_beans", false),
 		UI.Switch("Jelly Bean Sync", "bean_sync", false, {
+			Indent = true,
+			ShowIf = { Id = "quest_share_beans" },
 			Tooltip = "Both need Autofarm. Reserves beans for Sunflower sharing. Toggle to reset the 3-use limit.",
 		}),
 		UI.TextBox("Partner User ID", "bean_partner", "", {
