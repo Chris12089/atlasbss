@@ -70,11 +70,15 @@ return function<K, V>(
 			end
 		end
 
+		const total = #targets
+		if total == 0 then
+			return true
+		end
+
 		table.sort(targets, function(a: Target<K>, b: Target<K>)
 			return a.EndTime < b.EndTime
 		end)
 
-		const total = #targets
 		local best_weight, best_finish, best_arrival = 0, math.huge, math.huge
 
 		const weight_from = table.create(total, 0)
