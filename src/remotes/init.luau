@@ -20,6 +20,9 @@ const StickerModule = require(ReplicatedStorage.Stickers.StickerTypes)
 const CameraTools = require(ReplicatedStorage.CameraTools)
 const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
 
+const StickerStack = require(ReplicatedStorage.StickerStack)
+const StickerStackMachine = require(ReplicatedStorage.StickerStack.StickerStackMachine)
+
 const LocalAnimation = ReplicatedStorage.LocalAnimation
 const LocalBees = require(LocalAnimation.LocalBees) :: any
 
@@ -160,6 +163,22 @@ const function GetPlanters(): { Types.Planter }
 	return debug.getupvalue(LocalPlanters, 1)
 end
 
+const function IsStackReady(data: Types.ClientStatCache): boolean
+	return SecureCall(StickerStack.IsOffCooldown, ReplicatedStorage.StickerStack, data)
+end
+
+const function GetStackStickers(data: Types.ClientStatCache): { Types.StickerFile }
+	return SecureCall(StickerStack.GetDonatableStickerFiles, ReplicatedStorage.StickerStack, data)
+end
+
+const function GetStickerType(file: Types.StickerFile): Types.Sticker?
+	return SecureCall(StickerModule.GetByID, ReplicatedStorage.Stickers.StickerTypes, file.TypeID)
+end
+
+const function ListenToStack()
+	SecureCall(StickerStackMachine.InitListeners, ReplicatedStorage.StickerStack.StickerStackMachine)
+end
+
 const function CreateLocalFlyingEntity(
 	id: number,
 	pos: Vector3?,
@@ -213,6 +232,12 @@ return {
 	--for stickers
 	StickerModule = StickerModule,
 	StickerTypes = debug.getupvalue(StickerModule.GetTypes, 1) :: Types.Stickers,
+
+	STACK_TICKET_COST = StickerStack.BOOST_TICKET_COST :: number,
+	IsStackReady = IsStackReady,
+	GetStackStickers = GetStackStickers,
+	GetStickerType = GetStickerType,
+	ListenToStack = ListenToStack,
 
 	--for IsAnimating upvalue
 	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
