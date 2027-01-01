@@ -1,0 +1,229 @@
+-- Shared scheduler and field encounter lifecycle. Modified for atlasbss e984f68.
+const Types = require("@s/types")
+const Config = require("@s/core/config")
+const Manager = require("@s/core/manager")
+const State = require("@s/state")
+const Items = require("@s/listeners/state").Items
+const Remotes = require("@s/remotes")
+const Field = require("@s/movement/field")
+const Walk = require("@s/movement/walk")
+const Materials = require("@s/features/materials")
+const Farm = require("@s/tasks").Farm
+const Loot = require("@s/features/loot")
+const Heartbeat = require("@s/services").RunService.Heartbeat
+const Listeners = require("@s/core/listeners")
+
+-- Keep event counts separate from model removals (streaming, retreat, phase changes).
+local day = os.time() // 86400
+const counts: { [string]: number } = {}
+const function kills(name: string): number
+	const today = os.time() // 86400
+	if day ~= today then
+		day = today
+		table.clear(counts)
+	end
+	return counts[name] or 0
+end
+
+Listeners.Add(
+	"combat_kills",
+	Remotes.Events.ServerMonsterEvent.OnClientEvent:Connect(function(data: Types.MonsterEventData)
+		if data.Action ~= "Kill" or type(data.MonsterType) ~= "string" then
+			return
+		end
+		local name = data.MonsterType
+		if string.find(name, "Vicious", 1, true) then
+			name = "Vicious Bee"
+		end
+		const total = kills(name)
+		counts[name] = total + (data.Amount or 1)
+	end)
+)
+
+const function active(): boolean
+	return State.Active and Config.State.autofarm and State.Humanoid.Health > 0 and not State.Context.Cancelled
+end
+
+const function body(model: Model?): BasePart?
+	if not model or not model.Parent then
+		return nil
+	end
+	const part = model:FindFirstChild("HumanoidRootPart")
+	return if part and part:IsA("BasePart") then part else model.PrimaryPart
+end
+
+const function stamp(spawner: string): number
+	return math.max(Items.KillTime[spawner] or 0, Remotes.Cache().MonsterTimes[spawner] or 0)
+end
+
+-- nil yields to the next task. A number ends this pass and delays the next attempt.
+const function register(id: Types.TaskName, setting: string, run: () -> number?)
+	local retry = 0
+	Manager.Add(id, function()
+		if os.clock() < retry or not active() then
+			return true
+		end
+		retry = os.clock() + (if id == "windy" or id == "vicious" or id == "mondo" then 0.2 else 3)
+		const delay = run()
+		if not delay then
+			return true
+		end
+		retry = os.clock() + (if State.Humanoid.Health <= 0 then 900 else delay)
+		return false
+	end, { "Passive" })
+
+	const function refresh()
+		retry = 0
+		Manager.Cancel(id, Config.Values[setting] == true, State.Task1, "Cancelled", true)
+	end
+	Config.OnChange(setting, refresh)
+	refresh()
+end
+
+export type Encounter = {
+	Name: string,
+	Spawner: string?,
+	Field: string?,
+	Select: () -> Model?,
+	Range: number?,
+	Limit: number?,
+	Loot: (() -> boolean)?,
+}
+
+const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
+	register(id, setting, function(): number?
+		const spawner = spec.Spawner
+		local model = spec.Select()
+		if spawner then
+			if not model and not Remotes.IsMobReady(spawner) then
+				return nil
+			end
+		elseif not model then
+			return nil
+		end
+
+		const initial = if spawner then stamp(spawner) else kills(spec.Name)
+		const function killed(): boolean
+			return (if spawner then stamp(spawner) else kills(spec.Name)) > initial
+		end
+
+		const start = os.clock()
+		local lastSeen = start
+		local lastProgress = start
+		local current: string? = nil
+		local origin: Vector3? = nil
+		local arrived = false
+		local missing: number? = nil
+		local attempted = false
+		local nextOil = 0
+
+		while active() and os.clock() - start < (spec.Limit or 180) and not killed() do
+			const target = spec.Select()
+			if model and model ~= target then
+				break
+			end
+			model = target
+			const root = body(model)
+			const pos = if root then root.Position else nil
+			const field = spec.Field or (if pos then Field.Find(pos) else nil)
+
+			if not field or not Field.FieldNames[field] then
+				-- Windy can briefly cross open space between fields.
+				if not attempted then
+					return nil
+				end
+				if os.clock() - lastSeen > 5 then
+					break
+				end
+				Heartbeat:Wait()
+				continue
+			end
+			if current ~= field then
+				current = field
+				lastProgress = os.clock()
+				arrived = false
+				assert(State.Console).Status(nil, "Fighting", spec.Name, "in", field)
+			end
+			Field.Set(field)
+			const inField = Field.Find(State.Root.Position) == field
+			if inField then
+				arrived = true
+				lastProgress = os.clock()
+			elseif os.clock() - lastProgress > 45 then
+				break
+			end
+			if pos then
+				lastSeen = os.clock()
+				origin = pos
+				missing = nil
+			elseif arrived then
+				missing = missing or os.clock()
+				if os.clock() - missing > 12 then
+					break
+				end
+			end
+
+			const options: Types.Context = {
+				SkipConvert = true,
+				SkipMats = true,
+				SkipSprinklers = true,
+				SkipAvoidMobs = true,
+				SkipStatus = true,
+			}
+			if spec.Range and pos then
+				options.Origin = Vector3.new(pos.X, assert(State.FieldPosition).Y, pos.Z)
+				options.Range = spec.Range
+			end
+			if id == "crab" and root then
+				options.Avoid = { [root] = 27 }
+				if inField and Config.State.crab_oil and os.clock() >= nextOil then
+					nextOil = os.clock() + 5
+					Materials.Run(options, { Skip = true, Oil = true })
+					if not active() then
+						return 0
+					end
+				end
+			end
+			attempted = true
+			if id == "windy" and pos and inField and Walk.HorizontalDistanceSquared(State.Root.Position, pos) > 256 then
+				-- Short steps let a field change interrupt pursuit.
+				Walk.MoveTowardFor(State.Humanoid, State.Root, pos, 0.2)
+				State.Humanoid:Move(Vector3.zero, false)
+			else
+				Farm(options)
+			end
+			Heartbeat:Wait()
+		end
+
+		if not active() then
+			return 0
+		end
+		-- Allow the kill event or stat cache to arrive after ChildRemoved.
+		const deadline = os.clock() + 2
+		while active() and model and not model.Parent and not killed() and os.clock() < deadline do
+			Heartbeat:Wait()
+		end
+		if not active() then
+			return 0
+		end
+		if killed() then
+			if current and Field.Find(State.Root.Position) == current and (not spec.Loot or spec.Loot()) then
+				Loot(current, 2, if id == "windy" then 5 else 12, { origin or State.Root.Position })
+			end
+			return if spawner then 5 else 0.25
+		end
+		if spawner then
+			return if id == "stump_snail" and model then 2 else 120
+		end
+		return if model and model.Parent and spec.Select() == model then 15 else 0
+	end)
+end
+
+return {
+	Register = register,
+	FieldTask = fieldTask,
+	Active = active,
+	Body = body,
+	Stamp = stamp,
+	Kills = kills,
+}

@@ -22,6 +22,7 @@ require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
 require("@s/tasks/main/vicious")
+require("@s/tasks/main/windy")
 require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
 require("@s/tasks/main/interrupt")
@@ -102,6 +103,7 @@ export type TaskName =
 	| "boosters"
 	| "mondo"
 	| "vicious"
+	| "windy"
 	| "sprouts"
 	| "puffshrooms"
 	| "interrupt"
