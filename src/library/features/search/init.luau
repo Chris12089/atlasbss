@@ -107,6 +107,7 @@ return function(ui: Types.UI): Search
 		else
 			local total = 0
 			local selected: { string }?
+
 			for _, item in items do
 				if not item.IsAvailable() or not item.SearchText:find(search_query, 1, true) then
 					continue
@@ -212,7 +213,8 @@ return function(ui: Types.UI): Search
 		end
 	end)
 
-	const navigation = UserInputService.InputBegan:Connect(function(input: InputObject)
+	-- stylua: ignore
+	Listeners.Add("search_navigation", UserInputService.InputBegan:Connect(function(input: InputObject)
 		if input.KeyCode == Enum.KeyCode.Tab and is_open() and text_box:IsFocused() then
 			const count = shown
 
@@ -227,13 +229,7 @@ return function(ui: Types.UI): Search
 				end
 			end
 		end
-	end)
-	Listeners.Add("search_navigation", navigation)
-	text_box.Destroying:Once(function()
-		if Listeners.Get("search_navigation") == navigation then
-			Listeners.Disconnect("search_navigation")
-		end
-	end)
+	end))
 
 	text_box:GetPropertyChangedSignal("Text"):Connect(function()
 		const text = text_box.Text
