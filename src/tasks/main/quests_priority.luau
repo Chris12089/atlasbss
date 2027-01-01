@@ -8,6 +8,8 @@ const Field = require("@s/movement/field")
 const Remotes = require("@s/remotes")
 const Services = require("@s/services")
 const State = require("@s/state")
+const Session = require("@s/features/session").State
+const Tasks = require("@s/core/tasks")
 
 const FIELD = "Sunflower Field"
 const MY_ID = Services.LocalPlayer.UserId
@@ -18,6 +20,7 @@ local next_request = 0
 local retried = false
 local waiting_for_exit = false
 type Attempt = {
+	session: number,
 	count: number,
 	last: number,
 	shared: number,
@@ -36,15 +39,76 @@ local seen_since: number? = nil
 local yield_turn = false
 local credited = false
 local last_status = ""
+local displayed: { [string]: string } = {}
 
-const function status(message: string)
-	if last_status == message or not Config.Values.bean_sync then
+const function label(id: string, text: string)
+	if displayed[id] == text or not Config.Values.bean_sync then
 		return
 	end
-	const update = Config.GetUpdateEvent("bean_sync_status")
+	const update = Config.GetUpdateEvent(id)
 	if update then
-		update("Sync: " .. message)
-		last_status = message
+		update(text)
+		displayed[id] = text
+	end
+end
+
+const function remaining(data: Types.ClientStatCache): number
+	const last = data.PlayerActiveTimes["Jelly Beans"]
+	const server = if last then 31 - (workspace:GetServerTimeNow() - last) else 0
+	return math.ceil(math.max(0, next_use - os.clock(), server))
+end
+
+const function status(message: string)
+	last_status = message
+	if message == "Cooldown" then
+		const seconds = remaining(Remotes.Cache())
+		if seconds > 0 then
+			label("bean_sync_status", string.format("Sync: Cooldown (%ds)", seconds))
+			return
+		end
+		message = "Waiting to share"
+	end
+	label("bean_sync_status", "Sync: " .. message)
+end
+
+const function progress(shared: number): string
+	if not Config.State.quest_enabled then
+		return "Shared: Auto quests off"
+	end
+	local first = ""
+	local count = 0
+	for _, quest in Quests.State.Priority do
+		const values = quest.Progress
+		if quest.Type == "Share" and values and values[2] and values[3] and values[3] > 0 then
+			const start = quest.ShareStart
+			const amount = if start then math.max(values[2], shared - start) else values[2]
+			if amount < values[3] then
+				count += 1
+				if count == 1 then
+					first = string.format("Shared: %d/%d", amount, values[3])
+				end
+			end
+		end
+	end
+	if count > 1 then
+		return string.format("%s (+%d more)", first, count - 1)
+	elseif count == 1 then
+		return first
+	end
+	return if credited then "Shared: Complete" else "Shared: No active quest"
+end
+
+const function render_stats()
+	while Config.Values.bean_sync do
+		const shared = Remotes.Cache().Totals.SharedJellyBeans or 0
+		const credits = math.max(0, shared - Session.BeanCreditsAtStart)
+		const unit = if credits == 1 then "credit" else "credits"
+		label("bean_sync_session", string.format("Session: %d used • %d %s", Session.BeanUses, credits, unit))
+		label("bean_sync_progress", progress(shared))
+		if last_status == "Cooldown" then
+			status(last_status)
+		end
+		task.wait(1)
 	end
 end
 
@@ -96,6 +160,14 @@ const function unchanged(data: Types.ClientStatCache, attempt: Attempt): boolean
 		and (data.Totals.SharedJellyBeans or 0) == attempt.shared
 end
 
+const function record_use(attempt: Attempt)
+	attempt.used = true
+	uses += 1
+	if attempt.session == Session.Start then
+		Session.BeanUses += 1
+	end
+end
+
 const function reconcile()
 	-- Late replication can revoke an already approved retry, even during a meeting.
 	const snapshot = retry_snapshot
@@ -110,8 +182,7 @@ const function reconcile()
 
 	const data = Remotes.Cache()
 	if not attempt.used and changed(data, attempt) then
-		attempt.used = true
-		uses += 1
+		record_use(attempt)
 	end
 	if (data.Totals.SharedJellyBeans or 0) > attempt.shared then
 		pending = nil
@@ -138,8 +209,7 @@ const function reconcile()
 			return
 		end
 		if changed(fresh, attempt) or changed(Remotes.Cache(), attempt) then
-			attempt.used = true
-			uses += 1
+			record_use(attempt)
 		elseif unchanged(fresh, attempt) and unchanged(Remotes.Cache(), attempt) then
 			retry_snapshot = attempt
 			retried = true
@@ -173,12 +243,11 @@ const function can_share(force: boolean?): boolean
 	end
 
 	const data = Remotes.Cache()
-	const last = data.PlayerActiveTimes["Jelly Beans"]
 	if (data.Eggs.JellyBeans or 0) <= 0 then
 		status("Out of Jelly Beans")
 		return false
 	end
-	if os.clock() < next_use or (last and workspace:GetServerTimeNow() - last < 31) then
+	if remaining(data) > 0 then
 		if credited then
 			idle_status()
 		else
@@ -541,6 +610,7 @@ Manager.Add("quests_priority", function(context)
 		retry_snapshot = nil
 		paired = true
 		pending = {
+			session = Session.Start,
 			count = data.Eggs.JellyBeans or 0,
 			last = data.PlayerActiveTimes["Jelly Beans"] or 0,
 			shared = data.Totals.SharedJellyBeans or 0,
@@ -635,6 +705,12 @@ const function refresh()
 	yield_turn = false
 	credited = false
 	last_status = ""
+	table.clear(displayed)
+	if Config.Values.bean_sync then
+		Tasks.Add("bean_sync_stats", render_stats)
+	else
+		Tasks.Cancel("bean_sync_stats")
+	end
 	retry_delay = 90
 	next_check = 0
 	next_request = 0
