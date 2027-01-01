@@ -77,6 +77,14 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			Indent = true,
 			ShowIf = { Id = "bean_sync" },
 		}),
+		UI.Label("Session: 0 used • 0 credits", "bean_sync_session", {
+			Indent = true,
+			ShowIf = { Id = "bean_sync" },
+		}),
+		UI.Label("Shared: No active quest", "bean_sync_progress", {
+			Indent = true,
+			ShowIf = { Id = "bean_sync" },
+		}),
 		UI.Switch("Craft Items", "quest_craft", false),
 		UI.Switch("Use Items", "quest_items", false),
 		UI.Switch("Use Toys", "quest_toys", false),
