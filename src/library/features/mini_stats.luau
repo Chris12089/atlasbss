@@ -173,6 +173,9 @@ return function(screen: ScreenGui)
 			last_activity, last_reason = name, detail
 			since = now
 		end
+		if not info.Visible then
+			return
+		end
 		current.Text = name
 		const seconds = math.floor(now - since)
 		if seconds >= 30 and name ~= "Off" then
@@ -187,7 +190,7 @@ return function(screen: ScreenGui)
 		status.Text = if on then "ON" else "OFF"
 		status.TextColor3 = if on then WHITE else MUTED
 		active.Visible = on
-		if panel.Visible and info.Visible then
+		if panel.Visible then
 			show_activity()
 		end
 		knob.Position = UDim2.fromOffset(if on then 23 else 3, 3)
@@ -279,11 +282,12 @@ return function(screen: ScreenGui)
 			else
 				amount.Text = "N/A"
 			end
+		else
+			show_activity()
 		end
 	end
 
 	const function collapse()
-		since = os.clock()
 		expanded = not expanded
 		layout()
 		refresh()
