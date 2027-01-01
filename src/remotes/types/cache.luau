@@ -2,6 +2,7 @@ const Types = require("@s/types")
 export type CacheNumberMap = { [string]: number? }
 
 export type CacheTotals = {
+	EggsReceived: { [Types.EggTypeName]: number? }?,
 	GBCRem: number?,
 	Kills: CacheNumberMap,
 	QuestPoolCounts: { [string]: number },
