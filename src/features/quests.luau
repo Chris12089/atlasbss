@@ -16,6 +16,7 @@ export type QuestData = {
 
 	Type: string,
 	Progress: { number }?,
+	ShareStart: number?,
 	Amount: number?,
 	NPC: string?,
 	Field: string?,
@@ -321,6 +322,9 @@ const function Refresh(force: boolean?)
 						or quest_type == "RJ"
 						or quest_type == "Donate"
 					then
+						if quest_type == "Share" then
+							quest.ShareStart = v.StartValues[i]
+						end
 						quest.Progress = task_prog
 						table.insert(priority, quest)
 					elseif quest_type == "Puffshrooms" then
