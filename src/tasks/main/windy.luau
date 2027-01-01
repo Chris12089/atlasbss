@@ -51,9 +51,116 @@ const function selectWindy(): Model?
 	return locked
 end
 
+const Walk = require("@s/movement/walk")
+const Move = require("@s/movement").Move
+const Heartbeat = require("@s/services").RunService.Heartbeat
+local retryCloud = 0
+
+const function marker(): BasePart?
+	if
+		os.clock() < retryCloud
+		or (Config.windy_degrade and Combat.Kills("Windy Bee") >= Config.windy_max_kills)
+		or next(Items.WindyMob)
+	then
+		return nil
+	end
+	const bees = workspace:FindFirstChild("NPCBees")
+	const bee = if bees then bees:FindFirstChild("Windy") or bees:FindFirstChild("Windy Bee") else nil
+	if not bee then
+		return nil
+	end
+	local part = if bee:IsA("BasePart") then bee elseif bee:IsA("Model") then Combat.Body(bee) else nil
+	if not part then
+		part = bee:FindFirstChildWhichIsA("BasePart", true)
+	end
+	if not part then
+		return nil
+	end
+	const field = Field.Find(part.Position)
+	if not field or not Field.FieldNames[field] then
+		return nil
+	end
+	return part
+end
+
+-- Only approach clouds associated with the wild NPC, never ordinary rain clouds.
+-- Prefer the moving cloud plane closest to the NPC in the same field.
+const function cloudPosition(bee: BasePart, field: string): Vector3
+	local best = bee.Position
+	local limit = 20 * 20
+	const folder = workspace:FindFirstChild("Clouds")
+	if folder then
+		for _, cloud in folder:GetChildren() do
+			const plane = cloud:FindFirstChild("Plane")
+			if plane and plane:IsA("BasePart") then
+				const distance = Walk.HorizontalDistanceSquared(bee.Position, plane.Position)
+				if distance < limit and Field.Find(plane.Position) == field then
+					best = plane.Position
+					limit = distance
+				end
+			end
+		end
+	end
+	return best
+end
+
+const function activate(): boolean
+	const bee = marker()
+	if not bee then
+		return false
+	end
+	const field = Field.Find(bee.Position)
+	if not field then
+		return false
+	end
+	Field.Set(field)
+	assert(State.Console).Status(nil, "Waking Windy Bee in", field)
+	if Field.Find(State.Root.Position) ~= field then
+		Move(assert(State.FieldPosition), field)
+		if not Combat.Active() then
+			return true
+		end
+		if Field.Find(State.Root.Position) ~= field then
+			retryCloud = os.clock() + 12
+			return true
+		end
+	end
+	const deadline = os.clock() + 15
+	local jumpAt = 0
+	while Combat.Active() and os.clock() < deadline do
+		if selectWindy() then
+			return true
+		end
+		if not bee.Parent or next(Items.WindyMob) then
+			Heartbeat:Wait()
+			continue
+		end
+		const p = cloudPosition(bee, field)
+		if Field.Find(p) ~= field then
+			return true
+		end
+		if Walk.HorizontalDistanceSquared(State.Root.Position, p) > 25 then
+			Walk.MoveTowardFor(State.Humanoid, State.Root, p, 0.18)
+			State.Humanoid:Move(Vector3.zero, false)
+		elseif os.clock() >= jumpAt then
+			jumpAt = os.clock() + 1.1
+			Walk.Jump()
+		end
+		Heartbeat:Wait()
+	end
+	if Combat.Active() then
+		retryCloud = os.clock() + 20
+	end
+	return true
+end
+
 Combat.FieldTask("windy", "windy", {
 	Name = "Windy Bee",
 	Select = selectWindy,
 	Range = 16,
+	Prepare = activate,
+	Wake = function()
+		return selectWindy() ~= nil or marker() ~= nil
+	end,
 })
 return nil

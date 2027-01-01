@@ -15,6 +15,7 @@ require("@s/tasks/main/menus")
 require("@s/tasks/main/rbc")
 require("@s/tasks/main/hive")
 require("@s/tasks/main/amulet")
+require("@s/tasks/main/windy")
 require("@s/tasks/main/crab")
 require("@s/tasks/main/tunnel_bear")
 require("@s/tasks/main/king_beetle")
@@ -22,7 +23,7 @@ require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
 require("@s/tasks/main/vicious")
-require("@s/tasks/main/windy")
+require("@s/tasks/main/stump_snail")
 require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
 require("@s/tasks/main/interrupt")
@@ -44,7 +45,6 @@ require("@s/tasks/main/field_boost")
 require("@s/tasks/main/field_winds")
 require("@s/tasks/main/guiding")
 require("@s/tasks/main/gummy_beacon")
-require("@s/tasks/main/stump_snail")
 require("@s/tasks/main/planter_field")
 require("@s/tasks/main/quests")
 require("@s/tasks/main/badges")
@@ -96,6 +96,7 @@ export type TaskName =
 	| "rbc"
 	| "hive"
 	| "amulet"
+	| "windy"
 	| "crab"
 	| "tunnel_bear"
 	| "king_beetle"
@@ -103,7 +104,7 @@ export type TaskName =
 	| "boosters"
 	| "mondo"
 	| "vicious"
-	| "windy"
+	| "stump_snail"
 	| "sprouts"
 	| "puffshrooms"
 	| "interrupt"
@@ -125,7 +126,6 @@ export type TaskName =
 	| "field_winds"
 	| "guiding"
 	| "gummy_beacon"
-	| "stump_snail"
 	| "planter_field"
 	| "quests"
 	| "badges"

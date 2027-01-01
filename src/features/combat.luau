@@ -57,8 +57,25 @@ const function stamp(spawner: string): number
 end
 
 -- nil yields to the next task. A number ends this pass and delays the next attempt.
-const function register(id: Types.TaskName, setting: string, run: () -> number?)
+const function register(id: Types.TaskName, setting: string, run: () -> number?, wake: (() -> boolean)?)
 	local retry = 0
+	if wake then
+		local check = 0
+		Listeners.Add(
+			"priority_" .. id,
+			Heartbeat:Connect(function()
+				local now = os.clock()
+				local current = State.Task1
+				if not current or not Manager.EnabledTasks[id] or now < check or now < retry or not active() then
+					return
+				end
+				check = now + 0.5
+				if current.Priority > (Manager.Priorities[id] or math.huge) and wake() then
+					Manager.CancelTask1(id)
+				end
+			end)
+		)
+	end
 	Manager.Add(id, function()
 		if os.clock() < retry or not active() then
 			return true
@@ -88,6 +105,8 @@ export type Encounter = {
 	Range: number?,
 	Limit: number?,
 	Loot: (() -> boolean)?,
+	Prepare: (() -> boolean)?,
+	Wake: (() -> boolean)?,
 }
 
 const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
@@ -95,11 +114,20 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 		const spawner = spec.Spawner
 		local model = spec.Select()
 		if spawner then
-			if not model and not Remotes.IsMobReady(spawner) then
+			if not model and not (if spec.Wake then spec.Wake() else Remotes.IsMobReady(spawner)) then
 				return nil
 			end
 		elseif not model then
-			return nil
+			if not spec.Prepare or not spec.Prepare() then
+				return nil
+			end
+			if not active() then
+				return 0
+			end
+			model = spec.Select()
+			if not model then
+				return 0.5
+			end
 		end
 
 		const initial = if spawner then stamp(spawner) else kills(spec.Name)
@@ -213,10 +241,10 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			return if spawner then 5 else 0.25
 		end
 		if spawner then
-			return if id == "stump_snail" and model then 2 else 120
+			return if id == "stump_snail" and model then 0 else 120
 		end
 		return if model and model.Parent and spec.Select() == model then 15 else 0
-	end)
+	end, spec.Wake)
 end
 
 return {
