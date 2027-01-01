@@ -26,12 +26,7 @@ const function get_offering(data: Types.ClientStatCache): ((Types.StickerFile | 
 		for _, file in Remotes.GetStackStickers(data) do
 			const sticker = Remotes.GetStickerType(file)
 
-			if
-				sticker
-				and sticker.CosmeticType == "Sticker"
-				and selected[sticker.Name]
-				and not file:IsPlaced()
-			then
+			if sticker and sticker.CosmeticType == "Sticker" and selected[sticker.Name] and not file:IsPlaced() then
 				return file, sticker.Name
 			end
 		end
