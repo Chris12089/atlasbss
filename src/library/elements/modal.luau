@@ -48,7 +48,6 @@ const function clone_modal()
 		search.Text = ""
 		search.Size = UDim2.fromOffset(150, 20)
 		AddCorner(search, 4)
-		AddPadding(search, { Left = 6, Right = 6 })
 		search.Parent = box
 
 		modal_instance = frame

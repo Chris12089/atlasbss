@@ -71,7 +71,7 @@ return function(title_text: string): Types.UI
 	tab_buttons.ScrollingDirection = Enum.ScrollingDirection.Y
 	tab_buttons.Position = UDim2.fromOffset(5, 5)
 	tab_buttons.Size = UDim2.new(1, -5, 1, -10)
-	AddPadding(tab_buttons, { Right = 5, Bottom = 5 })
+	AddPadding(tab_buttons, { Right = 5 })
 	AddListLayout(tab_buttons, 4)
 	tab_buttons.Parent = tabs_frame
 

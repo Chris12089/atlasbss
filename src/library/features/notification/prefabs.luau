@@ -64,33 +64,32 @@ const function clone_notification()
 
 		const title = label(header, "Title", Enum.Font.GothamBold, 14)
 		title.AutomaticSize = Enum.AutomaticSize.Y
-		title.Position = UDim2.fromOffset(15, 0)
 		title.TextYAlignment = Enum.TextYAlignment.Center
+		title.Position = UDim2.fromOffset(15, 0)
 		title.TextWrapped = true
 
 		const countdown = label(header, "Countdown", Enum.Font.GothamMedium, 11)
 		countdown.AnchorPoint = Vector2.new(1, 0)
+		countdown.TextColor3 = MUTED
 		countdown.TextXAlignment = Enum.TextXAlignment.Right
 		countdown.TextYAlignment = Enum.TextYAlignment.Center
-		countdown.TextColor3 = MUTED
 		countdown.Position = UDim2.new(1, -26, 0, 0)
 		countdown.Size = UDim2.fromOffset(56, 18)
 
 		const close = Instance.new("TextButton")
-		close.Name = "Close"
 		close.AnchorPoint = Vector2.new(1, 0)
 		close.BackgroundTransparency = 1
 		close.Font = Enum.Font.Arial
-		close.Text = "×"
-		close.TextSize = 22
 		close.TextColor3 = MUTED
+		close.TextSize = 22
+		close.Text = "x"
 		close.Position = UDim2.new(1, 4, 0, -3)
 		close.Size = UDim2.fromOffset(24, 24)
 		close.Parent = header
 
 		const description = label(message, "Description", Enum.Font.Gotham, 13)
-		description.TextColor3 = Color3.fromRGB(206, 211, 221)
 		description.AutomaticSize = Enum.AutomaticSize.Y
+		description.TextColor3 = Color3.fromRGB(206, 211, 221)
 		description.Size = UDim2.fromScale(1, 0)
 		description.TextWrapped = true
 
@@ -113,7 +112,7 @@ const function clone_notification()
 				read Title: TextLabel,
 				read Countdown: TextLabel,
 				read Status: Frame,
-				read Close: TextButton,
+				read TextButton: TextButton,
 			},
 			read Description: TextLabel,
 		},

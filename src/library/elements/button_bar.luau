@@ -27,6 +27,7 @@ return function(parent: GuiObject, text: string, x: UDim)
 		const limit = x.Offset - title.Position.X.Offset - 5
 		title.Size = UDim2.new(1, math.min(title.Size.X.Offset, limit), 1, 0)
 	end
+
 	button.Parent = parent
 	return button
 end

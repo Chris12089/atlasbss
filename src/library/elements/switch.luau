@@ -44,8 +44,8 @@ const function clone_switch()
 	label.Font = Enum.Font.GothamMedium
 	label.TextColor3 = Color3.fromRGB(200, 200, 200)
 	label.TextSize = 13
-	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.Parent = frame
 
 	switch_instance = frame
