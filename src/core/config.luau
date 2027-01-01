@@ -9,7 +9,9 @@ export type ConfigEvents = {
 	Update: ((value: ConfigValue) -> ())?,
 	Listeners: { (value: ConfigValue) -> ()? },
 	DropdownClose: (() -> ())?,
-	GetText: (() -> string)?, --for labels
+
+	--labels for dashboard
+	GetText: (() -> string)?,
 }
 
 const StateConfig: { [string]: ConfigValue? } = {}
@@ -273,7 +275,6 @@ const function HasAction(id: string): boolean
 	return Actions[id] ~= nil
 end
 
---- Calls `fn` with the ID of every setting that changes, including changes from loading a config.
 const function OnAnyChange(fn: (id: string) -> ())
 	on_any_change = fn
 end

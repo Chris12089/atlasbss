@@ -27,15 +27,7 @@ const function get_values(values: unknown, start_value: string?): { string }
 	return result
 end
 
---- The choices of a dropdown, in the order they are shown.
---- `refresh`: Gets them from `options.Values` even if the schema already has choices.
-return function(values: unknown, options: Types.DropdownOptions?, refresh: boolean?): { string }
-	const start = if options then options.Start else nil
-	const choices = get_values(values, start)
-
-	if options and options.Values and (refresh or #choices == (if start then 1 else 0)) then
-		return get_values(options.Values(), start)
-	end
-
-	return choices
+return function(values: unknown, options: Types.DropdownOptions?): { string }
+	const source = if options and options.Values then options.Values() else values
+	return get_values(source, if options then options.Start else nil)
 end

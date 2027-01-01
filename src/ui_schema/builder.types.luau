@@ -20,10 +20,10 @@ export type TabOptions = {
 
 export type SchemaTab = {
 	read Kind: "tab",
-	read ID: string?,
 	read Title: string,
 	read Icon: string,
 	read Children: { read (SchemaFolder | SchemaNavBar)? },
+	read ID: string?,
 	read Options: TabOptions?,
 }
 
@@ -89,7 +89,6 @@ export type SwitchOptions = {
 	read Cannon: boolean?,
 	read Bee: boolean?,
 	read Group: boolean?,
-	read Local: boolean?,
 	read ShowIf: ShowIf?,
 }
 

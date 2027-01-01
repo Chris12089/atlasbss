@@ -1,5 +1,6 @@
 const CreateSettings = require("@s/ui_modals/settings")
 const Blooms, Petals = unpack(require("@s/ui_modals/schema/petal_priorities"))
+const Stacker, Discard = unpack(require("@s/ui_modals/schema/stickers"))
 
 return {
 	--no ui schema
@@ -31,7 +32,7 @@ return {
 		Petals,
 		require("@s/ui_modals/schema/priority_tokens"),
 		require("@s/ui_modals/schema/smiley"),
-		require("@s/ui_modals/schema/stickers_discard"),
-		require("@s/ui_modals/schema/stickers_stacker"),
+		Discard,
+		Stacker,
 	},
 }

@@ -6,4 +6,15 @@ const Titles: { read [string]: string? } = {
 	Winter = "Winter Memory Match",
 }
 
-return Titles
+const Order: { string } = {
+	"Basic",
+	"BadgeGuild",
+	"Night",
+	"35Zone",
+	"Winter",
+}
+
+return {
+	Titles = Titles,
+	Order = Order,
+}

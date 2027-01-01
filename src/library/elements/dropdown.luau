@@ -5,7 +5,7 @@ const Services = require("@s/services")
 const TweenService = Services.TweenService
 
 const Icons = require("@s/utils/constants/dropdown_icons")
-const GetChoices = require("@s/library/choices")
+const GetChoices = require("@s/library/dropdown_choices")
 const ShowIf = require("@s/library/show_if")
 
 const Utils = require("@s/library/utils")
@@ -432,7 +432,8 @@ return function(
 		end
 
 		if settings.Values then
-			choices = GetChoices(values, settings, true)
+			choices = GetChoices(values, settings)
+			refresh_options = true
 		end
 
 		if refresh_options then

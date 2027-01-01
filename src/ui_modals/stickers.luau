@@ -1,6 +1,6 @@
 const Types = require("@s/types")
 const Config = require("@s/core/config")
-const GetStickerNames = require("@s/utils/sticker_names")
+const StickerNames = require("@s/utils/sticker_names")
 
 const Remotes = require("@s/remotes")
 const StickerTypes = Remotes.StickerTypes
@@ -148,8 +148,12 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 		end
 	end, { Width = 150 })
 
-	for _, name in GetStickerNames() do
+	for _, name in StickerNames do
 		const data = StickerTypes[name]
+
+		if stacker and not data.StackBuffDesc then
+			continue
+		end
 
 		const button = Instance.new("ImageButton")
 		button.BackgroundTransparency = 1

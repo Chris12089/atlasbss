@@ -1,12 +1,12 @@
 const Types = require("@s/types")
 const State = require("@s/state")
+const Config = require("@s/core/config")
 const TweenService = require("@s/services").TweenService
 
-const Config = require("@s/core/config")
-
-const CanEnable = require("@s/library/can_enable")
+const CanEnable = require("@s/library/can_enable_switch")
 const CreateConfirm = require("@s/library/features/confirm")
 const ShowIf = require("@s/library/show_if")
+
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
 

@@ -1,6 +1,6 @@
 const Types = require("@s/types")
 
---- `id`: The action that opens the tab, if it is shown in a window of its own.
+--- `id`: The action that opens the tab if it opens from a modal.
 --- `options`: `Local` (keep it off the dashboard).
 const function tab(
 	title: string,
@@ -11,10 +11,10 @@ const function tab(
 ): Types.SchemaTab
 	return {
 		Kind = "tab",
-		ID = id,
 		Title = title,
 		Icon = icon,
 		Children = children,
+		ID = id,
 		Options = options,
 	}
 end
@@ -73,8 +73,7 @@ end
 
 --- `options`: `Confirm` (`string | (() -> string)`), `ConfirmOn` (`"Enable"`, `"Disable"` or `"Both"` - default),
 --- `Tooltip` (`string`), `Indent` (`boolean`), `Settings` (action ID for the right-side gear),
---- `Cannon`, `Bee`, and `Group` (checks when enabling), `Local` (keep it off the dashboard),
---- `ShowIf` (when to show).
+--- `Cannon`, `Bee`, and `Group` (checks when enabling), `ShowIf` (when to show).
 const function switch(title: string, id: string, default: boolean?, options: Types.SwitchOptions?): Types.SchemaSwitch
 	return {
 		Kind = "switch",

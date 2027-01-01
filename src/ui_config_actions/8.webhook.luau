@@ -1,10 +1,10 @@
 const State = require("@s/state")
-const Config = require("@s/core/config")
-const OnChange = Config.OnChange
 const Player = require("@s/services").LocalPlayer
 
+const Config = require("@s/core/config")
+const OnChange = Config.OnChange
+
 const GetUrl = require("@s/integrations").GetUrl
-const Dashboard = require("@s/integrations/dashboard")
 
 for _, id in { "webhook_url", "webhook_graph_url" } do
 	OnChange(id, function(value)
@@ -28,9 +28,6 @@ OnChange("webhook_disconnect_id", function(value)
 		notify("Webhook", "Disconnect ID can only have numbers", { Type = "error" })
 	end
 end)
-
-OnChange("dashboard", Dashboard.Connect)
-OnChange("dashboard_key", Dashboard.Connect)
 
 OnChange("dashboard_copy", function()
 	const notify = assert(State.Notify)

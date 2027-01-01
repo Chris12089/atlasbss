@@ -21,8 +21,7 @@ run("lune", {
 	"src/ui_modals/schema/petal_priorities.luau",
 	"src/ui_modals/schema/priority_tokens.luau",
 	"src/ui_modals/schema/smiley.luau",
-	"src/ui_modals/schema/stickers_stacker.luau",
-	"src/ui_modals/schema/stickers_discard.luau",
+	"src/ui_modals/schema/stickers.luau",
 })
 
 run("lune", { "run", ".vscode/gen_task_requires.luau" })

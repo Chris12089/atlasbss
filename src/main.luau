@@ -75,5 +75,5 @@ end
 
 require("@s/listeners")
 require("@s/tasks/setup")
-require("@s/integrations/dashboard").Start(require("@s/ui_schema"), require("@s/ui_modals").Schemas)
+require("@s/integrations/dashboard").Connect()
 require("@s/tasks").Start()

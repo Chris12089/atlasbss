@@ -158,8 +158,7 @@ const function SaveToConfig(name: string): (boolean, string?)
 	return WriteConfig(name)
 end
 
---- Settings that are not in `content` go back to their default, or stay as they are with `partial`.
-const function Import(content: { [string]: unknown }, loaded_name: string?, partial: boolean?): (boolean, string?)
+const function Import(content: { [string]: unknown }, loaded_name: string?): (boolean, string?)
 	if loaded_name then
 		State.ActiveConfig = loaded_name
 	end
@@ -179,7 +178,7 @@ const function Import(content: { [string]: unknown }, loaded_name: string?, part
 
 		const old = StateConfig[id]
 		const import = content[id]
-		local new = if partial and old ~= nil then old else default
+		local new = default
 
 		if type(import) == "table" and type(default) == "table" then
 			const selected: { [string]: boolean? } = {}
@@ -231,8 +230,6 @@ const function Import(content: { [string]: unknown }, loaded_name: string?, part
 	return true, nil
 end
 
---- Replaces loaded config when pasting json into textbox.
---- If called from LoadConfig then old config is already saved.
 const function ImportJSON(json_string: string, loaded_name: string?): (boolean, string?)
 	-- stylua: ignore start
 	const ok, content = pcall(HttpService.JSONDecode, HttpService, json_string)
