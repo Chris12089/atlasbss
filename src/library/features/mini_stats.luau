@@ -274,7 +274,7 @@ return function(screen: ScreenGui)
 			const fraction = if capacity > 0 then math.clamp(pollen / capacity, 0, 1) else 0
 			fill.Size = UDim2.fromScale(fraction, 1)
 			if capacity > 0 then
-				const percent = math.floor(fraction * 100)
+				const percent = math.clamp(math.floor(pollen * 100 / capacity), 0, 100)
 				amount.Text = `{FormatNum(pollen)} / {FormatNum(capacity)} ({percent}%)`
 			else
 				amount.Text = "N/A"
