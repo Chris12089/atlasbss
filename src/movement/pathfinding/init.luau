@@ -110,6 +110,12 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 
 		const walk_path = waypoints or GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts)
 		if not walk_path then
+			const current = State.Task1
+			if current and (current.Name == "windy" or current.Name == "vicious") then
+				Walk.Recover(humanoid, root, waypoint)
+				task.wait(0.25)
+				return false
+			end
 			if attempt == 0 then
 				const notify = assert(State.Notify)
 				notify("No path found", name or "<no name>", { Type = "error" })

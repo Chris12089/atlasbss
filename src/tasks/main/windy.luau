@@ -121,7 +121,7 @@ const function activate(): boolean
 			return true
 		end
 		if Field.Find(State.Root.Position) ~= field then
-			retryCloud = os.clock() + 12
+			retryCloud = os.clock() + 0.25
 			return true
 		end
 	end

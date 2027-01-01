@@ -15,6 +15,14 @@ const Listeners = require("@s/core/listeners")
 
 -- Keep event counts separate from model removals (streaming, retreat, phase changes).
 local day = os.time() // 86400
+-- Survives task cancellation and character replacement. Only an observed death,
+-- a server kill, or the user's explicit switch-off releases the encounter.
+type Pending = { model: Model, field: string?, nextSearch: number }
+const pending: { [string]: Pending? } = {}
+const function dead(model: Model): boolean
+	const hp = model:FindFirstChild("Humanoid")
+	return hp ~= nil and hp:IsA("Humanoid") and hp.Health ~= nil and hp.Health <= 0
+end
 const counts: { [string]: number } = {}
 const function kills(name: string): number
 	const today = os.time() // 86400
@@ -34,6 +42,10 @@ Listeners.Add(
 		local name = data.MonsterType
 		if string.find(name, "Vicious", 1, true) then
 			name = "Vicious Bee"
+			pending.vicious = nil
+		elseif string.find(name, "Windy", 1, true) then
+			name = "Windy Bee"
+			pending.windy = nil
 		end
 		const total = kills(name)
 		counts[name] = total + (data.Amount or 1)
@@ -59,6 +71,7 @@ end
 -- nil yields to the next task. A number ends this pass and delays the next attempt.
 const function register(id: Types.TaskName, setting: string, run: () -> number?, wake: (() -> boolean)?)
 	local retry = 0
+	const bee = id == "windy" or id == "vicious"
 	if wake then
 		local check = 0
 		Listeners.Add(
@@ -70,7 +83,7 @@ const function register(id: Types.TaskName, setting: string, run: () -> number?,
 					return
 				end
 				check = now + (if id == "windy" or id == "vicious" then 0.25 else 2)
-				if current.Priority > (Manager.Priorities[id] or math.huge) and wake() then
+				if current.Priority > (Manager.Priorities[id] or math.huge) and (pending[id] or wake()) then
 					Manager.CancelTask1(id)
 				end
 			end)
@@ -78,19 +91,28 @@ const function register(id: Types.TaskName, setting: string, run: () -> number?,
 	end
 	Manager.Add(id, function()
 		if os.clock() < retry or not active() then
-			return true
+			return pending[id] == nil
 		end
 		retry = os.clock() + (if id == "windy" or id == "vicious" or id == "mondo" then 0.1 else 3)
 		const delay = run()
 		if not delay then
-			return true
+			return pending[id] == nil
 		end
-		retry = os.clock() + (if State.Humanoid.Health <= 0 then 900 else delay)
+		retry = os.clock()
+			+ (
+				if bee
+					then (if pending[id] then 0 else math.min(delay, 0.2))
+					elseif State.Humanoid.Health <= 0 then 900
+					else delay
+			)
 		return false
 	end, { "Passive" })
 
 	const function refresh()
 		retry = 0
+		if Config.Values[setting] ~= true then
+			pending[id] = nil
+		end
 		Manager.Cancel(id, Config.Values[setting] == true, State.Task1, "Cancelled", true)
 	end
 	Config.OnChange(setting, refresh)
@@ -112,7 +134,28 @@ export type Encounter = {
 const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 	register(id, setting, function(): number?
 		const spawner = spec.Spawner
+		const bee = id == "windy" or id == "vicious"
 		local model = spec.Select()
+		const previous = pending[id]
+		if previous and dead(previous.model) then
+			pending[id] = nil
+		end
+		if bee and model and dead(model) then
+			return nil
+		end
+		if not model and previous and pending[id] then
+			-- Return to the last known field so streamed-out monsters can replicate again.
+			if os.clock() >= previous.nextSearch then
+				previous.nextSearch = os.clock() + 1
+				const field = previous.field
+				assert(State.Console).Status(nil, "Rechecking", spec.Name, "after losing sight")
+				if field and Field.FieldNames[field] and Field.Find(State.Root.Position) ~= field then
+					Field.Set(field)
+					Farm({ SkipConvert = true, SkipSprinklers = true, SkipMats = true, SkipAvoidMobs = true })
+					return 0
+				end
+			end
+		end
 		if spawner then
 			if not model and not (if spec.Wake then spec.Wake() else Remotes.IsMobReady(spawner)) then
 				return nil
@@ -130,8 +173,20 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			end
 		end
 
+		if bee and model then
+			if dead(model) then
+				return nil
+			end
+			pending[id] = { model = model, field = if previous then previous.field else nil, nextSearch = 0 }
+		end
 		const initial = if spawner then stamp(spawner) else kills(spec.Name)
 		const function killed(): boolean
+			if bee and model and dead(model) then
+				if pending[id] and pending[id].model == model then
+					pending[id] = nil
+				end
+				return true
+			end
 			return (if spawner then stamp(spawner) else kills(spec.Name)) > initial
 		end
 
@@ -168,6 +223,9 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			end
 			if current ~= field then
 				current = field
+				if pending[id] then
+					pending[id].field = field
+				end
 				lastProgress = os.clock()
 				arrived = false
 				assert(State.Console).Status(nil, "Fighting", spec.Name, "in", field)
@@ -232,13 +290,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 		if not active() then
 			return 0
 		end
-		if
-			id == "windy"
-			and current
-			and origin
-			and Field.Find(State.Root.Position) == current
-			and (killed() or (model and not model.Parent))
-		then
+		if id == "windy" and current and origin and Field.Find(State.Root.Position) == current and killed() then
 			WindyMovement.Collect(current, origin, active)
 			return 0
 		end
@@ -250,6 +302,9 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 		end
 		if spawner then
 			return if id == "stump_snail" and model then 0 else 120
+		end
+		if bee then
+			return 0
 		end
 		return if model and model.Parent and spec.Select() == model then 15 else 0
 	end, spec.Wake)

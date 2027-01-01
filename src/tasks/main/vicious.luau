@@ -77,6 +77,9 @@ const function activate(): boolean
 	assert(State.Console).Status(nil, "Approaching Vicious Bee spike in", field)
 	if Field.Find(State.Root.Position) ~= field then
 		Move(assert(State.FieldPosition), field)
+		if not Combat.Active() or Field.Find(State.Root.Position) ~= field then
+			return true
+		end
 	end
 	const deadline = os.clock() + 12
 	while Combat.Active() and os.clock() < deadline and Field.Find(State.Root.Position) == field do
