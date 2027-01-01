@@ -4,6 +4,7 @@ const Config = require("@s/core/config").State
 const Field = require("@s/movement/field")
 const State = require("@s/state")
 const Move = require("@s/movement").Move
+const Route = require("@s/movement/bee_route")
 const Walk = require("@s/movement/walk")
 const Heartbeat = require("@s/services").RunService.Heartbeat
 local retryAt = 0
@@ -86,9 +87,14 @@ const function activate(): boolean
 		if Items.Vicious then
 			return true
 		end
-		if part.Parent and Walk.HorizontalDistanceSquared(State.Root.Position, part.Position) > 16 then
-			Walk.MoveTowardFor(State.Humanoid, State.Root, part.Position, 0.12)
-			State.Humanoid:Move(Vector3.zero, false)
+		if
+			part.Parent
+			and (
+				Walk.HorizontalDistanceSquared(State.Root.Position, part.Position) > 16
+				or not Route.Clear(State.Root.Position, part.Position)
+			)
+		then
+			Route.Approach(part.Position, 0.12)
 		end
 		Heartbeat:Wait()
 	end

@@ -256,7 +256,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 				SkipAvoidMobs = true,
 				SkipStatus = true,
 			}
-			if spec.Range and pos then
+			if spec.Range and pos and inField then
 				options.Origin = Vector3.new(pos.X, assert(State.FieldPosition).Y, pos.Z)
 				options.Range = spec.Range
 			end

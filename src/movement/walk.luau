@@ -88,14 +88,20 @@ const function Recover(humanoid: Humanoid, root: BasePart, target: Vector3): boo
 	return true
 end
 
-const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3, duration: number): boolean
+const function MoveTowardFor(
+	humanoid: Humanoid,
+	root: BasePart,
+	target: Vector3,
+	duration: number,
+	radius: number?
+): boolean
 	const x, z = target.X, target.Z
 
 	while not Stopped(humanoid) do
 		const pos = root.Position
 		const dx, dz = x - pos.X, z - pos.Z
 
-		if dx * dx + dz * dz < 16 or duration <= 0 then
+		if dx * dx + dz * dz < (radius or 4) ^ 2 or duration <= 0 then
 			return true
 		end
 

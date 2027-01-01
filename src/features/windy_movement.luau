@@ -1,6 +1,7 @@
 const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 const Field = require("@s/movement/field")
+const Route = require("@s/movement/bee_route")
 const Walk = require("@s/movement/walk")
 const distance = Walk.HorizontalDistanceSquared
 const Heartbeat = require("@s/services").RunService.Heartbeat
@@ -84,7 +85,7 @@ const function step(field: string, goal: Vector3?, bee: Vector3?, vicious: boole
 	local blocked = false
 	if goal then
 		const d = math.sqrt(distance(player, goal))
-		if d <= (if bee then 15 else 3) then
+		if d <= (if bee then 15 else 3) and Route.Clear(player, goal) then
 			target = nil
 		else
 			for _, length in { 4, 9, 14 } do
@@ -108,7 +109,7 @@ const function step(field: string, goal: Vector3?, bee: Vector3?, vicious: boole
 			const dir = Vector3.new(math.cos(a), 0, math.sin(a))
 			for _, length in { 9, 18, 28 } do
 				const candidate = player + dir * length
-				if Field.Find(candidate) ~= field then
+				if Field.Find(candidate) ~= field or not Route.Clear(player, candidate) then
 					continue
 				end
 				const near = clearance(player + dir * 4, hazards)
@@ -129,8 +130,11 @@ const function step(field: string, goal: Vector3?, bee: Vector3?, vicious: boole
 		end
 	end
 	if target then
-		Walk.MoveTowardFor(State.Humanoid, State.Root, target, 0.09)
-		State.Humanoid:Move(Vector3.zero, false)
+		Route.Approach(target, 0.09, function(point)
+			const length = math.sqrt(distance(player, point))
+			local sample = player + (point - player) * math.min(1, 4 / math.max(length, 0.01))
+			return clearance(sample, hazards) >= math.min(0, here) - 0.1
+		end)
 	else
 		task.wait(0.06)
 	end

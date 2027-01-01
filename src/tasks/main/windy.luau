@@ -51,6 +51,7 @@ const function selectWindy(): Model?
 	return locked
 end
 
+const Route = require("@s/movement/bee_route")
 const Walk = require("@s/movement/walk")
 const Move = require("@s/movement").Move
 const Heartbeat = require("@s/services").RunService.Heartbeat
@@ -139,9 +140,8 @@ const function activate(): boolean
 		if Field.Find(p) ~= field then
 			return true
 		end
-		if Walk.HorizontalDistanceSquared(State.Root.Position, p) > 25 then
-			Walk.MoveTowardFor(State.Humanoid, State.Root, p, 0.18)
-			State.Humanoid:Move(Vector3.zero, false)
+		if Walk.HorizontalDistanceSquared(State.Root.Position, p) > 25 or not Route.Clear(State.Root.Position, p) then
+			Route.Approach(p, 0.18)
 		elseif os.clock() >= jumpAt then
 			jumpAt = os.clock() + 1.1
 			Walk.Jump()
