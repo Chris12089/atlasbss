@@ -2,9 +2,10 @@ const Types = require("@s/types")
 const State = require("@s/state")
 const RunService = require("@s/services").RunService
 
-return function<V>(
+return function<K, V>(
 	context: Types.Context,
-	bucket: { read [Vector3]: V? },
+	bucket: { read [K]: V? },
+	id: K,
 	target: Vector3,
 	range_sq: number,
 	disable_movement: boolean?
@@ -16,7 +17,7 @@ return function<V>(
 	local stuck = 0
 
 	while true do
-		if context.Cancelled or context.Cancelled2 or not bucket[target] then
+		if context.Cancelled or context.Cancelled2 or not bucket[id] then
 			return false
 		end
 
@@ -46,7 +47,7 @@ return function<V>(
 		end
 	end
 
-	while not context.Cancelled and not context.Cancelled2 and bucket[target] do
+	while not context.Cancelled and not context.Cancelled2 and bucket[id] do
 		if disable_movement then
 			humanoid:Move(Vector3.zero, false)
 			RunService.PreRender:Wait()

@@ -17,9 +17,8 @@ const Walk = require("@s/movement/walk")
 const LeadsInto = require("@s/features/keep_away_core").LeadsInto
 const Stopped = Walk.Stopped
 
-const MenuTask = require("@s/tasks/main/2.menus")
-const DoDialog = MenuTask.DoDialog
-const Dialog = MenuTask.Dialog
+const Dialog = require("@s/features/dialog")
+const DoDialog = Dialog.Run
 
 const CAVE_RANGE = 500
 const JUMP_POS = Vector3.new(-2, 0, 8)
@@ -132,7 +131,7 @@ GummyLeave = function(): boolean
 
 		-- stylua: ignore start
 		Remotes.Button("NPCs", nil, Player, npc)
-		const visible = WaitWhile(function() return not Dialog.Visible end, 4)
+		const visible = WaitWhile(function() return not Dialog.Gui.Visible end, 4)
 		-- stylua: ignore end
 
 		if not visible then

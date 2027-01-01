@@ -1,4 +1,5 @@
 src/types.luau
+src/core/config.types.luau
 dist/
 
 priv/

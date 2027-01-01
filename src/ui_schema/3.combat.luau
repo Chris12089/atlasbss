@@ -45,16 +45,16 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Enabled = true }),
 
 	UI.Folder("Boss Timers", {
-		UI.Label("Commando Chick: 0?"),
-		UI.Label("Coconut Crab: 0?"),
-		UI.Label("Tunnel Bear: 0?"),
-		UI.Label("King Beetle: 0?"),
-		UI.Label("Stump Snail: 0?"),
+		UI.Label("Commando Chick: 0?", "boss_timer_commando"),
+		UI.Label("Coconut Crab: 0?", "boss_timer_crab"),
+		UI.Label("Tunnel Bear: 0?", "boss_timer_tunnel"),
+		UI.Label("King Beetle: 0?", "boss_timer_kb"),
+		UI.Label("Stump Snail: 0?", "boss_timer_snail"),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Bosses", {
 		UI.Switch("Wait For Baby Love", "baby_love", false),
-		UI.Switch("Farm Baby Love", "baby_love_farm", false, { Indent = true }),
+		UI.Switch("Farm Baby Love", "baby_love_farm", false, { Indent = true, ShowIf = { Id = "baby_love" } }),
 		UI.Switch("Auto Kill Tunnel Bear", "tunnel_bear", false),
 		UI.Switch("Auto Kill King Beetle", "king_beetle", false),
 		UI.Switch("Auto King Beetle Amulet", "amulet_kb", false),
@@ -78,24 +78,27 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Daily Reward Only", "vicious_daily", false, { Indent = true }),
 		UI.Switch("Gifted Vicious Only", "vicious_gifted", false, { Indent = true }),
 		UI.Switch("Ignore Daily If Gifted", "vicious_ignore", false, { Indent = true }),
-		UI.Slider("Min Level", "vicious_min", 1, 12, 1),
-		UI.Slider("Max Level", "vicious_max", 1, 12, 12),
+		UI.Slider("Min Level", "vicious_min", 1, 12, 1, { Indent = true }),
+		UI.Slider("Max Level", "vicious_max", 1, 12, 12, { Indent = true }),
 	}),
 
 	UI.Folder("Windy Bee", {
 		UI.Label("This is not done yet"),
 		UI.Switch("Auto Kill Windy Bee", "windy", false),
-		UI.Slider("Min Level", "windy_min", 1, 25, 1),
-		UI.Slider("Max Level", "windy_max", 1, 25, 25),
-		UI.Switch("Stop Farming Degraded Loot", "windy_degrade", false),
-		UI.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5),
-		UI.Switch("Auto Donate Cloud Vials", "vials_donate", false, { Tooltip = "Auto toys also needs to be enabled" }),
-		UI.Slider("Min Amount To Donate", "vials_min", 1, 10, 5),
+		UI.Slider("Min Level", "windy_min", 1, 25, 1, { Indent = true }),
+		UI.Slider("Max Level", "windy_max", 1, 25, 25, { Indent = true }),
+		UI.Switch("Stop Farming Degraded Loot", "windy_degrade", false, { Indent = true }),
+		UI.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5, { Indent = true, ShowIf = { Id = "windy_degrade" } }),
+		UI.Switch("Auto Donate Cloud Vials", "vials_donate", false, {
+			Indent = true,
+			Tooltip = "Auto toys also needs to be enabled",
+		}),
+		UI.Slider("Min Amount To Donate", "vials_min", 1, 10, 5, { Indent = true, ShowIf = { Id = "vials_donate" } }),
 	}, { Right = true }),
 
 	UI.Folder("Coconut Crab", {
 		UI.Switch("Auto Kill Coconut Crab", "crab", false),
-		UI.Switch("Auto Oil", "crab_oil", false),
+		UI.Switch("Auto Oil", "crab_oil", false, { Indent = true }),
 	}),
 
 	--todo pathfinding commando chick
@@ -111,7 +114,10 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Collect Mondo Chick Loot", "mondo_loot", false),
 		UI.Slider("Time To Kill Mondo Chick At (minutes)", "mondo_time", 1, 15, 15),
 		UI.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false),
-		UI.Slider("Time Before Spawning (seconds)", "mondo_prep_time", 1, 60, 20),
+		UI.Slider("Time Before Spawning (seconds)", "mondo_prep_time", 1, 60, 20, {
+			Indent = true,
+			ShowIf = { Id = "mondo_prep" },
+		}),
 	}),
 
 	UI.Folder("Stump Snail", {
@@ -132,12 +138,15 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	UI.Folder("Beesmas", {
 		UI.Switch("Auto Snowbear", "snowbear", false),
 		UI.Switch("Auto Robo Party", "roboparty", false),
-		UI.Switch("Auto Spawn Robo Party", "roboparty_spawn", false),
+		UI.Switch("Auto Spawn Robo Party", "roboparty_spawn", false, {
+			Indent = true,
+			ShowIf = { Id = "roboparty" },
+		}),
 		UI.Dropdown("Mobs To Kill", "roboparty_mobs_bl", {
 			"Party Cogmower",
 			"Party Cogturret",
 			"Party Mechsquito",
 			"Party Mega Mechsquito",
-		}, nil, { Multiple = true, Blacklist = true }),
+		}, nil, { Multiple = true, Blacklist = true, Indent = true, ShowIf = { Id = "roboparty" } }),
 	}, { Right = true, ShowIf = { Id = IsBeesmas } }),
 })

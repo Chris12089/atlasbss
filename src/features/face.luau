@@ -9,7 +9,7 @@ const UserInputService = Services.UserInputService
 
 const ShiftLock = require("@s/movement/face").ShiftLock
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
-const GetField = require("@s/tasks/farm/get_field")
+const GetField = require("@s/listeners/get_item_field")
 
 const Items = require("@s/listeners/state").Items
 const Bubbles = Items.Bubble

@@ -111,7 +111,7 @@ const function GetAvailable(allowed: { [string]: boolean? }): Types.PlanterTypes
 	const available: Types.PlanterTypes = {}
 
 	for name, data in PlanterTypes do
-		if allowed[data.DisplayName] and (eggs[`{name}Planter`] or 0) > 0 then
+		if allowed[data.DisplayName] and (eggs[`{name}Planter` :: Types.EggTypeName] or 0) > 0 then
 			available[name] = data
 		end
 	end

@@ -29,6 +29,7 @@ export type TaskSkipCondition =
 	"NoFarm"
 	| "NoField"
 	| "IgnoreTokenLink"
+	| "IgnorePrio"
 	| "NoWait"
 	| "SkipConvert"
 	| "SkipSprinklers"
@@ -60,10 +61,9 @@ export type Context = {
 	Gumdrops: boolean?,
 
 	--puffs
-	OneSprinkler: boolean?,
+	OneSprinkler: Vector3?,
 
 	--tokens
-	IgnorePrio: boolean?,
 	IgnorePrioBuff: boolean?,
 	IgnoreHeight: boolean?,
 	LootOnly: boolean?,
@@ -119,6 +119,7 @@ export type State = {
 	FarmingField: BasePart?,
 	FarmingFieldName: string?,
 	SprinklersField: string?,
+	SprinklersSpot: Vector3?,
 
 	StopDig: boolean?,
 	Gyro: BodyGyro?,
@@ -151,6 +152,7 @@ const State: State = {
 
 const function died()
 	State.SprinklersField = nil
+	State.SprinklersSpot = nil
 	State.Context.Cancelled = true
 end
 
