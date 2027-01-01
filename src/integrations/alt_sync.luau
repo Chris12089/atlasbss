@@ -12,6 +12,7 @@ const RETRY = { 2, 5, 10 }
 const TIMEOUT = 12
 
 const FIELD_TTL = 45
+const RECOVERY_DELAY = 30
 const MAX_OUTSTANDING = 2
 const RESYNC_INTERVAL = 5
 
@@ -21,6 +22,8 @@ type Job = {
 	created: number,
 	ready: number,
 	attempt: number,
+	recovering: boolean,
+	seconds: number,
 }
 
 local pending: Job? = nil
@@ -60,21 +63,31 @@ const function fail(field: string?, message: string)
 	end
 end
 
-const function targets(field: string?): { string }?
+const function selection(): ({ string }, boolean)
 	const raw = Config.Values.alt_account_ids
 	const ids: { string } = {}
 	const seen: { [string]: boolean } = {}
+	local valid = true
 	if type(raw) == "string" then
 		for token in raw:gmatch("[^,%s]+") do
 			if not token:match("^[1-9]%d*$") or #token > 20 or token == main then
-				fail(field, "Check IDs and exclude your main")
-				return nil
-			end
-			if not seen[token] then
+				valid = false
+			elseif not seen[token] then
 				seen[token] = true
 				table.insert(ids, token)
 			end
 		end
+	end
+	const suffix = if valid then "" else " (check IDs)"
+	label("alt_selected", "Selected accounts: " .. tostring(#ids) .. suffix)
+	return ids, valid
+end
+
+const function targets(field: string?): { string }?
+	const ids, valid = selection()
+	if not valid then
+		fail(field, "Check IDs and exclude your main")
+		return nil
 	end
 	if #ids == 0 then
 		fail(field, "Enter alt user IDs")
@@ -210,12 +223,59 @@ const function check(code: number, body: string?, id: string, count: number): (s
 	return nil, false
 end
 
+const function health(code: number, problem: string?)
+	local result = "Reachable"
+	if code == 0 or code == 408 then
+		result = "No response"
+	elseif code == 429 then
+		result = "Rate limited"
+	elseif code == 401 or code == 403 then
+		result = "Access denied"
+	elseif code >= 500 then
+		result = "Server error"
+	elseif problem then
+		result = "Check response"
+	end
+	label("alt_health", "Last API request: " .. result)
+end
+
 const function finish(job: Job)
 	if job.field then
 		pending = nil
+		label("alt_pending", "Pending field: --")
 	else
 		follow = nil
 	end
+end
+
+-- Only update the label when the displayed second changes.
+const function countdown(job: Job?, now: number)
+	if not job or job.attempt == 0 or job.ready <= now then
+		return
+	end
+	const seconds = math.ceil(job.ready - now)
+	if seconds == job.seconds then
+		return
+	end
+	job.seconds = seconds
+	local title = "Recovery"
+	if not job.recovering then
+		title = "Retry " .. tostring(job.attempt) .. "/" .. tostring(#RETRY)
+	end
+	status(job.field, title .. " in " .. tostring(seconds) .. "s")
+end
+
+-- After repeated transport failures, allow one probe for the still-active field.
+const function recover(job: Job): boolean
+	if not job.field or job.recovering or job.attempt < 2 then
+		return false
+	end
+	job.recovering = true
+	const now = os.clock()
+	job.ready = math.max(now + RECOVERY_DELAY, cooldown)
+	job.seconds = 0
+	countdown(job, now)
+	return true
 end
 
 const function attempt(job: Job)
@@ -248,12 +308,19 @@ const function attempt(job: Job)
 	const body = HttpService:JSONEncode({ roblox_account_ids = recipients, command = command })
 	const title = field or "Follow Main Account"
 	job.attempt += 1
-	status(field, "Sending - " .. title)
+	if job.recovering then
+		status(field, "Recovering")
+	elseif job.attempt > 1 then
+		status(field, "Retry " .. tostring(job.attempt - 1) .. "/" .. tostring(#RETRY))
+	else
+		status(field, "Sending - " .. title)
+	end
 	const code, response = post(job, body)
 	if not current(job) then
 		return
 	end
 	const problem, transient = check(code, response, id, #recipients)
+	health(code, problem)
 	if not problem then
 		if field then
 			const stamp = os.time()
@@ -268,14 +335,18 @@ const function attempt(job: Job)
 	end
 
 	const delay = RETRY[job.attempt]
-	if not transient or not delay then
+	if transient and not delay and recover(job) then
+		return
+	end
+	if not transient or not delay or job.recovering then
 		finish(job)
 		fail(field, problem)
 		return
 	end
 	const now = os.clock()
 	job.ready = math.max(cooldown, now + delay + math.random() * 0.5)
-	status(field, "Retrying in " .. tostring(math.ceil(job.ready - now)) .. "s - " .. problem)
+	job.seconds = 0
+	countdown(job, now)
 end
 
 -- Yield between attempts so a follow retry never monopolizes the field queue.
@@ -283,7 +354,24 @@ const function step()
 	const now = os.clock()
 	const field_job = pending
 	const request_job = follow
-	if field_job and now - field_job.created >= FIELD_TTL then
+	countdown(field_job, now)
+	countdown(request_job, now)
+	if field_job and field_job.recovering and now >= field_job.ready then
+		const active = if settings.autofarm then State.FarmingFieldName else settings.field
+		if
+			Config.Values.alt_field_sync ~= true
+			or latest ~= field_job.field
+			or active ~= field_job.field
+			or now - field_job.ready >= FIELD_TTL
+		then
+			finish(field_job)
+			status(field_job.field, "Waiting for field")
+			return
+		end
+	elseif field_job and not field_job.recovering and now - field_job.created >= FIELD_TTL then
+		if recover(field_job) then
+			return
+		end
 		finish(field_job)
 		fail(field_job.field, "Field expired - resync to retry")
 		return
@@ -312,6 +400,9 @@ const function step()
 	end
 	if outstanding >= MAX_OUTSTANDING then
 		if now - job.ready >= TIMEOUT then
+			if recover(job) then
+				return
+			end
 			finish(job)
 			fail(job.field, "Network requests still pending")
 		else
@@ -335,9 +426,13 @@ const function enqueue(field: string?)
 		created = now,
 		ready = now,
 		attempt = 0,
+		recovering = false,
+		seconds = 0,
 	}
 	if field then
 		pending = job
+		label("alt_pending", "Pending field: " .. field)
+		status(field, "Queued")
 	else
 		follow = job
 	end
@@ -368,6 +463,7 @@ end
 
 const function refresh()
 	pending = nil
+	label("alt_pending", "Pending field: --")
 	if Config.Values.alt_field_sync ~= true then
 		label("alt_sync_status", "Sync: Disabled")
 		return
@@ -405,11 +501,9 @@ Config.OnChange("alt_field_sync", reset)
 Config.OnChange("alt_account_ids", function()
 	cancel_follow()
 	const keep: { [string]: boolean } = {}
-	const raw = Config.Values.alt_account_ids
-	if type(raw) == "string" then
-		for token in raw:gmatch("[^,%s]+") do
-			keep[token] = true
-		end
+	const ids = selection()
+	for _, account in ipairs(ids) do
+		keep[account] = true
 	end
 	local stamp = 0
 	for account, time in pairs(accepted_at) do
@@ -424,6 +518,7 @@ Config.OnChange("alt_account_ids", function()
 	refresh()
 end)
 const function dashboard_changed()
+	label("alt_health", "Last API request: --")
 	cancel_follow()
 	reset()
 end
@@ -443,4 +538,5 @@ Config.OnChange("alt_follow_main", function(_, _, loaded)
 	end
 end)
 
+selection()
 return sync
