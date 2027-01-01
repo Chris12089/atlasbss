@@ -266,9 +266,9 @@ return function(screen: ScreenGui)
 	const function refresh()
 		const elapsed = math.max(1, os.clock() - Session.Start)
 		rate.Text = `{FormatNum(Session.Honey * 3600 / elapsed)} honey/h`
-		earned.Text = FormatNum(Session.Honey)
-		balance.Text = FormatNum(CoreStats.Honey.Value)
 		if expanded then
+			earned.Text = FormatNum(Session.Honey)
+			balance.Text = FormatNum(CoreStats.Honey.Value)
 			show_activity()
 			const pollen, capacity = CoreStats.Pollen.Value, CoreStats.Capacity.Value
 			const fraction = if capacity > 0 then math.clamp(pollen / capacity, 0, 1) else 0
