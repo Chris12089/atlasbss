@@ -66,6 +66,7 @@ require("@s/tasks/farm/red/xflame")
 require("@s/tasks/farm/red/xflame_lineup")
 require("@s/tasks/farm/red/precise_avoid")
 require("@s/tasks/farm/red/precise_maintain")
+require("@s/tasks/farm/red/precise_mark")
 require("@s/tasks/farm/falling/showers")
 require("@s/tasks/farm/red/precise")
 require("@s/tasks/farm/duped/duped_smiley")
@@ -144,6 +145,7 @@ export type TaskName =
 	| "xflame_lineup"
 	| "precise_avoid"
 	| "precise_maintain"
+	| "precise_mark"
 	| "showers"
 	| "precise"
 	| "duped_smiley"

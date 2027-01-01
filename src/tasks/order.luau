@@ -57,6 +57,7 @@ return {
 		"xflame_lineup",
 		"precise_avoid",
 		"precise_maintain",
+		"precise_mark",
 		"showers",
 		"precise",
 		"duped_smiley",

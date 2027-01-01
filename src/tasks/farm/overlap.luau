@@ -216,7 +216,13 @@ const function CheckOverlap(pos: Vector3): boolean
 	return false
 end
 
-Manager.Add("overlap", function(): boolean
+Manager.Add("overlap", function(context): boolean
+	if context.PreciseMark then
+		active_zones = nil
+		cached_field = nil
+		return true
+	end
+
 	const field = State.FieldName
 	if not field then
 		cached_field = nil
