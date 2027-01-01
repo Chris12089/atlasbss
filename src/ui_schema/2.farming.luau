@@ -121,6 +121,11 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				Indent = true,
 				ShowIf = { Id = "scorching" },
 			}),
+			UI.Switch("Refresh Flames At The Last Moment", "scorching_refresh", true, {
+				Tooltip = "Needs the Dark Scythe, hits a flame in its last 3 seconds during the star",
+				Indent = true,
+				ShowIf = { Id = "scorching" },
+			}),
 
 			UI.Switch("Auto Line Up X-Flame (When >= 18)", "xflame", false),
 			UI.Slider("Minimum Scorching Tokens To Line Up", "xflame_tokens", 0, 29, 25, {

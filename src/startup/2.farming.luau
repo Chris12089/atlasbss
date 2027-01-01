@@ -8,6 +8,7 @@ const StateConfig = Config.State
 const State = require("@s/state")
 const Context = State.Context
 
+const FaceToggle = require("@s/features/face")
 const Remotes = require("@s/remotes")
 const SecureCall = Remotes.SecureCall
 
@@ -49,4 +50,10 @@ end
 
 Config.OnChange("autofarm", autofarm)
 autofarm(StateConfig.autofarm)
+
+-- on by default, so nothing else starts it
+if StateConfig.scorching_refresh then
+	FaceToggle(true)
+end
+
 return nil
