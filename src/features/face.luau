@@ -10,6 +10,7 @@ const UserInputService = Services.UserInputService
 const ShiftLock = require("@s/movement/face").ShiftLock
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 const GetField = require("@s/listeners/get_item_field")
+const Aim = require("@s/tasks/farm/red/refresh").Aim
 
 const Items = require("@s/listeners/state").Items
 const Bubbles = Items.Bubble
@@ -35,6 +36,8 @@ end
 
 const function face()
 	local was_locked = false
+	-- only gives back the shift lock that was taken here
+	local took_lock = false
 	local shiftlock_cooldown = 0
 
 	while RunService.Heartbeat:Wait() do
@@ -188,6 +191,21 @@ const function face()
 				end
 			end
 
+			-- hits the flames right before they go out, during the star
+			local method = StateConfig.face_method
+			if StateConfig.scorching_refresh then
+				const flame, stop = Aim(field, start_pos)
+
+				if flame then
+					nearest = flame
+					State.StopDig = nil
+					-- turns only the character, the camera stays where it is
+					method = "BodyGyro"
+				elseif stop then
+					State.StopDig = true
+				end
+			end
+
 			if not nearest and StateConfig.face_center then
 				const dx = field_pos.X - start_pos.X
 				const dz = field_pos.Z - start_pos.Z
@@ -198,11 +216,11 @@ const function face()
 				end
 			end
 
-			if StateConfig.face_method ~= "BodyGyro" then
+			if method ~= "BodyGyro" then
 				remove_gyro()
 			end
 
-			if StateConfig.face_method == "BodyGyro" then
+			if method == "BodyGyro" then
 				local gyro = State.Gyro
 				if not gyro or not gyro.Parent then
 					ShiftLock(false)
@@ -237,6 +255,7 @@ const function face()
 				--12 studs back, 8 studs up
 
 				ShiftLock(true)
+				took_lock = true
 				const camera = workspace.CurrentCamera
 				camera.CFrame = CFrame.lookAt(camera_pos, target)
 			end
@@ -244,7 +263,11 @@ const function face()
 			was_locked = false
 			State.StopDig = nil
 			remove_gyro()
-			ShiftLock(false)
+
+			if took_lock then
+				took_lock = false
+				ShiftLock(false)
+			end
 		end
 	end
 end
@@ -262,6 +285,7 @@ return function(enabled: Types.ConfigValue?)
 		and not StateConfig.face_center
 		and not StateConfig.face_direction
 		and not StateConfig.face_fires
+		and not StateConfig.scorching_refresh
 	then
 		Tasks.Cancel("face")
 		State.StopDig = false
