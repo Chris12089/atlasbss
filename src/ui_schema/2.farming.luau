@@ -73,6 +73,14 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Place Sprinkler Only", "follow_sprinkler_only", false),
 		}),
 
+		UI.Folder("Alt Accounts", {
+			UI.Label("Requires Webhook > Dashboard and API key"),
+			UI.Label("Enter Roblox user IDs separated by commas"),
+			UI.TextBox("Alt User IDs", "alt_account_ids", ""),
+			UI.Switch("Automatic Field Sync", "alt_field_sync", false),
+			UI.Button("Follow Main Account", "alt_follow_main"),
+		}),
+
 		UI.Folder("Badges", {
 			UI.Switch("Farm Badges", "badges", false),
 			UI.Dropdown(
