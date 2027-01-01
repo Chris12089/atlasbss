@@ -4,6 +4,7 @@ const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 const FarmParticle = require("@s/movement").FarmParticle
 const Hit = require("@s/tasks/farm/utils/hit")
+const TOUCH_RANGE = require("@s/tasks/farm/red/marking").TOUCH_RANGE
 
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.Precise
@@ -59,6 +60,11 @@ Manager.Add("precise", function(context)
 				end
 			end
 
+			-- the last waypoint is only near the target, it has to be touched
+			if not FarmParticle(nearest, TOUCH_RANGE, Bucket, id, nil, true) then
+				return false
+			end
+
 			convert = StateConfig.convert_precise_stand
 				and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
 
@@ -86,7 +92,7 @@ Manager.Add("precise", function(context)
 		const end_time = os.clock() + 4
 
 		while nearest and os.clock() < end_time and RunService.Heartbeat:Wait() do
-			if not FarmParticle(nearest, 6, Bucket, id, nil, true) then
+			if not FarmParticle(nearest, TOUCH_RANGE, Bucket, id, nil, true) then
 				return false
 			end
 
@@ -133,7 +139,7 @@ Manager.Add("precise", function(context)
 			end
 		end
 	else
-		FarmParticle(nearest, 6, Bucket, id, nil, true)
+		FarmParticle(nearest, TOUCH_RANGE, Bucket, id, nil, true)
 		return false
 	end
 
