@@ -426,6 +426,9 @@ const function walk_to_takeoff(humanoid: Humanoid, root: BasePart, target: Vecto
 	const end_time = os.clock() + 1
 
 	while not stopped(humanoid, root) and os.clock() < end_time and DistanceSq(start, root.Position) < 36 do
+		if humanoid:GetState() ~= Enum.HumanoidStateType.Running or humanoid.FloorMaterial == Enum.Material.Air then
+			break
+		end
 		const position = root.Position
 		const flight = calculate_flight(player, horizontal_distance(position, target), target.Y - position.Y)
 
@@ -440,8 +443,20 @@ const function walk_to_takeoff(humanoid: Humanoid, root: BasePart, target: Vecto
 
 		humanoid:Move(offset.Unit, false)
 		PreRender:Wait()
+		if stopped(humanoid, root) then
+			return nil
+		end
+		const current = get_player_stats()
+		if not current or current.Gravity ~= player.Gravity or current.RootHeight ~= player.RootHeight then
+			break
+		end
+		player.WalkSpeed = current.WalkSpeed
+		player.JumpSpeed = current.JumpSpeed
 	end
 
+	if not stopped(humanoid, root) then
+		humanoid:Move(Vector3.zero, false)
+	end
 	return nil
 end
 
@@ -469,6 +484,12 @@ const function do_glide(
 		end
 	end)
 
+	const removed = root.ChildRemoved:Connect(function(child)
+		if child.Name == "SteeringVelocity" and opened and not closing then
+			interrupted = true
+		end
+	end)
+
 	-- The takeoff jump suppresses JumpRequest. Prime once on entry to freefall
 	-- so a slow frame does not consume the entire window for the second press.
 	const function prime()
@@ -488,6 +509,7 @@ const function do_glide(
 
 	const function fly()
 		Walk.Jump()
+		local previous, previous_time = start, 0
 		while os.clock() < end_time and not stopped(humanoid, root) do
 			const elapsed = os.clock() - started
 			const position = root.Position
@@ -497,6 +519,9 @@ const function do_glide(
 			const deployed = root:FindFirstChild("SteeringVelocity") ~= nil
 			opened = opened or deployed
 
+			if opened and not deployed and not closing then
+				interrupted = true
+			end
 			if humanoid.FloorMaterial ~= Enum.Material.Air then
 				if airborne or opened or elapsed >= TAKEOFF_TIMEOUT then
 					break
@@ -507,21 +532,24 @@ const function do_glide(
 				if deployed then
 					if not closing then
 						const fall = fall_time(player, position.Y - target.Y)
-						closing = offset:Dot(direction) <= coast_distance(player, fall)
+						-- Allow up to half a slow frame of forward travel, capped for sudden stalls.
+						const dt = elapsed - previous_time
+						local lead = 0
+						if dt > 1 / 30 then
+							const travel = (position - previous):Dot(direction)
+							lead = math.clamp(travel * 0.5 * (1 - 1 / (30 * dt)), 0, 3)
+						end
+						closing = offset:Dot(direction) <= coast_distance(player, fall) + lead
 					end
 					if closing and elapsed >= next_press then
 						press(humanoid)
 						next_press = elapsed + PRESS_INTERVAL
 					end
-				elseif opened then
-					-- Never issue another open command on the way down.
-					if not closing then
-						interrupted = true
-					end
-				elseif elapsed < MIN_OPEN_TIME then
+				elseif not opened and elapsed < MIN_OPEN_TIME then
 					prime()
 				elseif
-					elapsed >= flight.OpenTime
+					not opened
+					and elapsed >= flight.OpenTime
 					and elapsed >= next_press
 					and root.CFrame.LookVector:Dot(move_direction) > 0.97
 				then
@@ -531,6 +559,7 @@ const function do_glide(
 				end
 			end
 			humanoid:Move(if distance > 1 then move_direction else Vector3.zero, false)
+			previous, previous_time = position, elapsed
 			PreSimulation:Wait()
 		end
 	end
@@ -538,6 +567,10 @@ const function do_glide(
 	const ok, reason = pcall(fly)
 	changed:Disconnect()
 	added:Disconnect()
+	removed:Disconnect()
+	if not stopped(humanoid, root) then
+		humanoid:Move(Vector3.zero, false)
+	end
 	humanoid.Jump = false
 	if not ok then
 		error(reason)
@@ -569,12 +602,12 @@ end
 
 const function Glide(target: Vector3): boolean
 	const humanoid, root = State.Humanoid, State.Root
-	const player = get_player_stats()
 
 	if not wait_until_can_jump(humanoid, root, 2) then
 		return false
 	end
 
+	const player = get_player_stats()
 	update_raycast_params()
 	const flight = if player then walk_to_takeoff(humanoid, root, target, player) else nil
 
@@ -587,12 +620,18 @@ end
 
 const function GlideOnly(target: Vector3): boolean
 	const humanoid, root = State.Humanoid, State.Root
-	const player = get_player_stats()
 
-	if not player or not ShiftLock(false) or not wait_until_can_jump(humanoid, root, 2) then
+	if Remotes.Cache().EquippedParachute ~= "Glider" then
+		return false
+	end
+	if not ShiftLock(false) or not wait_until_can_jump(humanoid, root, 2) then
 		return false
 	end
 
+	const player = get_player_stats()
+	if not player then
+		return false
+	end
 	update_raycast_params()
 	const landing = find_ground(target, LEDGE_HEIGHT, player.RootHeight)
 	const flight = if landing then walk_to_takeoff(humanoid, root, landing, player) else nil
