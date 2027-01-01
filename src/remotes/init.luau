@@ -213,6 +213,7 @@ return {
 	--for stickers
 	StickerModule = StickerModule,
 	StickerTypes = debug.getupvalue(StickerModule.GetTypes, 1) :: Types.Stickers,
+	HiddenStickers = debug.getupvalue(require(ReplicatedStorage.Stickers.HiddenStickers).ClientInit, 1) :: { Types.HiddenSticker },
 
 	--for IsAnimating upvalue
 	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
