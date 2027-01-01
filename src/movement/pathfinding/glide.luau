@@ -41,6 +41,7 @@ const GLIDE_FALL_SPEED = 24
 
 --game blocks opening until 0.2s after falling
 const MIN_OPEN_TIME = 0.24
+const TAKEOFF_TIMEOUT = 0.65
 
 --game waits 0.1s before moving you
 const HOVER_TIME = 0.11
@@ -398,12 +399,12 @@ const function wait_until_can_jump(humanoid: Humanoid, timeout: number): boolean
 end
 
 const function toggle_glider(humanoid: Humanoid, root: BasePart, opened: boolean): boolean
+	humanoid.Jump = false
 	if (root:FindFirstChild("SteeringVelocity") ~= nil) == opened then
-		humanoid.Jump = false
 		return true
 	end
 
-	humanoid.Jump = not humanoid.Jump
+	humanoid.Jump = true
 	return false
 end
 
@@ -446,6 +447,7 @@ const function do_glide(
 
 	const open_time = flight.OpenTime
 	local opening, opened, closing, closed = false, false, false, false
+	local airborne, pressed = false, false
 	Walk.Jump()
 
 	while os.clock() < end_time do
@@ -459,7 +461,9 @@ const function do_glide(
 
 		const elapsed = os.clock() - started
 
-		if elapsed > MIN_OPEN_TIME and humanoid.FloorMaterial ~= Enum.Material.Air then
+		if humanoid.FloorMaterial == Enum.Material.Air then
+			airborne = true
+		elseif elapsed > (if airborne then MIN_OPEN_TIME else TAKEOFF_TIMEOUT) then
 			break
 		end
 
@@ -467,15 +471,16 @@ const function do_glide(
 		const move_direction = if distance > 0 then offset.Unit else Vector3.zero
 		humanoid:Move(if distance > 1 then move_direction else Vector3.zero, false)
 
-		if not opened then
+		if not opened and airborne then
 			if not opening and elapsed >= open_time then
 				opening = root.CFrame.LookVector:Dot(move_direction) > 0.97
 			end
 
-			if opening then
+			if opening or not pressed and elapsed < MIN_OPEN_TIME then
+				pressed = true
 				opened = toggle_glider(humanoid, root, true)
 			end
-		elseif not closed then
+		elseif opened and not closed then
 			if not closing then
 				const fall = fall_time(player, position.Y - target.Y)
 				closing = offset:Dot(direction) <= coast_distance(player, fall)
