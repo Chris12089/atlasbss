@@ -49,6 +49,8 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
 	Avoid: AvoidMap?,
+	AvoidMobs: boolean?,
+
 	Origin: Vector3?,
 	Range: number?,
 
@@ -63,7 +65,7 @@ export type Context = {
 	RBCHuntGold: boolean?,
 
 	--puffs
-	OneSprinkler: boolean?,
+	OneSprinkler: Vector3?,
 
 	--tokens
 	IgnorePrioBuff: boolean?,
@@ -121,6 +123,7 @@ export type State = {
 	FarmingField: BasePart?,
 	FarmingFieldName: string?,
 	SprinklersField: string?,
+	SprinklersSpot: Vector3?,
 
 	StopDig: boolean?,
 	Gyro: BodyGyro?,
@@ -153,6 +156,7 @@ const State: State = {
 
 const function died()
 	State.SprinklersField = nil
+	State.SprinklersSpot = nil
 	State.Context.Cancelled = true
 end
 

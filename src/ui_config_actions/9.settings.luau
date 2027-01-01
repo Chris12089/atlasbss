@@ -119,38 +119,48 @@ do -- Anti Lag
 		Player.PlayerGui.ScreenGui.Enabled = not value
 	end)
 
-	local graphics: { [Instance]: { [string]: any } }?
-	local quality: Enum.QualityLevel?
-	local popups: boolean?
+	type Snapshot = {
+		Graphics: { [Instance]: { [string]: any } },
+		Quality: Enum.QualityLevel,
+		Popups: boolean,
+	}
 
 	OnChange("hide_main", function(value)
+		const saved: Snapshot? = _G.atlas_snapshot
+
 		if value and not Listeners.Get("hide_main") then
 			const data = Remotes.Cache()
 			const terrain = workspace.Terrain
 
-			quality = settings().Rendering.QualityLevel
+			const popups = data.Settings.PollenPopUps ~= false
+
+			if not saved then
+				_G.atlas_snapshot = {
+					Graphics = {
+						[terrain] = {
+							WaterWaveSize = terrain.WaterWaveSize,
+							WaterWaveSpeed = terrain.WaterWaveSpeed,
+							WaterReflectance = terrain.WaterReflectance,
+							WaterTransparency = terrain.WaterTransparency,
+						},
+						[Lighting] = {
+							GlobalShadows = Lighting.GlobalShadows,
+							FogEnd = Lighting.FogEnd,
+							FogStart = Lighting.FogStart,
+							Brightness = Lighting.Brightness,
+						},
+					},
+					Quality = settings().Rendering.QualityLevel,
+					Popups = popups,
+				}
+			end
+
 			settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
 
-			popups = data.Settings.PollenPopUps ~= false
 			if popups then
 				data.Settings.PollenPopUps = false
 				Remotes.Event.PlayerSettingsEvent("PollenPopUps", false)
 			end
-
-			graphics = {
-				[terrain] = {
-					WaterWaveSize = terrain.WaterWaveSize,
-					WaterWaveSpeed = terrain.WaterWaveSpeed,
-					WaterReflectance = terrain.WaterReflectance,
-					WaterTransparency = terrain.WaterTransparency,
-				},
-				[Lighting] = {
-					GlobalShadows = Lighting.GlobalShadows,
-					FogEnd = Lighting.FogEnd,
-					FogStart = Lighting.FogStart,
-					Brightness = Lighting.Brightness,
-				},
-			}
 
 			terrain.WaterWaveSize = 0
 			terrain.WaterWaveSpeed = 0
@@ -169,22 +179,22 @@ do -- Anti Lag
 				Lighting.FogStart = math.huge
 				Lighting.Brightness = 0
 			end))
-		elseif not value and graphics and quality and popups ~= nil then
+		elseif not value and saved then
 			Listeners.Disconnect("hide_main")
 
-			for instance, properties in graphics do
+			for instance, properties in saved.Graphics do
 				for name, original in properties do
 					(instance :: any)[name] = original
 				end
 			end
 
-			graphics = nil
-			settings().Rendering.QualityLevel = quality
+			_G.atlas_snapshot = nil
+			settings().Rendering.QualityLevel = saved.Quality
 
 			const data = Remotes.Cache()
-			if data.Settings.PollenPopUps ~= popups then
-				data.Settings.PollenPopUps = popups
-				Remotes.Event.PlayerSettingsEvent("PollenPopUps", popups)
+			if data.Settings.PollenPopUps ~= saved.Popups then
+				data.Settings.PollenPopUps = saved.Popups
+				Remotes.Event.PlayerSettingsEvent("PollenPopUps", saved.Popups)
 			end
 		end
 	end)

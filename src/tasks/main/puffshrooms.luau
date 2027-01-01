@@ -105,7 +105,7 @@ const function farm_puff(instance: Instance, data: Types.Puffshroom)
 	SetField(data.Field, true)
 
 	const options: Types.Context = {
-		OneSprinkler = true,
+		OneSprinkler = data.Pos,
 		Origin = data.Pos,
 		Range = 25,
 	}

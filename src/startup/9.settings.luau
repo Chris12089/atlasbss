@@ -10,12 +10,14 @@ const function hide_textures(value: Types.ConfigValue?)
 		return
 	end
 
-	const Hive = Player.Honeycomb.Value
-	const Collectibles = workspace:FindFirstChild("Collectibles")
-	const Particles = workspace.Particles
-	const Planters = workspace.Planters
-	const Sprouts = workspace.Sprouts
-	const Toys = workspace.Toys
+	const honeycomb = Player:FindFirstChild("Honeycomb")
+	const hive = if honeycomb and honeycomb:IsA("ObjectValue") then honeycomb.Value else nil
+
+	const collectibles = workspace:FindFirstChild("Collectibles")
+	const particles = workspace.Particles
+	const planters = workspace.Planters
+	const sprouts = workspace.Sprouts
+	const toys = workspace.Toys
 
 	for _, v in workspace:GetDescendants() do
 		if v:IsA("BasePart") then
@@ -28,18 +30,18 @@ const function hide_textures(value: Types.ConfigValue?)
 		elseif
 			(v:IsA("Decal") or v:IsA("Texture"))
 			and v.Texture ~= "rbxassetid://3581259086"
-			and not v:IsDescendantOf(Toys)
-			and (not Hive or not v:IsDescendantOf(Hive))
-			and (not Collectibles or not v:IsDescendantOf(Collectibles))
-			and not v:IsDescendantOf(Particles)
+			and not v:IsDescendantOf(toys)
+			and (not hive or not v:IsDescendantOf(hive))
+			and (not collectibles or not v:IsDescendantOf(collectibles))
+			and not v:IsDescendantOf(particles)
 		then
 			v:Destroy()
 		elseif
 			v.ClassName == "ParticleEmitter"
 			and v.Name ~= "PuffshroomSpores"
-			and not v:IsDescendantOf(Particles)
-			and not v:IsDescendantOf(Planters)
-			and not v:IsDescendantOf(Sprouts)
+			and not v:IsDescendantOf(particles)
+			and not v:IsDescendantOf(planters)
+			and not v:IsDescendantOf(sprouts)
 		then
 			v:Destroy()
 		end

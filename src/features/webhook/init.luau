@@ -1,5 +1,4 @@
 const Types = require("@s/types")
-const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
 const Player = require("@s/services").LocalPlayer
@@ -208,7 +207,7 @@ const function split_text(text: string, limit: number): { string }
 end
 
 return function(test: boolean?)
-	if not State.Active or StateConfig.webhook_url == "" or not test and not Webhook.CanSend() then
+	if not Webhook.CanSend() then
 		return
 	end
 

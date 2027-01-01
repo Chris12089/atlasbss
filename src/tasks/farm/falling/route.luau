@@ -6,8 +6,10 @@ const GetField = require("@s/listeners/get_item_field")
 const CheckRange = require("@s/tasks/farm/utils/check_range")
 const Hit = require("@s/tasks/farm/utils/hit")
 
-type Target = {
+type Target<K> = {
+	Id: K,
 	Pos: Vector3,
+	Weight: number,
 	ArriveTime: number,
 	EndTime: number,
 }
@@ -17,19 +19,20 @@ const function distance(from: Vector3, to: Vector3): number
 	return math.sqrt(dx * dx + dz * dz)
 end
 
-const function can_arrive(target: Target, arrival: number, background: boolean?): boolean
+const function can_arrive<K>(target: Target<K>, arrival: number, background: boolean?): boolean
 	return arrival < target.ArriveTime and (not background or target.EndTime - arrival <= 1)
 end
 
-const function better_route(catches: number, finish: number, other_catches: number, other_finish: number): boolean
-	return catches > other_catches or (catches == other_catches and finish < other_finish)
+const function better_route(weight: number, finish: number, other_weight: number, other_finish: number): boolean
+	return weight > other_weight or (weight == other_weight and finish < other_finish)
 end
 
-return function(
+--- get_target returns position, latest arrival time and weight
+return function<K, V>(
 	context: Types.Context,
-	bucket: { [Vector3]: Types.ShowerData? },
+	bucket: { [K]: V? },
 	field: string,
-	fall_dur: number,
+	get_target: (id: K, data: V) -> (Vector3?, number, number),
 	range_sq: number,
 	check_range: boolean,
 	background: boolean?,
@@ -43,36 +46,47 @@ return function(
 
 		const now = os.clock()
 		const avoid = context.Avoid
-		const targets: { Target } = {}
+		const targets: { Target<K> } = {}
 
-		for pos, data in bucket do
-			const arrive_time = math.min(data.Start + fall_dur, data.End)
-			if arrive_time <= now or (check_range and not CheckRange(pos, context.Origin, context.Range)) then
+		for id, data in bucket do
+			const pos, arrive_time, weight = get_target(id, data)
+
+			if
+				not pos
+				or arrive_time <= now
+				or (check_range and not CheckRange(pos, context.Origin, context.Range))
+			then
 				continue
 			end
 
-			if GetField(pos, data, bucket, pos) == field then
-				targets[#targets + 1] = { Pos = pos, ArriveTime = arrive_time, EndTime = data.End }
+			if GetField(pos, data, bucket, id) == field then
+				targets[#targets + 1] = {
+					Id = id,
+					Pos = pos,
+					Weight = weight,
+					ArriveTime = arrive_time,
+					EndTime = (data :: any).End,
+				}
 			end
 		end
 
-		table.sort(targets, function(a: Target, b: Target)
+		table.sort(targets, function(a: Target<K>, b: Target<K>)
 			return a.EndTime < b.EndTime
 		end)
 
 		const total = #targets
-		local best_catches, best_finish, best_arrival = 0, math.huge, math.huge
+		local best_weight, best_finish, best_arrival = 0, math.huge, math.huge
 
-		const catches_from = table.create(total, 1)
+		const weight_from = table.create(total, 0)
 		const finish_from = table.create(total, 0)
-		local best_pos: Vector3? = nil
+		local best = nil
 
 		for i = total, 1, -1 do
 			const target = targets[i]
 			const pos = target.Pos
 
 			local route_finish = target.EndTime
-			local route_catches = 1
+			local route_weight = target.Weight
 
 			if walk_speed > 0 then
 				for j = i + 1, total do
@@ -81,10 +95,10 @@ return function(
 						continue
 					end
 
-					const extended_catches = 1 + catches_from[j]
+					const extended_weight = target.Weight + weight_from[j]
 					const extended_finish = finish_from[j]
 
-					if not better_route(extended_catches, extended_finish, route_catches, route_finish) then
+					if not better_route(extended_weight, extended_finish, route_weight, route_finish) then
 						continue
 					end
 
@@ -98,19 +112,19 @@ return function(
 						continue
 					end
 
-					route_catches = extended_catches
+					route_weight = extended_weight
 					route_finish = extended_finish
 				end
 			end
 
-			catches_from[i] = route_catches
+			weight_from[i] = route_weight
 			finish_from[i] = route_finish
 
-			if better_route(best_catches, best_finish, route_catches, route_finish) then
+			if better_route(best_weight, best_finish, route_weight, route_finish) then
 				continue
 			end
 
-			const tied = best_catches == route_catches and best_finish == route_finish
+			const tied = best_weight == route_weight and best_finish == route_finish
 			const dist = distance(start_pos, pos)
 
 			const arrive_time = if dist < range
@@ -126,13 +140,13 @@ return function(
 				continue
 			end
 
-			best_pos = pos
-			best_catches = route_catches
+			best = target
+			best_weight = route_weight
 			best_finish = route_finish
 			best_arrival = arrive_time
 		end
 
-		if not best_pos then
+		if not best then
 			return true
 		end
 
@@ -140,7 +154,7 @@ return function(
 			context.Priority = priority
 		end
 
-		if not Farm(context, bucket, best_pos, range_sq, background) then
+		if not Farm(context, bucket, best.Id, best.Pos, range_sq, background) then
 			return false
 		end
 	end

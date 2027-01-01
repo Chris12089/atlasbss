@@ -1,137 +1,171 @@
 const Types = require("@s/types")
-const Manager = require("@s/core/manager")
-const State = require("@s/state")
-const StateConfig = require("@s/core/config").State
-
-const Items = require("@s/listeners/state").Items
-const RBCMobsToggle = require("@s/listeners/hooks/rbc_mobs")
+const Mobs = require("@s/listeners/state").Items.Mob
 const Walk = require("@s/movement/walk")
 
---MonsterTypes Cogmower, Cogturret and Golden Cogmower all have AttackRadius = 4.25
-type Found = { Position: Vector3, Distance: number }
+const Config = require("@s/core/config")
+const StateConfig = Config.State
 
-const COG_ATTACK_RADIUS = 4.25
---UNVERIFIED: added on top of the attack radius, the cogs walk after you and the path is only re-checked on updates
-const SAFETY_MARGIN = 6
-const AVOID_RADIUS = COG_ATTACK_RADIUS + SAFETY_MARGIN
---UNVERIFIED: a cog this close makes the player walk away, it is the attack radius plus the time it takes to react
-const FLEE_DISTANCE = COG_ATTACK_RADIUS + 3.5
---UNVERIFIED: the least it walks per step
-const FLEE_STEP = 6
---UNVERIFIED: only cogs this close to you are looked at
-const MAX_DISTANCE = 70
---UNVERIFIED: a lot of zones can close the whole field, only the nearest ones count
-const MAX_ZONES = 6
---the mesh is rebuilt when a zone moves, snapping keeps it from happening every frame
-const SNAP = 4
+const Manager = require("@s/core/manager")
+const Tasks = require("@s/core/tasks")
 
-const function snap(position: Vector3): Vector3
-	return Vector3.new(
-		math.round(position.X / SNAP) * SNAP,
-		math.round(position.Y / SNAP) * SNAP,
-		math.round(position.Z / SNAP) * SNAP
-	)
+const State = require("@s/state")
+const Context = State.Context
+
+const Services = require("@s/services")
+const Heartbeat = Services.RunService.Heartbeat
+const Player = Services.LocalPlayer
+
+--seconds to jump before a lunge, plus ping
+const JUMP_EARLY = 0.6
+--seconds from aim to lunge, if the mob has none
+const DEFAULT_ATTACK_DELAY = 3
+--mantises can lunge early
+const MANTIS_ATTACK_DELAY = 0.8
+
+--studs to keep outside attack radius
+const AVOID_MARGIN = 11
+--if the mob has none
+const DEFAULT_ATTACK_RADIUS = 14
+
+--seconds to keep avoiding after it loses us
+const CHASE_SECONDS = 3
+--last time each mob targeted us
+const chased_at: { [Instance]: number? } = {}
+
+--when each mob lunges
+const lunge_at: { [Instance]: number? } = {}
+
+const function IsChasing(mob: Instance): boolean
+	const target = mob:FindFirstChild("Target")
+	const value = if target and target:IsA("ObjectValue") then target.Value else nil
+	return value ~= nil and value.Name == Player.Name
 end
 
-const function collect(bucket: Types.RbcMobsBucket, origin: Vector3, found: { Found })
-	for _, entity in bucket do
-		const part = entity.Part
-		if not entity.Alive or not part or not part.Parent then
+const function is_aiming(mob: Instance): boolean
+	const look_at = mob:FindFirstChild("LookAt")
+	return look_at ~= nil and look_at:IsA("ObjectValue") and look_at.Value ~= nil
+end
+
+const function get_stat(mob: Instance, name: string, default: number): number
+	const config = mob:FindFirstChild("Config")
+	const stat = if config then config:FindFirstChild(name) else nil
+	return if stat and stat:IsA("NumberValue") then stat.Value else default
+end
+
+const function get_attack_delay(mob: Instance): number
+	const monster_type = mob:FindFirstChild("MonsterType")
+	if monster_type and monster_type:IsA("StringValue") and monster_type.Value == "Mantis" then
+		return MANTIS_ATTACK_DELAY
+	end
+
+	return get_stat(mob, "AttackDelay", DEFAULT_ATTACK_DELAY)
+end
+
+const function GetAvoid(): Types.AvoidMap?
+	const now = os.clock()
+	const start_pos = State.Root.Position
+	local avoid
+
+	for mob, last_chase in chased_at do
+		const root = mob:FindFirstChild("HumanoidRootPart")
+		const humanoid = mob:FindFirstChildOfClass("Humanoid")
+
+		if
+			now - last_chase <= CHASE_SECONDS
+			and root
+			and root:IsA("BasePart")
+			and (root.Position - start_pos).Magnitude < 90
+			and not (humanoid and humanoid.Health <= 0)
+		then
+			const map: Types.AvoidMap = avoid or {}
+			map[root] = get_stat(mob, "AttackRadius", DEFAULT_ATTACK_RADIUS) + AVOID_MARGIN
+			avoid = map
+		end
+	end
+
+	return avoid
+end
+
+const function update()
+	for mob in chased_at do
+		if not Mobs[mob] then
+			chased_at[mob] = nil
+			lunge_at[mob] = nil
+		end
+	end
+
+	const now = os.clock()
+	const early = Player:GetNetworkPing() + JUMP_EARLY
+	const in_air = Walk.InAir(State.Character, State.Humanoid)
+
+	local jump = false
+	local new_chase = false
+
+	for mob in Mobs do
+		if not IsChasing(mob) then
+			lunge_at[mob] = nil
 			continue
 		end
 
-		--the server sends the height of these, it can be far off the ground (seen 7 studs under it), so only the
-		--flat distance counts and the zone is put at the height of the player
-		const position = part.Position
-		const flat = Vector3.new(position.X - origin.X, 0, position.Z - origin.Z)
-		const distance = flat.Magnitude
+		new_chase = new_chase or now - (chased_at[mob] or 0) > CHASE_SECONDS
+		chased_at[mob] = now
 
-		if distance <= MAX_DISTANCE then
-			table.insert(found, { Position = Vector3.new(position.X, origin.Y, position.Z), Distance = distance })
-		end
-	end
-end
-
---- Walks away from cogs that are already close, the zones only steer the farm targets
-const function flee(found: { Found })
-	const nearest = found[1]
-	if not nearest or nearest.Distance > FLEE_DISTANCE then
-		return
-	end
-
-	const root = State.Root
-	const pos = root.Position
-	local away = Vector3.zero
-
-	for _, cog in found do
-		if cog.Distance > AVOID_RADIUS then
-			break
+		local at = lunge_at[mob]
+		if not at and is_aiming(mob) then
+			at = now + get_attack_delay(mob)
 		end
 
-		const flat = Vector3.new(pos.X - cog.Position.X, 0, pos.Z - cog.Position.Z)
-		if flat.Magnitude > 0.1 then
-			--closer ones push harder
-			away += flat.Unit * (AVOID_RADIUS + 1 - cog.Distance)
+		if at and not in_air and now >= at - early then
+			jump = true
+			at = nil
 		end
+
+		lunge_at[mob] = at
 	end
 
-	if away.Magnitude < 0.1 then
-		const look = root.CFrame.LookVector
-		away = Vector3.new(-look.X, 0, -look.Z)
+	if jump then
+		Walk.Jump()
 	end
 
-	const distance = math.max(FLEE_STEP, AVOID_RADIUS + 2 - nearest.Distance)
-	Walk.Jump()
-	Walk.WalkTo(State.Humanoid, root, pos + away.Unit * distance, 2.5, false)
+	--the current walk was picked for different mobs
+	const all_gone = Context.AvoidMobs and not GetAvoid()
+
+	if all_gone or new_chase and not Context.SkipAvoidMobs then
+		Manager.Cancel("avoid_mobs", true, State.Task2, "Cancelled2")
+	end
 end
 
 Manager.Add("avoid_mobs", function(context)
-	--only for the rbc round that asked for it
-	if not context.RBCAvoidMobs or not StateConfig.rbc_avoid_mobs then
-		Manager.EnabledTasks.avoid_mobs = nil
-		return true
-	end
-
-	const task1 = State.Task1
-	if not task1 or task1.Name ~= "rbc" then
-		return true
-	end
-
-	--config actions only run when a value changes, with the default on the hook was never installed
-	--and the cog lists stayed empty, this does nothing when it is already hooked
-	RBCMobsToggle(true)
-
-	const found: { Found } = {}
-	const origin = State.Root.Position
-
-	collect(Items.Cog, origin, found)
-	collect(Items.CogTurret, origin, found)
-	collect(Items.PartyCog, origin, found)
-	collect(Items.PartyCogTurret, origin, found)
-
-	--this one is the target while hunting it
-	if not context.RBCHuntGold then
-		collect(Items.GoldCog, origin, found)
-	end
-
-	if #found == 0 then
-		return true
-	end
-
-	table.sort(found, function(a: Found, b: Found)
-		return a.Distance < b.Distance
-	end)
-
-	const avoid = context.Avoid or {}
+	const avoid = GetAvoid()
 	context.Avoid = avoid
-
-	for i = 1, math.min(#found, MAX_ZONES) do
-		avoid[snap(found[i].Position)] = AVOID_RADIUS
-	end
-
-	flee(found)
-
+	context.AvoidMobs = avoid ~= nil
 	return true
-end, { "NoField" })
+end, { "NoField", "SkipAvoidMobs", "Avoid", "Origin" })
 
-return nil
+const function refresh()
+	if StateConfig.avoid_mobs then
+		Manager.EnabledTasks.avoid_mobs = true
+
+		Tasks.Add("avoid_mobs", function()
+			while Heartbeat:Wait() do
+				if State.Active and StateConfig.autofarm and State.Humanoid.Health > 0 then
+					update()
+				end
+			end
+		end)
+	else
+		Manager.EnabledTasks.avoid_mobs = nil
+		Tasks.Cancel("avoid_mobs")
+
+		table.clear(chased_at)
+		table.clear(lunge_at)
+	end
+end
+
+Config.OnChange("avoid_mobs", refresh)
+refresh()
+
+return {
+	GetAvoid = GetAvoid,
+	IsChasing = IsChasing,
+}

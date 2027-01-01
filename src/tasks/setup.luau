@@ -3,6 +3,7 @@
 -- startup
 require("@s/startup/1.home")
 require("@s/startup/2.farming")
+require("@s/startup/3.combat")
 require("@s/startup/5.planters")
 require("@s/startup/8.webhook")
 require("@s/startup/9.settings")
@@ -59,6 +60,7 @@ require("@s/tasks/farm/avoid/avoid_aphid")
 require("@s/tasks/farm/farm_graph_status")
 require("@s/tasks/farm/falling/combo")
 require("@s/tasks/farm/avoid/avoid_mobs")
+require("@s/tasks/farm/avoid/avoid_cogs")
 require("@s/tasks/farm/sprinklers")
 require("@s/tasks/farm/materials")
 require("@s/tasks/farm/red/xflame")
@@ -137,6 +139,7 @@ export type TaskName =
 	| "farm_graph_status"
 	| "combo"
 	| "avoid_mobs"
+	| "avoid_cogs"
 	| "sprinklers"
 	| "materials"
 	| "xflame"
