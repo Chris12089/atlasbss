@@ -24,4 +24,4 @@ for _, lob in Lobs do
 	table.insert(folders, UI.Folder(name, controls))
 end
 
-return UI.Tab("Lob Priorities", "", folders)
+return UI.Tab("Lob Priorities", "", folders, "lobs_open")

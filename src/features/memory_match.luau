@@ -11,6 +11,7 @@ const Mask = ReplicatedStorage.Gui.MemoryMatchGui.MemoryMatchGuiTile
 
 const Remotes = require("@s/remotes")
 const SecureCall = require("@s/remotes/secure_call")
+const Titles = require("@s/utils/constants/memory_match").Titles
 
 --connect the listeners at identity 2 before a match connects at 8
 task.spawn(function()
@@ -18,14 +19,6 @@ task.spawn(function()
 	setthreadidentity(2)
 	MemoryMatchManager.InitListeners()
 end)
-
-const map = {
-	Basic = "Memory Match",
-	BadgeGuild = "Mega Memory Match",
-	Night = "Night Memory Match",
-	["35Zone"] = "Extreme Memory Match",
-	Winter = "Winter Memory Match",
-}
 
 export type MemoryMatchGame = Types.MemoryMatch & {
 	LastSelectedIndex: number?,
@@ -164,7 +157,7 @@ return function(): boolean
 		return false
 	end
 
-	console.Status(true, `Doing {map[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
+	console.Status(true, `Doing {Titles[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
 
 	const ready = WaitWhile(function()
 		return not Context.Cancelled
@@ -213,7 +206,7 @@ return function(): boolean
 			return false
 		end
 
-		console.Status(true, `Doing {map[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
+		console.Status(true, `Doing {Titles[active_game.GameType.Name]}: {active_game.Chances} chances remaining`)
 		const matches = get_matches(active_game)
 
 		if matches then
@@ -306,6 +299,6 @@ return function(): boolean
 		table.insert(rewards_list, reward)
 	end
 
-	console.Status(true, `{map[active_game.GameType.Name]} Rewards: {table.concat(rewards_list, ", ")}`)
+	console.Status(true, `{Titles[active_game.GameType.Name]} Rewards: {table.concat(rewards_list, ", ")}`)
 	return true
 end

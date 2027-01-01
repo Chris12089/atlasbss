@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Config = require("@s/core/config")
+const StickerNames = require("@s/utils/sticker_names")
 
 const Remotes = require("@s/remotes")
 const StickerTypes = Remotes.StickerTypes
@@ -47,24 +48,6 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 
 	const box = modal.Box
 	const search = box.TextBox
-
-	const names: { Types.StickerName } = {}
-	for name, def in StickerTypes do
-		if
-			def.CosmeticType == "Sticker"
-			and not (def.Test or def.System or def.HiddenFromIndex)
-			and not string.find(name, "Star Sign", 1, true)
-			and (not stacker or def.StackBuffDesc)
-		then
-			table.insert(names, name)
-		end
-	end
-
-	table.sort(names, function(a: Types.StickerName, b: Types.StickerName)
-		const first = StickerTypes[a].SortID or math.huge
-		const second = StickerTypes[b].SortID or math.huge
-		return if first == second then a < b else first < second
-	end)
 
 	const grid = Instance.new("Frame")
 	grid.AutomaticSize = Enum.AutomaticSize.XY
@@ -165,14 +148,10 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 		end
 	end, { Width = 150 })
 
-	for name, data in StickerTypes do
-		if
-			data.CosmeticType ~= "Sticker"
-			or data.Test
-			or data.System
-			or data.HiddenFromIndex
-			or string.find(name, "Star Sign", 1, true)
-		then
+	for _, name in StickerNames do
+		const data = StickerTypes[name]
+
+		if stacker and not data.StackBuffDesc then
 			continue
 		end
 
