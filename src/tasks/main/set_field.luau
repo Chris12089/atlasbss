@@ -1,23 +1,29 @@
 const Manager = require("@s/core/manager")
-const StateConfig = require("@s/core/config").State
+const Config = require("@s/core/config")
+const StateConfig = Config.State
 const IsMobReady = require("@s/remotes").IsMobReady
 const Field = require("@s/movement/field")
 const State = require("@s/state")
 
 Manager.Add("set_field", function()
-	const field = StateConfig.field
+	local field = StateConfig.field
 	const console = assert(State.Console)
 
+	local reason: string?
 	if field == "Coconut Field" and IsMobReady("CoconutCrab") then
-		console.Status(true, "Skipping Coconut Field (Coconut Crab is ready)")
-		task.wait(1)
-		return false
+		field = "Spider Field"
+		reason = "Coconut Crab is alive"
+	elseif field == "Stump Field" and not StateConfig.snail and IsMobReady("StumpSnail") then
+		field = "Pine Tree Forest"
+		reason = "Stump Snail is alive"
 	end
 
-	if field == "Stump Field" and not StateConfig.snail and IsMobReady("StumpSnail") then
-		console.Status(true, "Skipping Stump Field (Stump Snail is ready)")
-		task.wait(1)
-		return false
+	if reason then
+		const previous = StateConfig.field
+		Config.Set("field", field, true)
+		const notify = assert(State.Notify)
+		notify("Field switched", `Switched from {previous} to {field} because {reason}.`, { Persistent = true })
+		console.Log(`Switched from {previous} to {field} ({reason})`)
 	end
 
 	if field ~= State.FieldName then
