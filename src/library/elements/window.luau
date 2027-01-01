@@ -2,9 +2,9 @@ const TweenService = require("@s/services").TweenService
 const CreateBar = require("@s/library/elements/bar")
 const Utils = require("@s/library/utils")
 
-const function clamp_size(viewport: Vector2, minimum_size: Vector2, size: Vector2): Vector2
-	const max_width = math.max(120, viewport.X - 16)
-	const max_height = math.max(120, viewport.Y - 16)
+const function clamp_size(viewport: Vector2, minimum_size: Vector2, size: Vector2, scale: number): Vector2
+	const max_width = math.max(120, (viewport.X - 16) / scale)
+	const max_height = math.max(120, (viewport.Y - 16) / scale)
 	const min_width = math.min(minimum_size.X, max_width)
 	const min_height = math.min(minimum_size.Y, max_height)
 
@@ -17,6 +17,7 @@ end
 
 type Options = {
 	OnSizeChanged: ((Vector2) -> ())?,
+	GetScale: (() -> number)?,
 }
 
 return function(
@@ -27,7 +28,18 @@ return function(
 	minimum_size: Vector2,
 	options: Options?
 )
-	local expanded_size = clamp_size(viewport.AbsoluteSize, minimum_size, initial_size)
+	const function get_scale(): number
+		const get_scale_fn = if options then options.GetScale else nil
+		if get_scale_fn then
+			const value = get_scale_fn()
+			if type(value) == "number" and value > 0 then
+				return value
+			end
+		end
+		return 1
+	end
+
+	local expanded_size = clamp_size(viewport.AbsoluteSize, minimum_size, initial_size, get_scale())
 	local collapsed = false
 
 	const function window_size(): UDim2
@@ -57,11 +69,13 @@ return function(
 	end)
 
 	const function SetSize(width: number, height: number): Vector2
-		expanded_size = clamp_size(viewport.AbsoluteSize, minimum_size, Vector2.new(width, height))
+		const scale = get_scale()
+		const size = Vector2.new(width / scale, height / scale)
+		expanded_size = clamp_size(viewport.AbsoluteSize, minimum_size, size, scale)
 		window.Size = window_size()
 
 		-- stylua: ignore
-		if on_size_changed then on_size_changed(expanded_size) end
+		if on_size_changed then on_size_changed(expanded_size * scale) end
 		return expanded_size
 	end
 

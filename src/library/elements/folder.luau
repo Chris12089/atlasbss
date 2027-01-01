@@ -101,6 +101,7 @@ return function(
 	const enabled_when_desktop = if options then options.Enabled_D else nil
 
 	header.TextLabel.Text = title
+	Utils.BindTransparency(header)
 	instance.Parent = if State.Desktop and right then right_parent else left_parent
 
 	local is_open = false
@@ -108,9 +109,13 @@ return function(
 	setmetatable(pushed_heights, { __mode = "k" })
 
 	const function tween_size(height: number, closing: boolean?)
+		if closing then
+			Utils.UnbindTransparency(instance)
+		end
+
 		const tween = TweenService:Create(instance, Utils.LayoutTween, {
 			Size = UDim2.new(1, 0, 0, height),
-			BackgroundTransparency = if closing then 1 else 0,
+			BackgroundTransparency = if closing then 1 else Utils.SurfaceTransparency(),
 		})
 
 		if closing then
@@ -119,6 +124,12 @@ return function(
 					box.Visible = false
 					ui_corner.BottomLeftRadius = UDim.new(0, 4)
 					ui_corner.BottomRightRadius = UDim.new(0, 4)
+				end
+			end)
+		else
+			tween.Completed:Once(function(state)
+				if state == Enum.PlaybackState.Completed and is_open then
+					Utils.BindTransparency(instance)
 				end
 			end)
 		end

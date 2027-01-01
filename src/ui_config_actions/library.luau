@@ -13,6 +13,29 @@ return function(library: Types.UI)
 	OnChange("window_title", update_title)
 	update_title(StateConfig.window_title)
 
+	const function set_window_background(value: Config.ConfigValue?)
+		library.SetBackground(if type(value) == "string" then value else nil)
+	end
+
+	OnChange("window_background", set_window_background)
+	set_window_background(StateConfig.window_background)
+
+	const function set_window_transparency(value: Config.ConfigValue?)
+		const amount = if type(value) == "number" then value else 15
+		library.SetTransparency(amount / 100)
+	end
+
+	OnChange("window_transparency", set_window_transparency)
+	set_window_transparency(StateConfig.window_transparency)
+
+	const function set_window_scale(value: Config.ConfigValue?)
+		const value_num = if type(value) == "number" then value else 100
+		library.SetScale(value_num / 100)
+	end
+
+	OnChange("window_scale", set_window_scale)
+	set_window_scale(StateConfig.window_scale)
+
 	const function update_mobile_toggle(value: Config.ConfigValue?)
 		library.SetMobileToggle(value == true)
 	end

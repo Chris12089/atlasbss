@@ -104,7 +104,6 @@ return function(
 	const text_box = instance.TextBox
 
 	const indent = if options then options.Indent else nil
-	const scale = if options then options.Scale else nil
 	const step = if options then options.Step else nil
 	const release = if options then options.Release else nil
 
@@ -112,11 +111,8 @@ return function(
 	local current_ratio = 0
 
 	const function apply_indicator_size()
-		if scale then
-			indicator.Size = UDim2.new(current_ratio, drag_frame.Size.X.Offset * current_ratio, 0, 20)
-		else
-			indicator.Size = UDim2.fromOffset(current_ratio * drag_frame.AbsoluteSize.X, 20)
-		end
+		const width = drag_frame.Size.X
+		indicator.Size = UDim2.new(current_ratio * width.Scale, current_ratio * width.Offset, 0, 20)
 	end
 
 	const function set_value(value: number, notify: boolean?)
@@ -166,9 +162,7 @@ return function(
 		text_box.Text = value_label.Text
 	end)
 
-	if not scale then
-		drag_frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply_indicator_size)
-	end
+	drag_frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply_indicator_size)
 	set_value(initial_value)
 
 	if not (options and options.NoTextBox) then

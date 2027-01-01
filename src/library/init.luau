@@ -53,6 +53,11 @@ return function(title_text: string): Types.UI
 	main.ClipsDescendants = true
 	AddCorner(main, 5)
 	main.Parent = screen
+	Utils.BindTransparency(main)
+
+	const main_scale = Instance.new("UIScale")
+	main_scale.Scale = 1
+	main_scale.Parent = main
 
 	const tabs_frame = Instance.new("Frame")
 	tabs_frame.BackgroundColor3 = Utils.TabsBackColor
@@ -61,6 +66,7 @@ return function(title_text: string): Types.UI
 	tabs_frame.Size = UDim2.new(0, 90, 1, -25)
 	AddCorner(tabs_frame, 5)
 	tabs_frame.Parent = main
+	Utils.BindTransparency(tabs_frame)
 
 	const tab_buttons = Instance.new("ScrollingFrame")
 	tab_buttons.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -92,6 +98,9 @@ return function(title_text: string): Types.UI
 
 	const window = SetupWindow(main, title_text, screen, initial_size, Vector2.new(450, 280), {
 		OnSizeChanged = update_layout_mode,
+		GetScale = function()
+			return main_scale.Scale
+		end,
 	})
 
 	const title_bar = window.Bar
@@ -101,6 +110,53 @@ return function(title_text: string): Types.UI
 		--%S is non whitespace
 		const custom_title = if value and value:match("%S") then value else nil
 		title_label.Text = custom_title or title_text
+	end
+
+	const function SetBackground(value: string?)
+		local color: Color3? = nil
+
+		if value then
+			const cleaned = string.gsub(value, "%s+", "")
+			const hex = if string.sub(cleaned, 1, 1) == "#" then string.sub(cleaned, 2) else cleaned
+
+			if #hex == 6 and string.match(hex, "^%x%x%x%x%x%x$") then
+				const ok, parsed = pcall(Color3.fromHex, hex)
+				if ok then
+					color = parsed :: Color3
+				end
+			end
+		end
+
+		main.BackgroundColor3 = color or Utils.BackgroundColor
+		tabs_frame.BackgroundColor3 = color or Utils.TabsBackColor
+	end
+
+	const function SetTransparency(value: number)
+		Utils.SetTransparency(math.clamp(value, 0, 1))
+	end
+
+	const function SetScale(value: number)
+		const viewport = screen.AbsoluteSize
+		const expanded = window.GetExpandedSize()
+		const max_fit_scale = math.min(1.5, (viewport.X - 16) / expanded.X, (viewport.Y - 16) / expanded.Y)
+		const scale = math.clamp(value, 0.5, math.max(0.5, max_fit_scale))
+
+		if scale == main_scale.Scale then
+			return
+		end
+
+		const local_size = Vector2.new(main.Size.X.Offset, main.Size.Y.Offset)
+		const center = main.AbsolutePosition + main.AbsoluteSize / 2
+		main_scale.Scale = scale
+
+		const scaled_size = local_size * scale
+		const position = Vector2.new(
+			math.clamp(center.X - scaled_size.X / 2, 8, math.max(8, viewport.X - scaled_size.X - 8)),
+			math.clamp(center.Y - scaled_size.Y / 2, 8, math.max(8, viewport.Y - scaled_size.Y - 8))
+		)
+
+		main.Position = UDim2.fromOffset(position.X, position.Y)
+		update_layout_mode(expanded * scale)
 	end
 
 	main.Position = Utils.CenteredPosition(screen.AbsoluteSize, window.GetExpandedSize())
@@ -151,6 +207,9 @@ return function(title_text: string): Types.UI
 		read TabButtons: ScrollingFrame,
 		read Tabs: { Types.Tab? },
 		read SetTitle: (string?) -> (),
+		read SetBackground: (string?) -> (),
+		read SetTransparency: (number) -> (),
+		read SetScale: (number) -> (),
 		read SetMobileToggle: (boolean) -> (),
 		read Load: (self: UI, schema: Types.Schema) -> (),
 	}
@@ -171,6 +230,9 @@ return function(title_text: string): Types.UI
 		Tabs = tabs,
 
 		SetTitle = SetTitle,
+		SetBackground = SetBackground,
+		SetTransparency = SetTransparency,
+		SetScale = SetScale,
 		SetMobileToggle = SetMobileToggle,
 		Load = Load,
 	}

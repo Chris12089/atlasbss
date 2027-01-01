@@ -35,7 +35,8 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 
 		UI.TextBox("Window Title", "window_title", ""),
 		UI.TextBox("Window Background", "window_background", ""),
-		UI.TextBox("Window Scale", "window_scale", nil, { Number = true }),
+		UI.Slider("Window Transparency", "window_transparency", 0, 100, 15, { Step = 1 }),
+		UI.Slider("Window Scale", "window_scale", 50, 150, 100, { Step = 5 }),
 		UI.ColorPicker("Configure Color", "color", `#{Utils.OriginalColor:ToHex()}`),
 	}, { Enabled_D = true }),
 
@@ -77,5 +78,6 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Hide Other Players", "hide_other_players", false),
 		UI.Switch("Hide BSS UI", "hide_bss_ui", false),
 		UI.Switch("Anti Lag", "hide_main", false),
+		UI.Slider("FPS Limit", "fps_limit", 0, 120, 0, { Step = 1 }),
 	}, { Right = true, Enabled_D = true }),
 })
