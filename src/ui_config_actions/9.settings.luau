@@ -1,6 +1,7 @@
 const OnChange = require("@s/core/config").OnChange
 const Hooks = require("@s/listeners/state").List
 const Listeners = require("@s/core/listeners")
+const Tasks = require("@s/core/tasks")
 const Utils = require("@s/library/utils")
 
 const Services = require("@s/services")
@@ -17,6 +18,9 @@ const Mask = require("@s/services").ReplicatedStorage.LocalBees
 
 const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/hooks/rbc_mobs")
+
+const PAUSE_SECONDS = 60
+const DRAW_SECONDS = 1
 
 OnChange("enable_websocket", Websocket.Connect)
 
@@ -116,27 +120,34 @@ do -- Anti Lag
 		end
 	end)
 
+	const function pause_rendering()
+		Tasks.Add("pause_rendering", function()
+			while true do
+				SetRendering(false)
+				task.wait(PAUSE_SECONDS)
+				SetRendering(true)
+				task.wait(DRAW_SECONDS)
+			end
+		end)
+	end
+
+	const function resume_rendering()
+		Tasks.Cancel("pause_rendering")
+		SetRendering(true)
+	end
+
 	OnChange("pause_rendering", function(value)
 		if value then
-			Listeners.Add(
-				"window_unfocused",
-				UserInputService.WindowFocusReleased:Connect(function()
-					SetRendering(false)
-				end)
-			)
+			Listeners.Add("window_unfocused", UserInputService.WindowFocusReleased:Connect(pause_rendering))
+			Listeners.Add("window_focused", UserInputService.WindowFocused:Connect(resume_rendering))
 
-			Listeners.Add(
-				"window_focused",
-				UserInputService.WindowFocused:Connect(function()
-					SetRendering(true)
-				end)
-			)
-
-			SetRendering(isrbxactive())
+			if not isrbxactive() then
+				pause_rendering()
+			end
 		else
 			Listeners.Disconnect("window_unfocused")
 			Listeners.Disconnect("window_focused")
-			SetRendering(true)
+			resume_rendering()
 		end
 	end)
 
