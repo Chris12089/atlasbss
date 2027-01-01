@@ -10,10 +10,19 @@ const StateConfig = Config.State
 const CanEnable = require("@s/library/can_enable")
 const GetChoices = require("@s/library/choices")
 const Credits = require("@s/utils/constants/credits")
+const Import = require("@s/features/config/files").Import
 
 type Result = {
 	Status: "success" | "warning" | "error",
 	Message: string,
+}
+
+--- `values`: The settings that belong in a config.
+--- `unsaved_values`: Everything else that has a value, like the text of a label.
+type Values = {
+	values: { [string]: unknown },
+	unsaved_values: { [string]: unknown },
+	[string]: unknown,
 }
 
 local schema: Types.Schema = {}
@@ -85,8 +94,14 @@ const function get_label(id: string): string?
 	return if get_text then get_text() else nil
 end
 
+const function add_setting(to: Values, id: string)
+	const in_config = Config.Defaults[id] ~= nil and not Config.IsPrivate(id)
+	const values = if in_config then to.values else to.unsaved_values
+	values[id] = Config.Values[id]
+end
+
 --- The whole menu, with the value of every setting in it.
-const function Describe(): { [string]: unknown }
+const function Describe(): Values
 	table.clear(items)
 	table.clear(changed)
 	table.clear(sent_labels)
@@ -107,56 +122,62 @@ const function Describe(): { [string]: unknown }
 		end
 	end
 
-	const values: { [string]: unknown } = {}
+	const result: Values = {
+		menu = menu,
+		windows = windows,
+		credits = Credits,
+		values = {},
+		unsaved_values = {},
+	}
+
 	for id, item in items do
 		if item.Kind == "label" then
 			const text = get_label(id)
-			values[id] = text
+			result.unsaved_values[id] = text
 			sent_labels[id] = text or ""
 		else
-			values[id] = Config.Values[id]
+			add_setting(result, id)
 		end
 	end
 
-	return { menu = menu, windows = windows, values = values, credits = Credits }
-end
-
---- Whether a dropdown got other choices since the menu was described, like a new config.
-const function HasNewChoices(): boolean
-	for id, sent in sent_choices do
-		const item = items[id]
-		if item and item.Kind == "dropdown" then
-			const choices = GetChoices(item.Values, item.Options, true)
-			if table.concat(choices, "\n") ~= sent then
-				return true
-			end
-		end
-	end
-	return false
+	return result
 end
 
 const function HasChanges(): boolean
 	return next(changed) ~= nil
 end
 
---- Everything that changed since the last time, including the text of labels.
-const function TakeChanges(): { [string]: unknown }
-	const values: { [string]: unknown } = {}
+--- Everything that changed since the last time, including the text of labels and the choices of dropdowns.
+const function TakeChanges(): Values?
+	const choices: { [string]: { string } } = {}
+	const result: Values = { values = {}, unsaved_values = {}, choices = choices }
 
 	for id in changed do
-		values[id] = Config.Values[id]
+		add_setting(result, id)
 	end
 	table.clear(changed)
 
 	for id, sent in sent_labels do
 		const text = get_label(id)
 		if text and text ~= sent then
-			values[id] = text
+			result.unsaved_values[id] = text
 			sent_labels[id] = text
 		end
 	end
 
-	return values
+	for id, sent in sent_choices do
+		const item = items[id]
+		if item and item.Kind == "dropdown" then
+			const new = GetChoices(item.Values, item.Options, true)
+			const joined = table.concat(new, "\n")
+			if joined ~= sent then
+				choices[id] = new
+				sent_choices[id] = joined
+			end
+		end
+	end
+
+	return if next(result.values) or next(result.unsaved_values) or next(choices) then result else nil
 end
 
 --- The value as it should be saved, or nil if the setting can't have it.
@@ -245,6 +266,39 @@ const function Set(id: string, value: unknown): (string, string)
 	end)
 end
 
+--- Changes many settings at once, like importing a config does.
+const function SetMany(values: unknown): (string, string)
+	if type(values) ~= "table" then
+		return "error", "There is nothing to load"
+	end
+
+	const valid: { [string]: unknown } = {}
+	local skipped = 0
+
+	for id, value in values :: { [string]: unknown } do
+		const item = items[id]
+		const new = if item then check_value(item, value) else nil
+
+		if new ~= nil then
+			valid[id] = new
+		else
+			skipped += 1
+		end
+	end
+
+	const status, message = run(function()
+		const ok, err = Import(valid, nil, true)
+		if not ok then
+			error(err, 0)
+		end
+	end)
+
+	if status == "success" and skipped > 0 then
+		return "warning", `Could not load {skipped} of the settings`
+	end
+	return status, message
+end
+
 const function Press(id: string): (string, string)
 	const item = items[id]
 	if not item or item.Kind ~= "button" then
@@ -289,10 +343,10 @@ return {
 	Load = Load,
 	Describe = Describe,
 
-	HasNewChoices = HasNewChoices,
 	HasChanges = HasChanges,
 	TakeChanges = TakeChanges,
 
 	Set = Set,
+	SetMany = SetMany,
 	Press = Press,
 }

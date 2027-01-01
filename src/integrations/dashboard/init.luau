@@ -13,10 +13,14 @@ const GetUrl = Integrations.GetUrl
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
 const HttpService = Services.HttpService
+const UserInputService = Services.UserInputService
 
 const RETRY_SECONDS = 15
 const MAX_RETRY_SECONDS = 300
-const REFRESH_SECONDS = 30
+const LABEL_SECONDS = 30
+
+-- A message of more than 96 KB closes the connection, so anything that could be that large goes over HTTP
+const MAX_MESSAGE_LENGTH = 64 * 1024
 
 -- Only the player can fix these, everything else can go away on its own
 const PROBLEMS: { [number]: string? } = {
@@ -24,41 +28,91 @@ const PROBLEMS: { [number]: string? } = {
 	[403] = "This account can't be added. Your dashboard may be full.",
 }
 
+const PLATFORMS: { [string]: string? } = {
+	OSX = "Mac",
+	IOS = "iOS",
+	UWP = "Windows",
+}
+
+type Reply = {
+	command_id: unknown,
+	status: string,
+	message: string,
+}
+
 local socket: typeof(WebSocket.connect(nil :: any))?
 local current_key = ""
 local started = false
 local told_problem = false
 
-const function send(message: { [string]: unknown })
+-- Answers to commands, which are sent after the changes that the commands made
+const replies: { Reply } = {}
+
+const function post(path: string, body: { [string]: unknown }, error_message: string): (string?, number?)
+	return HttpRequest({
+		Method = "POST",
+		Url = GetUrl(path, "dashboard_api"),
+		Headers = {
+			["Content-Type"] = "application/json",
+			["X-API-Key"] = current_key,
+		},
+		Body = HttpService:JSONEncode(body),
+	}, error_message)
+end
+
+const function send(json: string): boolean
 	const ok, err = pcall(function()
-		if socket then
-			socket:Send(HttpService:JSONEncode(message))
-		end
+		assert(socket, "not connected"):Send(json)
 	end)
 
 	if not ok then
 		const console = assert(State.Console)
 		console.Error("Failed to send to dashboard:", err)
 	end
+	return ok
 end
 
-const function send_menu()
+--- What the game runs on, to tell the devices of an account apart.
+const function get_device(): { [string]: unknown }
+	const ok, platform = pcall(function()
+		return UserInputService:GetPlatform().Name
+	end)
+
+	const touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	const name = if ok then platform elseif touch then "Mobile" else "PC"
+
+	return {
+		name = PLATFORMS[name] or name,
+		mobile = if ok then name == "Android" or name == "IOS" else touch,
+	}
+end
+
+const function send_menu(): boolean
 	const message = Menu.Describe()
-	message.type = "settings"
 	message.version = Title
-	send(message)
+	message.device = get_device()
+
+	const path = `client-settings?roblox_account_id={Player.UserId}`
+	return post(path, message, "Failed to send settings to dashboard:") ~= nil
 end
 
-const function send_changes()
-	if Menu.HasNewChoices() then
-		send_menu()
-		return
+const function send_changes(): boolean
+	const changes = Menu.TakeChanges()
+	if not changes then
+		return true
 	end
 
-	const values = Menu.TakeChanges()
-	if next(values) then
-		send({ type = "settings_changed", values = values })
+	changes.type = "settings_changed"
+	const json = HttpService:JSONEncode(changes)
+	return if #json > MAX_MESSAGE_LENGTH then send_menu() else send(json)
+end
+
+const function send_replies(): boolean
+	while #replies > 0 do
+		-- stylua: ignore
+		if not send(HttpService:JSONEncode(table.remove(replies, 1))) then return false end
 	end
+	return true
 end
 
 const function on_message(text: string)
@@ -74,32 +128,24 @@ const function on_message(text: string)
 
 	if command.type == "set_setting" then
 		status, message = Menu.Set(data.id, data.value)
+	elseif command.type == "set_settings" then
+		status, message = Menu.SetMany(data.values)
 	elseif command.type == "press_button" then
 		status, message = Menu.Press(data.id)
 	else
 		status, message = "error", "This version of Atlas does not support that"
 	end
 
-	-- Before the reply, so that the dashboard already has the new values when it gets it
-	send_changes()
-	send({ command_id = command.id, status = status, message = message })
+	table.insert(replies, { command_id = command.id, status = status, message = message })
 end
 
 const function connect(): boolean
 	const console = assert(State.Console)
 
 	-- The dashboard only shows accounts that were added to it
-	const account, status = HttpRequest({
-		Method = "POST",
-		Url = GetUrl("accounts", "dashboard_api"),
-		Headers = {
-			["Content-Type"] = "application/json",
-			["X-API-Key"] = current_key,
-		},
-		Body = HttpService:JSONEncode({
-			roblox_account_id = tostring(Player.UserId),
-			roblox_account_name = Player.Name,
-		}),
+	const account, status = post("accounts", {
+		roblox_account_id = tostring(Player.UserId),
+		roblox_account_name = Player.Name,
 	}, "Failed to add account to dashboard:")
 
 	if not account then
@@ -124,6 +170,7 @@ const function connect(): boolean
 	end
 
 	socket = result
+	table.clear(replies)
 	result.OnMessage:Connect(on_message)
 
 	result.OnClose:Connect(function()
@@ -131,34 +178,52 @@ const function connect(): boolean
 			socket = nil
 		end
 	end)
-
-	console.Log("Connected to dashboard")
-	told_problem = false
 	return true
+end
+
+const function disconnect()
+	const old = socket
+	socket = nil
+
+	if old then
+		pcall(old.Close, old)
+	end
+end
+
+--- Tells the dashboard about every change, until that fails or the connection is lost.
+const function keep_up_to_date()
+	local seconds = 0
+
+	while socket do
+		seconds += task.wait(0.1)
+
+		-- Labels like the timers change all the time, so they don't count as a change
+		if #replies > 0 or seconds >= LABEL_SECONDS or seconds >= 1 and Menu.HasChanges() then
+			-- The changes come first, so that the dashboard has them when it gets the answer
+			if not (send_changes() and send_replies()) then
+				return
+			end
+			seconds = 0
+		end
+	end
 end
 
 const function run()
 	local delay = RETRY_SECONDS
 
 	while true do
-		if connect() then
-			delay = RETRY_SECONDS
-			send_menu()
-
-			local seconds = 0
-			while socket do
-				task.wait(1)
-				seconds += 1
-
-				if Menu.HasChanges() or seconds % REFRESH_SECONDS == 0 then
-					send_changes()
-				end
-			end
-
+		if connect() and send_menu() then
 			const console = assert(State.Console)
+			console.Log("Connected to dashboard")
+
+			delay = RETRY_SECONDS
+			told_problem = false
+
+			keep_up_to_date()
 			console.Warn("Connection to dashboard closed")
 		end
 
+		disconnect()
 		task.wait(delay)
 		delay = math.min(delay * 2, MAX_RETRY_SECONDS)
 	end
@@ -167,13 +232,7 @@ end
 const function Close()
 	Tasks.Cancel("dashboard")
 	current_key = ""
-
-	const old = socket
-	socket = nil
-
-	if old then
-		pcall(old.Close, old)
-	end
+	disconnect()
 end
 
 const function refresh()
