@@ -20,6 +20,10 @@ export type Token = {
 	read End: number,
 	read Bucket1: TokenBucket,
 	read Bucket2: TokenBucket?,
+	--- An item, with the number of visits that did not collect it
+	Item: boolean?,
+	Tries: number?,
+	RetryAt: number?,
 }
 export type TokenBucket = { [number]: Vector3? } | { [number]: BuffToken? }
 
