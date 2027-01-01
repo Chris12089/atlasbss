@@ -41,7 +41,6 @@ const GLIDE_FALL_SPEED = 24
 
 --game blocks opening until 0.2s after falling
 const MIN_OPEN_TIME = 0.24
-const OPEN_RETRY_INTERVAL = 1 / 60
 const TAKEOFF_TIMEOUT = 0.65
 
 --game waits 0.1s before moving you
@@ -399,13 +398,13 @@ const function wait_until_can_jump(humanoid: Humanoid, timeout: number): boolean
 	return false
 end
 
-const function close_glider(humanoid: Humanoid, root: BasePart): boolean
-	if not root:FindFirstChild("SteeringVelocity") then
-		humanoid.Jump = false
+const function toggle_glider(humanoid: Humanoid, root: BasePart, opened: boolean): boolean
+	humanoid.Jump = false
+	if (root:FindFirstChild("SteeringVelocity") ~= nil) == opened then
 		return true
 	end
 
-	humanoid.Jump = not humanoid.Jump
+	humanoid.Jump = true
 	return false
 end
 
@@ -448,8 +447,7 @@ const function do_glide(
 
 	const open_time = flight.OpenTime
 	local opening, opened, closing, closed = false, false, false, false
-	local airborne, primed = false, false
-	local next_press = 0
+	local airborne, pressed = false, false
 	Walk.Jump()
 
 	while os.clock() < end_time do
@@ -463,11 +461,9 @@ const function do_glide(
 
 		const elapsed = os.clock() - started
 
-		const state = humanoid:GetState()
-		const in_flight = state == Enum.HumanoidStateType.Jumping or state == Enum.HumanoidStateType.Freefall
-		if in_flight and humanoid.FloorMaterial == Enum.Material.Air then
+		if humanoid.FloorMaterial == Enum.Material.Air then
 			airborne = true
-		elseif airborne or elapsed >= TAKEOFF_TIMEOUT then
+		elseif elapsed > (if airborne then MIN_OPEN_TIME else TAKEOFF_TIMEOUT) then
 			break
 		end
 
@@ -480,17 +476,9 @@ const function do_glide(
 				opening = root.CFrame.LookVector:Dot(move_direction) > 0.97
 			end
 
-			-- Walk.Jump suppresses JumpRequest on takeoff. Register the first air
-			-- press before the planned opening, then retry on elapsed time.
-			humanoid.Jump = false
-			if root:FindFirstChild("SteeringVelocity") then
-				opened = true
-			elseif not primed and elapsed < MIN_OPEN_TIME then
-				primed = true
-				humanoid.Jump = true
-			elseif opening and elapsed >= next_press then
-				next_press = elapsed + OPEN_RETRY_INTERVAL
-				humanoid.Jump = true
+			if opening or not pressed and elapsed < MIN_OPEN_TIME then
+				pressed = true
+				opened = toggle_glider(humanoid, root, true)
 			end
 		elseif opened and not closed then
 			if not closing then
@@ -499,7 +487,7 @@ const function do_glide(
 			end
 
 			if closing then
-				closed = close_glider(humanoid, root)
+				closed = toggle_glider(humanoid, root, false)
 			end
 		end
 
