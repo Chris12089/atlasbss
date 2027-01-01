@@ -108,7 +108,7 @@ const function retry_after(headers: any): number?
 				return seconds
 			end
 			const d, m, y, h, min, sec = raw:match("(%d%d) (%a%a%a) (%d%d%d%d) (%d%d):(%d%d):(%d%d) GMT")
-			const month = table.find(months, m)
+			const month = m and table.find(months, m)
 			if month then
 				const date = DateTime.fromUniversalTime(
 					assert(tonumber(y)),
