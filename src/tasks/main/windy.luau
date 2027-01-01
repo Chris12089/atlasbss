@@ -6,6 +6,9 @@ const State = require("@s/state")
 
 local locked: Model?
 const function eligible(model: Model): boolean
+	if not Combat.MatchesBee(model, "windy") or Combat.Dead(model) then
+		return false
+	end
 	const level = tonumber(string.match(model.Name, "%d+")) or 1
 	return level >= Config.windy_min and level <= Config.windy_max
 end

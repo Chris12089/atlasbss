@@ -49,6 +49,18 @@ Listeners.Add(
 	end)
 )
 
+-- Check current model names as well as cached listener classifications.
+const function matchesBee(model: Model, id: string): boolean
+	if model.Parent ~= workspace.Monsters then
+		return false
+	end
+	const windy = string.find(model.Name, "Windy Bee", 1, true) ~= nil
+	if id == "windy" then
+		return windy
+	end
+	return not windy and string.find(model.Name, "Vicious", 1, true) ~= nil
+end
+
 const function dead(model: Model): boolean
 	const hp = model:FindFirstChild("Humanoid")
 	return hp ~= nil and hp:IsA("Humanoid") and hp.Health ~= nil and hp.Health <= 0
@@ -233,7 +245,17 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 		const tracked = id == "windy" or id == "vicious" or id == "mondo"
 		local model = spec.Select()
 		const previous = pending[id]
-		if previous and dead(previous.model) then
+		if
+			previous
+			and (
+				dead(previous.model)
+				or (
+					(id == "vicious" or id == "windy")
+					and previous.model.Parent == workspace.Monsters
+					and not matchesBee(previous.model, id)
+				)
+			)
+		then
 			pending[id] = nil
 		end
 		if tracked and model and dead(model) then
@@ -449,6 +471,7 @@ return {
 	Active = active,
 	Body = body,
 	Dead = dead,
+	MatchesBee = matchesBee,
 	Stamp = stamp,
 	Kills = kills,
 }

@@ -1,5 +1,6 @@
 const Combat = require("@s/features/combat")
 const Items = require("@s/listeners/state").Items
+const Manager = require("@s/core/manager")
 const Config = require("@s/core/config").State
 const Field = require("@s/movement/field")
 const State = require("@s/state")
@@ -21,11 +22,23 @@ const function eligible(gifted: boolean, level: number?): boolean
 end
 
 const function selectBee(): Model?
+	const cached = Items.Vicious
+	if cached then
+		const mob = cached.Instance
+		if not Combat.MatchesBee(mob, "vicious") or Combat.Body(mob) ~= cached.Root then
+			Items.Vicious = nil
+			Manager.EnabledTasks.avoid_vicious = nil
+			if Combat.MatchesBee(mob, "windy") then
+				Items.WindyMob[mob] = true
+			end
+			nextScan = 0
+		end
+	end
 	-- Retry models whose root or position had not replicated when ChildAdded fired.
 	if not Items.Vicious and os.clock() >= nextScan then
 		nextScan = os.clock() + 0.25
 		for _, mob in workspace.Monsters:GetChildren() do
-			if not mob:IsA("Model") or not string.find(mob.Name, "Vicious", 1, true) then
+			if not mob:IsA("Model") or not Combat.MatchesBee(mob, "vicious") or Combat.Dead(mob) then
 				continue
 			end
 			const root = Combat.Body(mob)
@@ -38,7 +51,7 @@ const function selectBee(): Model?
 					Lvl = tonumber(string.match(mob.Name, "%d+")) or 1,
 					Gifted = string.find(mob.Name, "Gifted", 1, true) ~= nil,
 				}
-				require("@s/core/manager").EnabledTasks.avoid_vicious = true
+				Manager.EnabledTasks.avoid_vicious = true
 				break
 			end
 		end
