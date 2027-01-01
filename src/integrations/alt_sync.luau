@@ -128,10 +128,11 @@ const function check(code: number, body: string?, id: string, count: number): (s
 		if type(result) ~= "table" then
 			return "Invalid command response", false
 		end
-		if rawget(result, "command_id") ~= id or type(rawget(result, "message")) ~= "string" then
+		const entry = result :: { [string]: unknown }
+		if entry.command_id ~= id or type(entry.message) ~= "string" then
 			return "Unverified command response", false
 		end
-		const outcome = rawget(result, "status")
+		const outcome = entry.status
 		if outcome == "success" then
 			accepted += 1
 		elseif outcome ~= "warning" and outcome ~= "error" then
