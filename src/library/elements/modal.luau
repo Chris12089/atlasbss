@@ -66,6 +66,7 @@ end
 --- Default min_size is 300x200
 return function(parent: ScreenGui, main_window: GuiObject?, title: string, min_size: Vector2?)
 	const main = clone_modal()
+	Utils.BindTransparency(main)
 	const box = main.ScrollingFrame
 	min_size = min_size or Vector2.new(300, 200)
 

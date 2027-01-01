@@ -93,6 +93,46 @@ const function SetMainColor(color: Color3)
 	end
 end
 
+local window_transparency = 0.15
+const transparency_bindings: { [GuiObject]: number } = setmetatable({}, { __mode = "k" })
+
+const function apply_transparency(instance: GuiObject, base: number)
+	instance.BackgroundTransparency = base + (1 - base) * window_transparency
+end
+
+--- Registers a background surface so the window transparency setting affects it.
+const function BindTransparency(instance: GuiObject, base: number?)
+	const base_transparency = base or 0
+	transparency_bindings[instance] = base_transparency
+	apply_transparency(instance, base_transparency)
+
+	instance.Destroying:Once(function()
+		transparency_bindings[instance] = nil
+	end)
+end
+
+const function UnbindTransparency(instance: GuiObject)
+	transparency_bindings[instance] = nil
+end
+
+const function SetTransparency(value: number)
+	window_transparency = math.clamp(value, 0, 1)
+
+	for instance, base in transparency_bindings do
+		apply_transparency(instance, base)
+	end
+end
+
+const function GetTransparency(): number
+	return window_transparency
+end
+
+--- Returns the transparency a surface with `extra` base transparency should use.
+const function SurfaceTransparency(extra: number?): number
+	const base = extra or 0
+	return base + (1 - base) * window_transparency
+end
+
 return {
 	Indicator = INDICATOR,
 	SettingsIcon = SETTINGS_ICON,
@@ -113,6 +153,12 @@ return {
 
 	SetMainColor = SetMainColor,
 	BindMainColor = BindMainColor,
+
+	SetTransparency = SetTransparency,
+	GetTransparency = GetTransparency,
+	BindTransparency = BindTransparency,
+	UnbindTransparency = UnbindTransparency,
+	SurfaceTransparency = SurfaceTransparency,
 
 	AddCorner = AddCorner,
 	AddListLayout = AddListLayout,

@@ -15,6 +15,7 @@ const function CreateConsole()
 	main.Active = true
 	main.BackgroundColor3 = Utils.BackgroundColor
 	main.BackgroundTransparency = 0.05
+	Utils.BindTransparency(main, 0.05)
 	main.BorderSizePixel = 0
 	main.ClipsDescendants = true
 	main.Visible = false

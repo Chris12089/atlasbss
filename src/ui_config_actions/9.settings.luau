@@ -197,5 +197,45 @@ do -- Anti Lag
 			end
 		end
 	end)
+
+	local fps_connection: RBXScriptConnection? = nil
+	local fps_limit_value = 0
+
+	OnChange("fps_limit", function(value)
+		const limit = math.clamp(math.floor(tonumber(value) or 0), 0, 120)
+		fps_limit_value = limit
+
+		local capped = false
+		if setfpscap then
+			capped = pcall(setfpscap, limit)
+		end
+
+		if fps_connection then
+			fps_connection:Disconnect()
+			fps_connection = nil
+		end
+
+		if limit > 0 and not capped then
+			const frame_time = 1 / limit
+			local last_frame = 0
+
+			fps_connection = RunService.RenderStepped:Connect(function()
+				if fps_limit_value <= 0 then
+					return
+				end
+
+				local now = os.clock()
+				const wait_until = last_frame + frame_time
+
+				if now < wait_until then
+					repeat
+						now = os.clock()
+					until now >= wait_until
+				end
+
+				last_frame = os.clock()
+			end)
+		end
+	end)
 end
 return nil
