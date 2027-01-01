@@ -65,6 +65,6 @@ Manager.Add("combo", function(context, background: boolean?)
 		return true
 	end
 
-	return Farm(context, Bucket, nearest, 64, background)
+	return Farm(context, Bucket, nearest, nearest, 64, background)
 end, { "NoFarm", "NoWait" })
 return nil

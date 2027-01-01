@@ -9,6 +9,7 @@ const CloseWebsocket = require("@s/integrations/websocket").Close
 
 return function(screen: ScreenGui)
 	State.Active = false
+	State.Context.Cancelled = true
 	CloseWebsocket()
 
 	Listeners.DisconnectAll()

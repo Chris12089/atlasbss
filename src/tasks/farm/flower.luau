@@ -3,6 +3,7 @@ const State = require("@s/state")
 
 const CheckOverlap = require("@s/tasks/farm/overlap")
 const CheckRange = require("@s/tasks/farm/utils/check_range")
+const Hit = require("@s/tasks/farm/utils/hit")
 const WaitWhile = require("@s/services").WaitWhile
 
 const GetMesh = require("@s/movement/pathfinding/mesh_cache")
@@ -24,8 +25,11 @@ Manager.Add("flower", function(context)
 	const start_pos = State.Root.Position
 	const x, z = field_size.X, field_size.Z
 
-	if context.Avoid then
-		const mesh = GetMesh(field_pos, field_size, context.Avoid)
+	--mobs move too much for a path to be worth it
+	const avoid = context.Avoid
+
+	if avoid and not context.AvoidMobs then
+		const mesh = GetMesh(field_pos, field_size, avoid)
 		const ids = mesh.PointIds
 		const count = #ids
 
@@ -65,7 +69,7 @@ Manager.Add("flower", function(context)
 		const range_sq = if range then range * range else math.huge
 
 		const origin = if range then context.Origin or start_pos else start_pos
-		const skip_overlap = context.NoFarm or not StateConfig.balloons and not StateConfig.marks
+		const skip_overlap = context.NoFarm or avoid or not StateConfig.balloons and not StateConfig.marks
 		const half_x, half_z = x / 2, z / 2
 
 		for _ = 1, ATTEMPTS do
@@ -77,7 +81,11 @@ Manager.Add("flower", function(context)
 			const distance = dx * dx + dz * dz
 
 			if distance > 36 and distance < range_sq then
-				const flower = Vector3.new(flower_x, 0, flower_z)
+				const flower = Vector3.new(flower_x, field_pos.Y, flower_z)
+				if avoid and Hit(avoid, start_pos, flower) then
+					continue
+				end
+
 				if skip_overlap or CheckOverlap(flower) then
 					return FarmParticle(flower, 4)
 				end

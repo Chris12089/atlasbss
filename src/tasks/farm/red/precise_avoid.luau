@@ -64,15 +64,14 @@ Manager.Add("precise_avoid", function(context)
 	const speed = State.Humanoid.WalkSpeed
 	const start_pos = State.Root.Position
 
-	local id, nearest_action
-	local nearest, nearestd
+	const actions: { [number]: string } = {}
 
 	for i, instance in Bucket do
 		if instance.Touched or instance.Field ~= field or Collected[i] then
 			continue
 		end
 
-		local action = "Collect"
+		local action: string? = "Collect"
 		if collectmark then
 			action = nil
 			local group_amount = 0
@@ -102,28 +101,42 @@ Manager.Add("precise_avoid", function(context)
 		end
 
 		if action then
-			const pos = instance.Position
-			const dx = pos.X - start_pos.X
-			const dz = pos.Z - start_pos.Z
-			const distance = dx * dx + dz * dz
-
-			if instance.End - os.clock() - 0.5 < math.sqrt(distance) / speed then
-				continue
-			end
-
-			if
-				nearestd and distance >= nearestd
-				or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
-				or context.Avoid and Hit(context.Avoid, start_pos, pos)
-			then
-				continue
-			end
-
-			id = i
-			nearest = pos
-			nearestd = distance
-			nearest_action = action
+			actions[i] = action
 		end
+	end
+
+	local id, nearest_action
+	local nearest, nearestd
+
+	for i, action in actions do
+		const instance = Bucket[i]
+		if not instance then
+			continue
+		end
+
+		const pos = instance.Position
+		const dx = pos.X - start_pos.X
+		const dz = pos.Z - start_pos.Z
+		const distance = dx * dx + dz * dz
+
+		if instance.End - os.clock() - 0.5 < math.sqrt(distance) / speed then
+			continue
+		end
+
+		const hit_start = if action == "Purple" and not context.AvoidMobs then pos else start_pos
+
+		if
+			nearestd and distance >= nearestd
+			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
+			or context.Avoid and Hit(context.Avoid, hit_start, pos)
+		then
+			continue
+		end
+
+		id = i
+		nearest = pos
+		nearestd = distance
+		nearest_action = action
 	end
 
 	if id and nearest_action and nearest then
