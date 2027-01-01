@@ -34,6 +34,7 @@ export type StateQuests = {
 	Priority: { QuestData },
 	Planters: { QuestData },
 	Puffshrooms: { QuestData },
+	Items: { [string]: boolean? },
 
 	Current: QuestData?,
 	Tasks: {
@@ -51,6 +52,7 @@ const StateQuests: StateQuests = {
 	Priority = {},
 	Planters = {},
 	Puffshrooms = {},
+	Items = {},
 	Tasks = {},
 }
 
@@ -190,6 +192,7 @@ const function Refresh()
 	table.clear(priority)
 	table.clear(planters)
 	table.clear(puffshrooms)
+	table.clear(StateQuests.Items)
 
 	for _, v in data.Quests.Active do
 		const quest_data = Remotes.QuestData[v.Name]
@@ -315,6 +318,8 @@ const function Refresh()
 						quest.Type = "Feed"
 						quest.Progress = task_prog
 						table.insert(priority, quest)
+					elseif quest_type == "Items" then
+						StateQuests.Items[task_info.Item] = true
 					elseif
 						quest_type == "Craft"
 						or quest_type == "Share"

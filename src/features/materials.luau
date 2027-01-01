@@ -88,6 +88,7 @@ type Options = {
 	Enzymes: boolean?,
 	Oil: boolean?,
 	StarSaw: boolean?,
+	QuestItems: { [string]: boolean? }?,
 }
 
 const function Run(
@@ -124,6 +125,10 @@ const function Run(
 			use = options.Enzymes and elapsed > 600
 		elseif name == "Oil" and options then
 			use = options.Oil and elapsed > 600
+		end
+
+		if not use and options and options.QuestItems and options.QuestItems[material.EggType] then
+			use = elapsed > material.DefaultInterval * material.Seconds
 		end
 
 		if not use and use_config and StateConfig[material.Enabled] then

@@ -90,6 +90,11 @@ Manager.Add("quests", function(context)
 	Quests.Refresh()
 	table.clear(QuestTasks)
 
+	if next(StateQuests.Items) then
+		context.QuestItems = StateQuests.Items
+		Manager.EnabledTasks.materials = true
+	end
+
 	for _, quest in StateQuests.List do
 		const field = get_quest_field(quest)
 		if not field then
@@ -145,6 +150,7 @@ for _, name in
 		"quest_best_red_field",
 		"quest_best_white_field",
 		"quest_goo_method",
+		"quest_items",
 		"quest_xmas",
 		"quest_xmas_prio",
 		"quest_pollen",

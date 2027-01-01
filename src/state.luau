@@ -59,6 +59,7 @@ export type Context = {
 
 	--materials
 	Gumdrops: boolean?,
+	QuestItems: { [string]: boolean? }?,
 
 	--puffs
 	OneSprinkler: Vector3?,

@@ -6,13 +6,14 @@ const Config = require("@s/core/config")
 const StateConfig = Config.State
 
 Manager.Add("materials", function(context)
-	if not StateConfig.materials and not context.Gumdrops then
+	if not StateConfig.materials and not context.Gumdrops and not context.QuestItems then
 		Manager.EnabledTasks.materials = nil
 		return true
 	end
 
 	return Materials(context, {
 		Gumdrops = context.Gumdrops,
+		QuestItems = context.QuestItems,
 	})
 end, { "SkipMats" })
 
