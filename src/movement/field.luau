@@ -5,7 +5,6 @@ const flower_zones = workspace.FlowerZones :: any
 const FieldNames: { [string]: boolean? } = {}
 const FieldColors: { [string]: string? } = {}
 
-const StateFollow = require("@s/features/follow")
 local on_follow: ((name: string) -> ())?
 
 const FieldSearch: {
@@ -75,7 +74,7 @@ const function Set(name: string, farming: boolean?, follow: boolean?)
 		State.FarmingFieldName = name
 	end
 
-	if follow and on_follow and StateFollow.Followed then
+	if follow and on_follow then
 		on_follow(name)
 	end
 end
