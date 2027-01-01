@@ -88,6 +88,17 @@ export type ComboCoconutData = {
 	Field: string?,
 }
 
+export type SnowballEventData = {
+	read Start: Vector3,
+	read End: Vector3,
+	read Scale: number?,
+}
+
+export type SnowballData = {
+	read End: number,
+	read Radius: number,
+}
+
 export type TargetEventData = {
 	read Action: string,
 	read Player: Player?,
@@ -142,6 +153,7 @@ export type ParticlesState = {
 	CrabCoconut: { [Vector3]: CoconutData? },
 	ComboCoconut: { [Vector3]: ComboCoconutData? },
 	Coconut: { [Vector3]: CoconutData? },
+	Snowball: { [Vector3]: SnowballData? },
 
 	Precise: { [number]: TargetData? },
 	PreciseGroup: { [number]: number? },
@@ -164,6 +176,7 @@ return function(items: Types.ItemsState)
 	items.CrabCoconut = {}
 	items.ComboCoconut = {}
 	items.Coconut = {}
+	items.Snowball = {}
 
 	items.Precise = {}
 	items.PreciseGroup = {}

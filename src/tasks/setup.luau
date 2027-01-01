@@ -32,6 +32,7 @@ require("@s/tasks/main/progression")
 require("@s/tasks/main/hidden_stickers")
 require("@s/tasks/main/quests_priority")
 require("@s/tasks/main/ant_challenge")
+require("@s/tasks/main/snowbear")
 require("@s/tasks/main/toys")
 require("@s/tasks/main/dapper_shop")
 require("@s/tasks/main/nectar_condenser")
@@ -112,6 +113,7 @@ export type TaskName =
 	| "hidden_stickers"
 	| "quests_priority"
 	| "ant_challenge"
+	| "snowbear"
 	| "toys"
 	| "dapper_shop"
 	| "nectar_condenser"
