@@ -42,7 +42,21 @@ if isfile(AUTOLOAD_PATH) then
 end
 
 const own_entry = autoload_map[OWN_ID]
-const alias = autoload_map[Player.Name]
+
+local alias_key: string?
+local alias = autoload_map[Player.Name]
+if alias then
+	alias_key = Player.Name
+else
+	const lower_name = string.lower(Player.Name)
+	for key, entry in autoload_map do
+		if key ~= OWN_ID and entry and string.lower(entry[2]) == lower_name then
+			alias_key = key
+			alias = entry
+			break
+		end
+	end
+end
 
 const function save_autoload_file(map: AutoloadMap): (boolean, string?)
 	const ok, err = pcall(function()
@@ -60,8 +74,8 @@ if not own_entry or own_entry[2] ~= Player.Name or alias then
 		Player.Name,
 	}
 
-	if alias then
-		autoload_map[Player.Name] = nil
+	if alias_key and alias_key ~= OWN_ID then
+		autoload_map[alias_key] = nil
 	end
 
 	if not load_error then
@@ -94,17 +108,17 @@ const function set_autoload_entry(index: string, entry: { string }?): (boolean, 
 end
 
 const function Add(username: string): (boolean, string?)
+	const lower_name = string.lower(username)
+
 	if username == "" then
 		return false, "Username cannot be empty"
-	elseif username == Player.Name then
+	elseif lower_name == string.lower(Player.Name) then
 		return false, "Cannot add your own username"
-	elseif autoload_map[username] then
-		return false, "Username already added"
-	else
-		for _, data in autoload_map do
-			if data[2] == username then
-				return false, "Username already added"
-			end
+	end
+
+	for _, data in autoload_map do
+		if string.lower(data[2]) == lower_name then
+			return false, "Username already added"
 		end
 	end
 
