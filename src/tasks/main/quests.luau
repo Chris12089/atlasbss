@@ -66,7 +66,7 @@ const function get_quest_field(quest: Types.QuestData): string?
 
 	const color = quest.Color
 	if not color then
-		return nil
+		return if quest.Type == "Goo" then FarmField() else nil
 	end
 
 	if quest.Type ~= "Petals" then
