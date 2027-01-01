@@ -23,8 +23,13 @@ type Attempt = {
 	shared: number,
 	used: boolean,
 	checked: boolean,
+	reads: number,
+	read_after: number,
 }
 local pending: Attempt? = nil
+local retry_snapshot: Attempt? = nil
+local partner_missing = false
+local resuming = false
 local uses = 0
 local generation = 0
 local seen_since: number? = nil
@@ -85,7 +90,19 @@ const function changed(data: Types.ClientStatCache, attempt: Attempt): boolean
 		or (data.Totals.SharedJellyBeans or 0) > attempt.shared
 end
 
+const function unchanged(data: Types.ClientStatCache, attempt: Attempt): boolean
+	return data.Eggs.JellyBeans == attempt.count
+		and (data.PlayerActiveTimes["Jelly Beans"] or 0) == attempt.last
+		and (data.Totals.SharedJellyBeans or 0) == attempt.shared
+end
+
 const function reconcile()
+	-- Late replication can revoke an already approved retry, even during a meeting.
+	const snapshot = retry_snapshot
+	if snapshot and not unchanged(Remotes.Cache(), snapshot) then
+		retry_snapshot = nil
+		pending = snapshot
+	end
 	const attempt = pending
 	if not attempt then
 		return
@@ -104,24 +121,27 @@ const function reconcile()
 		return
 	end
 
-	-- Never retry a spent bean. Check an unconfirmed command once, after the cooldown.
-	if attempt.used or attempt.checked or retried or os.clock() < next_use then
+	-- Never retry a spent bean. Only retry the read if the stats request failed.
+	if attempt.used or attempt.checked or retried or os.clock() < math.max(next_use, attempt.read_after) then
 		return
 	end
 	attempt.checked = true
+	attempt.reads += 1
 	task.spawn(function()
 		const ok, fresh = pcall(Remotes.Event.RetrievePlayerStats)
-		if not ok or not fresh or pending ~= attempt or attempt.used then
+		if pending ~= attempt or attempt.used then
+			return
+		end
+		if not ok or not fresh then
+			attempt.read_after = os.clock() + 3 * attempt.reads
+			attempt.checked = attempt.reads >= 3
 			return
 		end
 		if changed(fresh, attempt) or changed(Remotes.Cache(), attempt) then
 			attempt.used = true
 			uses += 1
-		elseif
-			fresh.Eggs.JellyBeans == attempt.count
-			and (fresh.PlayerActiveTimes["Jelly Beans"] or 0) == attempt.last
-			and (fresh.Totals.SharedJellyBeans or 0) == attempt.shared
-		then
+		elseif unchanged(fresh, attempt) and unchanged(Remotes.Cache(), attempt) then
+			retry_snapshot = attempt
 			retried = true
 			pending = nil
 		end
@@ -139,8 +159,8 @@ const function can_share(force: boolean?): boolean
 		end
 		return false
 	end
-	if not needs_beans(force) then
-		idle_status()
+	if not Config.State.quest_enabled or not Config.State.quest_share_beans then
+		status("Waiting to help")
 		return false
 	end
 	if uses >= 3 then
@@ -159,7 +179,15 @@ const function can_share(force: boolean?): boolean
 		return false
 	end
 	if os.clock() < next_use or (last and workspace:GetServerTimeNow() - last < 31) then
-		status("Cooldown")
+		if credited then
+			idle_status()
+		else
+			status("Cooldown")
+		end
+		return false
+	end
+	if not needs_beans(force) then
+		idle_status()
 		return false
 	end
 	return true
@@ -192,6 +220,7 @@ Manager.Add("quests_priority", function(context)
 	const zone = workspace.FlowerZones:FindFirstChild(FIELD)
 	if
 		not partner
+		or not partner.Parent
 		or not root
 		or not root:IsA("BasePart")
 		or not health
@@ -200,8 +229,17 @@ Manager.Add("quests_priority", function(context)
 		or not zone:IsA("BasePart")
 	then
 		seen_since = nil
+		partner_missing = true
 		status("Waiting for alt")
 		return true
+	end
+
+	if partner_missing then
+		partner_missing = false
+		resuming = true
+		waiting_for_exit = false
+		next_request = 0
+		retry_delay = 90
 	end
 
 	-- A second request spot lets the last sender yield without delaying a solo quest.
@@ -219,6 +257,7 @@ Manager.Add("quests_priority", function(context)
 	const pickup = center + Vector3.new(0, 0, 5)
 	const challenge = center - Vector3.new(0, 0, 10)
 	const confirm = pickup + Vector3.new(9, 0, 0)
+	const crossing = pickup - Vector3.new(8, 0, 0)
 	const asking = near(root.Position, other)
 	if not asking then
 		waiting_for_exit = false
@@ -246,7 +285,7 @@ Manager.Add("quests_priority", function(context)
 	const version = generation
 	const humanoid = State.Humanoid
 	local deadline = os.clock() + 60
-	const function active(): boolean
+	const function connected(): boolean
 		return generation == version
 			and State.Active
 			and Config.State.autofarm
@@ -259,21 +298,49 @@ Manager.Add("quests_priority", function(context)
 			and root.Parent == character
 			and health.Parent == character
 			and health.Health > 0
-			and os.clock() < deadline
 	end
 
+	const function active(): boolean
+		return connected() and os.clock() < deadline
+	end
+
+	local last_step = os.clock()
 	const function steer(point: Vector3)
 		const delta = point - State.Root.Position
 		const flat = Vector3.new(delta.X, 0, delta.Z)
-		humanoid:Move(if flat.Magnitude > 1.8 then flat.Unit else Vector3.zero, false)
+		const now = os.clock()
+		const dt = math.clamp(now - last_step, 1 / 120, 0.15)
+		last_step = now
+		if flat.Magnitude <= 1.8 then
+			humanoid:Move(Vector3.zero, false)
+		else
+			-- Limit the step near a marker without changing WalkSpeed.
+			const step = math.max(1, humanoid.WalkSpeed * dt)
+			humanoid:Move(flat.Unit * math.min(1, flat.Magnitude / step), false)
+		end
 	end
 
 	const function hold(point: Vector3, target: Vector3, seconds: number): boolean
 		local since = os.clock()
-		local armed = point ~= request or not near(root.Position, ready)
+		local armed = point ~= request or resuming or not near(root.Position, ready)
 		const timeout = if point == request then 30 else 10
-		const end_time = since + timeout
-		while active() and os.clock() < end_time and still_needed() do
+		local end_time = since + timeout
+		local recovered = false
+		while active() and still_needed() do
+			if os.clock() >= end_time then
+				if recovered or point == request or Field.Find(root.Position) ~= FIELD then
+					return false
+				end
+				-- Retry this stage once, requiring a fresh uninterrupted hold.
+				recovered = true
+				humanoid:Move(Vector3.zero, false)
+				Services.RunService.Heartbeat:Wait()
+				if not active() then
+					return false
+				end
+				since = os.clock()
+				end_time = since + 4
+			end
 			steer(point)
 			if not armed and not near(root.Position, ready) then
 				armed = true
@@ -311,41 +378,72 @@ Manager.Add("quests_priority", function(context)
 			return
 		end
 
-		const beans: { [number]: Bean } = {}
-		local last_event = 0
-		const function on_token(name: string, value: unknown)
-			if name == "Spawn" then
-				const data = value :: Types.TokenSpawnData
-				if data.Icon and data.Pos and data.ID and string.match(data.Icon, "%d+$") == "3080529618" then
-					if distance(data.Pos, center) <= 32 and Field.Find(data.Pos) == FIELD then
-						last_event = os.clock()
-						beans[data.ID] = {
-							pos = data.Pos,
-							expires = last_event + (data.Dur or 20),
-							retry = 0,
-							visits = 0,
-						}
-					end
-				end
-			elseif name == "Collect" then
-				const data = value :: Types.TokenCollectData
-				if beans[data.ID] then
-					beans[data.ID] = nil
-					last_event = os.clock()
-				end
-			end
-		end
-
-		Listeners.Add("bean_sync", Remotes.Events.CollectibleEvent.OnClientEvent:Connect(on_token))
 		if not hold(confirm, challenge, 0.1) or not hold(confirm, center, 0.45) then
 			return
 		end
 		paired = true
 		status("Ready")
 		deadline = os.clock() + 30
-		const wait_until = os.clock() + 9
-		while active() and last_event == 0 and os.clock() < wait_until do
-			steer(pickup)
+		-- Arm before moving so a fast crossing cannot outrun the listener.
+		-- Spawn events expose no owner. Only accept the first batch at the crossing.
+		const beans: { [number]: Bean } = {}
+		local last_event = 0
+		const tick_value = workspace:FindFirstChild("ServerTick")
+		const function server_tick(): number
+			if tick_value and tick_value:IsA("NumberValue") then
+				return tick_value.Value
+			end
+			return 0
+		end
+		const earliest = server_tick()
+		local accept_until = os.clock() + 4
+		const function on_token(name: string, value: unknown)
+			if name == "Spawn" then
+				const data = value :: Types.TokenSpawnData
+				const now = os.clock()
+				if
+					last_event == 0
+					and (not near(State.Root.Position, crossing) or not near(root.Position, center))
+				then
+					return
+				end
+				if now > accept_until or not data.Icon or not data.Pos or not data.ID then
+					return
+				end
+				if string.match(data.Icon, "%d+$") ~= "3080529618" or beans[data.ID] then
+					return
+				end
+				const spawned = (value :: { SpawnTime: number? }).SpawnTime
+				if spawned and spawned < earliest then
+					return
+				end
+				const age = if spawned then math.max(0, server_tick() - spawned) else 0
+				const life = (data.Dur or 20) - age
+				if life <= 0 or distance(data.Pos, center) > 32 or Field.Find(data.Pos) ~= FIELD then
+					return
+				end
+				if last_event == 0 then
+					accept_until = now + 4
+				end
+				last_event = now
+				beans[data.ID] = {
+					pos = data.Pos,
+					expires = now + life,
+					retry = 0,
+					visits = 0,
+				}
+			elseif name == "Collect" or name == "Destroy" then
+				const id = if type(value) == "number" then value else (value :: Types.TokenCollectData).ID
+				if beans[id] then
+					beans[id] = nil
+					last_event = os.clock()
+				end
+			end
+		end
+
+		Listeners.Add("bean_sync", Remotes.Events.CollectibleEvent.OnClientEvent:Connect(on_token))
+		while active() and last_event == 0 and os.clock() < accept_until do
+			steer(crossing)
 			Services.RunService.Heartbeat:Wait()
 		end
 		if last_event == 0 then
@@ -354,12 +452,15 @@ Manager.Add("quests_priority", function(context)
 
 		yield_turn = false
 		status("Collecting")
-		-- After spawn, keep collecting even if the sender is bumped away from center.
 		const finish = os.clock() + 20
+		local tracked: Bean? = nil
+		local closest = math.huge
+		local progress_at = os.clock()
 		while active() and os.clock() < finish do
 			const now = os.clock()
 			local target = pickup
 			local best = math.huge
+			local selected: Bean? = nil
 			for key, bean in beans do
 				if now >= bean.expires then
 					beans[key] = nil
@@ -371,21 +472,26 @@ Manager.Add("quests_priority", function(context)
 						bean.visits += 1
 						bean.retry = now + 0.65
 					elseif d < best then
-						target, best = bean.pos, d
+						target, best, selected = bean.pos, d, bean
 					end
 				end
 			end
+			if selected ~= tracked or best < closest - 0.5 then
+				tracked, closest, progress_at = selected, best, now
+			elseif selected and now - progress_at >= 1 then
+				selected.visits += 1
+				selected.retry = now + 2
+				tracked = nil
+				target = pickup
+			end
 			if not next(beans) and now - last_event >= 2 then
-				break
+				if now - last_event >= 4 and now >= accept_until then
+					break
+				end
+				-- Keep processing late spawns while signalling completion.
+				target = ready
 			end
 			steer(target)
-			Services.RunService.Heartbeat:Wait()
-		end
-
-		-- Signal completion so the sender can resume early after credit arrives.
-		const done = os.clock() + 2
-		while active() and os.clock() < done do
-			steer(ready)
 			Services.RunService.Heartbeat:Wait()
 		end
 	end
@@ -398,19 +504,44 @@ Manager.Add("quests_priority", function(context)
 		if not hold(center, confirm, 0.15) then
 			return
 		end
-		-- A helper that stopped at either marker cannot complete this return trip.
+		-- Require fresh motion through pickup before sending.
 		const expires = os.clock() + 4
-		if not hold(center, pickup, 0.05) or os.clock() >= expires or not active() then
+		local previous = root.Position.X
+		local crossed = false
+		while active() and os.clock() < expires do
+			const pos = root.Position
+			if pos.X < previous and near(pos, crossing) then
+				crossed = true
+				break
+			end
+			previous = pos.X
+			steer(center)
+			Services.RunService.Heartbeat:Wait()
+		end
+		if not crossed then
 			return
 		end
+		const observed = os.clock()
 		if not can_share(true) then
 			finished = true
 			return
 		end
 		const data = Remotes.Cache()
-		if not active() or not near(root.Position, pickup) or not near(State.Root.Position, center) then
+		if
+			not active()
+			or os.clock() - observed > 0.3
+			or not near(root.Position, crossing)
+			or not near(State.Root.Position, center)
+		then
 			return
 		end
+		const snapshot = retry_snapshot
+		if snapshot and not unchanged(data, snapshot) then
+			finished = true
+			reconcile()
+			return
+		end
+		retry_snapshot = nil
 		paired = true
 		pending = {
 			count = data.Eggs.JellyBeans or 0,
@@ -418,6 +549,8 @@ Manager.Add("quests_priority", function(context)
 			shared = data.Totals.SharedJellyBeans or 0,
 			used = false,
 			checked = false,
+			reads = 0,
+			read_after = 0,
 		}
 		status("Sharing")
 		next_use = os.clock() + 31
@@ -462,7 +595,14 @@ Manager.Add("quests_priority", function(context)
 	seen_since = nil
 	const ok, reason = pcall(meet)
 	waiting_for_exit = helping and near(root.Position, other)
-	if paired and not helping then
+	const interrupted = not connected()
+	resuming = interrupted
+	if interrupted then
+		waiting_for_exit = false
+		next_request = os.clock() + 2
+		retry_delay = 90
+		partner_missing = partner.Parent == nil or partner.Character ~= character
+	elseif paired and not helping then
 		retry_delay = 90
 		next_request = os.clock() + 2
 	elseif generation == version and not helping and not finished then
@@ -472,7 +612,9 @@ Manager.Add("quests_priority", function(context)
 	Listeners.Disconnect("bean_sync")
 	humanoid:Move(Vector3.zero, false)
 	if generation == version and Config.State.autofarm and not finished then
-		if helping then
+		if interrupted then
+			status("Waiting for alt")
+		elseif helping then
 			status("Waiting to help")
 		elseif not paired then
 			status("Waiting to retry")
@@ -491,6 +633,8 @@ const function refresh()
 	end
 
 	generation += 1
+	resuming = false
+	partner_missing = false
 	yield_turn = false
 	credited = false
 	last_status = ""
@@ -515,6 +659,7 @@ Config.OnChange("quest_share_beans", refresh)
 Config.OnChange("bean_partner", refresh)
 Config.OnChange("bean_sync", function()
 	uses = 0
+	retry_snapshot = nil
 	retried = false
 	pending = nil
 	refresh()
