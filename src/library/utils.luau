@@ -56,8 +56,9 @@ const function AddSwitchIcon(switch: Types.SwitchInstance, image: string): Image
 	icon.Size = UDim2.fromOffset(20, 20)
 	icon.Parent = switch
 
-	const label = switch.TextButton.TextLabel
+	const label = switch.TextLabel
 	label.Position = UDim2.fromOffset(50, 0)
+	label.Size = UDim2.new(1, label.Size.X.Offset - 25, 0, 20)
 	return icon
 end
 

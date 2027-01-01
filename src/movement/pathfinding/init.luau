@@ -102,13 +102,16 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		then require("@s/movement/pathfinding/draw_route")
 		else nil
 
-	for attempt = 0, if waypoints then 0 else 2 do
+	for attempt = 0, 2 do
 		-- stylua: ignore start
 		Walk.WaitUntilLanded(character, humanoid)
 		if Stopped(humanoid) then return false end
 		-- stylua: ignore end
 
-		const walk_path = waypoints or GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts)
+		const walk_path = if waypoints and attempt == 0
+			then waypoints
+			else GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts)
+
 		if not walk_path then
 			if attempt == 0 then
 				const notify = assert(State.Notify)

@@ -1,7 +1,9 @@
 const Types = require("@s/types")
 const Config = require("@s/core/config")
-const StickerTypes = require("@s/remotes").StickerTypes
 const GetStickerNames = require("@s/utils/sticker_names")
+
+const Remotes = require("@s/remotes")
+const StickerTypes = Remotes.StickerTypes
 
 const Utils = require("@s/library/utils")
 const CreateModal = require("@s/library/elements/modal")
@@ -26,6 +28,7 @@ type Tile = {
 	Name: string,
 	SearchName: string,
 	Buff: string?,
+	ID: number,
 }
 
 return function(library: Types.UI, mode: "stacker" | "discard")
@@ -109,13 +112,20 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 		assert(type(enabled) == "table")
 
 		const query = string.lower(search.Text)
+		const stack = Remotes.Cache().Stickers.Stack
+		const stacked = if stack then stack.IDs or {} else {}
 
 		for _, tile in tiles do
 			const checked = enabled[tile.Name] == true
 			const matches = string.find(tile.SearchName, query, 1, true) ~= nil
 
 			const visible = matches
-				and (filter == "All" or filter == "Enabled" and checked or filter == "Disabled" and not checked)
+				and (
+					filter == "All"
+					or filter == "Enabled" and checked
+					or filter == "Disabled" and not checked
+					or filter == "Not Stacked" and tile.Buff ~= nil and not table.find(stacked, tile.ID)
+				)
 
 			tile.Check.Visible = checked
 			tile.Button.Visible = visible
@@ -125,7 +135,12 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 	next_filter_id += 1
 	const filter_id = `sticker_modal_filter_{next_filter_id}`
 
-	CreateDropdown(box, "Filter", filter_id, { "All", "Enabled", "Disabled" }, filter, function(_, value)
+	const filters = { "All", "Enabled", "Disabled" }
+	if stacker then
+		table.insert(filters, "Not Stacked")
+	end
+
+	CreateDropdown(box, "Filter", filter_id, filters, filter, function(_, value)
 		if type(value) == "string" then
 			filter = value
 			box.CanvasPosition = Vector2.zero
@@ -166,6 +181,7 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 			Name = name,
 			SearchName = string.lower(name),
 			Buff = data.StackBuffDesc,
+			ID = data.ID,
 		}
 
 		tiles[name] = tile

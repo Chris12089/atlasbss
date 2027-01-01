@@ -16,7 +16,7 @@ const function clone_slider()
 
 		frame.BackgroundColor3 = Utils.ObjectColor
 		frame.BorderSizePixel = 0
-		frame.Size = UDim2.new(1, -15, 0, 20)
+		frame.Size = UDim2.new(1, 0, 0, 20)
 		AddCorner(frame, 4)
 
 		const indicator = Instance.new("Frame")
@@ -33,16 +33,17 @@ const function clone_slider()
 		title.TextColor3 = Color3.fromRGB(200, 200, 200)
 		title.TextSize = 13
 		title.TextXAlignment = Enum.TextXAlignment.Left
-		title.Position = UDim2.new(0, 0, 0.5, -10)
-		title.Size = UDim2.fromOffset(0, 20)
+		title.Position = UDim2.fromOffset(10, 0)
+		title.Size = UDim2.new(1, -10 - TEXT_BOX_WIDTH - 6, 0, 20)
 		title.Parent = frame
 
 		const value = title:Clone()
 		value.Name = "Value"
+		title.TextTruncate = Enum.TextTruncate.AtEnd
 		value.TextXAlignment = Enum.TextXAlignment.Right
 		value.Text = "0"
-		value.Position = UDim2.new(1, -50, 0.5, -10)
-		value.Size = UDim2.fromOffset(45, 20)
+		value.Position = UDim2.new(1, -TEXT_BOX_WIDTH, 0, 0)
+		value.Size = UDim2.fromOffset(TEXT_BOX_WIDTH - 10, 20)
 		value.Parent = frame
 
 		const drag_frame = Instance.new("Frame")
@@ -94,13 +95,13 @@ return function(
 	options: Types.SliderOptions?
 )
 	const instance = clone_slider()
+	instance.Title.Text = title
+
 	const indicator = instance.Frame
 	const value_label = instance.Value
 
 	const drag_frame = instance.Drag
 	const text_box = instance.TextBox
-
-	instance.Title.Text = `   {title}`
 
 	const indent = if options then options.Indent else nil
 	const scale = if options then options.Scale else nil
