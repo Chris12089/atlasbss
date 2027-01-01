@@ -2,6 +2,7 @@ const Types = require("@s/types")
 const Config = require("@s/core/config")
 const Utils = require("@s/library/utils")
 
+const Favorites = require("@s/library/features/favorites")
 const Highlight = require("@s/library/features/search/highlight")
 const CreateTab = require("@s/library/elements/tab")
 const CreateFolder = require("@s/library/elements/folder")
@@ -67,7 +68,7 @@ const function create_search_item(
 end
 
 return function(ui: Types.UI, schema: Types.Schema): { Types.SearchItem }
-	const search_items = {}
+	const search_items: { Types.SearchItem } = {}
 
 	for _, tab_data in schema do
 		local has_nav = false
@@ -157,12 +158,17 @@ return function(ui: Types.UI, schema: Types.Schema): { Types.SearchItem }
 					const on_change = if options and options.Clear then Config.RunAction else set_value
 					blacklist = options ~= nil and options.Blacklist == true
 
+					local values = item.Values
+					if item.ID == "favorite_settings" then
+						values = Favorites(folder.Box, search_items)
+					end
+
 					local dropdown: Frame
 					dropdown = CreateDropdown(
 						folder.Box,
 						item.Title,
 						item.ID,
-						item.Values,
+						values,
 						initial_value,
 						on_change,
 						options,
