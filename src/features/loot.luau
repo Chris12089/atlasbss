@@ -1,63 +1,83 @@
-const State = require("@s/state")
-const StateConfig = require("@s/core/config").State
-const Context = State.Context
-
-const Services = require("@s/services")
-const RunService = Services.RunService
-const Player = Services.LocalPlayer
-
+const Types = require("@s/types")
+const Context = require("@s/state").Context
 const Items = require("@s/listeners/state").Items
+
+const Heartbeat = require("@s/services").RunService.Heartbeat
 const Field = require("@s/movement/field")
+
+const CheckRange = require("@s/tasks/farm/utils/check_range")
 const Farm = require("@s/tasks").Farm
 
-const function has_loot(field: string): boolean
-	const bucket = (Items.Field :: any)[field]
-	return bucket ~= nil and (next(bucket.Sticker) ~= nil or next(bucket.ItemToken) ~= nil)
-end
+const options: Types.Context = {
+	NoFarm = true,
+	LootOnly = true,
+	LootTreats = true,
+	IgnorePrioBuff = true,
 
---collects items and treats in a field until no items are left for `quiet` seconds; false when cancelled or dead
-return function(field: string, max_seconds: number, quiet: number): boolean
-	Field.Set(field)
+	SkipFlower = true,
+	SkipMask = true,
+	SkipMats = true,
+	SkipConvert = true,
+	SkipStatus = true,
+	SkipAvoidMobs = true,
+}
 
-	const start = os.clock()
-	local last_seen = start
+const range_options = table.clone(options)
+range_options.NoField = true
+range_options.IgnorePrio = true
+range_options.IgnoreTokenLink = true
+range_options.IgnoreHeight = true
 
-	while os.clock() - start < max_seconds and RunService.Heartbeat:Wait() do
-		--Farm clears the context, so a cancel that came during the wait has to be seen first
-		if not State.Active or not StateConfig.autofarm or Context.Cancelled and State.Humanoid.Health > 0 then
-			return false
-		end
+const LOOT_RANGE = 60
+range_options.Range = LOOT_RANGE
 
-		if State.Humanoid.Health == 0 then
-			Player.CharacterAdded:Wait()
-			task.wait(1)
-			return false
-		end
-
-		Farm({
-			NoFarm = true,
-			LootOnly = true,
-			LootTreats = true,
-			IgnorePrioBuff = true,
-
-			SkipFlower = true,
-			SkipMask = true,
-			SkipMats = true,
-			SkipConvert = true,
-			SkipSprinklers = true,
-			SkipStatus = true,
-		})
-
-		--dying cancels too; the top of the loop waits for the respawn
-		if Context.Cancelled and State.Humanoid.Health > 0 then
-			return false
-		end
-
-		if has_loot(field) then
-			last_seen = os.clock()
-		elseif os.clock() - last_seen > quiet then
-			break
+const function has_loot(origin: Vector3): boolean
+	for _, field_bucket in Items.Field do
+		for _, bucket in { field_bucket.Sticker, field_bucket.ItemToken } do
+			for _, pos in bucket do
+				if CheckRange(pos, origin, LOOT_RANGE) then
+					return true
+				end
+			end
 		end
 	end
-	return true
+
+	return false
+end
+
+return function(field: string, wait_time: number, time_limit: number?, origins: { Vector3 }?)
+	Field.Set(field)
+	const bucket = assert(Items.Field[field])
+
+	const loot_options = if origins then range_options else options
+	range_options.Origin = if origins then origins[1] else nil
+
+	const start = os.clock()
+	const max_time = start + (time_limit or math.huge)
+	local end_time = start + wait_time
+
+	while not Context.Cancelled and os.clock() < max_time do
+		local found = false
+
+		if origins then
+			for _, origin in origins do
+				if has_loot(origin) then
+					range_options.Origin = origin
+					found = true
+					break
+				end
+			end
+		else
+			found = next(bucket.Sticker) ~= nil or next(bucket.ItemToken) ~= nil
+		end
+
+		if found then
+			end_time = os.clock() + 2
+		elseif os.clock() >= end_time then
+			break
+		end
+
+		Farm(loot_options)
+		Heartbeat:Wait()
+	end
 end

@@ -1,6 +1,5 @@
 const Types = require("@s/types")
 const StateCofig = require("@s/core/config").Values
-const Items = require("@s/listeners/state").Items
 
 const State = require("@s/state")
 const Context = State.Context
@@ -9,16 +8,14 @@ const Planters = require("@s/features/planters")
 const PlantersState = Planters.State
 const RetryAt = Planters.RetryAt
 
-const Services = require("@s/services")
-const Heartbeat = Services.RunService.Heartbeat
-const WaitWhile = Services.WaitWhile
+const WaitWhile = require("@s/services").WaitWhile
 
 const Remotes = require("@s/remotes")
 const PlanterTypes = Remotes.PlanterTypes
 
 const Field = require("@s/movement/field")
 const Move = require("@s/movement").Move
-const Farm = require("@s/tasks").Farm
+const Loot = require("@s/features/loot")
 
 const FULLY_GROWN_ONLY: { [string]: boolean? } = {
 	Ticket = true,
@@ -143,32 +140,7 @@ const function Harvest(planter: Types.Planter): boolean
 	end
 
 	Planters.SaveState()
-	Field.Set(field)
-
-	const options: Types.Context = {
-		NoFarm = true,
-		LootOnly = true,
-		LootTreats = true,
-		IgnorePrioBuff = true,
-
-		SkipFlower = true,
-		SkipMask = true,
-		SkipMats = true,
-		SkipConvert = true,
-		SkipStatus = true,
-	}
-
-	const bucket = assert(Items.Field[field])
-	local end_time = os.clock() + 8
-
-	while not Context.Cancelled and os.clock() < end_time do
-		if next(bucket.Sticker) or next(bucket.ItemToken) then
-			end_time = os.clock() + 2
-		end
-
-		Farm(options)
-		Heartbeat:Wait()
-	end
+	Loot(field, 8)
 
 	--todo webhook.stats["Total Planters"] += 1
 	return true

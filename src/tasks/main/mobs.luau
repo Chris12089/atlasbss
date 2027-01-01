@@ -1,196 +1,205 @@
 const Manager = require("@s/core/manager")
+const Items = require("@s/listeners/state").Items
+const Heartbeat = require("@s/services").RunService.Heartbeat
+
 const Config = require("@s/core/config")
 const StateConfig = Config.State
+const Values = Config.Values
 
 const State = require("@s/state")
 const Context = State.Context
 
-const Services = require("@s/services")
-const RunService = Services.RunService
-const Player = Services.LocalPlayer
-
 const Remotes = require("@s/remotes")
-const Items = require("@s/listeners/state").Items
 const Field = require("@s/movement/field")
+const Quests = require("@s/features/quests")
+
 const Farm = require("@s/tasks").Farm
 const Loot = require("@s/features/loot")
-const Core = require("@s/features/mobs_core")
-const Quests = require("@s/features/quests")
-const WantedMobs = Core.WantedMobs
+const AvoidMobs = require("@s/tasks/farm/avoid/avoid_mobs")
 
-const CHECK_SECONDS = 3
-const FIGHT_MAX_SECONDS = 90
-const NO_SHOW_SECONDS = 10
-const RETRY_SECONDS = 180
-const DIED_SECONDS = 900
-const EMPTY_VISIT_SECONDS = 60
-const SPAWN_SECONDS = 5
---hits land at 10 to 14 studs
-const DODGE_RADIUS = 18
-const PASS_RANGE = 15
-const MOB_RANGE = 90
+const Mobs = require("@s/utils/constants/mobs")
+const MobSettings = Mobs.Settings
+const MobSpawners = Mobs.Spawners
 
-const SETTINGS = { "ladybug", "beetle", "spider", "mantis", "scorpion", "werewolf" }
-
-const settled = Core.Settled(SPAWN_SECONDS)
-const blocked_until: { [string]: number? } = {}
+const flower_zones = workspace.FlowerZones :: any
+const skipped_until: { [string]: number? } = {}
 local next_check = 0
 
-const function get_blocked(): { [string]: boolean? }
-	const now = os.clock()
-	const blocked = {}
-	for spawner, stamp in blocked_until do
-		blocked[spawner] = if stamp and stamp > now then true else nil
+const function get_enabled(): { [string]: boolean? }
+	const enabled = {}
+	for _, id in MobSettings do
+		enabled[id] = Values[id] == true
 	end
-	return blocked
-end
 
---mobs near the player that are after them, with the distance a walk keeps from them
-const function chasing(): { [BasePart]: number }?
-	const pos = State.Root.Position
-	local avoid
-	for mob in Items.Mob do
-		const target = mob:FindFirstChild("Target")
-		const root = mob:FindFirstChild("HumanoidRootPart")
-		const humanoid = mob:FindFirstChildOfClass("Humanoid")
-		if
-			target
-			and target:IsA("ObjectValue")
-			and root
-			and root:IsA("BasePart")
-			and target.Value
-			and target.Value.Name == Player.Name
-			--a dead mob stays for a moment
-			and not (humanoid and humanoid.Health <= 0)
-			and (root.Position - pos).Magnitude < MOB_RANGE
-		then
-			avoid = avoid or {}
-			avoid[root] = PASS_RANGE
-		end
-	end
-	return avoid
-end
-
-Manager.Add("mobs", function(context)
-	if os.clock() < next_check then
-		return true
-	end
-	next_check = os.clock() + CHECK_SECONDS
-
-	local wanted = {}
 	if StateConfig.quest_enabled and StateConfig.quest_mobs then
 		Quests.Refresh()
-		wanted = WantedMobs(Quests.State.Priority :: any)
+
+		for _, quest in Quests.State.Priority do
+			const id = if quest.MonsterType then MobSettings[quest.MonsterType] else nil
+
+			if id then
+				enabled[id] = true
+			end
+		end
 	end
 
-	const target = Core.Next(
-		StateConfig :: any,
-		wanted,
-		function(spawner: string)
-			return settled(spawner, Remotes.IsMobReady(spawner), os.clock())
-		end,
-		get_blocked(),
-		State.Root.Position,
-		function(field: string)
-			const zone = if Field.FieldNames[field] then workspace.FlowerZones:FindFirstChild(field) else nil
-			return if zone and zone:IsA("BasePart") then zone.Position else nil
+	return enabled
+end
+
+const function find_target(): (string?, { [string]: number })
+	const now = os.clock()
+	const start_pos = State.Root.Position
+
+	const enabled = get_enabled()
+	const kill_times = Remotes.Cache().MonsterTimes
+
+	local nearest
+	local nearestd = math.huge
+	local nearest_spawners = {}
+
+	for field, spawners in MobSpawners do
+		if not Field.FieldNames[field] then
+			continue
 		end
-	)
-	if not target then
-		return true
+
+		const ready = {}
+		for spawner, id in spawners do
+			if enabled[id] and now >= (skipped_until[spawner] or 0) and Remotes.IsMobReady(spawner) then
+				ready[spawner] = kill_times[spawner] or 0
+			end
+		end
+
+		if next(ready) then
+			const zone = flower_zones[field]
+			const pos = zone.Position
+
+			const dx = pos.X - start_pos.X
+			const dz = pos.Z - start_pos.Z
+			const distance = dx * dx + dz * dz
+
+			if distance < nearestd then
+				nearest = field
+				nearestd = distance
+				nearest_spawners = ready
+			end
+		end
 	end
+
+	return nearest, nearest_spawners
+end
+
+const function skip_for(spawners: { [string]: number }, seconds: number)
+	const end_time = os.clock() + seconds
+	for spawner in spawners do
+		skipped_until[spawner] = end_time
+	end
+end
+
+Manager.Add("mobs", function()
+	-- stylua: ignore
+	if os.clock() < next_check then return true end
+	next_check = os.clock() + 3
+
+	-- stylua: ignore start
+	const field, left = find_target()
+	if not field then return true end
+	-- stylua: ignore end
 
 	const console = assert(State.Console)
-	const field = target.Field
 	console.Status(nil, "Killing mobs in", field)
 	Field.Set(field)
 
 	const start = os.clock()
 	local last_active = start
+
+	const mob_roots: { [BasePart]: boolean? } = {}
 	local killed = 0
-	const left = table.clone(target.Spawners)
 
-	const function died(): boolean
-		if State.Humanoid.Health > 0 then
-			return false
-		end
-		--too strong for now, so farm for a while instead of walking straight back
-		console.Warn("Died while killing mobs in", field)
-		for _, spawner in left do
-			blocked_until[spawner] = os.clock() + DIED_SECONDS
-		end
-		Player.CharacterAdded:Wait()
-		task.wait(1)
-		return true
-	end
+	while next(left) and os.clock() - start < 90 do
+		for mob in Items.Mob do
+			const root = if AvoidMobs.IsChasing(mob) then mob:FindFirstChild("HumanoidRootPart") else nil
 
-	while #left > 0 and os.clock() - start < FIGHT_MAX_SECONDS and RunService.Heartbeat:Wait() do
-		--Farm clears the context, so a cancel that came during the wait has to be seen first
-		if died() or Context.Cancelled or not State.Active or not StateConfig.autofarm then
-			return false
+			if root and root:IsA("BasePart") and (root.Position - State.Root.Position).Magnitude < 90 then
+				mob_roots[root] = true
+				last_active = os.clock()
+			end
 		end
 
-		const avoid = chasing()
-		if avoid or Field.Find(State.Root.Position) ~= field then
+		const avoid = AvoidMobs.GetAvoid()
+
+		if Field.Find(State.Root.Position) ~= field then
 			last_active = os.clock()
-		elseif os.clock() - last_active > NO_SHOW_SECONDS then
+		elseif os.clock() - last_active > 10 then
 			break
 		end
 
-		local circles
-		if avoid then
-			circles = {}
-			for root in avoid do
-				circles[root] = DODGE_RADIUS
-			end
-		end
-		--no backing off: the bees kill a mob faster when we stay around
-		Farm({ SkipConvert = true, SkipSprinklers = true, SkipMats = true, Avoid = circles, AvoidMobs = avoid })
-		--dying cancels too, so look at that first
-		if died() or Context.Cancelled then
+		Farm({
+			SkipConvert = true,
+			SkipSprinklers = true,
+			SkipMats = true,
+			Avoid = avoid,
+			AvoidMobs = avoid ~= nil,
+		})
+		Heartbeat:Wait()
+
+		if State.Humanoid.Health <= 0 then
+			--too strong for now
+			console.Warn("Died while killing mobs in", field)
+			skip_for(left, 900)
+			return false
+		elseif Context.Cancelled then
 			return false
 		end
 
-		for i = #left, 1, -1 do
-			if not Remotes.IsMobReady(left[i]) then
-				table.remove(left, i)
+		const kill_times = Remotes.Cache().MonsterTimes
+		for spawner, last_kill in left do
+			if (kill_times[spawner] or 0) ~= last_kill then
+				left[spawner] = nil
 				killed += 1
 			end
 		end
 	end
 
-	for _, spawner in left do
-		blocked_until[spawner] = os.clock() + RETRY_SECONDS
-	end
+	--when a mob did not die in time or show up
+	skip_for(left, 180)
 
 	if killed > 0 then
 		console.Log("Killed", killed, "mobs in", field)
-		Loot(field, 12, 2)
-		next_check = 0
+		const origins: { Vector3 } = {}
+
+		for root in mob_roots do
+			table.insert(origins, root.Position)
+		end
+
+		if #origins == 0 then
+			table.insert(origins, State.Root.Position)
+		end
+
+		Loot(field, 2, 12, origins)
 	else
-		--nothing came: farm before trying the next field
-		next_check = os.clock() + EMPTY_VISIT_SECONDS
+		--farm before trying next mob
+		next_check = os.clock() + 60
 	end
 
 	return false
-end, nil, { "Passive" })
+end, { "Passive" })
 
 const function refresh()
-	next_check = 0
-
+	table.clear(skipped_until)
 	local enabled = StateConfig.quest_enabled and StateConfig.quest_mobs
-	for _, id in SETTINGS do
-		enabled = enabled or (StateConfig :: any)[id] == true
+
+	for _, id in MobSettings do
+		enabled = enabled or Values[id] == true
 	end
+
+	next_check = 0
 	Manager.Cancel("mobs", enabled, State.Task1, "Cancelled", true)
 end
 
-refresh()
-for _, id in SETTINGS do
+for _, id in MobSettings do
 	Config.OnChange(id, refresh)
 end
---a setting has one OnChange callback, and other quest tasks need this one too
-Config.Subscribe("quest_enabled", refresh)
 Config.OnChange("quest_mobs", refresh)
 
-return nil
+refresh()
+return refresh

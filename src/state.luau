@@ -49,8 +49,8 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
 	Avoid: AvoidMap?,
-	--- Mobs that walk around, with a range: a walk that would come that close to one is given up.
-	AvoidMobs: { [BasePart]: number }?,
+	AvoidMobs: boolean?,
+
 	Origin: Vector3?,
 	Range: number?,
 

@@ -13,8 +13,9 @@ const Remotes = require("@s/remotes")
 const Shops = require("@s/movement/shops")
 
 const Pathfind = require("@s/movement/pathfinding").Pathfind
+const Hit = require("@s/tasks/farm/utils/hit")
+
 const Walk = require("@s/movement/walk")
-const LeadsInto = require("@s/features/keep_away_core").LeadsInto
 const Stopped = Walk.Stopped
 
 const Dialog = require("@s/features/dialog")
@@ -191,7 +192,7 @@ const function FarmParticle<K, V>(
 		end
 
 		const player_pos = root.Position
-		const pos = if moving then target.Position else target
+		const pos = if moving then target.Position else target :: Vector3
 
 		const dx = pos.X - player_pos.X
 		const dz = pos.Z - player_pos.Z
@@ -224,13 +225,9 @@ const function FarmParticle<K, V>(
 			end
 		end
 
-		--a mob may have walked into the way since the target was chosen
-		if Context.AvoidMobs then
-			for mob, mob_range in Context.AvoidMobs do
-				if mob.Parent and LeadsInto(player_pos, pos, mob.Position, mob_range) then
-					return false
-				end
-			end
+		const avoid = if Context.AvoidMobs then Context.Avoid else nil
+		if avoid and Hit(avoid, player_pos, pos) then
+			return false
 		end
 
 		walking = true
