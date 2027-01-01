@@ -13,6 +13,36 @@ const WIDTH = 224
 const WHITE = Color3.new(1, 1, 1)
 const MUTED = Color3.fromRGB(200, 200, 200)
 
+const descriptions: { [string]: string? } = {
+	claim_quests = "Claiming quests",
+	quests_priority = "Priority quests",
+	quests = "Completing quests",
+	planters = "Tending planters",
+	puffshrooms = "Hunting puffshrooms",
+	sprouts = "Farming sprouts",
+	toys = "Using toys",
+	sprinklers = "Placing sprinklers",
+	duped_bear = "Bear tokens",
+	duped_smiley = "Smiley tokens",
+	duped_tokens = "Duped tokens",
+	token = "Collecting tokens",
+	leaves = "Collecting leaves",
+	overlap = "Overlapping zones",
+	clouds = "Cloud boost",
+}
+
+const function describe(id: string): string
+	const known = descriptions[id]
+	if known then
+		return known
+	end
+	const text = string.gsub(id, "_", " ")
+	if #text > 21 then
+		return string.sub(text, 1, 20) .. "…"
+	end
+	return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
+end
+
 const function activity(): (string, string)
 	if not Config.State.autofarm then
 		return "Off", "Autofarm is disabled"
@@ -47,13 +77,13 @@ const function activity(): (string, string)
 		if farm.Name == "flower" then
 			return "Farming", "Collecting pollen"
 		end
-		return "Farming", (string.gsub(farm.Name, "_", " "))
+		return "Farming", describe(farm.Name)
 	end
 	if main then
 		if main.Name == "set_field" then
 			return "Farming", "Selecting field"
 		end
-		return "Running task", (string.gsub(main.Name, "_", " "))
+		return "Running task", describe(main.Name)
 	end
 	return "Idle", "Waiting for an eligible task"
 end
@@ -164,6 +194,17 @@ return function(screen: ScreenGui)
 	knob.Parent = track
 	AddCorner(knob, 7)
 
+	const function duration(seconds: number): string
+		if seconds < 60 then
+			return `{seconds}s`
+		end
+		const minutes = math.floor(seconds / 60)
+		if minutes < 60 then
+			return string.format("%dm %02ds", minutes, seconds % 60)
+		end
+		return string.format("%dh %02dm", math.floor(minutes / 60), minutes % 60)
+	end
+
 	local last_activity, last_reason = "", ""
 	local since = os.clock()
 	const function show_activity()
@@ -173,11 +214,16 @@ return function(screen: ScreenGui)
 			last_activity, last_reason = name, detail
 			since = now
 		end
-		current.Text = name
+		if not info.Visible then
+			return
+		end
+		if current.Text ~= name then
+			current.Text = name
+		end
 		const seconds = math.floor(now - since)
 		if seconds >= 30 and name ~= "Off" then
-			reason.Text = `{seconds}s · {detail}`
-		else
+			reason.Text = `{duration(seconds)} · {detail}`
+		elseif reason.Text ~= detail then
 			reason.Text = detail
 		end
 	end
@@ -187,7 +233,7 @@ return function(screen: ScreenGui)
 		status.Text = if on then "ON" else "OFF"
 		status.TextColor3 = if on then WHITE else MUTED
 		active.Visible = on
-		if panel.Visible and info.Visible then
+		if panel.Visible then
 			show_activity()
 		end
 		knob.Position = UDim2.fromOffset(if on then 23 else 3, 3)
@@ -263,18 +309,35 @@ return function(screen: ScreenGui)
 		card.Position = header.Position
 	end)
 
+	local last_earned, last_balance = -1, -1
+	local last_pollen, last_capacity = -1, -1
 	const function refresh()
 		const elapsed = math.max(1, os.clock() - Session.Start)
-		rate.Text = `{FormatNum(Session.Honey * 3600 / elapsed)} honey/h`
-		earned.Text = FormatNum(Session.Honey)
-		balance.Text = FormatNum(CoreStats.Honey.Value)
+		const honey = Session.Honey
+		const text = `{FormatNum(honey * 3600 / elapsed)} honey/h`
+		if rate.Text ~= text then
+			rate.Text = text
+		end
+		show_activity()
 		if expanded then
-			show_activity()
+			if honey ~= last_earned then
+				earned.Text = FormatNum(honey)
+				last_earned = honey
+			end
+			const total = CoreStats.Honey.Value
+			if total ~= last_balance then
+				balance.Text = FormatNum(total)
+				last_balance = total
+			end
 			const pollen, capacity = CoreStats.Pollen.Value, CoreStats.Capacity.Value
+			if pollen == last_pollen and capacity == last_capacity then
+				return
+			end
+			last_pollen, last_capacity = pollen, capacity
 			const fraction = if capacity > 0 then math.clamp(pollen / capacity, 0, 1) else 0
 			fill.Size = UDim2.fromScale(fraction, 1)
 			if capacity > 0 then
-				const percent = math.floor(fraction * 100)
+				const percent = math.clamp(math.floor(pollen * 100 / capacity), 0, 100)
 				amount.Text = `{FormatNum(pollen)} / {FormatNum(capacity)} ({percent}%)`
 			else
 				amount.Text = "N/A"
@@ -283,16 +346,23 @@ return function(screen: ScreenGui)
 	end
 
 	const function collapse()
-		since = os.clock()
 		expanded = not expanded
 		layout()
 		refresh()
 		save()
 	end
 
+	local moved = false
 	local start: Vector2?
 	drag.DragStart:Connect(function(point: Vector2)
 		start = point
+		moved = false
+	end)
+	drag.DragContinue:Connect(function(point: Vector2)
+		const origin = start
+		if origin and not moved and (point - origin).Magnitude >= 4 then
+			moved = true
+		end
 	end)
 	drag.DragEnd:Connect(function(point: Vector2)
 		const origin = start
@@ -300,7 +370,7 @@ return function(screen: ScreenGui)
 		if not origin then
 			return
 		end
-		if (point - origin).Magnitude < 4 then
+		if not moved and (point - origin).Magnitude < 4 then
 			collapse()
 		else
 			const pos = header.AbsolutePosition - panel.AbsolutePosition
@@ -315,7 +385,10 @@ return function(screen: ScreenGui)
 		frames += 1
 		seconds += dt
 		if seconds >= 1 then
-			fps.Text = `{math.round(frames / seconds)} FPS`
+			const text = `{math.round(frames / seconds)} FPS`
+			if fps.Text ~= text then
+				fps.Text = text
+			end
 			frames, seconds = 0, 0
 			refresh()
 		end
