@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
@@ -23,7 +24,6 @@ const RunService = Services.RunService
 const Player = Services.LocalPlayer
 
 local lastfull: number?
-
 const function clear_wait()
 	lastfull = nil
 end
