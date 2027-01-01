@@ -76,6 +76,9 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		}),
 		UI.Switch("Hide Other Players", "hide_other_players", false),
 		UI.Switch("Hide BSS UI", "hide_bss_ui", false),
+		UI.Switch("Pause Rendering When Unfocused", "pause_rendering", false, {
+			Tooltip = "Stops drawing the game while another window is selected, farming continues",
+		}),
 		UI.Switch("Anti Lag", "hide_main", false),
 	}, { Right = true, Enabled_D = true }),
 })
