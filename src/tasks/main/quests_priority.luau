@@ -401,10 +401,7 @@ Manager.Add("quests_priority", function(context)
 			if name == "Spawn" then
 				const data = value :: Types.TokenSpawnData
 				const now = os.clock()
-				if
-					last_event == 0
-					and (not near(State.Root.Position, crossing) or not near(root.Position, center))
-				then
+				if last_event == 0 and (not near(State.Root.Position, crossing) or not near(root.Position, center)) then
 					return
 				end
 				if now > accept_until or not data.Icon or not data.Pos or not data.ID then
