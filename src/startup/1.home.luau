@@ -7,6 +7,8 @@ const OnChange = Config.OnChange
 
 const Session = require("@s/features/session")
 const SessionState = Session.State
+const RefreshStats = require("@s/features/stats")
+const Listeners = require("@s/core/listeners")
 
 const format = require("@s/utils/format")
 const FormatNum = format.FormatNum
@@ -42,7 +44,23 @@ local tail = 0
 
 local last_hour_honey = 0
 local last_honey = honey.Value
+local spent = 0
+local pending_gain = 0
 Session.Reset()
+
+-- Track separate changes even when earnings and spending occur in the same display interval.
+Listeners.Add(
+	"session_honey",
+	honey.Changed:Connect(function(value)
+		const delta = value - last_honey
+		last_honey = value
+		if delta < 0 then
+			spent -= delta
+		else
+			pending_gain += delta
+		end
+	end)
+)
 
 Tasks.Add("home", function()
 	while true do
@@ -50,8 +68,8 @@ Tasks.Add("home", function()
 		const elapsed = now - SessionState.Start
 
 		const current_honey = honey.Value
-		const delta = current_honey - last_honey
-		last_honey = current_honey
+		const delta = pending_gain
+		pending_gain = 0
 
 		if delta > 0 then
 			tail += 1
@@ -82,19 +100,26 @@ Tasks.Add("home", function()
 		session_honey(`Session Honey: {FormatNum(honey)}`)
 		honey_per_hour(`Honey Per Hour: {FormatNum(honey / math.max(elapsed, 1) * 3600)}`)
 		honey_last_hour(`Honey Last Hour: {FormatNum(math.max(0, last_hour_honey))}`)
+		RefreshStats(elapsed, current_honey, honey, spent, last_hour_honey)
 		task.wait(1)
 	end
 end)
 
-OnChange("reset_stats", function()
+const function reset_stats()
 	Session.Reset()
 	last_hour_honey = 0
 	last_honey = honey.Value
+	spent = 0
+	pending_gain = 0
 
 	table.clear(history_time)
 	table.clear(history_gain)
 
 	head = 1
 	tail = 0
-end)
+	RefreshStats(0, last_honey, 0, 0, 0)
+end
+
+OnChange("reset_stats", reset_stats)
+OnChange("stats_reset", reset_stats)
 return nil
