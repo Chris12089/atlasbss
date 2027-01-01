@@ -73,6 +73,33 @@ end
 -- At a low frame rate 0.1 seconds is one or two frames, too few to call the character stuck.
 const STUCK_FRAMES = 6
 
+type ObstacleCheck = (Vector3, Vector3) -> boolean
+
+-- Only advance past ordinary intermediate points on a clear, level segment.
+const function crossed(
+	from: Vector3,
+	pos: Vector3,
+	target: Vector3,
+	next_target: Vector3,
+	limit: number,
+	blocked: ObstacleCheck
+): boolean
+	if math.abs(pos.Y - target.Y) >= 3 or math.abs(from.Y - target.Y) >= 3 then
+		return false
+	end
+	const step = pos - from
+	const length_sq = step:Dot(step)
+	const projection = (target - from):Dot(step)
+	if projection <= 0 or projection >= length_sq then
+		return false
+	end
+	const nearest = from + step * (projection / length_sq)
+	return HorizontalDistanceSquared(nearest, target) < limit
+		and HorizontalDistanceSquared(pos, next_target) < HorizontalDistanceSquared(target, next_target)
+		and not blocked(from, pos)
+		and not blocked(pos, next_target)
+end
+
 const function WalkTo(
 	humanoid: Humanoid,
 	root: BasePart,
@@ -81,7 +108,8 @@ const function WalkTo(
 	spatial: boolean?,
 	next_target: Vector3?,
 	route_start_y: number?,
-	farm_path: boolean?
+	farm_path: boolean?,
+	blocked: ObstacleCheck?
 ): boolean
 	const limit = radius * radius
 	const bounded = not route_start_y and not farm_path
@@ -89,6 +117,8 @@ const function WalkTo(
 	local elapsed, stuck, stuck_frames = 0, 0, 0
 	local last = root.Position
 	local pos = last
+	local previous = pos
+	local best, progress_at, frames = math.huge, 0, 0
 
 	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
 		const dx, dz = x - pos.X, z - pos.Z
@@ -97,6 +127,31 @@ const function WalkTo(
 
 		if horizontal + dy * dy < limit then
 			return true
+		end
+
+		if route_start_y then
+			if State.Root ~= root or State.Humanoid ~= humanoid then
+				return false
+			end
+			if
+				blocked
+				and next_target
+				and horizontal <= limit * 4
+				and crossed(previous, pos, target, next_target, limit, blocked)
+			then
+				return true
+			end
+
+			-- A moving character can oscillate without getting closer. Count vertical progress on climbs.
+			const remaining = (target - pos).Magnitude
+			if remaining < best - 0.1 then
+				best, progress_at, frames = remaining, elapsed, 0
+			else
+				frames += 1
+				if frames >= 10 and elapsed - progress_at >= 2 then
+					break
+				end
+			end
 		end
 
 		if next_target and route_start_y and route_start_y > pos.Y + 2 then
@@ -109,7 +164,17 @@ const function WalkTo(
 			break
 		end
 
-		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
+		local direction = Vector3.new(dx, 0, dz).Unit
+		if route_start_y then
+			-- Slow the return after an overshoot, including final and precision targets.
+			const step = pos - previous
+			const advance = step:Dot(direction)
+			if advance < -math.sqrt(horizontal) then
+				direction *= math.sqrt(horizontal) / -advance
+			end
+			previous = pos
+		end
+		humanoid:Move(direction, false)
 		const dt = PreRender:Wait()
 		elapsed += dt
 
@@ -138,10 +203,11 @@ const function WalkRoute(
 	target: Vector3,
 	next_target: Vector3?,
 	route_start_y: number,
-	radius: number?
+	radius: number?,
+	blocked: ObstacleCheck?
 ): boolean
 	radius = radius or 4
-	local reached = WalkTo(humanoid, root, target, radius, false, next_target, route_start_y)
+	local reached = WalkTo(humanoid, root, target, radius, false, next_target, route_start_y, nil, blocked)
 	local misses = 0
 
 	for _ = 1, 12 do
@@ -150,8 +216,11 @@ const function WalkRoute(
 			break
 		end
 
+		if State.Root ~= root or State.Humanoid ~= humanoid then
+			return false
+		end
 		Jump()
-		reached = WalkTo(humanoid, root, target, radius, false, next_target, route_start_y)
+		reached = WalkTo(humanoid, root, target, radius, false, next_target, route_start_y, nil, blocked)
 		misses = if root.Position.Y > y + 1 then 0 else misses + 1
 	end
 

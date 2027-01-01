@@ -102,11 +102,16 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		then require("@s/movement/pathfinding/draw_route")
 		else nil
 
+	const function invalid(): boolean
+		return Stopped(humanoid) or State.Character ~= character or State.Humanoid ~= humanoid or State.Root ~= root
+	end
+
+	-- Retry from the actual landing position without reusing a failed optional shortcut.
+	local skip_glides = false
 	for attempt = 0, 2 do
-		-- stylua: ignore start
-		Walk.WaitUntilLanded(character, humanoid)
-		if Stopped(humanoid) then return false end
-		-- stylua: ignore end
+		if invalid() or not Walk.WaitUntilLanded(character, humanoid) or invalid() then
+			return false
+		end
 
 		const walk_path = if waypoints and attempt == 0
 			then waypoints
@@ -131,12 +136,14 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			return false
 		end
 
-		const path = if StateConfig.glider then GetGliderRoute(root.Position, walk_path) else walk_path
+		const path = if StateConfig.glider and not skip_glides
+			then GetGliderRoute(root.Position, walk_path)
+			else walk_path
 		const overlay = if draw_route then draw_route.Draw(root.Position, path) else nil
 		local success = true
 
 		for i, point in path do
-			if Stopped(humanoid) then
+			if invalid() then
 				success = false
 				break
 			end
@@ -146,6 +153,9 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 
 			if label ~= "" and not should_jump then
 				if RunCustomPath(label, point.Position) == false then
+					if label == "Glide" then
+						skip_glides = true
+					end
 					success = false
 					break
 				end
@@ -162,10 +172,10 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 
 					WaitWhile(function()
 						distance = DistanceSq(root.Position, target)
-						return distance > 16 and not Stopped(humanoid) and InAir(character, humanoid)
+						return distance > 16 and not invalid() and InAir(character, humanoid)
 					end, 4)
 
-					if Stopped(humanoid) then
+					if invalid() then
 						success = false
 						break
 					end
@@ -180,7 +190,10 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 				const next_target = if next_point and not is_night_edge then next_point.Position else nil
 				const radius = if is_night_edge then 1.2 else nil
 
-				if not WalkRoute(humanoid, root, target, next_target, start_y, radius) then
+				const can_cross = label == "" and next_point ~= nil and next_point.Label == ""
+				const check = if can_cross then HasObstacle else nil
+
+				if not WalkRoute(humanoid, root, target, next_target, start_y, radius, check) then
 					success = false
 					break
 				end
@@ -193,8 +206,11 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			draw_route.Clear(overlay)
 		end
 
-		if success or Stopped(humanoid) then
-			return success
+		if invalid() then
+			return false
+		end
+		if success then
+			return true
 		end
 	end
 
