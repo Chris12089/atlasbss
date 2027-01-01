@@ -74,6 +74,9 @@ const function on_event(name: string, t: unknown): ...unknown
 
 			if icon == HONEY or icon == TREAT then
 				bucket1 = field_bucket.TreatToken
+				if icon == HONEY then
+					bucket2 = field_bucket.HoneyToken
+				end
 			elseif icon == TOKEN_LINK then
 				bucket1 = field_bucket.TokenLink
 			elseif rainbow then

@@ -194,6 +194,7 @@ const function collect_loot(name: string, platform_pos: Vector3): boolean
 		NoFarm = true,
 		LootOnly = name ~= "Wind Shrine",
 		LootTreats = name ~= "Snow Machine" and name ~= "Honeystorm",
+		LootHoney = name == "Honeystorm",
 
 		SkipMask = true,
 		SkipMats = true,
@@ -202,7 +203,11 @@ const function collect_loot(name: string, platform_pos: Vector3): boolean
 		SkipStatus = true,
 	}
 
-	if not field then
+	if options.LootHoney then
+		-- Let the token task rank all drops before moving, regardless of farm task order.
+		options.IgnorePrio = true
+		options.IgnoreTokenLink = true
+	elseif not field then
 		options.SkipFlower = true
 		options.Origin = platform_pos
 		options.Range = if name == "Wind Shrine" then 50 else 25
@@ -228,7 +233,7 @@ const function collect_loot(name: string, platform_pos: Vector3): boolean
 	local last_loot
 
 	while not Context.Cancelled and os.clock() < end_time do
-		if next(bucket.Sticker) or next(bucket.ItemToken) then
+		if next(bucket.Sticker) or next(bucket.ItemToken) or (options.LootHoney and next(bucket.HoneyToken)) then
 			last_loot = os.clock()
 		elseif last_loot and os.clock() - last_loot > 2 then
 			break
