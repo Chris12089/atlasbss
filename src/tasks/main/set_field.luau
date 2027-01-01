@@ -1,20 +1,20 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
+const StateConfig = require("@s/core/config").State
 
 const Field = require("@s/movement/field")
 const IsMobReady = require("@s/remotes").IsMobReady
-const StateConfig = require("@s/core/config").State
 
 local last_reason: string?
+local dismiss: (() -> ())?
 
---- Another field to farm while a boss that would kill us lives in `field`.
---- The setting is kept, so farming goes back by itself once the boss is gone.
 const function avoid_boss(field: string): (string, string?)
 	if field == "Coconut Field" and IsMobReady("CoconutCrab") then
 		return "Spider Field", "Coconut Crab is alive"
 	elseif field == "Stump Field" and not StateConfig.snail and IsMobReady("StumpSnail") then
 		return "Pine Tree Forest", "Stump Snail is alive"
 	end
+
 	return field, nil
 end
 
@@ -26,10 +26,17 @@ Manager.Add("set_field", function()
 	if reason ~= last_reason then
 		last_reason = reason
 
+		if dismiss then
+			dismiss()
+			dismiss = nil
+		end
+
 		if reason then
+			const message = `Farming {field} instead of {wanted}: {reason}`
 			const notify = assert(State.Notify)
-			notify("Field switched", `Farming {field} instead of {wanted} because {reason}.`)
-			console.Log(`Farming {field} instead of {wanted} ({reason})`)
+
+			dismiss = notify("Field switched", message, { Persistent = true })
+			console.Log(message)
 		end
 	end
 
