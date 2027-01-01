@@ -64,6 +64,13 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Do Wind Shrine", "quest_windshrine", false),
 		UI.Switch("Do Memory Match", "quest_memory_match", true),
 		UI.Switch("Share Jelly Beans", "quest_share_beans", false),
+		UI.Switch("Jelly Bean Sync", "bean_sync", false, {
+			Tooltip = "Both need Autofarm. Reserves beans for Sunflower sharing. Toggle to reset the 3-use limit.",
+		}),
+		UI.TextBox("Partner User ID", "bean_partner", "", {
+			Indent = true,
+			ShowIf = { Id = "bean_sync" },
+		}),
 		UI.Switch("Craft Items", "quest_craft", false),
 		UI.Switch("Use Items", "quest_items", false),
 		UI.Switch("Use Toys", "quest_toys", false),
