@@ -123,7 +123,36 @@ for _, module in modules do
 	instances_map[module] = debug.getupvalue(m.Init, 1)
 end
 
+const TYPE_BUCKETS = {
+	Cogmower = Cog,
+	Cogturret = CogTurret,
+	Mechsquito = Mech,
+	["Mega Mechsquito"] = MegaMech,
+}
+
+--- The lists above can be empty, so the entities that already exist are read from the game's own table
+const function get_existing_entities()
+	const gold_model = workspace:FindFirstChild("Gold Cogmower")
+	const gold_part = if gold_model and gold_model:IsA("Model") then gold_model.PrimaryPart else nil
+
+	for id, entity in Remotes.FlyingEntitiesByID :: { [number]: Types.Entity } do
+		const bucket = TYPE_BUCKETS[entity.TypeName]
+		if not bucket or RbcMobsIdToBucket[id] then
+			continue
+		end
+
+		const part = entity.Part
+		const is_gold = gold_part ~= nil and part ~= nil and (part.Position - gold_part.Position).Magnitude < 4
+		const target: Types.RbcMobsBucket = if is_gold and bucket == Cog then GoldCog else bucket
+
+		target[id] = entity
+		RbcMobsIdToBucket[id] = target
+	end
+end
+
 const function get_existing()
+	get_existing_entities()
+
 	for _, map in instances_map do
 		for _, instance in map do
 			const name = instance.Model.Name
