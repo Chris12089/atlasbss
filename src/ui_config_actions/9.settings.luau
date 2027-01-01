@@ -9,7 +9,6 @@ const Players = Services.Players
 const Player = Services.LocalPlayer
 const RunService = Services.RunService
 const Lighting = Services.Lighting
-const UserInputService = Services.UserInputService
 const SetRendering = Services.SetRendering
 
 const Remotes = require("@s/remotes")
@@ -120,34 +119,19 @@ do -- Anti Lag
 		end
 	end)
 
-	const function pause_rendering()
-		Tasks.Add("pause_rendering", function()
-			while true do
-				SetRendering(false)
-				task.wait(PAUSE_SECONDS)
-				SetRendering(true)
-				task.wait(DRAW_SECONDS)
-			end
-		end)
-	end
-
-	const function resume_rendering()
-		Tasks.Cancel("pause_rendering")
-		SetRendering(true)
-	end
-
 	OnChange("pause_rendering", function(value)
 		if value then
-			Listeners.Add("window_unfocused", UserInputService.WindowFocusReleased:Connect(pause_rendering))
-			Listeners.Add("window_focused", UserInputService.WindowFocused:Connect(resume_rendering))
-
-			if not isrbxactive() then
-				pause_rendering()
-			end
+			Tasks.Add("pause_rendering", function()
+				while true do
+					SetRendering(false)
+					task.wait(PAUSE_SECONDS)
+					SetRendering(true)
+					task.wait(DRAW_SECONDS)
+				end
+			end)
 		else
-			Listeners.Disconnect("window_unfocused")
-			Listeners.Disconnect("window_focused")
-			resume_rendering()
+			Tasks.Cancel("pause_rendering")
+			SetRendering(true)
 		end
 	end)
 

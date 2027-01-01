@@ -13,7 +13,7 @@ return function(screen: ScreenGui)
 	State.Context.Cancelled = true
 	CloseWebsocket()
 
-	if Listeners.Get("window_unfocused") then
+	if Tasks.Get("pause_rendering") then
 		Services.SetRendering(true)
 	end
 
