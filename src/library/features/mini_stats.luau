@@ -164,6 +164,17 @@ return function(screen: ScreenGui)
 	knob.Parent = track
 	AddCorner(knob, 7)
 
+	const function duration(seconds: number): string
+		if seconds < 60 then
+			return `{seconds}s`
+		end
+		const minutes = math.floor(seconds / 60)
+		if minutes < 60 then
+			return string.format("%dm %02ds", minutes, seconds % 60)
+		end
+		return string.format("%dh %02dm", math.floor(minutes / 60), minutes % 60)
+	end
+
 	local last_activity, last_reason = "", ""
 	local since = os.clock()
 	const function show_activity()
@@ -176,7 +187,7 @@ return function(screen: ScreenGui)
 		current.Text = name
 		const seconds = math.floor(now - since)
 		if seconds >= 30 and name ~= "Off" then
-			reason.Text = `{seconds}s · {detail}`
+			reason.Text = `{duration(seconds)} · {detail}`
 		else
 			reason.Text = detail
 		end
