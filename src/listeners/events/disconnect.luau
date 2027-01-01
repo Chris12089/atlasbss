@@ -81,20 +81,11 @@ const function JoinPrivateServer(): boolean
 		end
 	end
 
-	-- LaunchExperience is RobloxScriptSecurity, callable only at identity 8
-	const identity = getthreadidentity()
-	setthreadidentity(8)
+	const ok, err = pcall(ExperienceService.LaunchExperience, ExperienceService, {
+		placeId = game.PlaceId,
+		linkCode = code,
+	})
 
-	const ok, err = pcall(function()
-		return ExperienceService.LaunchExperience(ExperienceService, {
-			placeId = game.PlaceId,
-			linkCode = code,
-		})
-	end)
-
-	setthreadidentity(identity)
-
-	-- Delta creates the join attempt but never runs it, so teleport to the target ourselves.
 	if ok and typeof(err) == "string" then
 		pcall(function()
 			TeleportService:TeleportToPlaceInstance(game.PlaceId, err, Player)
