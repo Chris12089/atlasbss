@@ -85,7 +85,7 @@ end
 
 const function run_fallback(): boolean
 	for _, data in Fallback do
-		if not running() or Context.Cancelled then
+		if Manager.YieldToBoss() or not running() or Context.Cancelled then
 			return false
 		end
 
@@ -101,6 +101,9 @@ const function run_fallback(): boolean
 end
 
 const function Farm(task_context: Types.Context?): boolean
+	if Manager.YieldToBoss() then
+		return false
+	end
 	table.clear(Context)
 
 	if task_context then
@@ -133,11 +136,15 @@ const function Start()
 						and (data.Name == "menus" or not IsPlayerFrozen())
 						and not (data.SkipConditions and should_skip(data.SkipConditions))
 					then
-						-- stylua: ignore start
+						if data.Name ~= "menus" and Manager.YieldToBoss(data) then
+							break
+						end
+						Manager.TakeBoss(data.Name)
 						const result = run_task(data, false)
-						if result == "farm" then run_fallback() end
+						if result == "farm" and not Context.Cancelled and not Manager.YieldToBoss() then
+							run_fallback()
+						end
 						State.Task1 = nil
-						-- stylua: ignore end
 
 						if not result or result == "farm" or Context.Cancelled then
 							break

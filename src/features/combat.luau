@@ -8,6 +8,7 @@ const Remotes = require("@s/remotes")
 const Field = require("@s/movement/field")
 const WindyMovement = require("@s/features/windy_movement")
 const Materials = require("@s/features/materials")
+const Move = require("@s/movement").Move
 const Farm = require("@s/tasks").Farm
 const Loot = require("@s/features/loot")
 const Heartbeat = require("@s/services").RunService.Heartbeat
@@ -75,6 +76,9 @@ Listeners.Add(
 		elseif string.find(name, "Windy", 1, true) then
 			name = "Windy Bee"
 			pending.windy = nil
+		elseif string.find(name, "Mondo Chick", 1, true) then
+			name = "Mondo Chick"
+			pending.mondo = nil
 		end
 		const total = kills(name)
 		counts[name] = total + (data.Amount or 1)
@@ -109,7 +113,7 @@ const function register(
 	-- Preserve the pre-death kill timestamp even if the boss model is unloaded.
 	local resumeStamp: number? = nil
 	local resumeUntil = 0
-	const bee = id == "windy" or id == "vicious"
+	const tracked = id == "windy" or id == "vicious" or id == "mondo"
 	if wake then
 		local check = 0
 		Listeners.Add(
@@ -137,7 +141,7 @@ const function register(
 		)
 	end
 	Manager.Add(id, function()
-		if (os.clock() < retry and not (id == "vicious" and Items.Vicious)) or not active() then
+		if (id ~= "vicious" and os.clock() < retry and not (tracked and wake and wake())) or not active() then
 			return pending[id] == nil and resumeStamp == nil
 		end
 		retry = os.clock() + (if id == "windy" or id == "vicious" or id == "mondo" then 0.1 else 3)
@@ -188,13 +192,7 @@ const function register(
 			end
 			return pending[id] == nil and resumeStamp == nil
 		end
-		retry = os.clock()
-			+ (
-				if bee
-					then (if pending[id] then 0 else math.min(delay, 0.2))
-					elseif id == "mondo" and State.Humanoid.Health <= 0 then 900
-					else delay
-			)
+		retry = os.clock() + (if tracked then (if pending[id] then 0 else math.min(delay, 0.2)) else delay)
 		return false
 	end, if id == "vicious" then nil else { "Passive" })
 
@@ -205,6 +203,9 @@ const function register(
 			resumeStamp = nil
 		end
 		Manager.Cancel(id, Config.Values[setting] == true, State.Task1, "Cancelled", true)
+		if tracked and Manager.EnabledTasks[id] then
+			Manager.CancelTask1(id)
+		end
 	end
 	Config.OnChange(setting, refresh)
 	refresh()
@@ -229,13 +230,13 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			return active() and State.Humanoid == owner and State.Root == rootBefore
 		end
 		const spawner = spec.Spawner
-		const bee = id == "windy" or id == "vicious"
+		const tracked = id == "windy" or id == "vicious" or id == "mondo"
 		local model = spec.Select()
 		const previous = pending[id]
 		if previous and dead(previous.model) then
 			pending[id] = nil
 		end
-		if bee and model and dead(model) then
+		if tracked and model and dead(model) then
 			return nil
 		end
 		if not model and previous and pending[id] then
@@ -276,7 +277,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 				assert(State.Console).Status(nil, "Rechecking", spec.Name, "after losing sight")
 				if field and Field.FieldNames[field] and Field.Find(State.Root.Position) ~= field then
 					Field.Set(field)
-					Farm({ SkipConvert = true, SkipSprinklers = true, SkipMats = true, SkipAvoidMobs = true })
+					Move(assert(State.FieldPosition), field)
 					return 0
 				end
 			end
@@ -298,7 +299,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			end
 		end
 
-		if bee and model then
+		if tracked and model then
 			if dead(model) then
 				return nil
 			end
@@ -311,7 +312,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 		end
 		const initial = if spawner then stamp(spawner) else kills(spec.Name)
 		const function killed(): boolean
-			if bee and model and dead(model) then
+			if tracked and model and dead(model) then
 				if pending[id] and pending[id].model == model then
 					pending[id] = nil
 				end
@@ -401,7 +402,9 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 				end
 			end
 			attempted = true
-			if (id == "windy" or id == "vicious") and pos and inField then
+			if (id == "vicious" or id == "mondo") and not inField then
+				Move(assert(State.FieldPosition), field)
+			elseif (id == "windy" or id == "vicious") and pos and inField then
 				WindyMovement.Step(field, pos, pos, id == "vicious")
 			else
 				Farm(options)
@@ -433,7 +436,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 		if spawner then
 			return if spec.Select() then 0 else 120
 		end
-		if bee then
+		if tracked then
 			return 0
 		end
 		return if model and model.Parent and spec.Select() == model then 15 else 0
@@ -445,6 +448,7 @@ return {
 	FieldTask = fieldTask,
 	Active = active,
 	Body = body,
+	Dead = dead,
 	Stamp = stamp,
 	Kills = kills,
 }

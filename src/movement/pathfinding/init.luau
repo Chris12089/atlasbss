@@ -116,6 +116,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 				and (
 					current.Name == "windy"
 					or current.Name == "vicious"
+					or current.Name == "mondo"
 					or current.Name == "crab"
 					or current.Name == "stump_snail"
 					or current.Name == "tunnel_bear"

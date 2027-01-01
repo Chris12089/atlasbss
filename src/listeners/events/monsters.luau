@@ -55,7 +55,7 @@ const function added(instance: Instance)
 	end
 
 	const name = instance.Name
-	if name == "Mondo Chick (Lvl 8)" then
+	if name == "Mondo Chick" or string.match(name, "^Mondo Chick %(Lvl %d+%)$") then
 		Items.Mondo = instance
 		EnabledTasks.avoid_mondo = true
 

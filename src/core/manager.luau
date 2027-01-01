@@ -151,10 +151,37 @@ const function Cancel(
 	end
 end
 
+-- This signal must survive table.clear(Context) inside nested farming loops.
+const interrupts: { [Types.TaskName]: boolean? } = {}
+const function yieldToBoss(nextTask: Task?): boolean
+	const current = nextTask or State.Task1
+	for name in interrupts do
+		if not EnabledTasks[name] then
+			interrupts[name] = nil
+		elseif current and (Priorities[name] or math.huge) < current.Priority then
+			Context.Cancelled = true
+			Context.Cancelled2 = true
+			return true
+		end
+	end
+	return false
+end
+
+const function takeBoss(name: Types.TaskName)
+	interrupts[name] = nil
+end
+
 const function CancelTask1(name: Types.TaskName)
 	const t1 = State.Task1
 	const prio = Priorities[name]
-
+	if
+		(name == "vicious" or name == "windy" or name == "mondo")
+		and EnabledTasks[name]
+		and (not t1 or t1.Name ~= name)
+	then
+		interrupts[name] = true
+		yieldToBoss()
+	end
 	if t1 and prio and prio < t1.Priority then
 		Context.Cancelled = true
 	end
@@ -181,5 +208,7 @@ return {
 
 	Cancel = Cancel,
 	CancelTask1 = CancelTask1,
+	YieldToBoss = yieldToBoss,
+	TakeBoss = takeBoss,
 	CancelTask2 = CancelTask2,
 }
