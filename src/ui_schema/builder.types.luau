@@ -28,6 +28,7 @@ export type SchemaNavBar = {
 }
 
 export type FolderOptions = {
+	read SessionPanel: boolean?,
 	read Right: boolean?,
 	read Enabled: boolean?,
 	read Enabled_D: boolean?,
@@ -47,6 +48,7 @@ export type SchemaSpace = {
 }
 
 export type LabelOptions = {
+	read ProgressBar: boolean?,
 	read Indent: boolean?,
 	read ShowIf: ShowIf?,
 }
@@ -138,6 +140,7 @@ export type SchemaSlider = {
 }
 
 export type TextBoxOptions = {
+	read ClearAfterSubmit: boolean?,
 	read Number: boolean?,
 	read Clear: boolean?,
 	read Width: number?,

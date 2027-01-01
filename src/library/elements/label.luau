@@ -21,7 +21,25 @@ return function(parent: Instance, text: string, id: string?, options: Types.Labe
 	const label = label_instance:Clone()
 	label.Text = text
 
-	if id then
+	if options and options.ProgressBar and id then
+		label.Size = UDim2.new(1, -15, 0, 8)
+		label.BorderSizePixel = 0
+		Utils.AddCorner(label, 4)
+		label.BackgroundTransparency = 0.6
+		label.BackgroundColor3 = Color3.fromRGB(90, 100, 115)
+		const fill = Instance.new("Frame")
+		fill.BorderSizePixel = 0
+		Utils.BindMainColor(fill)
+		Utils.AddCorner(fill, 4)
+		fill.Size = UDim2.fromScale(0, 1)
+		fill.Parent = label
+
+		Config.GetEvents(id).Update = function(value)
+			if type(value) == "number" then
+				fill.Size = UDim2.fromScale(math.clamp(value, 0, 1), 1)
+			end
+		end
+	elseif id then
 		Config.GetEvents(id).Update = function(new_text)
 			if type(new_text) == "string" then
 				label.Text = new_text
