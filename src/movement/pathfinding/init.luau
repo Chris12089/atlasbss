@@ -111,6 +111,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		const walk_path = if waypoints and attempt == 0
 			then waypoints
 			else GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts)
+
 		if not walk_path then
 			if attempt == 0 then
 				const notify = assert(State.Notify)
