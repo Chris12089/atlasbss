@@ -51593,6 +51593,32 @@ const c = a.e()
 local d = os.time() // 86400
 
 const e= {}
+c.Add(
+	"combat_departures",
+	ag.Events.ReceiveAlert.OnClientEvent:Connect(function(f)
+		if type(f) ~= "string" then
+			return
+		end
+		const g = string.lower(f)
+		for h, i in { "windy", "vicious" } do
+			local j = e[i]
+			if
+				j
+				and (
+					string.find(g, i .. " bee is fleeing", 1, true) or string.find(
+						g,
+						i .. " bee has fled",
+						1,
+						true
+					)
+				)
+			then
+				j.fled = true
+			end
+		end
+	end)
+)
+
 const function f(g)
 const h = g:FindFirstChild"Humanoid"
 return h ~= nil and h:IsA"Humanoid"and h.Health ~= nil and h.Health <= 0
@@ -51706,12 +51732,41 @@ const q = p.Spawner
 		end
 		if not s and t and e[n] then
 
+const u = os.clock()
+			if t.observer ~= ae.Humanoid then
+				t.observer = ae.Humanoid
+				t.missingSince = nil
+				t.hereSince = nil
+				t.nextSearch = 0
+			end
+			if t.model.Parent == workspace.Monsters and j(t.model) then
+				t.missingSince = nil
+				t.hereSince = nil
+			else
+				t.missingSince = t.missingSince or u
+				if t.field and ah.Find(ae.Root.Position) == t.field then
+					t.hereSince = t.hereSince or u
+				else
+					t.hereSince = nil
+				end
+
+if
+					t.fled
+					or (t.hereSince and u - t.hereSince >= 20)
+					or u - t.missingSince >= 60
+				then
+					e[n] = nil
+					assert(ae.Console).Status(nil, p.Name, "gone, resuming queue")
+					return nil
+				end
+			end
+
 if os.clock() >= t.nextSearch then
 				t.nextSearch = os.clock() + 1
-				const u = t.field
+				const v = t.field
 				assert(ae.Console).Status(nil, "Rechecking", p.Name, "after losing sight")
-				if u and ah.FieldNames[u] and ah.Find(ae.Root.Position) ~= u then
-					ah.Set(u)
+				if v and ah.FieldNames[v] and ah.Find(ae.Root.Position) ~= v then
+					ah.Set(v)
 					ak{ SkipConvert = true, SkipSprinklers = true, SkipMats = true, SkipAvoidMobs = true }
 return 0
 				end
@@ -51738,7 +51793,12 @@ if r and s then
 			if f(s) then
 				return nil
 			end
-			e[n] = { model = s, field = if t then t.field else nil, nextSearch = 0 }
+			e[n] = {
+				model = s,
+				field = if t then t.field else nil,
+				nextSearch = 0,
+				fled = if t and t.model == s then t.fled else nil,
+			}
 		end
 		const u = if q then k(q) else h(p.Name)
 		const function v()

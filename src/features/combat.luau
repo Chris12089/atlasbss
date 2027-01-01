@@ -15,10 +15,43 @@ const Listeners = require("@s/core/listeners")
 
 -- Keep event counts separate from model removals (streaming, retreat, phase changes).
 local day = os.time() // 86400
--- Survives task cancellation and character replacement. Only an observed death,
--- a server kill, or the user's explicit switch-off releases the encounter.
-type Pending = { model: Model, field: string?, nextSearch: number }
+-- Missing models may be temporarily streamed out during respawn or field travel.
+type Pending = {
+	model: Model,
+	field: string?,
+	nextSearch: number,
+	missingSince: number?,
+	hereSince: number?,
+	observer: Humanoid?,
+	fled: boolean?,
+}
 const pending: { [string]: Pending? } = {}
+Listeners.Add(
+	"combat_departures",
+	Remotes.Events.ReceiveAlert.OnClientEvent:Connect(function(message: string)
+		if type(message) ~= "string" then
+			return
+		end
+		const text = string.lower(message)
+		for _, id in { "windy", "vicious" } do
+			local fight = pending[id]
+			if
+				fight
+				and (
+					string.find(text, id .. " bee is fleeing", 1, true) or string.find(
+						text,
+						id .. " bee has fled",
+						1,
+						true
+					)
+				)
+			then
+				fight.fled = true
+			end
+		end
+	end)
+)
+
 const function dead(model: Model): boolean
 	const hp = model:FindFirstChild("Humanoid")
 	return hp ~= nil and hp:IsA("Humanoid") and hp.Health ~= nil and hp.Health <= 0
@@ -144,6 +177,36 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			return nil
 		end
 		if not model and previous and pending[id] then
+			-- Only time an absence while alive. Replacing the character restarts the search.
+			const now = os.clock()
+			if previous.observer ~= State.Humanoid then
+				previous.observer = State.Humanoid
+				previous.missingSince = nil
+				previous.hereSince = nil
+				previous.nextSearch = 0
+			end
+			if previous.model.Parent == workspace.Monsters and body(previous.model) then
+				previous.missingSince = nil
+				previous.hereSince = nil
+			else
+				previous.missingSince = previous.missingSince or now
+				if previous.field and Field.Find(State.Root.Position) == previous.field then
+					previous.hereSince = previous.hereSince or now
+				else
+					previous.hereSince = nil
+				end
+				-- Never treat departure as a kill or issue loot for it. Bound retries even
+				-- when the old field is unreachable. A fresh activation marker still runs below.
+				if
+					previous.fled
+					or (previous.hereSince and now - previous.hereSince >= 20)
+					or now - previous.missingSince >= 60
+				then
+					pending[id] = nil
+					assert(State.Console).Status(nil, spec.Name, "gone, resuming queue")
+					return nil
+				end
+			end
 			-- Return to the last known field so streamed-out monsters can replicate again.
 			if os.clock() >= previous.nextSearch then
 				previous.nextSearch = os.clock() + 1
@@ -177,7 +240,12 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			if dead(model) then
 				return nil
 			end
-			pending[id] = { model = model, field = if previous then previous.field else nil, nextSearch = 0 }
+			pending[id] = {
+				model = model,
+				field = if previous then previous.field else nil,
+				nextSearch = 0,
+				fled = if previous and previous.model == model then previous.fled else nil,
+			}
 		end
 		const initial = if spawner then stamp(spawner) else kills(spec.Name)
 		const function killed(): boolean
