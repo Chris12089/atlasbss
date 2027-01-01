@@ -172,7 +172,12 @@ const function is_flight_clear(from: Vector3, to: Vector3, flight: Flight, playe
 	local last = from
 
 	for _, point in points do
-		if workspace:Blockcast(rotation + last, Vector3.new(3, 4, 3), point - last, params) then
+		const offset = point - last
+
+		if
+			workspace:Raycast(last, offset, params)
+			or workspace:Blockcast(rotation + last, Vector3.new(3, 4, 3), offset, params)
+		then
 			return false
 		end
 
