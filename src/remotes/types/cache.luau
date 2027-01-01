@@ -31,6 +31,9 @@ export type BeequipEntry = BeequipFile & {
 }
 
 export type ClientStatCache = {
+	UnlockedCells: number,
+	Honey: number,
+	BlenderState: {Recipe:string,Count:number,StartTime:number}?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Beequips: {

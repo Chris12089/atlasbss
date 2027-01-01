@@ -25,5 +25,6 @@ export type Events = {
 
 	-- RemoteFunctions
 	WindShrineDonation: (item: string, amount: number) -> (),
-	ItemPackageEvent: (action: string, data: EquipData) -> boolean,
+	BlenderCommand: (action:string, data:{Recipe:string,Count:number}?) -> any,
+	ItemPackageEvent: (action: string, data: EquipData | { Category: string, Type: string, Amount: number? }) -> boolean,
 }
