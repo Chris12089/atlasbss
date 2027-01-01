@@ -125,12 +125,16 @@ const function check(code: number, body: string?, id: string, count: number): (s
 
 	local accepted = 0
 	for _, result in ipairs(results) do
-		if type(result) ~= "table" or result.command_id ~= id or type(result.message) ~= "string" then
+		if type(result) ~= "table" then
+			return "Invalid command response", false
+		end
+		if rawget(result, "command_id") ~= id or type(rawget(result, "message")) ~= "string" then
 			return "Unverified command response", false
 		end
-		if result.status == "success" then
+		const outcome = rawget(result, "status")
+		if outcome == "success" then
 			accepted += 1
-		elseif result.status ~= "warning" and result.status ~= "error" then
+		elseif outcome ~= "warning" and outcome ~= "error" then
 			return "Unknown command status", false
 		end
 	end
