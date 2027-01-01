@@ -481,11 +481,11 @@ const function do_glide(
 			end
 
 			-- Walk.Jump suppresses JumpRequest on takeoff. Register the first air
-			-- press while deployment is still blocked, then retry on elapsed time.
+			-- press before the planned opening, then retry on elapsed time.
 			humanoid.Jump = false
 			if root:FindFirstChild("SteeringVelocity") then
 				opened = true
-			elseif not primed and elapsed <= 0.2 then
+			elseif not primed and elapsed < MIN_OPEN_TIME then
 				primed = true
 				humanoid.Jump = true
 			elseif opening and elapsed >= next_press then
