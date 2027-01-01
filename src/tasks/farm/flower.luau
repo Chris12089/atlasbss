@@ -28,7 +28,7 @@ Manager.Add("flower", function(context)
 	--mobs move too much for a path to be worth it
 	const avoid = context.Avoid
 
-	if avoid and not context.AvoidMobs then
+	if avoid and not context.AvoidMobs and not context.AvoidLive then
 		const mesh = GetMesh(field_pos, field_size, avoid)
 		const ids = mesh.PointIds
 		const count = #ids

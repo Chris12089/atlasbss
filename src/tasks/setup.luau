@@ -22,6 +22,10 @@ require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
 require("@s/tasks/main/vicious")
+require("@s/tasks/main/sunflower_beams")
+require("@s/tasks/main/brambles")
+require("@s/tasks/main/bamboo_shoots")
+require("@s/tasks/main/runes")
 require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
 require("@s/tasks/main/interrupt")
@@ -102,6 +106,10 @@ export type TaskName =
 	| "boosters"
 	| "mondo"
 	| "vicious"
+	| "sunflower_beams"
+	| "brambles"
+	| "bamboo_shoots"
+	| "runes"
 	| "sprouts"
 	| "puffshrooms"
 	| "interrupt"
