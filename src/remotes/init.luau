@@ -184,6 +184,7 @@ return {
 
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,
+
 	GetMobCooldown = GetMobCooldown,
 	IsMobReady = IsMobReady,
 

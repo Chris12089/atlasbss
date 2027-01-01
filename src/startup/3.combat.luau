@@ -1,50 +1,35 @@
-const Config = require("@s/core/config")
 const Tasks = require("@s/core/tasks")
+const GetUpdateEvent = require("@s/core/config").GetUpdateEvent
+
 const GetMobCooldown = require("@s/remotes").GetMobCooldown
+const FormatTime = require("@s/utils/format").FormatTime
 
 const BOSSES = {
-	{ Label = "Commando Chick", ID = "boss_timer_commando", Spawner = "Commando Chick" },
-	{ Label = "Coconut Crab", ID = "boss_timer_crab", Spawner = "CoconutCrab" },
-	{ Label = "Tunnel Bear", ID = "boss_timer_tunnel", Spawner = "TunnelBear" },
-	{ Label = "King Beetle", ID = "boss_timer_kb", Spawner = "King Beetle Cave", AltSpawner = "KingBeetle" },
-	{ Label = "Stump Snail", ID = "boss_timer_snail", Spawner = "StumpSnail" },
+	{ Name = "Commando Chick", Spawner = "Commando Chick", Update = GetUpdateEvent("boss_timer_commando") },
+	{ Name = "Coconut Crab", Spawner = "CoconutCrab", Update = GetUpdateEvent("boss_timer_crab") },
+	{ Name = "Tunnel Bear", Spawner = "TunnelBear", Update = GetUpdateEvent("boss_timer_tunnel") },
+	{ Name = "King Beetle", Spawner = "King Beetle Cave", Update = GetUpdateEvent("boss_timer_kb") },
+	{ Name = "Stump Snail", Spawner = "StumpSnail", Update = GetUpdateEvent("boss_timer_snail") },
 }
 
-const function format_time(seconds: number): string
-	if seconds <= 0 then
-		return "Ready"
+const function get_text(remaining: number?): string
+	if not remaining then
+		return "?"
 	end
 
-	const total = math.floor(seconds)
-	const hours = math.floor(total / 3600)
-	const minutes = math.floor((total % 3600) / 60)
-	const secs = total % 60
-
-	if hours > 0 then
-		return string.format("%dh %dm %ds", hours, minutes, secs)
-	elseif minutes > 0 then
-		return string.format("%dm %ds", minutes, secs)
-	end
-
-	return string.format("%ds", secs)
+	return if remaining > 0 then FormatTime(remaining) else "✅"
 end
 
 Tasks.Add("boss_timers", function()
 	while true do
 		for _, boss in BOSSES do
-			const update = Config.GetUpdateEvent(boss.ID)
+			const update = boss.Update
 			if update then
-				local remaining = GetMobCooldown(boss.Spawner)
-				if remaining == nil and boss.AltSpawner then
-					remaining = GetMobCooldown(boss.AltSpawner)
-				end
-				const text = if remaining ~= nil then format_time(remaining) else "?"
-				update(`{boss.Label}: {text}`)
+				update(`{boss.Name}: {get_text(GetMobCooldown(boss.Spawner))}`)
 			end
 		end
 
 		task.wait(1)
 	end
 end)
-
-return true
+return nil
