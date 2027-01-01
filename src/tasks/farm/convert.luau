@@ -61,7 +61,11 @@ const function whirligig(times: Types.CacheNumberMap): boolean
 	const now = workspace:GetServerTimeNow()
 	const last = times["Whirligig"]
 
-	if (not last or now - last > 180) and (spawn_pos - root.Position).Magnitude > 9 then
+	if
+		(Cache().Eggs.Whirligig or 0) > 0
+		and (not last or now - last > 180)
+		and (spawn_pos - root.Position).Magnitude > 9
+	then
 		Remotes.Event.PlayerActivesCommand({
 			Name = "Whirligig",
 		})
