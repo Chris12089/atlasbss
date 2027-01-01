@@ -11,6 +11,7 @@ const ClientCall = require(Events).ClientCall
 
 const ClientStatCache = require(ReplicatedStorage.ClientStatCache)
 const StatTools2 = require(ReplicatedStorage.StatTools)
+const StatModifiers = require(ReplicatedStorage.StatModifiers)
 
 const BuffTile = require(ReplicatedStorage.Gui.TileDisplay.BuffTile)
 const ClientMonsterTools = require(ReplicatedStorage.ClientMonsterTools)
@@ -163,8 +164,12 @@ const function GetPlanters(): { Types.Planter }
 	return debug.getupvalue(LocalPlanters, 1)
 end
 
-const function IsStackReady(data: Types.ClientStatCache): boolean
-	return SecureCall(StickerStack.IsOffCooldown, ReplicatedStorage.StickerStack, data)
+const function GetStackCooldown(data: Types.ClientStatCache): number
+	const mods: { Types.StatModifier } =
+		SecureCall(StatModifiers.GetModsBySource, ReplicatedStorage.StatModifiers, data, StickerStack.BUFF_NAME)
+
+	const boost = mods[1]
+	return if boost then math.max(0, boost.Dur - (workspace:GetServerTimeNow() - boost.Start)) else 0
 end
 
 const function GetStackStickers(data: Types.ClientStatCache): { Types.StickerFile }
@@ -234,7 +239,7 @@ return {
 	StickerTypes = debug.getupvalue(StickerModule.GetTypes, 1) :: Types.Stickers,
 
 	STACK_TICKET_COST = StickerStack.BOOST_TICKET_COST :: number,
-	IsStackReady = IsStackReady,
+	GetStackCooldown = GetStackCooldown,
 	GetStackStickers = GetStackStickers,
 	GetStickerType = GetStickerType,
 	ListenToStack = ListenToStack,
@@ -258,10 +263,10 @@ return {
 
 	--for claiming quests
 	StickersTaken = require(ReplicatedStorage.Gui.StickerGiveWarning).StickersTaken,
-
-	GetNextEventPhase = GetNextEventPhase,
-	ResolveOverrideEvent = ResolveOverrideEvent,
 	QuestProgress = QuestProgress,
+
+	ResolveOverrideEvent = ResolveOverrideEvent,
+	GetNextEventPhase = GetNextEventPhase,
 
 	--for antilag
 	LocalBees = LocalBees,

@@ -237,7 +237,7 @@ return function(ui: Types.UI): Search
 			text_box.Text = cleaned
 
 			if cursor > 0 then
-				const _, tabs_before_cursor = text:sub(1, cursor - 1):gsub("\t", "")
+				const _cleaned, tabs_before_cursor = text:sub(1, cursor - 1):gsub("\t", "")
 				text_box.CursorPosition = cursor - tabs_before_cursor
 			end
 		end

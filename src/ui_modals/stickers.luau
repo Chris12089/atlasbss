@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Config = require("@s/core/config")
+
 const Remotes = require("@s/remotes")
 const StickerTypes = Remotes.StickerTypes
 
