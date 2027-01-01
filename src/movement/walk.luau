@@ -52,17 +52,62 @@ const function WaitUntilLanded(character: Model, humanoid: Humanoid): boolean
 	return false
 end
 
-const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3, duration: number): boolean
+-- Track actual movement commands across short WalkTo retries, not time spent
+-- holding position for an attack, loot spawn, or an animation.
+local anchor: Vector3? = nil
+local since, lastCommand = 0, 0
+local owner: Humanoid? = nil
+local side = 1
+const function Recover(humanoid: Humanoid, root: BasePart, target: Vector3): boolean
+	const now = os.clock()
+	const p = root.Position
+	if owner ~= humanoid or now - lastCommand > 1.5 or not anchor or HorizontalDistanceSquared(p, anchor) > 4 then
+		owner = humanoid
+		anchor = p
+		since = now
+	end
+	lastCommand = now
+	if now - since < 4 or Stopped(humanoid) then
+		return false
+	end
+	anchor = nil
+	side = -side
+	local x, z = target.X - p.X, target.Z - p.Z
+	if x * x + z * z < 0.01 then
+		x = 1
+		z = 0
+	end
+	const back = Vector3.new(-x + side * z, 0, -z - side * x).Unit
+	const stop = now + 0.32
+	Jump()
+	while os.clock() < stop and not Stopped(humanoid) and State.Humanoid == humanoid do
+		humanoid:Move(back, false)
+		PreRender:Wait()
+	end
+	humanoid:Move(Vector3.zero, false)
+	return true
+end
+
+const function MoveTowardFor(
+	humanoid: Humanoid,
+	root: BasePart,
+	target: Vector3,
+	duration: number,
+	radius: number?
+): boolean
 	const x, z = target.X, target.Z
 
 	while not Stopped(humanoid) do
 		const pos = root.Position
 		const dx, dz = x - pos.X, z - pos.Z
 
-		if dx * dx + dz * dz < 16 or duration <= 0 then
+		if dx * dx + dz * dz < (radius or 4) ^ 2 or duration <= 0 then
 			return true
 		end
 
+		if Recover(humanoid, root, target) then
+			return false
+		end
 		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
 		duration -= PreRender:Wait()
 	end
@@ -109,6 +154,9 @@ const function WalkTo(
 			break
 		end
 
+		if Recover(humanoid, root, target) then
+			return false
+		end
 		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
 		const dt = PreRender:Wait()
 		elapsed += dt
@@ -168,4 +216,5 @@ return {
 	MoveTowardFor = MoveTowardFor,
 	WalkTo = WalkTo,
 	WalkRoute = WalkRoute,
+	Recover = Recover,
 }

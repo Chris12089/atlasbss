@@ -1,4 +1,5 @@
 const Types = require("@s/types")
+const MondoSchedule = require("@s/features/mondo_schedule")
 const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 
@@ -16,11 +17,13 @@ const Mobs = Items.Mob
 const tracked_bosses: { [Instance]: BossKey? } = {}
 type BossKey = "CocoCrab" | "KingBeetle" | "StumpSnail" | "TunnelBear"
 
+const watches: { [Instance]: string? } = {}
+local serial = 0
 const boss_keys: { read [string]: BossKey? } = {
-	["Coconut Crab (Lvl 12)"] = "CocoCrab",
-	["King Beetle (Lvl 7)"] = "KingBeetle",
-	["Stump Snail (Lvl 6)"] = "StumpSnail",
-	["Tunnel Bear (Lvl 9)"] = "TunnelBear",
+	["Coconut Crab"] = "CocoCrab",
+	["King Beetle"] = "KingBeetle",
+	["Stump Snail"] = "StumpSnail",
+	["Tunnel Bear"] = "TunnelBear",
 }
 const partial_buckets: { read [string]: Types.MonsterBucket? } = {
 	Stick = Items.StickBug,
@@ -53,30 +56,47 @@ const function added(instance: Instance)
 	end
 
 	const name = instance.Name
-	if name == "Mondo Chick (Lvl 8)" then
+	if name == "Mondo Chick" or string.match(name, "^Mondo Chick %(Lvl %d+%)$") then
 		Items.Mondo = instance
 		EnabledTasks.avoid_mondo = true
 
-		if State.Task1 and EnabledTasks.mondo then
-			Context.Cancelled = true
-		elseif State.Task2 then
-			Context.Cancelled2 = true
+		if EnabledTasks.mondo and not MondoSchedule.Expired() then
+			Manager.CancelTask1("mondo")
 		end
 
 		return
 	end
 
-	const key = boss_keys[name]
+	const key = boss_keys[(string.gsub(name, " %(Lvl %d+%)$", ""))]
 	if key then
 		const target = instance:WaitForChild("Target", 2)
 		if not target or not target:IsA("ObjectValue") or not instance.Parent or not Listeners.Get("monsters1") then
 			return
 		end
 
-		if target.Value == Player then
-			tracked_bosses[instance] = key
-			set_boss(key, instance)
+		if instance.Parent ~= workspace.Monsters or watches[instance] then
+			return
 		end
+		serial += 1
+		const watch = "boss_target_" .. tostring(serial)
+		watches[instance] = watch
+		const function sync()
+			if watches[instance] ~= watch then
+				return
+			end
+			const owner = target.Value
+			if owner and (owner == Player or owner == Player.Character) then
+				tracked_bosses[instance] = key
+				set_boss(key, instance)
+			else
+				tracked_bosses[instance] = nil
+				if Items[key] == instance then
+					set_boss(key, nil)
+				end
+			end
+		end
+		Listeners.Add(watch, target:GetPropertyChangedSignal("Value"):Connect(sync))
+		sync()
 
 		return
 	end
@@ -84,6 +104,9 @@ const function added(instance: Instance)
 	const bucket = find_bucket(name)
 	if bucket then
 		bucket[instance] = true
+		if bucket == Items.WindyMob and EnabledTasks.windy then
+			Manager.CancelTask1("windy")
+		end
 		return
 	end
 
@@ -114,7 +137,9 @@ const function added(instance: Instance)
 				Root = root,
 			}
 
-			EnabledTasks.vicious = StateConfig.vicious
+			if EnabledTasks.vicious then
+				Manager.CancelTask1("vicious")
+			end
 			EnabledTasks.avoid_vicious = true
 		else
 			Items.Aphid[instance] = { Field = field, Root = root }
@@ -152,24 +177,32 @@ const function added(instance: Instance)
 end
 
 const function removed(instance: Instance)
+	const watch = watches[instance]
+	if watch then
+		watches[instance] = nil
+		Listeners.Disconnect(watch)
+	end
 	const key = tracked_bosses[instance]
 	const vicious = Items.Vicious
 
 	if key then
 		tracked_bosses[instance] = nil
-		set_boss(key, nil)
+		if Items[key] == instance then
+			set_boss(key, nil)
+		end
 	elseif Items.Mondo == instance then
 		Items.Mondo = nil
 		EnabledTasks.avoid_mondo = nil
 	elseif vicious and vicious.Instance == instance then
 		Items.Vicious = nil
 		EnabledTasks.avoid_vicious = nil
-		EnabledTasks.vicious = nil
 	elseif Items.Aphid[instance] then
 		Items.Aphid[instance] = nil
 		if not next(Items.Aphid) then
 			EnabledTasks.avoid_aphid = nil
 		end
+	elseif Items.WindyMob[instance] then
+		Items.WindyMob[instance] = nil
 	elseif Mobs[instance] then
 		Mobs[instance] = nil
 	elseif instance:IsA("Model") then
