@@ -2,13 +2,13 @@ const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
 const StateConfig = require("@s/core/config").State
-const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
 const Items = require("@s/listeners/state").Items
 const Collected = Items.PreciseCollected
 const Group = Items.PreciseGroup
 const Bucket = Items.Precise
 
+const Marking = require("@s/tasks/farm/red/marking")
 const CheckRange = require("@s/tasks/farm/utils/check_range")
 const Hit = require("@s/tasks/farm/utils/hit")
 
@@ -37,30 +37,7 @@ Manager.Add("precise_avoid", function(context)
 		return true
 	end
 
-	const started, combo = GetBuffInfo("Precision")
-
-	-- Collect all 3 targets during scorching
-	local scorching_collect_all = if StateConfig.scorching then GetBuffInfo("Scorching Star Aura") else nil
-
-	-- Collect mark if <3 during scorching
-	if scorching_collect_all then
-		local count = 0
-		for _ in Items.PreciseMark do
-			count += 1
-		end
-
-		if count < 3 then
-			scorching_collect_all = false
-		end
-	end
-
-	-- Collect mark if not scorching and combo 10 and <30s since precision started
-	const collectmark = started
-		and not scorching_collect_all
-		and StateConfig.precise_mark
-		and combo == 10
-		and workspace:GetServerTimeNow() - started < 30
-
+	const collectmark = Marking.IsMarking(field)
 	const speed = State.Humanoid.WalkSpeed
 	const start_pos = State.Root.Position
 
@@ -95,7 +72,7 @@ Manager.Add("precise_avoid", function(context)
 					const avoid = context.Avoid or {}
 					context.Avoid = avoid
 
-					avoid[instance.Position] = 8
+					avoid[instance.Position] = Marking.AVOID_RANGE
 				end
 			end
 		end

@@ -4,6 +4,7 @@ const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.Flame
 
+const Marking = require("@s/tasks/farm/red/marking")
 const GetField = require("@s/listeners/get_item_field")
 const CheckRange = require("@s/tasks/farm/utils/check_range")
 const Hit = require("@s/tasks/farm/utils/hit")
@@ -74,7 +75,7 @@ Manager.Add("xflame", function(context)
 				end
 
 				if nearest then
-					FarmParticle(nearest, 6, bucket, id, nil, true)
+					FarmParticle(nearest, Marking.TOUCH_RANGE, bucket, id, nil, true)
 					return false
 				end
 			end
@@ -132,6 +133,9 @@ Manager.Add("xflame", function(context)
 	const start_pos = State.Root.Position
 	const start_pos_y = start_pos.Y
 
+	-- this runs before the targets are avoided
+	const avoid = Marking.WithTargets(context.Avoid, field)
+
 	const half_x = field_size.X * 0.5
 	const half_z = field_size.Z * 0.5
 
@@ -156,7 +160,7 @@ Manager.Add("xflame", function(context)
 
 			if
 				(count > best_count or best_dist and count == best_count and count > 0 and dist < best_dist)
-				and not (context.Avoid and Hit(context.Avoid, start_pos, Vector3.new(x, start_pos_y, z)))
+				and not (avoid and Hit(avoid, start_pos, Vector3.new(x, start_pos_y, z)))
 			then
 				best_dist = dist
 				best_count = count
