@@ -13,6 +13,36 @@ const WIDTH = 224
 const WHITE = Color3.new(1, 1, 1)
 const MUTED = Color3.fromRGB(200, 200, 200)
 
+const descriptions: { [string]: string? } = {
+	claim_quests = "Claiming quests",
+	quests_priority = "Priority quests",
+	quests = "Completing quests",
+	planters = "Tending planters",
+	puffshrooms = "Hunting puffshrooms",
+	sprouts = "Farming sprouts",
+	toys = "Using toys",
+	sprinklers = "Placing sprinklers",
+	duped_bear = "Bear tokens",
+	duped_smiley = "Smiley tokens",
+	duped_tokens = "Duped tokens",
+	token = "Collecting tokens",
+	leaves = "Collecting leaves",
+	overlap = "Overlapping zones",
+	clouds = "Cloud boost",
+}
+
+const function describe(id: string): string
+	const known = descriptions[id]
+	if known then
+		return known
+	end
+	const text = string.gsub(id, "_", " ")
+	if #text > 21 then
+		return string.sub(text, 1, 20) .. "…"
+	end
+	return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
+end
+
 const function activity(): (string, string)
 	if not Config.State.autofarm then
 		return "Off", "Autofarm is disabled"
@@ -47,13 +77,13 @@ const function activity(): (string, string)
 		if farm.Name == "flower" then
 			return "Farming", "Collecting pollen"
 		end
-		return "Farming", (string.gsub(farm.Name, "_", " "))
+		return "Farming", describe(farm.Name)
 	end
 	if main then
 		if main.Name == "set_field" then
 			return "Farming", "Selecting field"
 		end
-		return "Running task", (string.gsub(main.Name, "_", " "))
+		return "Running task", describe(main.Name)
 	end
 	return "Idle", "Waiting for an eligible task"
 end
