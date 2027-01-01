@@ -36,6 +36,7 @@ export type FieldBucket = {
 
 	read Sticker: { [number]: Vector3? },
 	read TreatToken: { [number]: Vector3? },
+	read HoneyToken: { [number]: Vector3? },
 	read ItemToken: { [number]: Vector3? },
 
 	read Petal: { [Vector3]: PetalData? },
@@ -57,6 +58,7 @@ const function create_field_bucket(): FieldBucket
 
 		Sticker = {},
 		TreatToken = {},
+		HoneyToken = {},
 		ItemToken = {},
 
 		Petal = {},

@@ -27,9 +27,13 @@ const function get_token(
 	const skip_overlap = context.NoFarm or context.Avoid
 		or not StateConfig.balloons and not StateConfig.marks
 
-	const buckets: { Types.TokenBucket } = {
-		if context.LootOnly then field.ItemToken else field.Token,
-	}
+	const buckets: { Types.TokenBucket } = {}
+	if context.LootHoney then
+		table.insert(buckets, field.Sticker)
+		table.insert(buckets, field.HoneyToken)
+		table.insert(buckets, field.TokenLink)
+	end
+	table.insert(buckets, if context.LootOnly then field.ItemToken else field.Token)
 
 	if context.LootTreats or StateConfig.honey_tokens then
 		table.insert(buckets, field.TreatToken)
@@ -67,9 +71,13 @@ const function get_token(
 				nearestd = distance
 			end
 		end
+
+		if context.LootHoney and nearest and (bucket == field.Sticker or bucket == field.HoneyToken) then
+			return id_bucket, id, nearest, nearestd
+		end
 	end
 
-	if context.IgnorePrio or context.IgnorePrioBuff or context.IgnoreTokenLink then
+	if not context.LootHoney and (context.IgnorePrio or context.IgnorePrioBuff or context.IgnoreTokenLink) then
 		--ignore overlap check
 		const buckets2: { Types.TokenBucket } = {}
 
@@ -153,6 +161,14 @@ Manager.Add("token", function(context)
 		end
 
 		id_bucket, id, nearest, nearestd = get_token(context, field, nearestd, start_pos, speed, now)
+		if context.LootHoney and nearest and id and id_bucket then
+			const collected = FarmParticle(nearest, 4, id_bucket, id, true)
+			-- Honey is also indexed alongside treats until the server confirms collection.
+			if collected and id_bucket == field.HoneyToken then
+				field.TreatToken[id] = nil
+			end
+			return collected
+		end
 	end
 
 	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
