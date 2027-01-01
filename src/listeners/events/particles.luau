@@ -76,4 +76,9 @@ end
 const particles = workspace.Particles
 Listeners.Add("particles1", particles.ChildAdded:Connect(added))
 Listeners.Add("particles2", particles.ChildRemoved:Connect(removed))
+
+for _, instance in particles:GetChildren() do
+	task.spawn(added, instance)
+end
+
 return nil
