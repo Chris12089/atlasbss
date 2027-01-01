@@ -5,7 +5,6 @@ const Listeners = require("@s/core/listeners")
 const Services = require("@s/services")
 const CoreGui = Services.CoreGui
 const UserInputService = Services.UserInputService
-const WaitWhile = Services.WaitWhile
 
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
@@ -22,14 +21,6 @@ const SetupWindow = require("@s/library/elements/window")
 const RenderSchema = require("@s/library/render_schema")
 
 return function(title_text: string): Types.UI
-	if _G.atlas then
-		_G.atlas:Destroy()
-
-		WaitWhile(function()
-			return _G.atlas ~= nil
-		end, 3)
-	end
-
 	const screen = Instance.new("ScreenGui")
 	screen.DisplayOrder = -1
 	screen.ScreenInsets = Enum.ScreenInsets.None
