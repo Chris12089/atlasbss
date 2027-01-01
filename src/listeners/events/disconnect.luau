@@ -94,6 +94,13 @@ const function JoinPrivateServer(): boolean
 
 	setthreadidentity(identity)
 
+	-- Delta creates the join attempt but never runs it, so teleport to the target ourselves.
+	if ok and typeof(err) == "string" then
+		pcall(function()
+			TeleportService:TeleportToPlaceInstance(game.PlaceId, err, Player)
+		end)
+	end
+
 	if not ok then
 		const notify = assert(State.Notify)
 		notify("Private Server", `Failed to join private server: {err}`, { Type = "error" })
