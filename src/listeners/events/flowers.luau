@@ -27,6 +27,11 @@ const function added(instance: Instance)
 			end
 		elseif name == "Sparkles" then
 			Sparkles[parent] = {}
+
+			if StateConfig.sparkles then
+				Manager.EnabledTasks.sparkles = true
+				Manager.CancelTask2("sparkles")
+			end
 		end
 	end
 end
@@ -53,15 +58,19 @@ end
 return function()
 	if not StateConfig.leaves then
 		table.clear(Leaves)
-		table.clear(Sparkles)
-		Manager.EnabledTasks.leaves = nil
 	end
+	Manager.EnabledTasks.leaves = StateConfig.leaves or nil
+
+	if not StateConfig.sparkles then
+		table.clear(Sparkles)
+	end
+	Manager.EnabledTasks.sparkles = StateConfig.sparkles or nil
 
 	if not StateConfig.ant and not StateConfig.quest_ants then
 		table.clear(AntFire)
 	end
 
-	const enabled = StateConfig.leaves or StateConfig.ant or StateConfig.quest_ants
+	const enabled = StateConfig.leaves or StateConfig.sparkles or StateConfig.ant or StateConfig.quest_ants
 
 	if enabled and not Listeners.Get("flowers1") then
 		const flowers = workspace:FindFirstChild("Flowers")

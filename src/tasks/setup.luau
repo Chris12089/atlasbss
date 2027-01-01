@@ -28,6 +28,7 @@ require("@s/tasks/main/interrupt")
 require("@s/tasks/main/mobs")
 require("@s/tasks/main/planters")
 require("@s/tasks/main/claim_quests")
+require("@s/tasks/main/fireflies")
 require("@s/tasks/main/progression")
 require("@s/tasks/main/hidden_stickers")
 require("@s/tasks/main/quests_priority")
@@ -76,6 +77,7 @@ require("@s/tasks/farm/falling/coconuts")
 require("@s/tasks/farm/particles/lobs")
 require("@s/tasks/farm/tokens/token_link")
 require("@s/tasks/farm/tokens/prio_token")
+require("@s/tasks/farm/particles/sparkles")
 require("@s/tasks/farm/plane/clouds")
 require("@s/tasks/farm/particles/blooms")
 require("@s/tasks/farm/plane/fuzz_bombs")
@@ -108,6 +110,7 @@ export type TaskName =
 	| "mobs"
 	| "planters"
 	| "claim_quests"
+	| "fireflies"
 	| "progression"
 	| "hidden_stickers"
 	| "quests_priority"
@@ -154,6 +157,7 @@ export type TaskName =
 	| "lobs"
 	| "token_link"
 	| "prio_token"
+	| "sparkles"
 	| "clouds"
 	| "blooms"
 	| "fuzz_bombs"

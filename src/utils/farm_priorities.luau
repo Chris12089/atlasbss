@@ -12,6 +12,7 @@ const titles: { [Types.TaskName]: string? } = {
 	lobs = "Lobs",
 	token_link = "Token Link",
 	prio_token = "Priority Tokens",
+	sparkles = "Sparkles",
 	clouds = "Clouds",
 	blooms = "Blooms",
 	fuzz_bombs = "Fuzz Bombs",
