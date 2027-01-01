@@ -47,6 +47,7 @@ export type SchemaSpace = {
 }
 
 export type LabelOptions = {
+	read Lines: number?,
 	read Indent: boolean?,
 	read ShowIf: ShowIf?,
 }

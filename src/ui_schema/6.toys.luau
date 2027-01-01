@@ -157,21 +157,6 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		--todo auto blender
 	}),
 
-	--[[ UI.Folder("Progression", {
-		UI.Label("Documentation and hive features are not done yet"),
-		UI.Label("Default route is blue."),
-
-		UI.Switch("Auto Progression", "prog", false),
-		UI.TextBox("Import Route", "prog_import", nil, { Clear = true, Width = 200 }),
-		UI.Button("Export Route", "prog_export"),
-		UI.Button("Reset Route", "prog_reset"),
-		UI.Space(10),
-
-		UI.Label("Next hive slot: 0?", "prog_next_slot"),
-		UI.Label("Next item: ?", "prog_next_item"),
-		UI.Label("Requirements: ?", "prog_reqs"),
-	}), ]]
-
 	--todo pathfinding moon amulet
 	--[[ UI.Folder("Auto Moon Amulet", {
 		UI.Switch("Auto Moon Amulet", "moon_amulet", false, {

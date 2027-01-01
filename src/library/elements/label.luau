@@ -20,6 +20,10 @@ return function(parent: Instance, text: string, id: string?, options: Types.Labe
 
 	const label = label_instance:Clone()
 	label.Text = text
+	if options and options.Lines then
+		label.TextWrapped = true
+		label.Size = UDim2.new(1, 0, 0, 17 * options.Lines)
+	end
 
 	if id then
 		Config.GetEvents(id).Update = function(new_text)
