@@ -2,6 +2,7 @@ const Types = require("@s/types")
 export type CacheNumberMap = { [string]: number? }
 
 export type CacheTotals = {
+	SharedJellyBeans: number?,
 	GBCRem: number?,
 	Kills: CacheNumberMap,
 	QuestPoolCounts: { [string]: number },
