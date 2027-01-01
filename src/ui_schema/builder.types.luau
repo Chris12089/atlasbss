@@ -28,6 +28,7 @@ export type SchemaNavBar = {
 }
 
 export type FolderOptions = {
+	read SessionPanel: boolean?,
 	read Right: boolean?,
 	read Enabled: boolean?,
 	read Enabled_D: boolean?,

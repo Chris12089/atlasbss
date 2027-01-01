@@ -1,3 +1,4 @@
+const Activity = require("@s/features/activity_clock")
 const Types = require("@s/types")
 const Remotes = require("@s/remotes")
 
@@ -36,6 +37,7 @@ end
 
 const function Reset()
 	Session.Start = os.clock()
+	Activity.Reset(Session.Start)
 	Session.Honey = 0
 	Session.Inventory = GetInventory()
 end

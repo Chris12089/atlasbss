@@ -8,6 +8,8 @@ const OnChange = Config.OnChange
 const Session = require("@s/features/session")
 const SessionState = Session.State
 
+const RefreshTime = require("@s/features/time_breakdown")
+
 const format = require("@s/utils/format")
 const FormatNum = format.FormatNum
 const FormatTime = format.FormatTime
@@ -48,6 +50,8 @@ Tasks.Add("home", function()
 	while true do
 		const now = os.clock()
 		const elapsed = now - SessionState.Start
+
+		RefreshTime(now)
 
 		const current_honey = honey.Value
 		const delta = current_honey - last_honey
