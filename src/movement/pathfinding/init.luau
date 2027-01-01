@@ -102,10 +102,12 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		then require("@s/movement/pathfinding/draw_route")
 		else nil
 
+	-- Retry from the actual landing position without reusing a failed optional shortcut.
+	local skip_glides = false
 	for attempt = 0, 2 do
 		-- stylua: ignore start
 		Walk.WaitUntilLanded(character, humanoid)
-		if Stopped(humanoid) then return false end
+		if Stopped(humanoid) or State.Character ~= character or State.Root ~= root then return false end
 		-- stylua: ignore end
 
 		const walk_path = if waypoints and attempt == 0
@@ -131,7 +133,9 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			return false
 		end
 
-		const path = if StateConfig.glider then GetGliderRoute(root.Position, walk_path) else walk_path
+		const path = if StateConfig.glider and not skip_glides
+			then GetGliderRoute(root.Position, walk_path)
+			else walk_path
 		const overlay = if draw_route then draw_route.Draw(root.Position, path) else nil
 		local success = true
 
@@ -146,6 +150,9 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 
 			if label ~= "" and not should_jump then
 				if RunCustomPath(label, point.Position) == false then
+					if label == "Glide" then
+						skip_glides = true
+					end
 					success = false
 					break
 				end
@@ -193,6 +200,9 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			draw_route.Clear(overlay)
 		end
 
+		if State.Character ~= character or State.Root ~= root then
+			return false
+		end
 		if success or Stopped(humanoid) then
 			return success
 		end
