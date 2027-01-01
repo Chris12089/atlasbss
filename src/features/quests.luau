@@ -177,8 +177,8 @@ const function compare(a: QuestData, b: QuestData): boolean
 	return (a.Amount or math.huge) < (b.Amount or math.huge)
 end
 
-const function Refresh()
-	if os.clock() - last_refresh < REFRESH_INTERVAL then
+const function Refresh(force: boolean?)
+	if not force and os.clock() - last_refresh < REFRESH_INTERVAL then
 		return
 	end
 
