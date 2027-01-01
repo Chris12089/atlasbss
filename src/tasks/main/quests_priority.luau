@@ -223,6 +223,11 @@ Manager.Add("quests_priority", function(context)
 end)
 
 const function refresh()
+	-- Keep the partner ID, but never leave a hidden sync switch enabled.
+	if not Config.State.quest_share_beans and Config.Values.bean_sync then
+		Config.Set("bean_sync", false, true)
+	end
+
 	generation += 1
 	retry_delay = 90
 	next_check = 0
@@ -230,6 +235,7 @@ const function refresh()
 	Manager.EnabledTasks.quests_priority = Config.Values.bean_sync == true
 end
 
+Config.OnChange("quest_share_beans", refresh)
 Config.OnChange("bean_partner", refresh)
 Config.OnChange("bean_sync", function()
 	uses = 0
