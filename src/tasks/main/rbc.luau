@@ -26,6 +26,9 @@ require("@s/listeners/events/rbc")
 const MENU_DELAY = 0.5
 --the amulet popup ignores its buttons for the first half second
 const AMULET_DELAY = 0.7
+--UNVERIFIED: tries before the popup is hidden by force, and the time between them
+const AMULET_MAX_PRESSES = 3
+const AMULET_RETRY = 2
 const START_TIMEOUT = 15
 const MAX_START_ATTEMPTS = 4
 const GOLD_COG_TIME = 120
@@ -42,6 +45,7 @@ local next_pass = 0
 local notified: string?
 local unknown_since: number?
 local amulet_seen: number?
+local amulet_presses = 0
 
 const function wait_for(seconds: number, let_others_run: boolean?)
 	next_action = os.clock() + seconds
@@ -86,6 +90,14 @@ const function keep_old_amulet()
 
 	if button and button:IsA("GuiButton") then
 		firesignal(button.MouseButton1Click)
+	end
+end
+
+--- Last resort when pressing No did nothing, only hides the popup on this client
+const function hide_amulet_popup()
+	const popup = ScreenGui:FindFirstChild("RewardsPopUp")
+	if popup and popup:IsA("GuiObject") then
+		popup.Visible = false
 	end
 end
 
@@ -519,15 +531,26 @@ Manager.Add("rbc", function(context)
 			amulet_seen = seen
 
 			if now - seen >= AMULET_DELAY then
-				status("Keeping your old amulet")
-				keep_old_amulet()
-				amulet_seen = nil
+				if amulet_presses >= AMULET_MAX_PRESSES then
+					--the game's button can get stuck after an error, then only a rejoin closed it, so hide it here
+					hide_amulet_popup()
+					notify("The amulet popup was stuck, closed it")
+					amulet_presses = 0
+					amulet_seen = nil
+				else
+					status("Keeping your old amulet")
+					keep_old_amulet()
+					amulet_presses += 1
+					--the button ignores clicks while it is closing
+					amulet_seen = now + AMULET_RETRY - AMULET_DELAY
+				end
 				wait_for(1)
 			end
 			return false
 		end
 	else
 		amulet_seen = nil
+		amulet_presses = 0
 	end
 
 	--menus come first, the round state isn't reliable while one is open
