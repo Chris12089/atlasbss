@@ -5,6 +5,7 @@ const Items = require("@s/listeners/state").Items
 const Bucket = Items.Precise
 
 const StateConfig = require("@s/core/config").State
+const Marking = require("@s/tasks/farm/red/marking")
 const Hit = require("@s/tasks/farm/utils/hit")
 
 const FarmParticle = require("@s/movement").FarmParticle
@@ -83,7 +84,7 @@ Manager.Add("xflame_lineup", function(context)
 		nearestd = distance
 	end
 
-	if not nearest or not FarmParticle(nearest, 6, Bucket, id, nil, true) then
+	if not nearest or not FarmParticle(nearest, Marking.TOUCH_RANGE, Bucket, id, nil, true) then
 		return true
 	end
 

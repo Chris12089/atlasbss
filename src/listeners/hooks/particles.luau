@@ -37,6 +37,9 @@ const server_time = workspace.ServerTime
 const clock = os.clock
 
 const Events = require("@s/remotes").Events
+const Marking = require("@s/tasks/farm/red/marking")
+const Hit = require("@s/tasks/farm/utils/hit")
+
 const func = getconnections(Events.LocalFX.OnClientEvent)[1].Function
 local original: (...unknown) -> ...unknown
 
@@ -271,7 +274,27 @@ const function on_event(name: string, t: unknown): ...unknown
 					EnabledTasks.precise = true
 					EnabledTasks.precise_avoid = true
 					EnabledTasks.precise_maintain = true
-					CancelTask2("precise_avoid")
+
+					const t2 = State.Task2
+					const current = Context.Precise
+
+					if t2 and t2.Name == "precise" and current then
+						-- finish the current target first, unless the new one is on the way to the mark target
+						if
+							current.Action == "Purple"
+							and Hit({ [pos] = Marking.AVOID_RANGE }, State.Root.Position, current.Pos)
+						then
+							Context.Cancelled2 = true
+						end
+					elseif t2 and Marking.IsMarking(field) then
+						-- other targets are avoided already, which keeps CancelTask2 from stopping the walk
+						const prio = Manager.Priorities.precise_avoid
+						if t2.Name == "xflame" or prio and prio < (Context.Priority or t2.Priority) then
+							Context.Cancelled2 = true
+						end
+					else
+						CancelTask2("precise_avoid")
+					end
 				end
 			end
 

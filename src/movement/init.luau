@@ -198,7 +198,10 @@ const function FarmParticle<K, V>(
 		const dz = pos.Z - player_pos.Z
 		const distance = dx * dx + dz * dz
 
-		if distance < range_sq then
+		-- a target is done as soon as the game activates it
+		const particle: any = if collect and bucket and id then bucket[id] else nil
+
+		if distance < range_sq or particle and particle.Touched then
 			if cloud then
 				const now = workspace:GetServerTimeNow()
 				for _, v in CLOUD_BOOSTS do
