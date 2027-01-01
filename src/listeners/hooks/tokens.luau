@@ -1,6 +1,7 @@
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 
+const IsMobLoot = require("@s/features/mob_loot").IsLoot
 const FindField = require("@s/movement/field").Find
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
 
@@ -97,12 +98,17 @@ const function on_event(name: string, t: unknown): ...unknown
 				end
 			end
 
+			if (bucket1 == field_bucket.Token or bucket1 == field_bucket.TreatToken) and IsMobLoot(pos) then
+				bucket1 = field_bucket.PriorityToken
+			end
+
 			bucket1[id] = value
 			if bucket2 then
 				bucket2[id] = pos
 			end
 
 			TokensIdMap[id] = {
+				Start = os.clock(),
 				End = os.clock() + dur,
 				Bucket1 = bucket1,
 				Bucket2 = bucket2,

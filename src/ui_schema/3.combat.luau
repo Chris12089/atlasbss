@@ -65,6 +65,10 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	UI.Folder("Monsters", {
 		UI.Switch("Auto Avoid Mobs", "avoid_mobs", true),
 		UI.Switch("Auto Kill Aphid", "aphid", true),
+		UI.Switch("Collect Aphid Loot", "aphid_loot", true, {
+			Tooltip = "Also takes the honey and treats they drop",
+			Indent = true,
+		}),
 		UI.Switch("Auto Kill Ladybug", "ladybug", false),
 		UI.Switch("Auto Kill Rhino Beetle", "beetle", false),
 		UI.Switch("Auto Kill Spider", "spider", false),
