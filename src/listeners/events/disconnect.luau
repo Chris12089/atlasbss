@@ -81,10 +81,18 @@ const function JoinPrivateServer(): boolean
 		end
 	end
 
-	const ok, err = pcall(ExperienceService.LaunchExperience, ExperienceService, {
-		placeId = game.PlaceId,
-		linkCode = code,
-	})
+	-- LaunchExperience is RobloxScriptSecurity, callable only at identity 8
+	const identity = getthreadidentity()
+	setthreadidentity(8)
+
+	const ok, err = pcall(function()
+		return ExperienceService.LaunchExperience(ExperienceService, {
+			placeId = game.PlaceId,
+			linkCode = code,
+		})
+	end)
+
+	setthreadidentity(identity)
 
 	if not ok then
 		const notify = assert(State.Notify)
@@ -229,6 +237,12 @@ OnChange("private_server_join", function()
 	if StateConfig.private_server_link == "" then
 		const notify = assert(State.Notify)
 		notify("Private Server", "Add a private server link first", { Type = "error" })
+		return
+	end
+
+	if not get_link_code(StateConfig.private_server_link) then
+		const notify = assert(State.Notify)
+		notify("Private Server", "The link needs to have privateServerLinkCode in it", { Type = "error" })
 		return
 	end
 
