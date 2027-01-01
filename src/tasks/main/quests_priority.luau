@@ -108,7 +108,7 @@ Manager.Add("quests_priority", function(context)
 			and not context.Cancelled2
 			and State.Humanoid == humanoid
 			and humanoid.Health > 0
-			and partner.Parent == Services.Players
+			and partner.Parent ~= nil
 			and partner.Character == character
 			and root.Parent == character
 			and health.Parent == character
