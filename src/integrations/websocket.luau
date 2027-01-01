@@ -67,8 +67,12 @@ const function GetHoneyImage(data: { [string]: string | number }): string?
 	return image
 end
 
+const sync_alts = require("@s/integrations/alt_sync")
 Field.OnFollow(function(name)
-	Send({ type = "farm_field", field = name })
+	if StateFollow.Followed then
+		Send({ type = "farm_field", field = name })
+	end
+	sync_alts(name)
 end)
 
 const function FollowPlayer()
