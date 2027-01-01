@@ -4,63 +4,36 @@ const Config = require("@s/core/config")
 const Services = require("@s/services")
 const TweenService = Services.TweenService
 
+const Icons = require("@s/utils/constants/dropdown_icons")
 const ShowIf = require("@s/library/show_if")
+
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
 const AddPadding = Utils.AddPadding
 const AddListLayout = Utils.AddListLayout
 
 local dropdown_instance: Frame?
-local option_instance: TextButton?
+local option_instance: OptionButton?
 
-const SELECTED_ICON = `  {utf8.char(10003)}  `
-
---todo move these
-const FIELD_TEXTURES = {
-	["Dandelion Field"] = "rbxassetid://2908769047",
-	["Sunflower Field"] = "rbxassetid://2908769405",
-	["Mushroom Field"] = "rbxassetid://2908769124",
-	["Clover Field"] = "rbxassetid://2908768973",
-	["Blue Flower Field"] = "rbxassetid://2908768899",
-	["Bamboo Field"] = "rbxassetid://2908768829",
-	["Spider Field"] = "rbxassetid://2908769301",
-	["Strawberry Field"] = "rbxassetid://2908769330",
-	["Pineapple Patch"] = "rbxassetid://2908769153",
-	["Stump Field"] = "rbxassetid://2908769372",
-	["Cactus Field"] = "rbxassetid://2908768937",
-	["Pumpkin Patch"] = "rbxassetid://2908769220",
-	["Pine Tree Forest"] = "rbxassetid://2908769190",
-	["Rose Field"] = "rbxassetid://2908818982",
-	["Mountain Top Field"] = "rbxassetid://2908769086",
-	["Coconut Field"] = "rbxassetid://2908769010",
-	["Pepper Patch"] = "http://www.roblox.com/asset/?id=3835712489",
-	None = "rbxassetid://10747384394",
+type OptionButton = TextButton & {
+	read Check: TextLabel,
+	read Caption: TextLabel,
 }
 
-const PLANTER_TEXTURES = {
-	["Paper Planter"] = "rbxassetid://8310368347",
-	["Ticket Planter"] = "rbxassetid://8346910600",
-	["Sticker Planter"] = "rbxassetid://15742519363",
-	["Festive Planter"] = "rbxassetid://8310370747",
-	["Plastic Planter"] = "rbxassetid://8284642158",
-	["Candy Planter"] = "rbxassetid://8284643507",
-	["Red Clay Planter"] = "rbxassetid://8284644329",
-	["Blue Clay Planter"] = "rbxassetid://8284645953",
-	["Tacky Planter"] = "rbxassetid://8284648621",
-	["Pesticide Planter"] = "rbxassetid://8284650236",
-	["Petal Planter"] = "rbxassetid://8284657454",
-	["Heat-Treated Planter"] = "rbxassetid://8284652694",
-	["Hydroponic Planter"] = "rbxassetid://8284655951",
-	["The Planter Of Plenty"] = "rbxassetid://8310373847",
-	None = "rbxassetid://10747384394",
-}
-
-const DRIVES_TEXTURES = {
-	Blue = "rbxassetid://11782096305",
-	Red = "rbxassetid://11782094454",
-	White = "rbxassetid://11782092199",
-	Glitched = "rbxassetid://11782097887",
-}
+const function add_caption(button: TextButton, left: number, right: number)
+	const caption = Instance.new("TextLabel")
+	caption.Name = "Caption"
+	caption.BackgroundTransparency = 1
+	caption.Font = button.Font
+	caption.TextColor3 = button.TextColor3
+	caption.TextSize = button.TextSize
+	caption.TextTruncate = Enum.TextTruncate.AtEnd
+	caption.TextXAlignment = Enum.TextXAlignment.Left
+	caption.Text = ""
+	caption.Position = UDim2.fromOffset(left, 0)
+	caption.Size = UDim2.new(1, -left - right, 1, 0)
+	caption.Parent = button
+end
 
 const function clone_dropdown()
 	if not dropdown_instance then
@@ -78,7 +51,8 @@ const function clone_dropdown()
 		button.Font = Enum.Font.GothamBold
 		button.TextColor3 = Color3.fromRGB(200, 200, 200)
 		button.TextSize = 13
-		button.TextXAlignment = Enum.TextXAlignment.Left
+		button.Text = ""
+		add_caption(button, 10, 25)
 		button.Size = UDim2.new(1, 0, 0, 20)
 		AddCorner(button, 4)
 		button.Parent = frame
@@ -87,7 +61,7 @@ const function clone_dropdown()
 		indicator.BackgroundTransparency = 1
 		indicator.Image = Utils.Indicator
 		indicator.Rotation = 180
-		indicator.Position = UDim2.new(1, -20, 0, 3)
+		indicator.Position = UDim2.new(1, -20, 0.5, -7.5)
 		indicator.Size = UDim2.fromOffset(15, 15)
 		indicator.Parent = button
 
@@ -135,7 +109,7 @@ const function clone_dropdown()
 		search_box.Size = UDim2.new(1, -8, 0, 20)
 		search_box.Visible = false
 		AddCorner(search_box, 4)
-		AddPadding(search_box, { Left = 7 })
+		AddPadding(search_box, { Left = 6, Right = 6 })
 		search_box.Parent = box
 
 		const list = Instance.new("ScrollingFrame")
@@ -154,21 +128,15 @@ const function clone_dropdown()
 
 	return (dropdown_instance :: Frame & {
 		read TextButton: TextButton & {
-			read UICorner: UICorner,
+			read Caption: TextLabel,
 			read ImageLabel: ImageLabel,
 			read Frame: Frame & {
-				read UICorner: UICorner,
-				read UIPadding: UIPadding,
 				read TextLabel: TextLabel,
 			},
 		},
 		read Frame: Frame & {
-			read UICorner: UICorner,
 			read TextBox: TextBox,
-			read ScrollingFrame: ScrollingFrame & {
-				read UICorner: UICorner,
-				read UIListLayout: UIListLayout,
-			},
+			read ScrollingFrame: ScrollingFrame,
 		},
 	}):Clone()
 end
@@ -178,14 +146,25 @@ const function clone_option()
 		return option_instance:Clone()
 	end
 
-	const button = Instance.new("TextButton")
+	const button = Instance.new("TextButton") :: OptionButton
 	button.AutoButtonColor = false
 	button.BackgroundTransparency = 1
 	button.BorderSizePixel = 0
 	button.Font = Enum.Font.GothamBold
 	button.TextColor3 = Color3.fromRGB(200, 200, 200)
 	button.TextSize = 14
-	button.TextXAlignment = Enum.TextXAlignment.Left
+	button.Text = ""
+	add_caption(button, 24, 10)
+	const check = Instance.new("TextLabel")
+	check.Name = "Check"
+	check.BackgroundTransparency = 1
+	check.Font = button.Font
+	check.TextSize = button.TextSize
+	check.TextColor3 = button.TextColor3
+	check.Text = utf8.char(10003)
+	check.Position = UDim2.fromOffset(4, 0)
+	check.Size = UDim2.fromOffset(16, 20)
+	check.Parent = button
 	button.Size = UDim2.new(1, 0, 0, 20)
 	AddCorner(button, 4)
 
@@ -241,7 +220,12 @@ return function(
 	const multiple = settings.Multiple == true or settings.Blacklist == true
 	const blacklist = settings.Blacklist == true
 	const clear = settings.Clear == true
-	const has_icons = settings.Field or settings.Planter or settings.Drives
+
+	const icons = if settings.Field
+		then Icons.Field
+		elseif settings.Planter then Icons.Planter
+		elseif settings.Drives then Icons.Drives
+		else nil
 
 	const instance = clone_dropdown()
 	ShowIf.Bind(instance, settings.ShowIf)
@@ -257,7 +241,7 @@ return function(
 	const search_box = box.TextBox
 
 	if settings.Full then
-		instance.Size = UDim2.new(1, -20, 0, 20)
+		instance.Size = UDim2.new(1, 0, 0, 20)
 	elseif settings.Width then
 		instance.Size = UDim2.fromOffset(settings.Width, 20)
 	end
@@ -272,13 +256,17 @@ return function(
 
 		box.Position = UDim2.fromOffset(22, 24)
 		button.Position = UDim2.fromOffset(22, 0)
+		button.Size = UDim2.new(1, -22, 0, 20)
+		if not settings.Full then
+			instance.Size = UDim2.fromOffset(instance.Size.X.Offset + 22, 20)
+		end
 	end
 
 	local is_open = false
 	local search_query = ""
 	local current_value = if clear then nil else initial_value
 
-	const option_buttons: { TextButton } = {}
+	const option_buttons: { OptionButton } = {}
 	const search_labels: { string } = {}
 
 	const function is_selected(value: string): boolean
@@ -301,24 +289,18 @@ return function(
 
 			badge.Visible = true
 			badge_label.Text = `{count}/{#choices}`
-			button.Text = `   {title}`
+			button.Caption.Text = title
+
+			const width =
+				Services.TextService:GetTextSize(badge_label.Text, 11, badge_label.Font, Vector2.new(500, 20)).X
+			button.Caption.Size = UDim2.new(1, -50 - width, 1, 0)
 		else
 			const selected = if type(current_value) == "string" then current_value else nil
-			button.Text = if selected then `   {title}: {selected}` else `   {title}`
+			button.Caption.Text = if selected then `{title}: {selected}` else title
 		end
 
 		for _, option_btn in option_buttons do
-			const value = option_btn.Name
-			const selected = is_selected(value)
-			const icon = if has_icons then option_btn:FindFirstChildOfClass("ImageLabel") else nil
-
-			const text = if selected then SELECTED_ICON else "      "
-			const icon_padding = if icon and selected then "     " else ""
-			option_btn.Text = text .. icon_padding .. value
-
-			if icon then
-				icon.Position = UDim2.new(0, if selected then 20 else 5, 0.5, -7.5)
-			end
+			option_btn.Check.Visible = is_selected(option_btn.Name)
 		end
 	end
 
@@ -361,28 +343,27 @@ return function(
 			Rotation = if open then 90 else 180,
 		}):Play()
 
-		const has_search = #choices > 8
+		const search_height = if open and #choices > 8 then 28 else 0
 		const content_height = if open then visible_count * 20 else 0
 		const list_height = math.min(content_height, 160)
+		const box_height = search_height + list_height
+
+		list.Position = UDim2.fromOffset(0, search_height)
 		list.Size = UDim2.new(1, 0, 0, list_height)
 		update_scroll(content_height, list_height)
 
-		list.Position = UDim2.fromOffset(0, if has_search then 28 else 0)
-		search_box.Visible = open and has_search
+		search_box.Visible = search_height > 0
 		list.Visible = open
-
-		const open_box_height = (if has_search then 28 else 0) + list_height
-		box.Size = UDim2.new(1, 0, 0, if open then open_box_height else 0)
+		box.Size = UDim2.new(1, button.Size.X.Offset, 0, box_height)
 
 		-- stylua: ignore start
-		const target_height = if open then 24 + open_box_height else 20
+		const target_height = if open then 24 + box_height else 20
 		if on_height_changed then on_height_changed(target_height) end
 		-- stylua: ignore end
 
-		const tween = TweenService:Create(instance, Utils.LayoutTween, {
+		TweenService:Create(instance, Utils.LayoutTween, {
 			Size = UDim2.new(instance.Size.X.Scale, instance.Size.X.Offset, 0, target_height),
-		})
-		tween:Play()
+		}):Play()
 	end
 
 	const function set_value(value: Types.ConfigValue, notify: boolean?)
@@ -416,6 +397,40 @@ return function(
 		end
 	end
 
+	const function create_option(value: string): OptionButton
+		const option_btn = clone_option()
+		option_btn.Name = value
+
+		const caption = option_btn.Caption
+		caption.Text = value
+
+		if icons then
+			caption.Position = UDim2.fromOffset(43, 0)
+			caption.Size = UDim2.new(1, -53, 1, 0)
+
+			const image = icons[value]
+			if image then
+				const icon = Instance.new("ImageLabel")
+				icon.BackgroundTransparency = 1
+				icon.Image = image
+				icon.Size = UDim2.fromOffset(15, 15)
+				icon.Position = UDim2.new(0, 23, 0.5, -7.5)
+				icon.ZIndex = 2
+				icon.Parent = option_btn
+			end
+		end
+
+		-- stylua: ignore start
+		option_btn.MouseEnter:Connect(function() option_btn.BackgroundTransparency = 0 end)
+		option_btn.MouseLeave:Connect(function() option_btn.BackgroundTransparency = 1 end)
+		option_btn.Activated:Connect(function() select_option(value) end)
+		-- stylua: ignore end
+
+		Utils.BindMainColor(option_btn)
+		option_btn.Parent = list
+		return option_btn
+	end
+
 	if settings.Values or #choices > 8 then
 		search_box:GetPropertyChangedSignal("Text"):Connect(function()
 			if is_open then
@@ -447,28 +462,13 @@ return function(
 		end
 
 		if settings.Values then
-			const values = settings.Values()
-			const new_choices = get_values(values, settings.Start)
-
-			local changed = #new_choices ~= #choices
-			if not changed then
-				for index, value in new_choices do
-					if choices[index] ~= value then
-						changed = true
-						break
-					end
-				end
-			end
-
-			if changed then
-				choices = new_choices
-				refresh_options = true
-			end
+			choices = get_values(settings.Values(), settings.Start)
+			refresh_options = true
 		end
 
 		if refresh_options then
 			const has_search = #choices > 8
-			const existing: { [string]: TextButton? } = {}
+			const existing: { [string]: OptionButton? } = {}
 
 			for _, option_btn in option_buttons do
 				existing[option_btn.Name] = option_btn
@@ -482,45 +482,11 @@ return function(
 					search_labels[index] = string.lower(value)
 				end
 
-				const old_option_btn = existing[value]
-				if old_option_btn then
-					old_option_btn.LayoutOrder = index
-					option_buttons[index] = old_option_btn
-					existing[value] = nil
-				else
-					const option_btn = clone_option()
-					option_buttons[index] = option_btn
+				const option_btn = existing[value] or create_option(value)
+				existing[value] = nil
 
-					option_btn.Name = value
-					Utils.BindMainColor(option_btn)
-					option_btn.LayoutOrder = index
-					option_btn.Parent = list
-
-					if has_icons then
-						-- stylua: ignore
-						const image = if settings.Field then FIELD_TEXTURES[value]
-							elseif settings.Planter then PLANTER_TEXTURES[value]
-							else DRIVES_TEXTURES[value]
-
-						if image then
-							const icon = Instance.new("ImageLabel")
-							icon.BackgroundTransparency = 1
-							icon.Image = image
-							icon.Size = UDim2.fromOffset(15, 15)
-							icon.ZIndex = 2
-							icon.Parent = option_btn
-						end
-					end
-
-					-- stylua: ignore start
-					option_btn.MouseEnter:Connect(function() option_btn.BackgroundTransparency = 0 end)
-					option_btn.MouseLeave:Connect(function() option_btn.BackgroundTransparency = 1 end)
-					-- stylua: ignore end
-
-					option_btn.Activated:Connect(function()
-						select_option(value)
-					end)
-				end
+				option_btn.LayoutOrder = index
+				option_buttons[index] = option_btn
 			end
 
 			-- stylua: ignore

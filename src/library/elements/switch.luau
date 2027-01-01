@@ -15,9 +15,8 @@ const GROUP_ID = 3982592
 local switch_instance: SwitchInstance?
 
 export type SwitchInstance = Frame & {
-	read TextButton: TextButton & {
-		read TextLabel: TextLabel,
-	},
+	read TextButton: TextButton,
+	read TextLabel: TextLabel,
 }
 
 const function clone_switch()
@@ -27,7 +26,7 @@ const function clone_switch()
 
 	const frame = Instance.new("Frame") :: SwitchInstance
 	frame.BackgroundTransparency = 1
-	frame.Size = UDim2.new(1, -20, 0, 20)
+	frame.Size = UDim2.new(1, 0, 0, 20)
 
 	const switch = Instance.new("TextButton")
 	switch.AutoButtonColor = false
@@ -45,10 +44,9 @@ const function clone_switch()
 	label.Font = Enum.Font.GothamMedium
 	label.TextColor3 = Color3.fromRGB(200, 200, 200)
 	label.TextSize = 13
+	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.Position = UDim2.fromOffset(25, 0)
-	label.Size = UDim2.fromOffset(0, 20)
-	label.Parent = switch
+	label.Parent = frame
 
 	switch_instance = frame
 	return frame:Clone()
@@ -72,7 +70,7 @@ return function(
 	const text_btn = instance.TextButton
 	Utils.BindMainColor(text_btn)
 
-	const text_label = text_btn.TextLabel
+	const text_label = instance.TextLabel
 	text_label.Text = title
 
 	const indent = if options then options.Indent else nil
@@ -105,20 +103,19 @@ return function(
 		end)
 	end
 
-	if settings_action then
-		const label_x = if indent then 47 else 25
-		const right_inset = if tooltip then 43 else 24
-		text_label.Position = UDim2.fromOffset(label_x, 0)
-		text_label.Size = UDim2.new(1, -label_x - right_inset, 0, 20)
-		text_label.Parent = instance
+	const label_x = text_btn.Position.X.Offset + 25
+	const right_inset = (if settings_action then 24 else 0) + (if tooltip then 19 else 0)
+	text_label.Position = UDim2.fromOffset(label_x, 0)
+	text_label.Size = UDim2.new(1, -label_x - right_inset, 0, 20)
 
+	if settings_action then
 		const button = Instance.new("TextButton")
 		button.AutoButtonColor = false
 		button.BackgroundColor3 = Utils.ObjectColor
 		button.BackgroundTransparency = 0.35
 		button.BorderSizePixel = 0
 		button.Text = ""
-		button.Position = UDim2.new(1, -13, 0, 0)
+		button.Position = UDim2.new(1, -20, 0, 0)
 		button.Size = UDim2.fromOffset(20, 20)
 		AddCorner(button, 4)
 		button.Parent = instance
