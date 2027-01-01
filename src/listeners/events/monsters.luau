@@ -1,4 +1,5 @@
 const Types = require("@s/types")
+const MondoSchedule = require("@s/features/mondo_schedule")
 const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 
@@ -59,7 +60,7 @@ const function added(instance: Instance)
 		Items.Mondo = instance
 		EnabledTasks.avoid_mondo = true
 
-		if EnabledTasks.mondo then
+		if EnabledTasks.mondo and not MondoSchedule.Expired() then
 			Manager.CancelTask1("mondo")
 		end
 

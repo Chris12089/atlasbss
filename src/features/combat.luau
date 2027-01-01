@@ -137,12 +137,12 @@ const function register(
 					not current
 					or not Manager.EnabledTasks[id]
 					or now < check
-					or (now < retry and id ~= "vicious")
+					or (now < retry and id ~= "vicious" and id ~= "mondo")
 					or not active()
 				then
 					return
 				end
-				check = now + (if id == "vicious" then 0.1 elseif id == "windy" then 0.25 else 2)
+				check = now + (if id == "vicious" then 0.1 elseif id == "windy" or id == "mondo" then 0.25 else 2)
 				if
 					current.Priority > (Manager.Priorities[id] or math.huge)
 					and (resumeStamp ~= nil or pending[id] or wake())
@@ -230,6 +230,8 @@ export type Encounter = {
 	Select: () -> Model?,
 	Range: number?,
 	Limit: number?,
+	OnArrival: (() -> ())?,
+	Expired: (() -> boolean)?,
 	Loot: (() -> boolean)?,
 	Prepare: (() -> boolean)?,
 	Wake: (() -> boolean)?,
@@ -244,6 +246,13 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 		const spawner = spec.Spawner
 		const tracked = id == "windy" or id == "vicious" or id == "mondo"
 		local model = spec.Select()
+		if spec.Expired and spec.Expired() then
+			pending[id] = nil
+			if spec.Prepare and spec.Prepare() then
+				return 0
+			end
+			return nil
+		end
 		const previous = pending[id]
 		if
 			previous
@@ -386,6 +395,9 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			Field.Set(field)
 			const inField = Field.Find(State.Root.Position) == field
 			if inField then
+				if not arrived and spec.OnArrival then
+					spec.OnArrival()
+				end
 				arrived = true
 				lastProgress = os.clock()
 			elseif os.clock() - lastProgress > 45 then
@@ -434,6 +446,11 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			Heartbeat:Wait()
 		end
 
+		if spec.Expired and spec.Expired() and not killed() then
+			pending[id] = nil
+			assert(State.Console).Status(nil, spec.Name, "fight time reached, resuming queue")
+			return 0
+		end
 		if not running() then
 			return 0
 		end

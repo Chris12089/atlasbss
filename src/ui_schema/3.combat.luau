@@ -112,9 +112,18 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	UI.Folder("Mondo Chick", {
 		UI.Switch("Auto Kill Mondo Chick", "mondo", false),
 		UI.Switch("Collect Mondo Chick Loot", "mondo_loot", false),
-		UI.Slider("Time To Kill Mondo Chick At (minutes)", "mondo_time", 1, 15, 15),
-		UI.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false),
-		UI.Slider("Time Before Spawning (seconds)", "mondo_prep_time", 1, 60, 20, {
+		UI.Slider(
+			"Maximum Fight Time (minutes)",
+			"mondo_time",
+			1,
+			15,
+			15,
+			{ Tooltip = "Starts on arrival at Mountain Top with Mondo present. After the limit, skip this spawn." }
+		),
+		UI.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false, {
+			Tooltip = "With Auto Kill on, travel to Mountain Top before the hour. Preparation and travel do not use up fight time.",
+		}),
+		UI.Slider("Start Travel Before Spawn (seconds)", "mondo_prep_time", 1, 60, 20, {
 			Indent = true,
 			ShowIf = { Id = "mondo_prep" },
 		}),
