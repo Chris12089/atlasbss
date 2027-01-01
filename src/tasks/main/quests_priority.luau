@@ -28,6 +28,56 @@ local pending: Attempt? = nil
 local uses = 0
 local generation = 0
 local seen_since: number? = nil
+local yield_turn = false
+local credited = false
+local last_status = ""
+
+const function status(message: string)
+	if last_status == message or not Config.Values.bean_sync then
+		return
+	end
+	const update = Config.GetUpdateEvent("bean_sync_status")
+	if update then
+		update("Sync: " .. message)
+		last_status = message
+	end
+end
+
+const function partner_id(): number?
+	const raw = Config.Values.bean_partner
+	const id = if type(raw) == "string" and string.match(raw, "^%d+$") then tonumber(raw) else nil
+	if not id or id <= 0 or id > 9007199254740991 then
+		status("Enter a valid partner User ID")
+		return nil
+	end
+	if id == MY_ID then
+		status("Enter your alt's User ID")
+		return nil
+	end
+	return id
+end
+
+const function needs_beans(force: boolean?): boolean
+	if not Config.State.quest_enabled or not Config.State.quest_share_beans then
+		return false
+	end
+	Quests.Refresh(force)
+	for _, quest in Quests.State.Priority do
+		if quest.Type == "Share" then
+			credited = false
+			return true
+		end
+	end
+	return false
+end
+
+const function idle_status()
+	if credited and Config.State.quest_enabled then
+		status("Sharing complete")
+	else
+		status("Waiting to help")
+	end
+end
 
 const function changed(data: Types.ClientStatCache, attempt: Attempt): boolean
 	return (data.Eggs.JellyBeans or 0) < attempt.count
@@ -48,6 +98,8 @@ const function reconcile()
 	end
 	if (data.Totals.SharedJellyBeans or 0) > attempt.shared then
 		pending = nil
+		yield_turn = true
+		credited = true
 		retried = false
 		return
 	end
@@ -76,27 +128,41 @@ const function reconcile()
 	end)
 end
 
-const function can_share(): boolean
-	if pending or os.clock() < next_request then
+const function can_share(force: boolean?): boolean
+	if pending then
+		if pending.used then
+			status("Waiting for pickup credit")
+		elseif pending.checked or retried then
+			status("Use unconfirmed")
+		else
+			status("Checking use")
+		end
 		return false
 	end
-	if not Config.State.quest_enabled or not Config.State.quest_share_beans or uses >= 3 or os.clock() < next_use then
+	if not needs_beans(force) then
+		idle_status()
+		return false
+	end
+	if uses >= 3 then
+		status("Three-use limit reached")
+		return false
+	end
+	if os.clock() < next_request then
+		status("Waiting to retry")
 		return false
 	end
 
 	const data = Remotes.Cache()
 	const last = data.PlayerActiveTimes["Jelly Beans"]
-	if (data.Eggs.JellyBeans or 0) <= 0 or (last and workspace:GetServerTimeNow() - last < 31) then
+	if (data.Eggs.JellyBeans or 0) <= 0 then
+		status("Out of Jelly Beans")
 		return false
 	end
-
-	Quests.Refresh()
-	for _, quest in Quests.State.Priority do
-		if quest.Type == "Share" then
-			return true
-		end
+	if os.clock() < next_use or (last and workspace:GetServerTimeNow() - last < 31) then
+		status("Cooldown")
+		return false
 	end
-	return false
+	return true
 end
 
 const function distance(a: Vector3, b: Vector3): number
@@ -114,9 +180,8 @@ Manager.Add("quests_priority", function(context)
 	next_check = os.clock() + 0.3
 	reconcile()
 
-	const raw = Config.Values.bean_partner
-	const id = if type(raw) == "string" and string.match(raw, "^%d+$") then tonumber(raw) else nil
-	if not id or id <= 0 or id == MY_ID or id > 9007199254740991 then
+	const id = partner_id()
+	if not id then
 		return true
 	end
 
@@ -135,14 +200,21 @@ Manager.Add("quests_priority", function(context)
 		or not zone:IsA("BasePart")
 	then
 		seen_since = nil
+		status("Waiting for alt")
 		return true
 	end
 
-	-- Opposite request spots distinguish simultaneous requests. The lower ID shares first.
+	-- A second request spot lets the last sender yield without delaying a solo quest.
 	const center = zone.Position
 	const offset = Vector3.new(if MY_ID < id then 15 else -15, 0, 0)
-	const request = center + offset
-	const other = center - offset
+	const shift = Vector3.new(0, 0, 10)
+	const request = center + offset + (if yield_turn then shift else Vector3.zero)
+	const normal = center - offset
+	const deferred = normal + shift
+	local other = normal
+	if near(root.Position, deferred) then
+		other = deferred
+	end
 	const ready = center + Vector3.new(0, 0, 15)
 	const pickup = center + Vector3.new(0, 0, 5)
 	const challenge = center - Vector3.new(0, 0, 10)
@@ -158,6 +230,19 @@ Manager.Add("quests_priority", function(context)
 	end
 
 	local paired = false
+	local finished = false
+	local check_at = os.clock() + 0.5
+	const function still_needed(): boolean
+		if not helping and os.clock() >= check_at then
+			check_at = os.clock() + 0.5
+			if not needs_beans() then
+				finished = true
+				idle_status()
+				return false
+			end
+		end
+		return true
+	end
 	const version = generation
 	const humanoid = State.Humanoid
 	local deadline = os.clock() + 60
@@ -188,7 +273,7 @@ Manager.Add("quests_priority", function(context)
 		local armed = point ~= request or not near(root.Position, ready)
 		const timeout = if point == request then 30 else 10
 		const end_time = since + timeout
-		while active() and os.clock() < end_time do
+		while active() and os.clock() < end_time and still_needed() do
 			steer(point)
 			if not armed and not near(root.Position, ready) then
 				armed = true
@@ -198,9 +283,16 @@ Manager.Add("quests_priority", function(context)
 			elseif os.clock() - since >= seconds then
 				return true
 			end
-			if not helping and point == request and MY_ID > partner.UserId and near(root.Position, other) then
-				helping = true
-				return false
+			if not helping and point == request then
+				const partner_first = MY_ID > partner.UserId
+				const normal_wins = (yield_turn or partner_first) and near(root.Position, normal)
+				const deferred_wins = yield_turn and partner_first and near(root.Position, deferred)
+				if normal_wins or deferred_wins then
+					other = if normal_wins then normal else deferred
+					helping = true
+					status("Helping alt")
+					return false
+				end
 			end
 			Services.RunService.Heartbeat:Wait()
 		end
@@ -249,6 +341,7 @@ Manager.Add("quests_priority", function(context)
 			return
 		end
 		paired = true
+		status("Ready")
 		deadline = os.clock() + 30
 		const wait_until = os.clock() + 9
 		while active() and last_event == 0 and os.clock() < wait_until do
@@ -259,6 +352,8 @@ Manager.Add("quests_priority", function(context)
 			return
 		end
 
+		yield_turn = false
+		status("Collecting")
 		-- After spawn, keep collecting even if the sender is bumped away from center.
 		const finish = os.clock() + 20
 		while active() and os.clock() < finish do
@@ -296,6 +391,7 @@ Manager.Add("quests_priority", function(context)
 	end
 
 	const function share()
+		status("Confirming alt")
 		if not hold(center, pickup, 0.3) or not hold(challenge, confirm, 0.35) then
 			return
 		end
@@ -304,11 +400,15 @@ Manager.Add("quests_priority", function(context)
 		end
 		-- A helper that stopped at either marker cannot complete this return trip.
 		const expires = os.clock() + 4
-		if not hold(center, pickup, 0.05) or os.clock() >= expires or not can_share() or not active() then
+		if not hold(center, pickup, 0.05) or os.clock() >= expires or not active() then
+			return
+		end
+		if not can_share(true) then
+			finished = true
 			return
 		end
 		const data = Remotes.Cache()
-		if not near(root.Position, pickup) or not near(State.Root.Position, center) then
+		if not active() or not near(root.Position, pickup) or not near(State.Root.Position, center) then
 			return
 		end
 		paired = true
@@ -319,12 +419,22 @@ Manager.Add("quests_priority", function(context)
 			used = false,
 			checked = false,
 		}
+		status("Sharing")
 		next_use = os.clock() + 31
 		Remotes.Event.PlayerActivesCommand({ Name = "Jelly Beans" })
 		deadline = os.clock() + 24
 		local since = os.clock()
+		local checked_credit = false
 		while active() do
 			reconcile()
+			if not pending and not checked_credit then
+				checked_credit = true
+				if not needs_beans(true) then
+					idle_status()
+					break
+				end
+				status("Waiting for alt")
+			end
 			if pending or not near(root.Position, ready) then
 				since = os.clock()
 			elseif os.clock() - since >= 0.5 then
@@ -336,10 +446,12 @@ Manager.Add("quests_priority", function(context)
 	end
 
 	const function meet()
+		status("Travelling to Sunflower")
 		if not active() or not Movement.Move(center, FIELD) or not active() then
 			return
 		end
 
+		status(if helping then "Helping alt" else "Waiting for alt")
 		if not helping and hold(request, ready, 0.7) then
 			share()
 		elseif helping and hold(ready, other, 0.15) and hold(ready, center, 0.4) then
@@ -353,12 +465,19 @@ Manager.Add("quests_priority", function(context)
 	if paired and not helping then
 		retry_delay = 90
 		next_request = os.clock() + 2
-	elseif generation == version and not helping then
+	elseif generation == version and not helping and not finished then
 		next_request = os.clock() + retry_delay
 		retry_delay = math.min(600, retry_delay * 2)
 	end
 	Listeners.Disconnect("bean_sync")
 	humanoid:Move(Vector3.zero, false)
+	if generation == version and Config.State.autofarm and not finished then
+		if helping then
+			status("Waiting to help")
+		elseif not paired then
+			status("Waiting to retry")
+		end
+	end
 	if not ok then
 		error(reason)
 	end
@@ -372,13 +491,25 @@ const function refresh()
 	end
 
 	generation += 1
+	yield_turn = false
+	credited = false
+	last_status = ""
 	retry_delay = 90
 	next_check = 0
 	next_request = 0
 	waiting_for_exit = false
 	seen_since = nil
 	Manager.EnabledTasks.quests_priority = Config.Values.bean_sync == true
+	if Config.Values.bean_sync and partner_id() then
+		status(if Config.State.autofarm then "Waiting for alt" else "Autofarm paused")
+	end
 end
+
+Config.Subscribe("autofarm", function()
+	if Config.Values.bean_sync and partner_id() then
+		status(if Config.State.autofarm then "Waiting for alt" else "Autofarm paused")
+	end
+end)
 
 Config.OnChange("quest_share_beans", refresh)
 Config.OnChange("bean_partner", refresh)
