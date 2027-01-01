@@ -17,45 +17,46 @@ if not isfile(`atlas/{DEFAULT}.json`) then
 end
 
 type AutoloadMap = { [string]: { string }? }
-local autoload_map: AutoloadMap = {}
-local load_error: string?
 
-if isfile(AUTOLOAD_PATH) then
+const function read_map(): (AutoloadMap?, string?)
+	if not isfile(AUTOLOAD_PATH) then
+		return {}, nil
+	end
+
 	const read_ok, raw = pcall(readfile, AUTOLOAD_PATH)
-	const ok, map = pcall(HttpService.JSONDecode, HttpService, raw)
+	if not read_ok then
+		return nil, "Autoload profiles could not be read"
+	end
 
-	if ok and type(map) == "table" then
-		for key, entry in map do
-			if type(key) == "string" and key ~= "" and type(entry) == "table" then
-				const config, username = entry[1], entry[2]
-				if type(config) == "string" and config ~= "" and type(username) == "string" and username ~= "" then
-					autoload_map[key] = { config, username }
-				end
+	const ok, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
+	if not ok or type(decoded) ~= "table" then
+		if pcall(writefile, BACKUP_PATH, raw) then
+			return nil, `Autoload profiles are corrupted, copy saved to {BACKUP_PATH}`
+		end
+		return nil, "Autoload profiles could not be read"
+	end
+
+	const map: AutoloadMap = {}
+	for key, entry in decoded do
+		if type(key) == "string" and key ~= "" and type(entry) == "table" then
+			const config, username = entry[1], entry[2]
+			if type(config) == "string" and config ~= "" and type(username) == "string" and username ~= "" then
+				map[key] = { config, username }
 			end
 		end
-	else
-		load_error = "Autoload profiles could not be read"
-		if read_ok and pcall(writefile, BACKUP_PATH, raw) then
-			load_error = `Autoload profiles are corrupted, copy saved to {BACKUP_PATH}`
-		end
 	end
+
+	return map, nil
 end
 
-const own_entry = autoload_map[OWN_ID]
-
-local alias_key: string?
-local alias = autoload_map[Player.Name]
-if alias then
-	alias_key = Player.Name
-else
-	const lower_name = string.lower(Player.Name)
-	for key, entry in autoload_map do
-		if key ~= OWN_ID and entry and string.lower(entry[2]) == lower_name then
-			alias_key = key
-			alias = entry
-			break
+const function find_key(map: AutoloadMap, username: string): string?
+	const lower_name = string.lower(username)
+	for key, entry in map do
+		if entry and string.lower(entry[2]) == lower_name then
+			return key
 		end
 	end
+	return nil
 end
 
 const function save_autoload_file(map: AutoloadMap): (boolean, string?)
@@ -66,31 +67,54 @@ const function save_autoload_file(map: AutoloadMap): (boolean, string?)
 	return ok, if ok then nil else tostring(err)
 end
 
+local autoload_map: AutoloadMap = {}
+local load_error: string?
+
+do
+	const map, read_err = read_map()
+	autoload_map = map or {}
+	load_error = read_err
+end
+
+const own_entry = autoload_map[OWN_ID]
+const lower_own_name = string.lower(Player.Name)
+const alias_keys: { string } = {}
+local alias: { string }? = nil
+
+for key, entry in autoload_map do
+	if key ~= OWN_ID and entry and string.lower(entry[2]) == lower_own_name then
+		table.insert(alias_keys, key)
+		if not alias or key == Player.Name then
+			alias = entry
+		end
+	end
+end
+
 if not own_entry or own_entry[2] ~= Player.Name or alias then
-	const old = own_entry or alias
+	const old = alias or own_entry
 
 	autoload_map[OWN_ID] = {
 		if old then old[1] else DEFAULT,
 		Player.Name,
 	}
 
-	if alias_key and alias_key ~= OWN_ID then
-		autoload_map[alias_key] = nil
+	for _, key in alias_keys do
+		autoload_map[key] = nil
 	end
 
 	if not load_error then
 		-- stylua: ignore start
 		const ok, err = save_autoload_file(autoload_map)
 		if not ok then warn(`Failed to save autoload map: {err}`) end
+		-- stylua: ignore end
 	end
 end
 
-const function GetMap(): { string }
-	const t = {}
-	for _, data in autoload_map do
-		table.insert(t, data[2])
+const function refresh()
+	const map = read_map()
+	if map then
+		autoload_map = map
 	end
-	return t
 end
 
 const function save_autoload(map: AutoloadMap): (boolean, string?)
@@ -101,32 +125,47 @@ const function save_autoload(map: AutoloadMap): (boolean, string?)
 	return ok, err
 end
 
-const function set_autoload_entry(index: string, entry: { string }?): (boolean, string?)
-	const map = table.clone(autoload_map)
-	map[index] = entry
-	return save_autoload(map)
+const function selected_key(map: AutoloadMap): string?
+	const profile = State.SelectedProfile
+	if profile.UserId == OWN_ID then
+		return OWN_ID
+	end
+	return find_key(map, profile.Username)
+end
+
+const function GetMap(): { string }
+	refresh()
+
+	const t = {}
+	for _, data in autoload_map do
+		table.insert(t, data[2])
+	end
+	return t
 end
 
 const function Add(username: string): (boolean, string?)
-	const lower_name = string.lower(username)
-
 	if username == "" then
 		return false, "Username cannot be empty"
-	elseif lower_name == string.lower(Player.Name) then
+	elseif string.lower(username) == string.lower(Player.Name) then
 		return false, "Cannot add your own username"
 	end
 
-	for _, data in autoload_map do
-		if string.lower(data[2]) == lower_name then
-			return false, "Username already added"
-		end
+	const map, read_err = read_map()
+	if not map then
+		return false, read_err
 	end
 
-	-- stylua: ignore start
+	if find_key(map, username) then
+		return false, "Username already added"
+	end
+
 	const config = State.SelectedConfig
-	const ok, err = set_autoload_entry(username, { config, username })
-	if not ok then return false, err end
-	-- stylua: ignore end
+	map[username] = { config, username }
+
+	const ok, err = save_autoload(map)
+	if not ok then
+		return false, err
+	end
 
 	State.SelectedProfile = {
 		UserId = nil,
@@ -138,54 +177,76 @@ const function Add(username: string): (boolean, string?)
 end
 
 const function Delete(): (boolean, string?)
-	const selected_profile = State.SelectedProfile
-	const index = selected_profile.UserId or selected_profile.Username
+	const map, read_err = read_map()
+	if not map then
+		return false, read_err
+	end
 
-	if index == OWN_ID then
+	const key = selected_key(map)
+	if key == OWN_ID then
 		return false, "Cannot delete your own autoload profile"
 	end
 
-	-- stylua: ignore start
-	const ok, err = set_autoload_entry(index, nil)
-	if not ok then return false, err end
-	-- stylua: ignore end
+	if key then
+		map[key] = nil
+		const ok, err = save_autoload(map)
+		if not ok then
+			return false, err
+		end
+	else
+		autoload_map = map
+	end
 
-	const own_entry = autoload_map[OWN_ID]
+	const entry = autoload_map[OWN_ID]
 	State.SelectedProfile = {
 		UserId = OWN_ID,
 		Username = Player.Name,
-		Autoload = if own_entry then own_entry[1] else State.ActiveConfig,
+		Autoload = if entry then entry[1] else State.ActiveConfig,
 	}
 
 	return true, nil
 end
 
 const function Select(username: string): (boolean, string?)
-	for user_id, data in autoload_map do
-		if data[2] == username then
-			State.SelectedProfile = {
-				UserId = user_id,
-				Username = username,
-				Autoload = data[1],
-			}
-			return true, nil
-		end
+	refresh()
+
+	const key = find_key(autoload_map, username)
+	const entry = if key then autoload_map[key] else nil
+	if not entry then
+		return false, `Autoload not found for {username}`
 	end
 
-	return false, `Autoload not found for {username}`
+	State.SelectedProfile = {
+		UserId = key,
+		Username = entry[2],
+		Autoload = entry[1],
+	}
+
+	return true, nil
 end
 
 const function Set(): (boolean, string?)
+	const map, read_err = read_map()
+	if not map then
+		return false, read_err
+	end
+
+	const profile = State.SelectedProfile
+	const key = selected_key(map)
+	if not key then
+		return false, "Profile no longer exists"
+	end
+
 	const config = State.SelectedConfig
-	const selected_profile = State.SelectedProfile
-	const index = selected_profile.UserId or selected_profile.Username
+	map[key] = { config, profile.Username }
 
-	-- stylua: ignore start
-	const ok, err = set_autoload_entry(index, { config, selected_profile.Username })
-	if not ok then return false, err end
-	-- stylua: ignore end
+	const ok, err = save_autoload(map)
+	if not ok then
+		return false, err
+	end
 
-	selected_profile.Autoload = config
+	profile.UserId = key
+	profile.Autoload = config
 	return true, nil
 end
 
@@ -217,7 +278,12 @@ const function LoadPlayerConfig(load_config: (string) -> (boolean, string?)): st
 end
 
 const function Redirect(name: string, replacement: string): (boolean, string?)
-	const old_map = autoload_map
+	const old_map, read_err = read_map()
+	if not old_map then
+		return false, read_err
+	end
+	autoload_map = old_map
+
 	local updated: AutoloadMap?
 
 	for index, entry in old_map do
