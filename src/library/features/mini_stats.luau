@@ -290,9 +290,17 @@ return function(screen: ScreenGui)
 		save()
 	end
 
+	local moved = false
 	local start: Vector2?
 	drag.DragStart:Connect(function(point: Vector2)
 		start = point
+		moved = false
+	end)
+	drag.DragContinue:Connect(function(point: Vector2)
+		const origin = start
+		if origin and not moved and (point - origin).Magnitude >= 4 then
+			moved = true
+		end
 	end)
 	drag.DragEnd:Connect(function(point: Vector2)
 		const origin = start
@@ -300,7 +308,7 @@ return function(screen: ScreenGui)
 		if not origin then
 			return
 		end
-		if (point - origin).Magnitude < 4 then
+		if not moved and (point - origin).Magnitude < 4 then
 			collapse()
 		else
 			const pos = header.AbsolutePosition - panel.AbsolutePosition
