@@ -77,12 +77,15 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Label("Requires Webhook > Dashboard and API key"),
 			UI.Label("Enter Roblox user IDs separated by commas"),
 			UI.TextBox("Alt User IDs", "alt_account_ids", ""),
+			UI.Label("Selected accounts: 0", "alt_selected"),
 			UI.Switch("Automatic Field Sync", "alt_field_sync", false),
+			UI.Label("Pending field: --", "alt_pending"),
 			UI.Label("Sync: Disabled", "alt_sync_status"),
 			UI.Label("Last field accepted: --", "alt_sync_time"),
 			UI.Button("Resync Field", "alt_resync", { ShowIf = { Id = "alt_field_sync" } }),
 			UI.Button("Follow Main Account", "alt_follow_main"),
 			UI.Label("Follow: Idle", "alt_follow_status"),
+			UI.Label("Last API request: --", "alt_health"),
 		}),
 
 		UI.Folder("Badges", {
