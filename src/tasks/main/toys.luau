@@ -12,9 +12,11 @@ const Shops = require("@s/movement/shops")
 const Remotes = require("@s/remotes")
 const Toys = require("@s/features/toys")
 const WindShrine = require("@s/features/wind_shrine")
+const QuestToys = require("@s/features/quests").State.Toys
 
 local next_wake, next_wealth_wake = 0, 0
 local gummy_platform: BasePart?
+local known_quest_toys: { [string]: boolean? } = {}
 
 const failures: { [string]: number } = {}
 const retry_at: { [string]: number } = {}
@@ -72,13 +74,33 @@ const wealth_config = {
 	["Wealth Clock"] = toy_configs["Wealth Clock"],
 }
 
+const function use_quest_toys(): boolean
+	return StateConfig.quest_enabled and StateConfig.quest_toys
+end
+
+const function has_new_quest_toy(): boolean
+	const known = known_quest_toys
+	known_quest_toys = table.clone(QuestToys)
+
+	for name in QuestToys do
+		if not known[name] then
+			return true
+		end
+	end
+
+	return false
+end
+
 const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({ [string]: Types.Toy }, number)
 	const ready = {}
 	local cooldown = 300
 	const configs = if wealth_only then wealth_config else toy_configs
 
 	for name, config_key in configs do
-		if not Config.Values[config_key] then
+		const enabled = (wealth_only or StateConfig.toys_enabled) and Config.Values[config_key]
+		const for_quest = not wealth_only and use_quest_toys() and QuestToys[name]
+
+		if not enabled and not for_quest then
 			continue
 		end
 
@@ -174,6 +196,11 @@ end
 
 Manager.Add("toys", function(context, rbc)
 	const wealth_only = rbc == true
+
+	if not wealth_only and use_quest_toys() and has_new_quest_toy() then
+		next_wake = 0
+	end
+
 	const wake = if wealth_only then next_wealth_wake else next_wake
 
 	if os.clock() < wake then
@@ -232,7 +259,7 @@ const function refresh(value: Types.ConfigValue?, _old: Types.ConfigValue?, load
 	table.clear(retry_at)
 
 	next_wake, next_wealth_wake = 0, 0
-	Manager.Cancel("toys", StateConfig.toys_enabled, State.Task1, "Cancelled", true)
+	Manager.Cancel("toys", StateConfig.toys_enabled or use_quest_toys(), State.Task1, "Cancelled", true)
 end
 
 refresh()
@@ -240,6 +267,12 @@ Config.OnChange("toys_enabled", refresh)
 
 for _, key in toy_configs do
 	Config.OnChange(key, refresh)
+end
+
+for _, key in { "quest_enabled", "quest_toys" } do
+	Config.OnChange(key, function()
+		refresh()
+	end)
 end
 
 Config.OnChange("printer_eggs", refresh)
