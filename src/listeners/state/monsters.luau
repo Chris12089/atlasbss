@@ -23,6 +23,7 @@ export type ViciousData = {
 export type AphidData = {
 	read Field: string,
 	read Root: BasePart,
+	Dead: boolean?,
 }
 
 export type MonstersState = {
