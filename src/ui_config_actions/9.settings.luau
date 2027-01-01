@@ -118,14 +118,14 @@ do -- Anti Lag
 		Player.PlayerGui.ScreenGui.Enabled = not value
 	end)
 
-	type Originals = {
+	type Snapshot = {
 		Graphics: { [Instance]: { [string]: any } },
 		Quality: Enum.QualityLevel,
 		Popups: boolean,
 	}
 
 	OnChange("hide_main", function(value)
-		const saved: Originals? = _G.atlas_originals
+		const saved: Snapshot? = _G.atlas_snapshot
 
 		if value and not Listeners.Get("hide_main") then
 			const data = Remotes.Cache()
@@ -134,7 +134,7 @@ do -- Anti Lag
 			const popups = data.Settings.PollenPopUps ~= false
 
 			if not saved then
-				_G.atlas_originals = {
+				_G.atlas_snapshot = {
 					Graphics = {
 						[terrain] = {
 							WaterWaveSize = terrain.WaterWaveSize,
@@ -187,7 +187,7 @@ do -- Anti Lag
 				end
 			end
 
-			_G.atlas_originals = nil
+			_G.atlas_snapshot = nil
 			settings().Rendering.QualityLevel = saved.Quality
 
 			const data = Remotes.Cache()
