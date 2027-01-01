@@ -35,8 +35,13 @@ const function WaitWhile(predicate: () -> boolean, timeout: number?): boolean
 	return true
 end
 
+const function SetRendering(enabled: boolean)
+	(RunService :: any):Set3dRenderingEnabled(enabled)
+end
+
 return {
 	WaitWhile = WaitWhile,
+	SetRendering = SetRendering,
 	Players = Players,
 	RunService = RunService,
 

@@ -9,6 +9,7 @@ const Player = Services.LocalPlayer
 const RunService = Services.RunService
 const Lighting = Services.Lighting
 const UserInputService = Services.UserInputService
+const SetRendering = Services.SetRendering
 
 const Remotes = require("@s/remotes")
 const SecureCall = Remotes.SecureCall
@@ -120,22 +121,22 @@ do -- Anti Lag
 			Listeners.Add(
 				"window_unfocused",
 				UserInputService.WindowFocusReleased:Connect(function()
-					RunService:Set3dRenderingEnabled(false)
+					SetRendering(false)
 				end)
 			)
 
 			Listeners.Add(
 				"window_focused",
 				UserInputService.WindowFocused:Connect(function()
-					RunService:Set3dRenderingEnabled(true)
+					SetRendering(true)
 				end)
 			)
 
-			RunService:Set3dRenderingEnabled(isrbxactive())
+			SetRendering(isrbxactive())
 		else
 			Listeners.Disconnect("window_unfocused")
 			Listeners.Disconnect("window_focused")
-			RunService:Set3dRenderingEnabled(true)
+			SetRendering(true)
 		end
 	end)
 

@@ -14,7 +14,7 @@ return function(screen: ScreenGui)
 	CloseWebsocket()
 
 	if Listeners.Get("window_unfocused") then
-		Services.RunService:Set3dRenderingEnabled(true)
+		Services.SetRendering(true)
 	end
 
 	Listeners.DisconnectAll()
