@@ -82,6 +82,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Label("Last field accepted: --", "alt_sync_time"),
 			UI.Button("Resync Field", "alt_resync", { ShowIf = { Id = "alt_field_sync" } }),
 			UI.Button("Follow Main Account", "alt_follow_main"),
+			UI.Label("Follow: Idle", "alt_follow_status"),
 		}),
 
 		UI.Folder("Badges", {
