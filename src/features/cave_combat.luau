@@ -58,15 +58,19 @@ return function(id: "king_beetle" | "tunnel_bear")
 		return if tunnel then Items.TunnelBear else Items.KingBeetle
 	end
 
-	Combat.Register(id, id, function(): number?
-		if not target() and not Remotes.IsMobReady(spawner) then
+	Combat.Register(id, id, function(resuming: boolean): number?
+		const owner, oldRoot = State.Humanoid, State.Root
+		const function running(): boolean
+			return Combat.Active() and State.Humanoid == owner and State.Root == oldRoot
+		end
+		if not resuming and not target() and not Remotes.IsMobReady(spawner) then
 			return nil
 		end
 		const before = Combat.Stamp(spawner)
 		const entrance = if tunnel then start else Points[256]
 		assert(State.Console).Status(nil, "Fighting", name)
 		const offset = State.Root.Position - entrance
-		const inside = target() and math.abs(offset.Y) < 12 and offset.Magnitude < 145
+		const inside = not resuming and target() and math.abs(offset.Y) < 12 and offset.Magnitude < 145
 		if not inside and not Move(entrance, name) then
 			if tunnel then
 				exitInterruptedTunnel()
@@ -78,13 +82,13 @@ return function(id: "king_beetle" | "tunnel_bear")
 		local origin: Vector3? = nil
 		local corner = 1
 		local nextMove = 0
-		while Combat.Active() and Combat.Stamp(spawner) == before and os.clock() - began < 100 do
+		while running() and Combat.Stamp(spawner) == before and os.clock() - began < 100 do
 			const root = Combat.Body(target())
 			const now = os.clock()
 			if root then
 				origin = root.Position
 				lastSeen = now
-			elseif now - lastSeen > (if origin then 3 else 12) then
+			elseif now - lastSeen > (if resuming then 20 elseif origin then 3 else 12) then
 				break
 			end
 			if now >= nextMove then
@@ -103,6 +107,9 @@ return function(id: "king_beetle" | "tunnel_bear")
 			end
 			Heartbeat:Wait()
 		end
+		if owner ~= State.Humanoid or oldRoot ~= State.Root then
+			return 0
+		end
 		State.Humanoid:Move(Vector3.zero, false)
 		if not Combat.Active() then
 			if tunnel then
@@ -115,13 +122,13 @@ return function(id: "king_beetle" | "tunnel_bear")
 			-- Supplying origins selects Loot's NoField mode for cave tokens.
 			Loot("Blue Flower Field", 2, 12, { origin or State.Root.Position })
 		end
-		if Combat.Active() then
+		if running() then
 			leave(tunnel)
 		elseif tunnel then
 			exitInterruptedTunnel()
 		end
-		return if killed then 5 else 120
+		return if killed then 5 elseif target() then 0 else 120
 	end, function()
 		return target() ~= nil or Remotes.IsMobReady(spawner)
-	end)
+	end, spawner)
 end

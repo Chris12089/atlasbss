@@ -1,12 +1,12 @@
 return {
 	main = {
+		"vicious",
 		"graph_status",
 		"menus",
 		"rbc",
 		"hive",
 		"amulet",
 		"windy",
-		"vicious",
 		"crab",
 		"tunnel_bear",
 		"king_beetle",

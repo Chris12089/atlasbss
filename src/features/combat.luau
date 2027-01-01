@@ -38,12 +38,8 @@ Listeners.Add(
 			if
 				fight
 				and (
-					string.find(text, id .. " bee is fleeing", 1, true) or string.find(
-						text,
-						id .. " bee has fled",
-						1,
-						true
-					)
+					string.find(text, id .. " bee is fleeing", 1, true)
+					or string.find(text, id .. " bee has fled", 1, true)
 				)
 			then
 				fight.fled = true
@@ -102,8 +98,17 @@ const function stamp(spawner: string): number
 end
 
 -- nil yields to the next task. A number ends this pass and delays the next attempt.
-const function register(id: Types.TaskName, setting: string, run: () -> number?, wake: (() -> boolean)?)
+const function register(
+	id: Types.TaskName,
+	setting: string,
+	run: (boolean) -> number?,
+	wake: (() -> boolean)?,
+	spawner: string?
+)
 	local retry = 0
+	-- Preserve the pre-death kill timestamp even if the boss model is unloaded.
+	local resumeStamp: number? = nil
+	local resumeUntil = 0
 	const bee = id == "windy" or id == "vicious"
 	if wake then
 		local check = 0
@@ -112,39 +117,92 @@ const function register(id: Types.TaskName, setting: string, run: () -> number?,
 			Heartbeat:Connect(function()
 				local now = os.clock()
 				local current = State.Task1
-				if not current or not Manager.EnabledTasks[id] or now < check or now < retry or not active() then
+				if
+					not current
+					or not Manager.EnabledTasks[id]
+					or now < check
+					or (now < retry and id ~= "vicious")
+					or not active()
+				then
 					return
 				end
-				check = now + (if id == "windy" or id == "vicious" then 0.25 else 2)
-				if current.Priority > (Manager.Priorities[id] or math.huge) and (pending[id] or wake()) then
+				check = now + (if id == "vicious" then 0.1 elseif id == "windy" then 0.25 else 2)
+				if
+					current.Priority > (Manager.Priorities[id] or math.huge)
+					and (resumeStamp ~= nil or pending[id] or wake())
+				then
 					Manager.CancelTask1(id)
 				end
 			end)
 		)
 	end
 	Manager.Add(id, function()
-		if os.clock() < retry or not active() then
-			return pending[id] == nil
+		if (os.clock() < retry and not (id == "vicious" and Items.Vicious)) or not active() then
+			return pending[id] == nil and resumeStamp == nil
 		end
 		retry = os.clock() + (if id == "windy" or id == "vicious" or id == "mondo" then 0.1 else 3)
-		const delay = run()
+		const owner = State.Humanoid
+		const root = State.Root
+		const before = if spawner then stamp(spawner) else 0
+		if spawner and resumeStamp ~= nil then
+			const cooldown = Remotes.GetMobCooldown(spawner)
+			if before > resumeStamp or (cooldown and cooldown > 0) then
+				resumeStamp = nil
+				retry = os.clock() + 5
+				return true
+			end
+			if resumeUntil == 0 then
+				resumeUntil = os.clock() + 60
+			end
+		end
+		const started = os.clock()
+		const delay = run(resumeStamp ~= nil)
+		if spawner and delay ~= nil then
+			if stamp(spawner) > before then
+				resumeStamp = nil
+				retry = os.clock() + 5
+				return false
+			end
+			if Manager.EnabledTasks[id] and (owner.Health <= 0 or State.Humanoid ~= owner or State.Root ~= root) then
+				resumeStamp = before
+				resumeUntil = 0
+				retry = 0
+				return false
+			end
+			if resumeStamp ~= nil then
+				if delay == 120 and (os.clock() >= resumeUntil or os.clock() - started >= 20) then
+					resumeStamp = nil
+					retry = os.clock() + 120
+					return false
+				end
+				if os.clock() < resumeUntil then
+					retry = os.clock() + (if delay > 0 then 1 else 0)
+					return false
+				end
+				resumeStamp = nil
+			end
+		end
 		if not delay then
-			return pending[id] == nil
+			if resumeStamp ~= nil and os.clock() >= resumeUntil then
+				resumeStamp = nil
+			end
+			return pending[id] == nil and resumeStamp == nil
 		end
 		retry = os.clock()
 			+ (
 				if bee
 					then (if pending[id] then 0 else math.min(delay, 0.2))
-					elseif State.Humanoid.Health <= 0 then 900
+					elseif id == "mondo" and State.Humanoid.Health <= 0 then 900
 					else delay
 			)
 		return false
-	end, { "Passive" })
+	end, if id == "vicious" then nil else { "Passive" })
 
 	const function refresh()
 		retry = 0
 		if Config.Values[setting] ~= true then
 			pending[id] = nil
+			resumeStamp = nil
 		end
 		Manager.Cancel(id, Config.Values[setting] == true, State.Task1, "Cancelled", true)
 	end
@@ -165,7 +223,11 @@ export type Encounter = {
 }
 
 const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
-	register(id, setting, function(): number?
+	register(id, setting, function(resuming: boolean): number?
+		const owner, rootBefore = State.Humanoid, State.Root
+		const function running(): boolean
+			return active() and State.Humanoid == owner and State.Root == rootBefore
+		end
 		const spawner = spec.Spawner
 		const bee = id == "windy" or id == "vicious"
 		local model = spec.Select()
@@ -220,14 +282,14 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			end
 		end
 		if spawner then
-			if not model and not (if spec.Wake then spec.Wake() else Remotes.IsMobReady(spawner)) then
+			if not resuming and not model and not (if spec.Wake then spec.Wake() else Remotes.IsMobReady(spawner)) then
 				return nil
 			end
 		elseif not model then
 			if not spec.Prepare or not spec.Prepare() then
 				return nil
 			end
-			if not active() then
+			if not running() then
 				return 0
 			end
 			model = spec.Select()
@@ -268,7 +330,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 		local attempted = false
 		local nextOil = 0
 
-		while active() and os.clock() - start < (spec.Limit or 180) and not killed() do
+		while running() and os.clock() - start < (spec.Limit or 180) and not killed() do
 			const target = spec.Select()
 			if model and model ~= target then
 				break
@@ -312,7 +374,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 				missing = nil
 			elseif arrived then
 				missing = missing or os.clock()
-				if os.clock() - missing > 12 then
+				if os.clock() - missing > (if resuming then 20 else 12) then
 					break
 				end
 			end
@@ -333,7 +395,7 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 				if inField and Config.State.crab_oil and os.clock() >= nextOil then
 					nextOil = os.clock() + 5
 					Materials.Run(options, { Skip = true, Oil = true })
-					if not active() then
+					if not running() then
 						return 0
 					end
 				end
@@ -347,15 +409,15 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			Heartbeat:Wait()
 		end
 
-		if not active() then
+		if not running() then
 			return 0
 		end
 		-- Allow the kill event or stat cache to arrive after ChildRemoved.
 		const deadline = os.clock() + (if id == "windy" then 0.4 else 2)
-		while active() and model and not model.Parent and not killed() and os.clock() < deadline do
+		while running() and model and not model.Parent and not killed() and os.clock() < deadline do
 			Heartbeat:Wait()
 		end
-		if not active() then
+		if not running() then
 			return 0
 		end
 		if id == "windy" and current and origin and Field.Find(State.Root.Position) == current and killed() then
@@ -369,13 +431,13 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			return if spawner then 5 else 0.25
 		end
 		if spawner then
-			return if id == "stump_snail" and model then 0 else 120
+			return if spec.Select() then 0 else 120
 		end
 		if bee then
 			return 0
 		end
 		return if model and model.Parent and spec.Select() == model then 15 else 0
-	end, spec.Wake)
+	end, spec.Wake, spec.Spawner)
 end
 
 return {

@@ -10,13 +10,13 @@ require("@s/startup/9.settings")
 require("@s/startup/10.config")
 
 -- main
+require("@s/tasks/main/vicious")
 require("@s/tasks/main/graph_status")
 require("@s/tasks/main/menus")
 require("@s/tasks/main/rbc")
 require("@s/tasks/main/hive")
 require("@s/tasks/main/amulet")
 require("@s/tasks/main/windy")
-require("@s/tasks/main/vicious")
 require("@s/tasks/main/crab")
 require("@s/tasks/main/tunnel_bear")
 require("@s/tasks/main/king_beetle")
@@ -91,13 +91,13 @@ require("@s/tasks/farm/flower")
 require("@s/tasks/apply_priorities")
 
 export type TaskName =
-	"graph_status"
+	"vicious"
+	| "graph_status"
 	| "menus"
 	| "rbc"
 	| "hive"
 	| "amulet"
 	| "windy"
-	| "vicious"
 	| "crab"
 	| "tunnel_bear"
 	| "king_beetle"
