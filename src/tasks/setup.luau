@@ -16,13 +16,13 @@ require("@s/tasks/main/rbc")
 require("@s/tasks/main/hive")
 require("@s/tasks/main/amulet")
 require("@s/tasks/main/windy")
+require("@s/tasks/main/vicious")
 require("@s/tasks/main/crab")
 require("@s/tasks/main/tunnel_bear")
 require("@s/tasks/main/king_beetle")
 require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
-require("@s/tasks/main/vicious")
 require("@s/tasks/main/stump_snail")
 require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
@@ -97,13 +97,13 @@ export type TaskName =
 	| "hive"
 	| "amulet"
 	| "windy"
+	| "vicious"
 	| "crab"
 	| "tunnel_bear"
 	| "king_beetle"
 	| "rare"
 	| "boosters"
 	| "mondo"
-	| "vicious"
 	| "stump_snail"
 	| "sprouts"
 	| "puffshrooms"

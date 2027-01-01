@@ -6,7 +6,7 @@ const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 const Remotes = require("@s/remotes")
 const Field = require("@s/movement/field")
-const Walk = require("@s/movement/walk")
+const WindyMovement = require("@s/features/windy_movement")
 const Materials = require("@s/features/materials")
 const Farm = require("@s/tasks").Farm
 const Loot = require("@s/features/loot")
@@ -69,7 +69,7 @@ const function register(id: Types.TaskName, setting: string, run: () -> number?,
 				if not current or not Manager.EnabledTasks[id] or now < check or now < retry or not active() then
 					return
 				end
-				check = now + 0.5
+				check = now + (if id == "windy" or id == "vicious" then 0.25 else 2)
 				if current.Priority > (Manager.Priorities[id] or math.huge) and wake() then
 					Manager.CancelTask1(id)
 				end
@@ -80,7 +80,7 @@ const function register(id: Types.TaskName, setting: string, run: () -> number?,
 		if os.clock() < retry or not active() then
 			return true
 		end
-		retry = os.clock() + (if id == "windy" or id == "vicious" or id == "mondo" then 0.2 else 3)
+		retry = os.clock() + (if id == "windy" or id == "vicious" or id == "mondo" then 0.1 else 3)
 		const delay = run()
 		if not delay then
 			return true
@@ -213,10 +213,8 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 				end
 			end
 			attempted = true
-			if id == "windy" and pos and inField and Walk.HorizontalDistanceSquared(State.Root.Position, pos) > 256 then
-				-- Short steps let a field change interrupt pursuit.
-				Walk.MoveTowardFor(State.Humanoid, State.Root, pos, 0.2)
-				State.Humanoid:Move(Vector3.zero, false)
+			if (id == "windy" or id == "vicious") and pos and inField then
+				WindyMovement.Step(field, pos, pos, id == "vicious")
 			else
 				Farm(options)
 			end
@@ -227,16 +225,26 @@ const function fieldTask(id: Types.TaskName, setting: string, spec: Encounter)
 			return 0
 		end
 		-- Allow the kill event or stat cache to arrive after ChildRemoved.
-		const deadline = os.clock() + 2
+		const deadline = os.clock() + (if id == "windy" then 0.4 else 2)
 		while active() and model and not model.Parent and not killed() and os.clock() < deadline do
 			Heartbeat:Wait()
 		end
 		if not active() then
 			return 0
 		end
+		if
+			id == "windy"
+			and current
+			and origin
+			and Field.Find(State.Root.Position) == current
+			and (killed() or (model and not model.Parent))
+		then
+			WindyMovement.Collect(current, origin, active)
+			return 0
+		end
 		if killed() then
 			if current and Field.Find(State.Root.Position) == current and (not spec.Loot or spec.Loot()) then
-				Loot(current, 2, if id == "windy" then 5 else 12, { origin or State.Root.Position })
+				Loot(current, 2, 12, { origin or State.Root.Position })
 			end
 			return if spawner then 5 else 0.25
 		end

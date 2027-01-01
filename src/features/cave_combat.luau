@@ -1,3 +1,4 @@
+const Config = require("@s/core/config").State
 const Combat = require("@s/features/combat")
 const Items = require("@s/listeners/state").Items
 const State = require("@s/state")
@@ -30,6 +31,25 @@ const function leave(tunnel: boolean)
 	end
 end
 
+-- A higher-priority encounter can cancel the fight below the one-way drop.
+-- Finish the portal exit before returning control to the main queue.
+const function exitInterruptedTunnel()
+	if not State.Context.Cancelled or not State.Active or not Config.autofarm or State.Humanoid.Health <= 0 then
+		return
+	end
+	const p = State.Root.Position
+	const along = math.clamp((p - start):Dot(axis), 0, length)
+	if (p - (start + axis * along)).Magnitude > 15 then
+		return
+	end
+	State.Context.Cancelled = nil
+	local ok, err = pcall(leave, true)
+	State.Context.Cancelled = true
+	if not ok then
+		warn(err)
+	end
+end
+
 return function(id: "king_beetle" | "tunnel_bear")
 	const tunnel = id == "tunnel_bear"
 	const spawner = if tunnel then "TunnelBear" else "King Beetle Cave"
@@ -48,6 +68,9 @@ return function(id: "king_beetle" | "tunnel_bear")
 		const offset = State.Root.Position - entrance
 		const inside = target() and math.abs(offset.Y) < 12 and offset.Magnitude < 145
 		if not inside and not Move(entrance, name) then
+			if tunnel then
+				exitInterruptedTunnel()
+			end
 			return if Combat.Active() then 120 else 0
 		end
 		const began = os.clock()
@@ -82,6 +105,9 @@ return function(id: "king_beetle" | "tunnel_bear")
 		end
 		State.Humanoid:Move(Vector3.zero, false)
 		if not Combat.Active() then
+			if tunnel then
+				exitInterruptedTunnel()
+			end
 			return 0
 		end
 		const killed = Combat.Stamp(spawner) > before
@@ -91,7 +117,11 @@ return function(id: "king_beetle" | "tunnel_bear")
 		end
 		if Combat.Active() then
 			leave(tunnel)
+		elseif tunnel then
+			exitInterruptedTunnel()
 		end
 		return if killed then 5 else 120
+	end, function()
+		return target() ~= nil or Remotes.IsMobReady(spawner)
 	end)
 end
