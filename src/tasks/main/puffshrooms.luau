@@ -110,7 +110,7 @@ const function farm_puff(instance: Instance, data: Types.Puffshroom)
 		Range = 25,
 	}
 
-	while instance.Parent and not Context.Cancelled and RunService.Heartbeat:Wait() do
+	while instance.Parent and RunService.Heartbeat:Wait() and not Context.Cancelled do
 		Farm(options)
 	end
 
