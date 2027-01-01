@@ -101,13 +101,13 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Auto Oil", "crab_oil", false, { Indent = true }),
 	}),
 
-	--todo pathfinding commando chick
-	--[[ UI.Folder("Commando Chick", {
+	UI.Folder("Commando Chick", {
 		UI.Switch("Auto Kill Commando Chick", "commando", false),
-		UI.Switch("Respawn When Shell", "commando_shell", true),
-		UI.Switch("Help Alt", "commando_help", false),
-		--todo alt whitelist
-	}), ]]
+		UI.Switch("Respawn When Shell", "commando_shell", true, {
+			Indent = true,
+			Tooltip = "Leaves the hideout and comes back when it hides in its shell",
+		}),
+	}),
 
 	UI.Folder("Mondo Chick", {
 		UI.Switch("Auto Kill Mondo Chick", "mondo", false),

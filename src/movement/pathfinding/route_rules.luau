@@ -1,5 +1,6 @@
 const State = require("@s/state")
 const Config = require("@s/core/config")
+const Remotes = require("@s/remotes")
 
 export type Edge = {
 	From: number,
@@ -31,6 +32,9 @@ const is_blocked_fns: { [string]: (() -> boolean)? } = {
 	end,
 	RequiresDecorationsDestroyed = function()
 		return not (decorations_destroyed or Config.State.hide_decorations)
+	end,
+	RequiresVinesCut = function()
+		return not Remotes.IsGateOpen("Vines", Remotes.Cache())
 	end,
 }
 
