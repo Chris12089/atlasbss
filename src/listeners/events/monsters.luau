@@ -11,6 +11,7 @@ const EnabledTasks = Manager.EnabledTasks
 const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
+const MobLoot = require("@s/features/mob_loot")
 
 const Mobs = Items.Mob
 const tracked_bosses: { [Instance]: BossKey? } = {}
@@ -45,6 +46,24 @@ const function set_boss(key: BossKey, model: Model?)
 	if key == "StumpSnail" then
 		EnabledTasks.avoid_snail = if model then true else nil
 	end
+end
+
+--- The body stays for a moment, so the loot around it must not be avoided
+const function watch_aphid(instance: Model, data: Types.AphidData)
+	const humanoid = instance:FindFirstChildOfClass("Humanoid") or instance:WaitForChild("Humanoid", 2)
+	if not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+
+	const function check()
+		if humanoid.Health <= 0 and not data.Dead then
+			data.Dead = true
+			MobLoot.Died(data.Field, data.Root.Position)
+		end
+	end
+
+	humanoid.HealthChanged:Connect(check)
+	check()
 end
 
 const function added(instance: Instance)
@@ -91,10 +110,6 @@ const function added(instance: Instance)
 	const aphid = not vicious and string.find(name, "Aphid", 1, true) ~= nil
 
 	if vicious or aphid then
-		if aphid and not StateConfig.aphid then
-			return
-		end
-
 		const root = instance:WaitForChild("HumanoidRootPart", 2)
 		if not root or not root:IsA("BasePart") or not instance.Parent or not Listeners.Get("monsters1") then
 			return
@@ -117,8 +132,14 @@ const function added(instance: Instance)
 			EnabledTasks.vicious = StateConfig.vicious
 			EnabledTasks.avoid_vicious = true
 		else
-			Items.Aphid[instance] = { Field = field, Root = root }
-			EnabledTasks.avoid_aphid = true
+			const data: Types.AphidData = { Field = field, Root = root }
+
+			if StateConfig.aphid then
+				Items.Aphid[instance] = data
+				EnabledTasks.avoid_aphid = true
+			end
+
+			watch_aphid(instance, data)
 		end
 	else
 		Mobs[instance] = true
@@ -166,7 +187,14 @@ const function removed(instance: Instance)
 		EnabledTasks.avoid_vicious = nil
 		EnabledTasks.vicious = nil
 	elseif Items.Aphid[instance] then
+		const data = Items.Aphid[instance]
 		Items.Aphid[instance] = nil
+
+		if data and not data.Dead then
+			data.Dead = true
+			MobLoot.Died(data.Field, data.Root.Position)
+		end
+
 		if not next(Items.Aphid) then
 			EnabledTasks.avoid_aphid = nil
 		end
