@@ -268,7 +268,7 @@ end
 local hive: typeof(workspace.Honeycombs.Hive1)?
 
 Manager.Add("convert", function(context, rbc: boolean?)
-	if not hive then
+	if not hive and Player:FindFirstChild("Honeycomb") then
 		hive = Player.Honeycomb.Value
 	end
 
