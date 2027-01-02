@@ -99,6 +99,7 @@ return function(
 	const right = if options then options.Right else nil
 	const enabled = if options then options.Enabled else nil
 	const enabled_when_desktop = if options then options.Enabled_D else nil
+	const instant_resize = if options then options.InstantResize else nil
 
 	header.TextLabel.Text = title
 	instance.Parent = if State.Desktop and right then right_parent else left_parent
@@ -107,23 +108,39 @@ return function(
 	const pushed_heights: { [GuiObject]: number? } = {}
 	setmetatable(pushed_heights, { __mode = "k" })
 
-	const function tween_size(height: number, closing: boolean?)
-		const tween = TweenService:Create(instance, Utils.LayoutTween, {
-			Size = UDim2.new(1, 0, 0, height),
-			BackgroundTransparency = if closing then 1 else 0,
-		})
+	const function finish_closing()
+		box.Visible = false
+		ui_corner.BottomLeftRadius = UDim.new(0, 4)
+		ui_corner.BottomRightRadius = UDim.new(0, 4)
+	end
 
-		if closing then
-			tween.Completed:Once(function(state)
-				if state == Enum.PlaybackState.Completed and not is_open then
-					box.Visible = false
-					ui_corner.BottomLeftRadius = UDim.new(0, 4)
-					ui_corner.BottomRightRadius = UDim.new(0, 4)
-				end
-			end)
+	const function resize(height: number, closing: boolean?)
+		const size = UDim2.new(1, 0, 0, height)
+		const transparency = if closing then 1 else 0
+
+		if instant_resize then
+			instance.Size = size
+			instance.BackgroundTransparency = transparency
+
+			if closing then
+				finish_closing()
+			end
+		else
+			const tween = TweenService:Create(instance, Utils.LayoutTween, {
+				Size = size,
+				BackgroundTransparency = transparency,
+			})
+
+			if closing then
+				tween.Completed:Once(function(state)
+					if state == Enum.PlaybackState.Completed and not is_open then
+						finish_closing()
+					end
+				end)
+			end
+
+			tween:Play()
 		end
-
-		tween:Play()
 	end
 
 	local refresh_folder: () -> ()
@@ -167,7 +184,7 @@ return function(
 			if is_open and instance.Parent then
 				const height = get_open_height()
 				rows.ApplyPending(true)
-				tween_size(height)
+				resize(height)
 			else
 				rows.ApplyPending(false)
 			end
@@ -195,7 +212,7 @@ return function(
 			ui_corner.BottomRightRadius = UDim.new(0, 0)
 		end
 
-		tween_size(if open then get_open_height() else 23, not open)
+		resize(if open then get_open_height() else 23, not open)
 
 		TweenService:Create(indicator, Utils.Tween08, {
 			Rotation = if open then 90 else 180,

@@ -10,6 +10,7 @@ const Listeners = require("@s/core/listeners")
 const CreateTab = require("@s/library/elements/tab")
 const CreateFolder = require("@s/library/elements/folder")
 
+const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
 const Prefabs = require("@s/library/features/search/prefabs")
 
@@ -45,7 +46,10 @@ return function(ui: Types.UI): Search
 	search_tab.Button:Destroy()
 
 	const page = search_tab.Left
-	const search_folder = CreateFolder(search_tab, "Search Results", page.Frame, nil, { Enabled = true })
+	const search_folder = CreateFolder(search_tab, "Search Results", page.Frame, nil, {
+		Enabled = true,
+		InstantResize = true,
+	})
 
 	const results_box = search_folder.Box
 	const contents = Prefabs.CreateContents(results_box)
@@ -147,7 +151,7 @@ return function(ui: Types.UI): Search
 
 				if button_items[slot] ~= item then
 					button_items[slot] = item
-					button.Visible = true
+					ShowIf.SetVisible(button, true, false)
 					button.Path.Text = item.Path
 					button.Title.Text = item.Title
 				end
@@ -190,7 +194,7 @@ return function(ui: Types.UI): Search
 		end
 
 		for slot = shown + 1, old_shown do
-			result_buttons[slot].Visible = false
+			ShowIf.SetVisible(result_buttons[slot], false, false)
 			button_items[slot] = nil
 		end
 	end

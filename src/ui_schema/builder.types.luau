@@ -37,6 +37,7 @@ export type FolderOptions = {
 	read Right: boolean?,
 	read Enabled: boolean?,
 	read Enabled_D: boolean?,
+	read InstantResize: boolean?,
 	read Local: boolean?,
 	read ShowIf: ShowIf?,
 }
