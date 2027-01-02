@@ -2,8 +2,10 @@ const Types = require("@s/types")
 
 --FX
 export type ShowerEventData = {
-	read Target: Player,
+	read Target: Player?,
 	read Pos: Vector3,
+	read Delay: number?,
+	read Dur: number?,
 }
 
 export type ShowerData = {
@@ -134,6 +136,7 @@ export type FuzzbombData = {
 export type ParticlesState = {
 	Avoid: Types.AvoidMap,
 	Shower: { [Vector3]: ShowerData? },
+	Meteor: { [Vector3]: ShowerData? },
 	Lob: { [number]: Types.LobData? },
 	Bubble: { [number]: BubbleData? },
 	CogSaw: { [CogSawData]: boolean? },
@@ -156,6 +159,7 @@ return function(items: Types.ItemsState)
 
 	--FX
 	items.Shower = {}
+	items.Meteor = {}
 	items.Lob = {}
 	items.Bubble = {}
 	items.CogSaw = {}
