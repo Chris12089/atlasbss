@@ -8,6 +8,7 @@ const StickerTypes = Remotes.StickerTypes
 const Utils = require("@s/library/utils")
 const CreateModal = require("@s/library/elements/modal")
 const CreateDropdown = require("@s/library/elements/dropdown")
+const CreateButton = require("@s/library/elements/button")
 
 const Services = require("@s/services")
 const TextService = Services.TextService
@@ -107,6 +108,10 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 	const tiles: { [string]: Tile? } = {}
 	local filter = "All"
 
+	const select_all = CreateButton(box, "Select All")
+	select_all.LayoutOrder = 1
+	select_all.Size = UDim2.fromOffset(150, 20)
+
 	const function update()
 		const enabled = Config.Values[id]
 		assert(type(enabled) == "table")
@@ -114,6 +119,9 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 		const query = string.lower(search.Text)
 		const stack = Remotes.Cache().Stickers.Stack
 		const stacked = if stack then stack.IDs or {} else {}
+
+		local visible_count = 0
+		local all_selected = true
 
 		for _, tile in tiles do
 			const checked = enabled[tile.Name] == true
@@ -129,8 +137,50 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 
 			tile.Check.Visible = checked
 			tile.Button.Visible = visible
+
+			if visible then
+				visible_count += 1
+				if not checked then
+					all_selected = false
+				end
+			end
 		end
+
+		select_all.Text = if visible_count > 0 and all_selected then "Deselect All" else "Select All"
 	end
+
+	select_all.Activated:Connect(function()
+		const enabled = Config.Values[id]
+		assert(type(enabled) == "table")
+
+		local has_visible = false
+		local all_selected = true
+
+		for _, tile in tiles do
+			if tile.Button.Visible then
+				has_visible = true
+				if enabled[tile.Name] ~= true then
+					all_selected = false
+					break
+				end
+			end
+		end
+
+		if not has_visible then
+			return
+		end
+
+		const value = table.clone(enabled)
+		const target: boolean? = if all_selected then nil else true
+
+		for _, tile in tiles do
+			if tile.Button.Visible then
+				value[tile.Name] = target
+			end
+		end
+
+		Config.Set(id, value)
+	end)
 
 	next_filter_id += 1
 	const filter_id = `sticker_modal_filter_{next_filter_id}`
