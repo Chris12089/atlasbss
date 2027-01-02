@@ -7,6 +7,9 @@ const Walk = require("@s/movement/walk")
 const FarmParticle = require("@s/movement").FarmParticle
 const Hit = require("@s/tasks/farm/utils/hit")
 
+const SprinklerCheck = require("@s/features/sprinkler_check")
+const WaitWhile = require("@s/services").WaitWhile
+
 const Remotes = require("@s/remotes")
 const Event = Remotes.Event
 const Cache = Remotes.Cache
@@ -29,6 +32,9 @@ const SPRINKLER_POSITIONS: { [string]: { Vector3 }? } = {
 	},
 }
 
+const RETRY_SECONDS = 10
+local retry_at = 0
+
 Manager.Add("sprinklers", function(context)
 	const field = State.FieldName
 	const field_pos = State.FieldPosition
@@ -41,7 +47,7 @@ Manager.Add("sprinklers", function(context)
 	const placed = if spot then State.SprinklersSpot == spot else State.SprinklersField == field
 
 	const follow_only = StateConfig.follow ~= "None" and StateConfig.follow_sprinkler_only
-	if placed or follow_only and StateFollow.Field ~= field then
+	if follow_only and StateFollow.Field ~= field then
 		return true
 	end
 
@@ -62,6 +68,10 @@ Manager.Add("sprinklers", function(context)
 		for i, offset in offsets do
 			positions[i] = field_pos + offset
 		end
+	end
+
+	if placed and (os.clock() < retry_at or not SprinklerCheck.Missing(sprinkler, positions)) then
+		return true
 	end
 
 	if context.Avoid then
@@ -98,8 +108,13 @@ Manager.Add("sprinklers", function(context)
 		end
 	end
 
-	State.SprinklersField = if spot then nil else field
-	State.SprinklersSpot = spot
+	-- it takes a moment to appear; without it the next try waits, so that farming goes on
+	const appeared = WaitWhile(function()
+		return not context.Cancelled and not context.Cancelled2 and not SprinklerCheck.Find(sprinkler, positions)
+	end, 1.5)
+	retry_at = if appeared then 0 else os.clock() + RETRY_SECONDS
+
+	SprinklerCheck.Placed(if spot then nil else field, spot)
 	return true
 end, { "ComboField", "NoFarm", "SkipSprinklers" })
 return nil
