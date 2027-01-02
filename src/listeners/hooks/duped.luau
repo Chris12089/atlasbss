@@ -1,6 +1,7 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
+const CancelInField = require("@s/listeners/cancel_in_field")
 
 const DupedTokensIcons = require("@s/utils/constants/priority/duped")
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
@@ -91,10 +92,10 @@ const function on_create(data: Types.DupedSpawnData, ...): ...unknown
 
 			if route ~= default_bucket then
 				task.delay(end_time - now - 4, function()
-					Manager.CancelTask2(task_name)
+					CancelInField(task_name, data.Pos)
 				end)
 			else
-				Manager.CancelTask2(task_name)
+				CancelInField(task_name, data.Pos)
 			end
 		end
 	end

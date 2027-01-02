@@ -1,6 +1,7 @@
 const Manager = require("@s/core/manager")
 const Listeners = require("@s/core/listeners")
 const StateConfig = require("@s/core/config").State
+const CancelInField = require("@s/listeners/cancel_in_field")
 
 const Items = require("@s/listeners/state").Items
 const Clouds = Items.Cloud
@@ -16,7 +17,7 @@ const function added(instance: Instance)
 	}
 
 	Manager.EnabledTasks.clouds = true
-	Manager.CancelTask2("clouds")
+	CancelInField("clouds", plane.Position)
 end
 
 const function removed(instance: Instance)

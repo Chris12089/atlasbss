@@ -1,6 +1,7 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
+const CancelInField = require("@s/listeners/cancel_in_field")
 
 const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
@@ -26,7 +27,7 @@ const function on_spawn(data: Types.BloomSpawnData, ...: unknown): ...unknown
 
 		if farm then
 			Manager.EnabledTasks.blooms = true
-			Manager.CancelTask2("blooms")
+			CancelInField("blooms", data.Pos)
 		end
 	end
 

@@ -18,6 +18,7 @@ const Puffshrooms = require("@s/features/puffshrooms")
 const EnabledTasks = Manager.EnabledTasks
 const CancelTask1 = Manager.CancelTask1
 const CancelTask2 = Manager.CancelTask2
+const CancelInField = require("@s/listeners/cancel_in_field")
 
 const Showers = Items.Shower
 const Lobs = Items.Lob
@@ -36,7 +37,9 @@ const Fields = Items.Field
 const server_time = workspace.ServerTime
 const clock = os.clock
 
-const Events = require("@s/remotes").Events
+const Remotes = require("@s/remotes")
+const Events = Remotes.Events
+const GetBuffInfo = Remotes.GetBuffInfo
 const func = getconnections(Events.LocalFX.OnClientEvent)[1].Function
 local original: (...unknown) -> ...unknown
 
@@ -120,7 +123,9 @@ const function on_event(name: string, t: unknown): ...unknown
 			}
 
 			EnabledTasks.petals = true
-			CancelTask2("petals")
+			if data.ZoneName == State.FieldName then
+				CancelTask2("petals")
+			end
 		end
 
 		if is_hidden("Petals") then
@@ -142,7 +147,7 @@ const function on_event(name: string, t: unknown): ...unknown
 			}
 
 			EnabledTasks.lobs = true
-			CancelTask2("lobs")
+			CancelInField("lobs", data.Goal)
 		end
 
 		if is_hidden("Lobs") then
@@ -170,7 +175,12 @@ const function on_event(name: string, t: unknown): ...unknown
 			}
 
 			EnabledTasks.bubbles = true
-			CancelTask2("bubbles")
+			if
+				StateConfig.bubbles
+				or StateConfig.pop_star and (GetBuffInfo("Pop Star Aura") or GetBuffInfo("Tidal Surge"))
+			then
+				CancelInField("bubbles", data.Pos)
+			end
 		end
 
 		if is_hidden("Bubbles") then
@@ -217,7 +227,7 @@ const function on_event(name: string, t: unknown): ...unknown
 						EnabledTasks.combo_field = true
 						CancelTask1("combo_field")
 					else
-						CancelTask2("combo")
+						CancelInField("combo", data.Pos)
 					end
 				elseif StateConfig.coconuts or StateConfig.convert_coconut_stand then
 					Coconuts[data.Pos] = {
@@ -226,7 +236,7 @@ const function on_event(name: string, t: unknown): ...unknown
 					}
 
 					EnabledTasks.coconuts = true
-					CancelTask2("coconuts")
+					CancelInField("coconuts", data.Pos)
 				end
 			end
 		end

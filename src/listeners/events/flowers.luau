@@ -2,6 +2,7 @@ const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 const Listeners = require("@s/core/listeners")
 const Manager = require("@s/core/manager")
+const CancelInField = require("@s/listeners/cancel_in_field")
 
 const Leaves = Items.Leaves
 const Sparkles = Items.Sparkles
@@ -23,7 +24,7 @@ const function added(instance: Instance)
 
 			if StateConfig.leaves then
 				Manager.EnabledTasks.leaves = true
-				Manager.CancelTask2("leaves")
+				CancelInField("leaves", parent.Position)
 			end
 		elseif name == "Sparkles" then
 			Sparkles[parent] = {}
