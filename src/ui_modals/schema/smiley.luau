@@ -29,4 +29,4 @@ for _, condition in Smiley do
 	table.insert(folders, UI.Folder(title, controls))
 end
 
-return UI.Tab("Smiley Conditions", "", folders)
+return UI.Tab("Smiley Conditions", "", folders, "smiley_open")

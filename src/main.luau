@@ -69,6 +69,11 @@ end
 const ClaimHive = require("@s/checks/hive")
 ClaimHive()
 
+if not require("@s/state").Active then
+	return
+end
+
 require("@s/listeners")
 require("@s/tasks/setup")
+require("@s/integrations/dashboard").Connect()
 require("@s/tasks").Start()

@@ -24,7 +24,7 @@ Manager.Add("xflame", function(context)
 		return false
 	end
 
-	const _, scorching = GetBuffInfo("Scorching Star Aura")
+	const _started, scorching = GetBuffInfo("Scorching Star Aura")
 	if not scorching or StateConfig.scorching_score ~= 0 and scorching > StateConfig.scorching_score then
 		return true
 	end

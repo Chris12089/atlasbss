@@ -16,6 +16,11 @@ const Mask = require("@s/services").ReplicatedStorage.ClickManager
 
 const function autofarm(value: Types.ConfigValue?)
 	Context.Cancelled = true
+	Context.Cancelled2 = true
+
+	if not value and State.Humanoid then
+		State.Humanoid:Move(Vector3.zero, false)
+	end
 
 	if type(value) == "boolean" then
 		Manager.Cancel("sprinklers", value, State.Task2, "Cancelled2", true)

@@ -25,6 +25,7 @@ const function clone_folder()
 
 		const header = Instance.new("TextButton")
 		header.AutoButtonColor = false
+		header.Text = ""
 		header.BackgroundColor3 = Utils.FolderColor
 		header.BorderSizePixel = 0
 		header.ClipsDescendants = true
@@ -38,15 +39,16 @@ const function clone_folder()
 		title.TextColor3 = Color3.fromRGB(200, 200, 200)
 		title.TextSize = 13
 		title.TextXAlignment = Enum.TextXAlignment.Left
-		title.Position = UDim2.fromOffset(9, 0)
-		title.Size = UDim2.new(1, -38, 1, 0)
+		title.TextTruncate = Enum.TextTruncate.AtEnd
+		title.Position = UDim2.fromOffset(10, 0)
+		title.Size = UDim2.new(1, -40, 1, 0)
 		title.Parent = header
 
 		const indicator = Instance.new("ImageLabel")
 		indicator.BackgroundTransparency = 1
 		indicator.Image = Utils.Indicator
 		indicator.Rotation = 180
-		indicator.Position = UDim2.new(1, -25, 0, 1)
+		indicator.Position = UDim2.new(1, -25, 0.5, -10)
 		indicator.Size = UDim2.fromOffset(20, 20)
 		indicator.Parent = header
 
@@ -59,7 +61,7 @@ const function clone_folder()
 		box.Visible = false
 		AddCorner(box, 4)
 		AddListLayout(box, 4)
-		AddPadding(box, { Top = 12, Left = 12 })
+		AddPadding(box, { Top = 12, Left = 10, Right = 10 })
 		box.Parent = folder
 	end
 

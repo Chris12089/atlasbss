@@ -16,7 +16,9 @@ Manager.Add("follow", function(context)
 		const root = if character then character:FindFirstChild("HumanoidRootPart") else nil
 		const field = if root and root:IsA("BasePart") then Field.Find(root.Position) else nil
 
-		if field and field ~= StateFollow.Field and not StateConfig.follow_fields_bl[field] then
+		if not player then
+			StateFollow.Field = nil
+		elseif field and field ~= StateFollow.Field and not StateConfig.follow_fields_bl[field] then
 			StateFollow.Field = field
 		end
 	end
