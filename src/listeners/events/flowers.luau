@@ -52,11 +52,7 @@ const function removing(instance: Instance)
 end
 
 return function()
-	if not StateConfig.leaves then
-		table.clear(Leaves)
-		table.clear(Sparkles)
-		Manager.EnabledTasks.leaves = nil
-	end
+	Manager.EnabledTasks.leaves = StateConfig.leaves or nil
 
 	if not StateConfig.ant and not StateConfig.quest_ants then
 		table.clear(AntFire)
@@ -78,5 +74,8 @@ return function()
 	elseif not enabled then
 		Listeners.Disconnect("flowers1")
 		Listeners.Disconnect("flowers2")
+
+		table.clear(Leaves)
+		table.clear(Sparkles)
 	end
 end
