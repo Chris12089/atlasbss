@@ -69,7 +69,11 @@ Manager.Add("leaves", function(context)
 	end
 
 	const target = id
-	if not target or not nearest then
+	if not target then
+		return true
+	end
+
+	if not nearest then
 		return true
 	end
 
