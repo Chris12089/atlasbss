@@ -15,6 +15,9 @@ const FIELD_TTL = 45
 const RECOVERY_DELAY = 30
 const MAX_OUTSTANDING = 2
 const RESYNC_INTERVAL = 5
+const CACHE_TTL = 300
+const DEBOUNCE = 0.5
+const FOLLOW_INTERVAL = 5
 
 type Job = {
 	field: string?,
@@ -24,6 +27,7 @@ type Job = {
 	attempt: number,
 	recovering: boolean,
 	seconds: number,
+	reconcile: boolean,
 }
 
 local pending: Job? = nil
@@ -32,10 +36,18 @@ local latest: string? = nil
 local running = false
 local outstanding = 0
 local cooldown = 0
+local wake: () -> ()
+local parked = false
+local generation = 0
+local next_follow = 0
+local denied = false
+local failures = 0
+local pause_until = 0
 local next_resync = 0
 local last_error = ""
 local last_notice = -math.huge
 const sent: { [string]: string? } = {}
+const valid_until: { [string]: number? } = {}
 const accepted_at: { [string]: number? } = {}
 
 const function label(id: string, value: string)
@@ -83,8 +95,19 @@ const function selection(): ({ string }, boolean)
 	return ids, valid
 end
 
+const function selection_key(ids: { string }, valid: boolean): string
+	table.sort(ids)
+	return tostring(valid) .. ":" .. table.concat(ids, ",")
+end
+
+local selected = selection_key(selection())
+
 const function targets(field: string?): { string }?
 	const ids, valid = selection()
+	if denied then
+		fail(field, "Update the Dashboard API key")
+		return nil
+	end
 	if not valid then
 		fail(field, "Check IDs and exclude your main")
 		return nil
@@ -138,47 +161,61 @@ const function retry_after(headers: any): number?
 	return nil
 end
 
-const function post(job: Job, body: string): (number, string?)
-	local done = false
-	local code = 0
-	local response: string? = nil
-	const deadline = os.clock() + TIMEOUT
-	outstanding += 1
-	task.spawn(function()
-		const ok, result = pcall(request_fn, {
-			Url = Integrations.GetUrl("websocket/send-client-command/multiple", "dashboard_api"),
-			Method = "POST",
-			Headers = {
-				["Content-Type"] = "application/json",
-				["X-API-Key"] = settings.dashboard_key,
-			},
-			Body = body,
-			Timeout = TIMEOUT,
-		})
-		-- A timed-out request still occupies a slot until the transport returns.
-		outstanding -= 1
-		if ok and type(result) == "table" then
-			code = tonumber(result.StatusCode) or 0
-			response = result.Body
-			if code == 429 or code == 503 then
-				const parsed, seconds = pcall(retry_after, result.Headers)
-				if code == 429 or (parsed and seconds) then
-					const fallback = RETRY[job.attempt] or RETRY[#RETRY]
-					const delay = if parsed and seconds then math.max(seconds, 1) else fallback
-					cooldown = math.max(cooldown, os.clock() + delay + math.random() * 0.5)
-				end
-			end
+-- Only update the label when the displayed second changes.
+const function countdown(job: Job?, now: number)
+	if not job then
+		return
+	end
+	const ready = math.max(job.ready, cooldown, pause_until)
+	if ready <= now then
+		if job.seconds > 0 then
+			job.seconds = 0
+			status(job.field, "Queued")
 		end
-		done = true
-	end)
+		return
+	end
+	if job.attempt == 0 and ready == job.ready then
+		return
+	end
+	const seconds = math.ceil(ready - now)
+	if seconds == job.seconds then
+		return
+	end
+	job.seconds = seconds
+	local title = "Recovery"
+	if job.attempt == 0 then
+		title = "Waiting"
+	elseif not job.recovering then
+		title = "Retry " .. tostring(job.attempt) .. "/" .. tostring(#RETRY)
+	end
+	status(job.field, title .. " in " .. tostring(seconds) .. "s")
+end
 
-	while not done and current(job) and os.clock() < deadline do
-		task.wait(0.1)
+const function enqueue(field: string?)
+	const now = os.clock()
+	const job: Job = {
+		field = field,
+		id = HttpService:GenerateGUID(false),
+		created = now,
+		ready = now,
+		attempt = 0,
+		recovering = false,
+		seconds = 0,
+		reconcile = false,
+	}
+	if field then
+		job.ready = now + DEBOUNCE
+		pending = job
+		label("alt_pending", "Pending field: " .. field)
+		status(field, "Queued")
+	else
+		follow = job
+		status(nil, "Queued")
 	end
-	if not done then
-		return 408, nil
+	if now < cooldown then
+		status(field, "Waiting for rate limit")
 	end
-	return code, response
+	wake()
 end
 
 const function check(code: number, body: string?, id: string, count: number): (string?, boolean)
@@ -223,9 +260,96 @@ const function check(code: number, body: string?, id: string, count: number): (s
 	return nil, false
 end
 
+-- A late acceptance may have moved an alt back. Reassert only the current
+-- destination and only for accounts exposed to the superseded command.
+const function reconcile(job: Job, recipients: { string })
+	const field = latest
+	if not field or not job.field or job.field == field or Config.Values.alt_field_sync ~= true then
+		return
+	end
+	local affected = false
+	for _, account in ipairs(recipients) do
+		if sent[account] == field then
+			sent[account] = nil
+			affected = true
+		end
+	end
+	const newer = pending
+	if newer and newer.attempt > 0 then
+		newer.reconcile = true
+	elseif affected and not newer then
+		enqueue(field)
+	end
+end
+
+const function post(job: Job, body: string, recipients: { string }): (number, string?)
+	local done = false
+	local code = 0
+	local response: string? = nil
+	const deadline = os.clock() + TIMEOUT
+	const version = generation
+	const command_id = job.id
+	const key = settings.dashboard_key
+	outstanding += 1
+	task.spawn(function()
+		const ok, result = pcall(request_fn, {
+			Url = Integrations.GetUrl("websocket/send-client-command/multiple", "dashboard_api"),
+			Method = "POST",
+			Headers = {
+				["Content-Type"] = "application/json",
+				["X-API-Key"] = key,
+			},
+			Body = body,
+			Timeout = TIMEOUT,
+		})
+		-- A timed-out request still occupies a slot until the transport returns.
+		outstanding -= 1
+		if ok and type(result) == "table" then
+			code = tonumber(result.StatusCode) or 0
+			response = result.Body
+			if (code == 429 or code == 503) and key == settings.dashboard_key then
+				const parsed, seconds = pcall(retry_after, result.Headers)
+				if code == 429 or (parsed and seconds) then
+					const fallback = RETRY[job.attempt] or RETRY[#RETRY]
+					const delay = if parsed and seconds then math.max(seconds, 1) else fallback
+					cooldown = math.max(cooldown, os.clock() + delay + math.random() * 0.5)
+					label("alt_health", "Last API request: Rate limited")
+				end
+			end
+		end
+		done = true
+		if State.Active and version == generation and code == 200 and not current(job) then
+			if not check(code, response, command_id, #recipients) then
+				reconcile(job, recipients)
+			end
+		end
+		if State.Active and parked then
+			wake()
+		end
+	end)
+
+	while not done and current(job) and os.clock() < deadline do
+		const now = os.clock()
+		if job.field then
+			countdown(follow, now)
+		else
+			countdown(pending, now)
+		end
+		task.wait(0.1)
+	end
+	if not done then
+		return 408, nil
+	end
+	return code, response
+end
+
 const function health(code: number, problem: string?)
 	local result = "Reachable"
-	if code == 0 or code == 408 then
+	if denied then
+		result = "Access denied"
+	elseif os.clock() < cooldown then
+		result = "Rate limited"
+	elseif code == 0 or code == 408 then
 		result = "No response"
 	elseif code == 429 then
 		result = "Rate limited"
@@ -246,23 +370,6 @@ const function finish(job: Job)
 	else
 		follow = nil
 	end
-end
-
--- Only update the label when the displayed second changes.
-const function countdown(job: Job?, now: number)
-	if not job or job.attempt == 0 or job.ready <= now then
-		return
-	end
-	const seconds = math.ceil(job.ready - now)
-	if seconds == job.seconds then
-		return
-	end
-	job.seconds = seconds
-	local title = "Recovery"
-	if not job.recovering then
-		title = "Retry " .. tostring(job.attempt) .. "/" .. tostring(#RETRY)
-	end
-	status(job.field, title .. " in " .. tostring(seconds) .. "s")
 end
 
 -- After repeated transport failures, allow one probe for the still-active field.
@@ -288,10 +395,10 @@ const function attempt(job: Job)
 
 	const recipients: { string } = {}
 	for _, account in ipairs(ids) do
-		if not field or sent[account] ~= field then
+		if not field or sent[account] ~= field or (valid_until[account] or 0) <= os.clock() then
 			table.insert(recipients, account)
 			if field then
-				sent[account], accepted_at[account] = nil, nil
+				sent[account] = nil
 			end
 		end
 	end
@@ -315,19 +422,38 @@ const function attempt(job: Job)
 	else
 		status(field, "Sending - " .. title)
 	end
-	const code, response = post(job, body)
+	const code, response = post(job, body, recipients)
 	if not current(job) then
 		return
 	end
 	const problem, transient = check(code, response, id, #recipients)
+	if code == 401 or code == 403 then
+		denied = true
+	elseif code == 0 or code == 408 or (code >= 500 and code < 600) then
+		failures += 1
+		if failures >= 3 then
+			pause_until = os.clock() + math.min(10 * (failures - 2), RECOVERY_DELAY)
+		end
+	elseif code == 200 then
+		failures = 0
+		pause_until = 0
+	end
 	health(code, problem)
 	if not problem then
+		if field and job.reconcile then
+			finish(job)
+			enqueue(field)
+			return
+		end
 		if field then
 			const stamp = os.time()
 			for _, account in ipairs(recipients) do
 				sent[account], accepted_at[account] = field, stamp
+				valid_until[account] = os.clock() + CACHE_TTL
 			end
 			label("alt_sync_time", "Last field accepted: " .. os.date("%H:%M:%S", stamp))
+		else
+			next_follow = os.clock() + FOLLOW_INTERVAL
 		end
 		status(field, "Accepted - " .. title)
 		finish(job)
@@ -356,32 +482,12 @@ const function step()
 	const request_job = follow
 	countdown(field_job, now)
 	countdown(request_job, now)
-	if field_job and field_job.recovering and now >= field_job.ready then
-		const active = if settings.autofarm then State.FarmingFieldName else settings.field
-		if
-			Config.Values.alt_field_sync ~= true
-			or latest ~= field_job.field
-			or active ~= field_job.field
-			or now - field_job.ready >= FIELD_TTL
-		then
-			finish(field_job)
-			status(field_job.field, "Waiting for field")
-			return
-		end
-	elseif field_job and not field_job.recovering and now - field_job.created >= FIELD_TTL then
-		if recover(field_job) then
-			return
-		end
-		finish(field_job)
-		fail(field_job.field, "Field expired - resync to retry")
-		return
-	end
 	if request_job and now - request_job.created >= 90 then
 		finish(request_job)
 		fail(nil, "Follow request expired")
 		return
 	end
-	if now < cooldown then
+	if now < math.max(cooldown, pause_until) then
 		task.wait(0.25)
 		return
 	end
@@ -399,16 +505,24 @@ const function step()
 		return
 	end
 	if outstanding >= MAX_OUTSTANDING then
-		if now - job.ready >= TIMEOUT then
-			if recover(job) then
-				return
-			end
-			finish(job)
-			fail(job.field, "Network requests still pending")
-		else
-			task.wait(0.2)
-		end
+		-- Stop polling. The next transport completion wakes the worker.
+		parked = true
+		status(job.field, "Waiting for connection")
 		return
+	end
+
+	-- Never replay an expired destination blindly, including after Retry-After.
+	if job.field and (job.recovering or now - job.created >= FIELD_TTL) then
+		const active = if settings.autofarm then State.FarmingFieldName else settings.field
+		if Config.Values.alt_field_sync ~= true or latest ~= job.field or active ~= job.field then
+			finish(job)
+			status(job.field, "Waiting for field")
+			return
+		end
+		if now - job.created >= FIELD_TTL then
+			job.created = now
+			job.id = HttpService:GenerateGUID(false)
+		end
 	end
 
 	const ok = pcall(attempt, job)
@@ -418,33 +532,14 @@ const function step()
 	end
 end
 
-const function enqueue(field: string?)
-	const now = os.clock()
-	const job: Job = {
-		field = field,
-		id = HttpService:GenerateGUID(false),
-		created = now,
-		ready = now,
-		attempt = 0,
-		recovering = false,
-		seconds = 0,
-	}
-	if field then
-		pending = job
-		label("alt_pending", "Pending field: " .. field)
-		status(field, "Queued")
-	else
-		follow = job
-	end
-	if now < cooldown then
-		status(field, "Waiting for rate limit")
-	end
+wake = function()
+	parked = false
 	if running then
 		return
 	end
 	running = true
-	task.delay(0.5, function()
-		while State.Active and (follow or pending) do
+	task.delay(0.1, function()
+		while State.Active and not parked and (follow or pending) do
 			step()
 		end
 		running = false
@@ -452,7 +547,11 @@ const function enqueue(field: string?)
 end
 
 const function sync(name: string, resolve_only: boolean?)
-	if not State.Active or not Field.FieldNames[name] or (resolve_only and latest) then
+	if not State.Active or not Field.FieldNames[name] then
+		return
+	end
+	if resolve_only and latest == name then
+		-- A repeated route step should not restart a failed command.
 		return
 	end
 	latest = name
@@ -477,6 +576,8 @@ const function refresh()
 end
 
 const function reset()
+	generation += 1
+	table.clear(valid_until)
 	table.clear(sent)
 	table.clear(accepted_at)
 	label("alt_sync_time", "Last field accepted: --")
@@ -499,16 +600,23 @@ Config.Subscribe("autofarm", function()
 end)
 Config.OnChange("alt_field_sync", reset)
 Config.OnChange("alt_account_ids", function()
+	const ids, valid = selection()
+	const normalized = selection_key(ids, valid)
+	if normalized == selected then
+		return
+	end
+	selected = normalized
+	generation += 1
+	next_follow = 0
 	cancel_follow()
 	const keep: { [string]: boolean } = {}
-	const ids = selection()
 	for _, account in ipairs(ids) do
 		keep[account] = true
 	end
 	local stamp = 0
 	for account, time in pairs(accepted_at) do
 		if not keep[account] then
-			sent[account], accepted_at[account] = nil, nil
+			sent[account], accepted_at[account], valid_until[account] = nil, nil, nil
 		elseif time then
 			stamp = math.max(stamp, time)
 		end
@@ -523,7 +631,11 @@ const function dashboard_changed()
 	reset()
 end
 Config.Subscribe("dashboard", dashboard_changed)
-Config.Subscribe("dashboard_key", dashboard_changed)
+Config.Subscribe("dashboard_key", function()
+	denied = false
+	failures, pause_until = 0, 0
+	dashboard_changed()
+end)
 Config.OnChange("alt_resync", function(_, _, loaded)
 	if loaded or not State.Active or Config.Values.alt_field_sync ~= true or os.clock() < next_resync then
 		return
@@ -533,10 +645,9 @@ Config.OnChange("alt_resync", function(_, _, loaded)
 	refresh()
 end)
 Config.OnChange("alt_follow_main", function(_, _, loaded)
-	if not loaded and State.Active and not follow then
+	if not loaded and State.Active and not follow and os.clock() >= next_follow then
 		enqueue(nil)
 	end
 end)
 
-selection()
 return sync
