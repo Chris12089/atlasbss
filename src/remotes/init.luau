@@ -34,6 +34,7 @@ const GateReqs = {}
 const activatables_fns = {
 	Hives = require(Activatables.Hives),
 	NPCs = require(Activatables.NPCs),
+	Runes = if Activatables:FindFirstChild("Runes") then require(Activatables.Runes) else nil,
 	Shops = require(Activatables.Shops),
 	Toys = require(Activatables.Toys),
 }

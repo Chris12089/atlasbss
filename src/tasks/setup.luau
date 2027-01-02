@@ -47,6 +47,7 @@ require("@s/tasks/main/stump_snail")
 require("@s/tasks/main/planter_field")
 require("@s/tasks/main/quests")
 require("@s/tasks/main/badges")
+require("@s/tasks/main/anomalies")
 require("@s/tasks/main/set_field")
 
 -- farm
@@ -127,6 +128,7 @@ export type TaskName =
 	| "planter_field"
 	| "quests"
 	| "badges"
+	| "anomalies"
 	| "set_field"
 	| "convert"
 	| "mask"

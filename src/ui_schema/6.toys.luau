@@ -100,6 +100,43 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			UI.TextBox("Amount", "windshrine_amount", 1, { Width = 200, Number = true }),
 			UI.Button("Check Favour", "windshrine_check_favour"),
 		}, { Right = true, Enabled_D = true }),
+
+		UI.Folder("Runes & Anomalies", {
+			UI.Switch("Auto Activate Runes", "runes_activate", false),
+			UI.Switch("Bamboo Rune", "runes_bamboo", true, {
+				Indent = true,
+				ShowIf = { Id = "runes_activate" },
+			}),
+			UI.Switch("Sunflower Rune", "runes_sunflower", false, {
+				Indent = true,
+				ShowIf = { Id = "runes_activate" },
+			}),
+			UI.Switch("Rose Rune", "runes_rose", false, {
+				Indent = true,
+				ShowIf = { Id = "runes_activate" },
+			}),
+			UI.Switch("Auto Change Rune Shape", "runes_change_shape", false, {
+				Tooltip = "Presses 'Change the Rune's shape' when available for enabled rune fields",
+			}),
+
+			UI.Switch("Auto Farm Anomalies", "anomalies_farm", false, {
+				Tooltip = "Select which anomalies to farm / log",
+			}),
+			UI.Switch("Bamboo Anomaly (Shoots)", "anomalies_bamboo", true, {
+				Indent = true,
+				ShowIf = { Id = "anomalies_farm" },
+			}),
+			UI.Switch("Sunflower Anomaly (Log Only)", "anomalies_sunflower", false, {
+				Indent = true,
+				ShowIf = { Id = "anomalies_farm" },
+				Tooltip = "Logs SunflowerBeamsAnomalyEvent until farming support is added",
+			}),
+			UI.Switch("Rose Anomaly (Bramble)", "anomalies_rose", false, {
+				Indent = true,
+				ShowIf = { Id = "anomalies_farm" },
+				Tooltip = "Farms Rose Field brambles, collects tokens, and dodges ThornPulse waves",
+			}),
+		}, { Right = true }),
 	}),
 	UI.NavBar("Items", {
 		UI.Folder("Stickers", {
