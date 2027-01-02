@@ -193,20 +193,7 @@ return function(
 
 	local row: Frame = instance
 	if indent then
-		row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-		row.Size = instance.Size
-
-		const icon = Instance.new("ImageLabel")
-		icon.BackgroundTransparency = 1
-		icon.Image = Utils.IndentIcon
-		icon.Position = UDim2.fromOffset(5, 4)
-		icon.Size = UDim2.fromOffset(12, 12)
-		icon.Parent = row
-
-		instance.Position = UDim2.fromOffset(22, 0)
-		instance.Size = UDim2.new(1, -22, 1, 0)
-		instance.Parent = row
+		row = Utils.IndentRow(instance)
 	end
 
 	ShowIf.Bind(row, options and options.ShowIf)
