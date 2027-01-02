@@ -5,4 +5,4 @@ return UI.Tab("Farming Priorities", "", {
 	UI.Folder("Farming Priorities", {
 		UI.TextBox("Farming Priorities", "farm_priorities", Default),
 	}),
-})
+}, "farm_priorities_open")

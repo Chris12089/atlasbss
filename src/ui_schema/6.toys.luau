@@ -116,6 +116,8 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			}),
 			UI.Button("Configure Stickers (Discard)", "sticker_discard_open"),
 
+			UI.Switch("Collect Hidden Stickers", "hidden_stickers", false),
+
 			UI.Switch("Auto Sticker Printer", "printer", false),
 			UI.Dropdown("Egg Types", "printer_eggs", {
 				"Basic Egg",

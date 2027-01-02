@@ -5,6 +5,7 @@ const Config = require("@s/core/config")
 const StateConfig = Config.State
 const OnChange = Config.OnChange
 
+const Dashboard = require("@s/integrations/dashboard")
 const SendWebhook = require("@s/features/webhook")
 const WatchQuests = require("@s/features/webhook/quests")
 const ItemPacksToggle = require("@s/listeners/events/item_packs")
@@ -62,6 +63,9 @@ OnChange("webhook_test", function()
 		SendWebhook(true)
 	end)
 end)
+
+OnChange("dashboard", Dashboard.Connect)
+OnChange("dashboard_key", Dashboard.Connect)
 
 refresh(4)
 refresh_quests()

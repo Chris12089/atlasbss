@@ -22,10 +22,16 @@ return function(parent: Instance, text: string, id: string?, options: Types.Labe
 	label.Text = text
 
 	if id then
-		Config.GetEvents(id).Update = function(new_text)
+		const events = Config.GetEvents(id)
+
+		events.Update = function(new_text)
 			if type(new_text) == "string" then
 				label.Text = new_text
 			end
+		end
+
+		events.GetText = function()
+			return label.Text
 		end
 	end
 

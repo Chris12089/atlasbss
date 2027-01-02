@@ -1,6 +1,10 @@
 const State = require("@s/state")
+const Player = require("@s/services").LocalPlayer
+
 const Config = require("@s/core/config")
 const OnChange = Config.OnChange
+
+const GetUrl = require("@s/integrations").GetUrl
 
 for _, id in { "webhook_url", "webhook_graph_url" } do
 	OnChange(id, function(value)
@@ -23,6 +27,12 @@ OnChange("webhook_disconnect_id", function(value)
 		const notify = assert(State.Notify)
 		notify("Webhook", "Disconnect ID can only have numbers", { Type = "error" })
 	end
+end)
+
+OnChange("dashboard_copy", function()
+	const notify = assert(State.Notify)
+	setclipboard(GetUrl(`account/{Player.UserId}`, "dashboard"))
+	notify("Dashboard", "Copied the link!")
 end)
 
 --todo graph

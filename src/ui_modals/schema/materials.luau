@@ -37,4 +37,4 @@ for _, material in Materials.List do
 	table.insert(folders, UI.Folder(name, controls))
 end
 
-return UI.Tab("Materials", "", folders)
+return UI.Tab("Materials", "", folders, "materials_open")

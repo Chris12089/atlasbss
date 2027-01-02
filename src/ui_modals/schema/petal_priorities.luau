@@ -4,7 +4,7 @@ const UI = require("@s/ui_schema/builder")
 const Petals = require("@s/utils/constants/petals")
 const Total = #Petals
 
-const function create(title: string, prefix: string): Types.SchemaTab
+const function create(title: string, prefix: string, id: string): Types.SchemaTab
 	const folders: { Types.SchemaFolder } = {}
 
 	for _, petal in Petals do
@@ -23,10 +23,10 @@ const function create(title: string, prefix: string): Types.SchemaTab
 		table.insert(folders, UI.Folder(petal, controls))
 	end
 
-	return UI.Tab(title, "", folders)
+	return UI.Tab(title, "", folders, id)
 end
 
 return {
-	create("Bloom Priorities", "blooms_"),
-	create("Petal Priorities", "petals_"),
+	create("Bloom Priorities", "blooms_", "blooms_open"),
+	create("Petal Priorities", "petals_", "petals_open"),
 }

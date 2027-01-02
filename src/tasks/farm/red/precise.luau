@@ -132,8 +132,9 @@ Manager.Add("precise", function(context)
 				id = id2
 			end
 		end
-	elseif not FarmParticle(nearest, 6, Bucket, id, nil, true) then
-		return true
+	else
+		FarmParticle(nearest, 6, Bucket, id, nil, true)
+		return false
 	end
 
 	return true

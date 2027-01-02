@@ -6,10 +6,13 @@ const Tasks = require("@s/core/tasks")
 
 const WaitWhile = require("@s/services").WaitWhile
 const CloseWebsocket = require("@s/integrations/websocket").Close
+const CloseDashboard = require("@s/integrations/dashboard").Close
 
 return function(screen: ScreenGui)
 	State.Active = false
+	State.Context.Cancelled = true
 	CloseWebsocket()
+	CloseDashboard()
 
 	Listeners.DisconnectAll()
 	Tasks.CancelAll()

@@ -3,7 +3,7 @@ const UI = require("@s/ui_schema/builder")
 return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	UI.Folder("Webhook", {
 		UI.Switch("Enable Webhook", "webhook", false),
-		UI.TextBox("Webhook URL", "webhook_url", ""), --todo add guide with images on how to get webhook url
+		UI.TextBox("Webhook URL", "webhook_url", "", { Local = true }), --todo add guide with images on how to get webhook url
 		UI.Slider("Webhook Interval (minutes)", "webhook_interval", 1, 60, 5),
 		UI.Button("Send Test", "webhook_test"),
 	}, { Enabled = true }),
@@ -30,12 +30,15 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 		}),
 		UI.Switch("Send Dapper Bear Shop", "webhook_dappershop", true),
 		UI.Switch("Send Disconnect", "webhook_disconnect", false),
-		UI.TextBox("Disconnect Ping ID", "webhook_disconnect_id", ""),
+		UI.TextBox("Disconnect Ping ID", "webhook_disconnect_id", "", {
+			Indent = true,
+			ShowIf = { Id = "webhook_disconnect" },
+		}),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Graph Settings", {
 		UI.Switch("Enabled", "webhook_graph", false),
-		UI.TextBox("Webhook URL", "webhook_graph_url", ""),
+		UI.TextBox("Webhook URL", "webhook_graph_url", "", { Local = true }),
 		UI.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
 
@@ -43,5 +46,5 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 		UI.Switch("Enable Dashboard", "dashboard", false),
 		UI.TextBox("API Key", "dashboard_key", ""),
 		UI.Button("Copy Link", "dashboard_copy"),
-	}),
+	}, { Local = true }),
 })

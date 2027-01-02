@@ -1,6 +1,7 @@
 const SetupWindow = require("@s/library/elements/window")
 const Prefabs = require("@s/library/features/console/prefabs")
 const CreateOutput = require("@s/library/features/console/output")
+const CreateBarButton = require("@s/library/elements/button_bar")
 
 const Services = require("@s/services")
 const GuiService = Services.GuiService
@@ -21,6 +22,11 @@ return function(parent: ScreenGui, main_window: GuiObject): Console
 
 	const size = Vector2.new(450, main_window.AbsoluteSize.Y)
 	const window = SetupWindow(main, "Atlas Console", parent, size, Vector2.new(300, 180))
+
+	const close_btn = CreateBarButton(window.Bar, "Close", UDim.new(1, -90))
+	close_btn.Activated:Connect(function()
+		main.Visible = false
+	end)
 
 	const output = CreateOutput(console.Box, console.Layout)
 	console.CopyButton.Activated:Connect(output.Copy)
