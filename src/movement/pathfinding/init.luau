@@ -4,6 +4,7 @@ const StateConfig = require("@s/core/config").State
 
 const Search = require("@s/movement/pathfinding/search")
 const Blocked = require("@s/movement/pathfinding/route_rules")
+const RedCannon = require("@s/movement/pathfinding/paths/cannon")
 const RunCustomPath = require("@s/movement/pathfinding/paths")
 const GetGliderRoute = require("@s/movement/pathfinding/glide").GetRoute
 
@@ -39,7 +40,22 @@ const NodeRules = require("@s/movement/pathfinding/mesh_data/node_rules") :: Typ
 const CannonLinks = require("@s/movement/pathfinding/mesh_data/cannonlinks") :: Connections
 const JumpLinks = require("@s/movement/pathfinding/mesh_data/jumplinks") :: Connections
 
-local cannon_enabled = false
+-- Keep other cannon, portal and slingshot links available during Red Cannon recovery.
+const other_links: Connections = {}
+for from, edges in CannonLinks do
+	for to, label in edges do
+		if label and not RedCannon.Times[label] then
+			if not other_links[from] then
+				other_links[from] = {}
+			end
+			other_links[from][to] = label
+		end
+	end
+end
+
+const RED_COOLDOWN = 30
+local red_disabled_until = 0
+local active_links: Connections? = nil
 local jump_enabled = false
 
 const function apply_links(links: Connections, enabled: boolean)
@@ -60,11 +76,19 @@ const function GetPath(
 	custom_waypoints: Waypoints?,
 	custom_connections: Connections?
 ): Path?
+	local cannon_links: Connections? = nil
 	if not custom_connections then
-		const use_cannon = cannon == true
-		if cannon_enabled ~= use_cannon then
-			cannon_enabled = use_cannon
-			apply_links(CannonLinks, use_cannon)
+		if cannon then
+			cannon_links = if os.clock() < red_disabled_until then other_links else CannonLinks
+		end
+		if active_links ~= cannon_links then
+			if active_links then
+				apply_links(active_links, false)
+			end
+			if cannon_links then
+				apply_links(cannon_links, true)
+			end
+			active_links = cannon_links
 		end
 
 		const use_jump = jump_shortcuts == true
@@ -83,7 +107,6 @@ const function GetPath(
 	if not from or not to then return nil end
 	-- stylua: ignore end
 
-	const cannon_links = if cannon and not custom_connections then CannonLinks else nil
 	const start_blocked = if not custom_connections
 		then function(first_pos: Vector3): boolean
 			return HasObstacle(start, first_pos)
@@ -102,10 +125,20 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		then require("@s/movement/pathfinding/draw_route")
 		else nil
 
+	-- A supplied path may have been computed before another trip put the cannon on cooldown.
+	if waypoints and os.clock() < red_disabled_until then
+		for _, point in waypoints do
+			if RedCannon.Times[point.Label] then
+				waypoints = nil
+				break
+			end
+		end
+	end
+
+	local walking_fallback = false
 	for attempt = 0, 2 do
 		-- stylua: ignore start
-		Walk.WaitUntilLanded(character, humanoid)
-		if Stopped(humanoid) then return false end
+		if not Walk.WaitUntilLanded(character, humanoid) or Stopped(humanoid) then return false end
 		-- stylua: ignore end
 
 		const walk_path = if waypoints and attempt == 0
@@ -113,7 +146,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			else GetPath(root.Position, waypoint, StateConfig.cannon, StateConfig.jump_shortcuts)
 
 		if not walk_path then
-			if attempt == 0 then
+			if attempt == 0 and os.clock() >= red_disabled_until then
 				const notify = assert(State.Notify)
 				notify("No path found", name or "<no name>", { Type = "error" })
 
@@ -131,9 +164,12 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			return false
 		end
 
-		const path = if StateConfig.glider then GetGliderRoute(root.Position, walk_path) else walk_path
+		const path = if StateConfig.glider and not walking_fallback
+			then GetGliderRoute(root.Position, walk_path)
+			else walk_path
 		const overlay = if draw_route then draw_route.Draw(root.Position, path) else nil
 		local success = true
+		local red_failed = false
 
 		for i, point in path do
 			if Stopped(humanoid) then
@@ -146,6 +182,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 
 			if label ~= "" and not should_jump then
 				if RunCustomPath(label, point.Position) == false then
+					red_failed = RedCannon.Times[label] ~= nil
 					success = false
 					break
 				end
@@ -180,7 +217,13 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 				const next_target = if next_point and not is_night_edge then next_point.Position else nil
 				const radius = if is_night_edge then 1.2 else nil
 
-				if not WalkRoute(humanoid, root, target, next_target, start_y, radius) then
+				if next_point and RedCannon.Times[next_point.Label] then
+					if not RedCannon.Approach(humanoid, root, target) then
+						red_failed = true
+						success = false
+						break
+					end
+				elseif not WalkRoute(humanoid, root, target, next_target, start_y, radius) then
 					success = false
 					break
 				end
@@ -193,6 +236,13 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 			draw_route.Clear(overlay)
 		end
 
+		if red_failed then
+			if Stopped(humanoid) or State.Character ~= character or State.Root ~= root then
+				return false
+			end
+			red_disabled_until = os.clock() + RED_COOLDOWN
+			walking_fallback = true
+		end
 		if success or Stopped(humanoid) then
 			return success
 		end
