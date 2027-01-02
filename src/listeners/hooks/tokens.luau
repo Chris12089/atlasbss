@@ -35,6 +35,11 @@ for _, decal in require("@s/services").ReplicatedStorage.EggTypes:GetChildren() 
 	end
 end
 
+const Remotes = require("@s/remotes")
+for _, beequip in Remotes.BeequipTypes do
+	item_icons[beequip.Icon] = true
+end
+
 const buff_tokens: { read [string]: string? } = {
 	["rbxassetid://1629649299"] = "Focus",
 	["rbxassetid://1472256444"] = "Baby Love",
@@ -50,7 +55,7 @@ const HONEY = "rbxassetid://1472135114"
 const TREAT = "rbxassetid://2028574353"
 const TOKEN_LINK = "rbxassetid://1629547638"
 
-const Events = require("@s/remotes").Events
+const Events = Remotes.Events
 const func = getconnections(Events.CollectibleEvent.OnClientEvent)[1].Function
 local original: (...unknown) -> ...unknown
 
