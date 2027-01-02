@@ -185,10 +185,14 @@ const function request_consent(player: Player)
 	message.TextColor3 = Color3.new(1, 1, 1)
 	message.TextWrapped = true
 	message.TextSize = 17
-	message.Text = "Allow Jelly Bean Sync with @" .. player.Name .. " (" .. tostring(player.UserId) .. ") for this session?"
+	message.Text = "Allow Jelly Bean Sync with @"
+		.. player.Name
+		.. " ("
+		.. tostring(player.UserId)
+		.. ") for this session?"
 	message.Parent = panel
 	const expires = os.clock() + 30
-	for i, choice in {"Decline", "Accept"} do
+	for i, choice in { "Decline", "Accept" } do
 		const button = Instance.new("TextButton")
 		button.Text = choice
 		button.Size = UDim2.fromOffset(140, 40)
@@ -198,11 +202,14 @@ const function request_consent(player: Player)
 			if epoch ~= consent_epoch or prompt ~= gui then
 				return
 			end
-			if choice == "Accept" and os.clock() < expires
+			if
+				choice == "Accept"
+				and os.clock() < expires
 				and player.Parent == Services.Players
 				and Config.Values.bean_sync == true
 				and Config.State.quest_share_beans
-				and partner_id() == player.UserId then
+				and partner_id() == player.UserId
+			then
 				approved = player
 			end
 			prompt = nil
