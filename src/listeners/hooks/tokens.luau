@@ -111,6 +111,7 @@ const function on_event(name: string, t: unknown): ...unknown
 				End = os.clock() + dur,
 				Bucket1 = bucket1,
 				Bucket2 = bucket2,
+				Item = bucket2 ~= nil or nil,
 			}
 		end
 

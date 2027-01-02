@@ -11,6 +11,7 @@ const Hit = require("@s/tasks/farm/utils/hit")
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.Field
 const TokensIdMap = Items.TokensIdMap
+const LootToken = require("@s/features/loot_token")
 
 const function get_token(
 	context: Types.Context,
@@ -57,7 +58,7 @@ const function get_token(
 
 			if skip_overlap or CheckOverlap(pos) then
 				const token = TokensIdMap[i]
-				if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				if not LootToken.CanReach(token, now, math.sqrt(distance), speed) then
 					continue
 				end
 
@@ -111,7 +112,7 @@ const function get_token(
 				end
 
 				const token = TokensIdMap[i]
-				if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				if not LootToken.CanReach(token, now, math.sqrt(distance), speed) then
 					continue
 				end
 
@@ -155,7 +156,7 @@ Manager.Add("token", function(context)
 		id_bucket, id, nearest, nearestd = get_token(context, field, nearestd, start_pos, speed, now)
 	end
 
-	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
+	return if nearest and id then FarmParticle(nearest, LootToken.Range(TokensIdMap[id]), id_bucket, id, true) else true
 end)
 
 Manager.EnabledTasks.token = true

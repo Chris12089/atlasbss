@@ -14,6 +14,7 @@ const Shops = require("@s/movement/shops")
 
 const Pathfind = require("@s/movement/pathfinding").Pathfind
 const Hit = require("@s/tasks/farm/utils/hit")
+const Visited = require("@s/features/loot_token").Visited
 
 const Walk = require("@s/movement/walk")
 const Stopped = Walk.Stopped
@@ -217,7 +218,7 @@ const function FarmParticle<K, V>(
 			else
 				if collect and id then
 					Items.PreciseCollected[id] = true
-				elseif remove and bucket and id then
+				elseif remove and bucket and id and not Visited(Items.TokensIdMap[id :: any], id, os.clock()) then
 					bucket[id] = nil
 				end
 
@@ -237,6 +238,10 @@ const function FarmParticle<K, V>(
 		if os.clock() - start > 0.2 and (root.Position - last).Magnitude < 0.1 then
 			stuck += dt
 			if stuck > 0.1 then
+				if remove and id then
+					--behind a fence, for example: try something else first
+					Visited(Items.TokensIdMap[id :: any], id, os.clock())
+				end
 				return false
 			end
 		else

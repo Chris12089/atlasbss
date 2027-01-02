@@ -9,6 +9,7 @@ const GetBuffTile = require("@s/remotes").GetBuffTile
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.Field
 const TokensIdMap = Items.TokensIdMap
+const LootToken = require("@s/features/loot_token")
 
 Manager.Add("prio_token", function(context)
 	const field_name = State.FieldName
@@ -54,7 +55,7 @@ Manager.Add("prio_token", function(context)
 			end
 
 			const token = TokensIdMap[i]
-			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+			if not LootToken.CanReach(token, now, math.sqrt(distance), speed) then
 				continue
 			end
 
@@ -101,7 +102,7 @@ Manager.Add("prio_token", function(context)
 			end
 
 			const token = TokensIdMap[i]
-			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+			if not LootToken.CanReach(token, now, math.sqrt(distance), speed) then
 				continue
 			end
 
@@ -115,7 +116,7 @@ Manager.Add("prio_token", function(context)
 		end
 	end
 
-	return if nearest and id then FarmParticle(nearest, 4, id_bucket, id, true) else true
+	return if nearest and id then FarmParticle(nearest, LootToken.Range(TokensIdMap[id]), id_bucket, id, true) else true
 end, { "IgnorePrio" })
 
 Manager.EnabledTasks.prio_token = true
