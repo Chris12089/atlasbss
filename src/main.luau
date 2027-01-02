@@ -9,9 +9,16 @@ const Services = require("@s/services")
 const Player = Services.LocalPlayer
 
 Services.WaitWhile(function()
+	const player_gui = Player:FindFirstChild("PlayerGui")
+	const screen = player_gui and player_gui:FindFirstChild("ScreenGui")
+	const npc = screen and screen:FindFirstChild("NPC")
+	if not npc or not npc:FindFirstChild("ButtonOverlay") or not npc:FindFirstChild("OptionFrame") then
+		return true
+	end
+
 	const gui = Player.PlayerGui:FindFirstChild("LoadingScreenGui")
 	const message = if gui then gui:FindFirstChild("LoadingMessage") else nil
-	return not message or message:IsA("GuiObject") and message.Visible
+	return message ~= nil and message:IsA("GuiObject") and message.Visible
 end, 10)
 
 -- stylua: ignore

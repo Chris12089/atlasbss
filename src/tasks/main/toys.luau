@@ -107,10 +107,37 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 	return ready, cooldown
 end
 
+type Candidate = {
+	Name: string,
+	Target: Vector3,
+	Distance: number,
+	Order: number,
+}
+
+const function closer(a: Candidate, b: Candidate): boolean
+	if a.Distance == b.Distance then
+		return a.Order < b.Order
+	end
+	return a.Distance < b.Distance
+end
+
 const function get_next(ready: { [string]: Types.Toy }): Route?
 	const start_pos = State.Root.Position
-	local best: Route?
-	local best_cost = math.huge
+	const night = ready["Night Memory Match"]
+	if night then
+		if (start_pos - night.Position).Magnitude <= 9 then
+			return { Name = "Night Memory Match" }
+		end
+
+		const path = GetPath(start_pos, night.Position, StateConfig.cannon, StateConfig.jump_shortcuts)
+		if path then
+			return { Name = "Night Memory Match", Waypoints = path }
+		end
+		toy_failed("Night Memory Match")
+		ready["Night Memory Match"] = nil
+	end
+
+	const candidates: { Candidate } = {}
 
 	for name, toy in ready do
 		const glue = name == "Glue Dispenser"
@@ -128,12 +155,34 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 		end
 
 		const target = if glue_claimer and gummy_platform then assert(gummy_platform).Position else toy.Position
-		const distance = (start_pos - target).Magnitude
+		table.insert(candidates, {
+			Name = name,
+			Target = target,
+			Distance = (start_pos - target).Magnitude,
+			Order = #candidates + 1,
+		})
+	end
+
+	table.sort(candidates, closer)
+	local best: Route?
+	local best_cost = math.huge
+	local best_order = math.huge
+	for _, candidate in candidates do
+		-- The path ends at target. Its segment lengths sum to at least the
+		-- straight-line distance, even when Search discounts cannon costs.
+		const distance = candidate.Distance
+		if distance > best_cost + 0.001 then
+			break
+		end
+
+		const name = candidate.Name
+		const glue = name == "Glue Dispenser"
+		const target = candidate.Target
 
 		local path: Types.Path?
 		local cost = distance
 
-		if distance > 9 and not (glue and target == toy.Position) then
+		if distance > 9 and not (glue and target == ready[name].Position) then
 			path = GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
 
 			if not path then
@@ -151,14 +200,8 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 			end
 		end
 
-		if name == "Night Memory Match" then
-			return {
-				Name = name,
-				Waypoints = path,
-			}
-		end
-
-		if cost < best_cost then
+		if cost < best_cost or (cost == best_cost and candidate.Order < best_order) then
+			best_order = candidate.Order
 			const route: Route = {
 				Name = name,
 				Waypoints = if glue then nil else path,
@@ -181,7 +224,9 @@ Manager.Add("toys", function(context, rbc)
 	end
 
 	const data = Remotes.Cache()
+	const started = os.clock()
 	const ready, cooldown = get_ready(data, wealth_only)
+	local deadline = started + cooldown
 
 	while next(ready) and not context.Cancelled do
 		const in_cave = (State.Root.Position - Shops.GummyBearShop).Magnitude < 500
@@ -208,16 +253,24 @@ Manager.Add("toys", function(context, rbc)
 			return false
 		end
 		failures[name] = nil
+		retry_at[name] = nil
 	end
 
 	if context.Cancelled then
 		return false
 	end
 
+	-- Path searches can schedule retries after get_ready took its snapshot.
+	for name, retry in retry_at do
+		if retry > started and (not wealth_only or name == "Wealth Clock") then
+			deadline = math.min(deadline, retry)
+		end
+	end
+
 	if wealth_only then
-		next_wealth_wake = os.clock() + cooldown
+		next_wealth_wake = deadline
 	else
-		next_wake = os.clock() + cooldown
+		next_wake = deadline
 	end
 
 	return true
