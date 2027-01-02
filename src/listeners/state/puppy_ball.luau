@@ -1,8 +1,8 @@
 const Types = require("@s/types")
 
 export type PuppyBallData = {
-	read Ball: Part,
-	Ready: boolean,
+	read Ball: BasePart,
+	ReadyAt: number,
 }
 
 export type PuppyBallState = {

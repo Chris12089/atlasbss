@@ -89,8 +89,8 @@ do -- Tokens
 	end)
 
 	OnChange("clouds", CloudsToggle)
-	OnChange("puppy_ball", PuppyBallToggle)
 	OnChange("leaves", FlowersToggle)
+	OnChange("puppy_ball", PuppyBallToggle)
 
 	const function overlap()
 		EnabledTasks.overlap = StateConfig.balloons or StateConfig.marks or nil

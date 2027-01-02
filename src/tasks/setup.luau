@@ -76,8 +76,8 @@ require("@s/tasks/farm/falling/coconuts")
 require("@s/tasks/farm/particles/lobs")
 require("@s/tasks/farm/tokens/token_link")
 require("@s/tasks/farm/tokens/prio_token")
-require("@s/tasks/farm/plane/puppy_ball")
 require("@s/tasks/farm/plane/clouds")
+require("@s/tasks/farm/plane/puppy_ball")
 require("@s/tasks/farm/particles/blooms")
 require("@s/tasks/farm/plane/fuzz_bombs")
 require("@s/tasks/farm/particles/bubbles")
@@ -155,8 +155,8 @@ export type TaskName =
 	| "lobs"
 	| "token_link"
 	| "prio_token"
-	| "puppy_ball"
 	| "clouds"
+	| "puppy_ball"
 	| "blooms"
 	| "fuzz_bombs"
 	| "bubbles"

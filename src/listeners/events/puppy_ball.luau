@@ -7,18 +7,17 @@ const RunService = require("@s/services").RunService
 const Items = require("@s/listeners/state").Items
 const Balls = Items.PuppyBall
 
-const FLAT = Vector3.new(1, 0, 1)
-const TOUCH_RANGE = 5
-const TOUCH_TIME = 0.2
-const KICK_GAIN = 2
-const HIT_CHANGE = 8
-const TRAIL_RATE = 8
-const ROLL_SLOWDOWN = 20
-const FETCH_RANGE = 15
-const FETCH_TIME = 10
+const BALL_NAMES: { [string]: boolean? } = {
+	TennisBall = true,
+	ReindeerBall = true,
+}
 
-const function watch(ball: Part)
-	const data = { Ball = ball, Ready = true }
+const FLAT = Vector3.new(1, 0, 1)
+const KICK_GAIN = 2
+const ROLL_SLOWDOWN = 20
+
+const function watch(ball: BasePart)
+	const data = { Ball = ball, ReadyAt = 0 }
 	Balls[ball] = data
 
 	Manager.EnabledTasks.puppy_ball = true
@@ -26,28 +25,36 @@ const function watch(ball: Part)
 
 	local peak = 0
 	local touched = 0
-	local trail = Vector3.zero
+	local heading = Vector3.zero
 
-	while Balls[ball] == data do
+	while State.Active and Balls[ball] == data do
 		const dt = RunService.PreRender:Wait()
 		const now = os.clock()
+
 		const velocity = ball.AssemblyLinearVelocity * FLAT
 		const speed = velocity.Magnitude
-		const change = (velocity - trail).Magnitude
-
-		trail = trail:Lerp(velocity, math.min(dt * TRAIL_RATE, 1))
-
 		const offset = (ball.Position - State.Root.Position) * FLAT
-		if offset.Magnitude < TOUCH_RANGE then
+
+		if offset.Magnitude < 5 then
 			touched = now
 		end
 
-		if speed > peak + KICK_GAIN or touched == now and change > HIT_CHANGE then
-			peak = speed
-			data.Ready = now - touched > TOUCH_TIME and velocity:Dot(offset) < 0
+		const near = now - touched < 0.2
+		if not near then
+			heading = velocity
+		end
 
-			if data.Ready then
+		-- only a kick adds speed, a wall bounce doesn't
+		if speed > peak + KICK_GAIN or near and velocity:Dot(heading) < 0 then
+			peak = speed
+			heading = velocity
+
+			if not near and velocity:Dot(offset) < 0 then
+				data.ReadyAt = now
 				Manager.CancelTask2("puppy_ball")
+			else
+				-- go after it again if it never gets kicked back
+				data.ReadyAt = now + 3
 			end
 		else
 			peak = math.max(speed, peak - ROLL_SLOWDOWN * dt)
@@ -55,15 +62,13 @@ const function watch(ball: Part)
 	end
 end
 
-const function is_own(ball: Part): boolean
+const function is_own(ball: BasePart): boolean
 	const token = Items.FetchToken
-	return token ~= nil
-		and os.clock() - token.Time < FETCH_TIME
-		and ((ball.Position - token.Pos) * FLAT).Magnitude < FETCH_RANGE
+	return token ~= nil and os.clock() - token.Time < 10 and ((ball.Position - token.Pos) * FLAT).Magnitude < 15
 end
 
 const function added(instance: Instance)
-	if instance.Name == "TennisBall" and instance:IsA("Part") and is_own(instance) then
+	if BALL_NAMES[instance.Name] and instance:IsA("BasePart") and is_own(instance) then
 		task.spawn(watch, instance)
 	end
 end
@@ -74,7 +79,7 @@ end
 
 return function()
 	const enabled = StateConfig.puppy_ball
-	Items.TaskPrioTokens.Fetch = enabled and true or nil
+	Items.TaskPrioTokens.Fetch = enabled or nil
 
 	if enabled and not Listeners.Get("puppy_ball1") then
 		Listeners.Add("puppy_ball1", workspace.ChildAdded:Connect(added))

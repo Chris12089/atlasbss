@@ -1,16 +1,31 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
-const State = require("@s/state")
 const RunService = require("@s/services").RunService
+
+const State = require("@s/state")
+const StateConfig = require("@s/core/config").State
 
 const Bucket = require("@s/listeners/state").Items.PuppyBall
 const FindField = require("@s/movement/field").Find
+
+const GetBuffTile = require("@s/remotes").GetBuffTile
 const CheckRange = require("@s/tasks/farm/utils/check_range")
 const Hit = require("@s/tasks/farm/utils/hit")
 
+const function has_guidance(): boolean
+	const tile = GetBuffTile("Reindeer Guidance")
+	if not tile or tile.Combo < 10 then
+		return false
+	end
+
+	const elapsed = workspace:GetServerTimeNow() - tile.TimerStart
+	return elapsed < tile.TimerDur / 2
+end
+
 const function can_chase(context: Types.Context, data: Types.PuppyBallData): boolean
 	const pos = data.Ball.Position
-	return data.Ready
+
+	return os.clock() >= data.ReadyAt
 		and FindField(pos) == State.FieldName
 		and CheckRange(pos, context.Origin, context.Range)
 		and not (context.Avoid and Hit(context.Avoid, State.Root.Position, pos))
@@ -22,38 +37,36 @@ Manager.Add("puppy_ball", function(context)
 		return true
 	end
 
-	const root = State.Root
-	const humanoid = State.Humanoid
-
-	local nearest: Types.PuppyBallData?
-	local nearestd = math.huge
-
-	for _, data in Bucket do
-		const distance = (data.Ball.Position - root.Position).Magnitude
-
-		if distance < nearestd and can_chase(context, data) then
-			nearest = data
-			nearestd = distance
-		end
-	end
-
-	if not nearest then
+	if StateConfig.puppy_ball_guidance and has_guidance() then
 		return true
 	end
 
-	while
-		Bucket[nearest.Ball]
-		and not context.Cancelled
-		and not context.Cancelled2
-		and humanoid.Health > 0
-		and can_chase(context, nearest)
-	do
-		const offset = (nearest.Ball.Position - root.Position) * Vector3.new(1, 0, 1)
-		humanoid:Move(if offset.Magnitude > 0.5 then offset.Unit else Vector3.zero, false)
-		RunService.PreRender:Wait()
+	local target: Types.PuppyBallData?
+	for _, data in Bucket do
+		if can_chase(context, data) then
+			target = data
+			break
+		end
 	end
 
-	humanoid:Move(Vector3.zero, false)
+	if not target then
+		return true
+	end
+
+	const root = State.Root
+	const humanoid = State.Humanoid
+	const give_up = os.clock() + 3
+
+	while Bucket[target.Ball] and not context.Cancelled and not context.Cancelled2 and can_chase(context, target) do
+		const offset = (target.Ball.Position - root.Position) * Vector3.new(1, 0, 1)
+		humanoid:Move(if offset.Magnitude > 0.5 then offset.Unit else Vector3.zero, false)
+		RunService.PreRender:Wait()
+
+		if os.clock() > give_up then
+			target.ReadyAt = os.clock() + 1
+		end
+	end
+
 	return false
 end, { "NoFarm" })
 return nil
