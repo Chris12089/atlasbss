@@ -4,7 +4,8 @@ const Hooks = require("@s/listeners/state").List
 const Listeners = require("@s/core/listeners")
 const Tasks = require("@s/core/tasks")
 
-const WaitWhile = require("@s/services").WaitWhile
+const Services = require("@s/services")
+const WaitWhile = Services.WaitWhile
 const CloseWebsocket = require("@s/integrations/websocket").Close
 const CloseDashboard = require("@s/integrations/dashboard").Close
 
@@ -13,6 +14,10 @@ return function(screen: ScreenGui)
 	State.Context.Cancelled = true
 	CloseWebsocket()
 	CloseDashboard()
+
+	if Tasks.Get("pause_rendering") then
+		Services.SetRendering(true)
+	end
 
 	Listeners.DisconnectAll()
 	Tasks.CancelAll()

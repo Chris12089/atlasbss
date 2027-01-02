@@ -1,6 +1,7 @@
 const OnChange = require("@s/core/config").OnChange
 const Hooks = require("@s/listeners/state").List
 const Listeners = require("@s/core/listeners")
+const Tasks = require("@s/core/tasks")
 const Utils = require("@s/library/utils")
 
 const Services = require("@s/services")
@@ -8,6 +9,7 @@ const Players = Services.Players
 const Player = Services.LocalPlayer
 const RunService = Services.RunService
 const Lighting = Services.Lighting
+const SetRendering = Services.SetRendering
 
 const Remotes = require("@s/remotes")
 const SecureCall = Remotes.SecureCall
@@ -15,6 +17,9 @@ const Mask = require("@s/services").ReplicatedStorage.LocalBees
 
 const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/hooks/rbc_mobs")
+
+const PAUSE_SECONDS = 60
+const DRAW_SECONDS = 1
 
 OnChange("enable_websocket", Websocket.Connect)
 
@@ -111,6 +116,22 @@ do -- Anti Lag
 			for _, player in Players:GetPlayers() do
 				Listeners.Disconnect(player.Name)
 			end
+		end
+	end)
+
+	OnChange("pause_rendering", function(value)
+		if value then
+			Tasks.Add("pause_rendering", function()
+				while true do
+					SetRendering(false)
+					task.wait(PAUSE_SECONDS)
+					SetRendering(true)
+					task.wait(DRAW_SECONDS)
+				end
+			end)
+		else
+			Tasks.Cancel("pause_rendering")
+			SetRendering(true)
 		end
 	end)
 

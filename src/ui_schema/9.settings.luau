@@ -76,6 +76,9 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		}),
 		UI.Switch("Hide Other Players", "hide_other_players", false),
 		UI.Switch("Hide BSS UI", "hide_bss_ui", false),
+		UI.Switch("Disable 3D Rendering", "pause_rendering", false, {
+			Tooltip = "Stops drawing the 3D world to improve performance, farming continues",
+		}),
 		UI.Switch("Anti Lag", "hide_main", false),
 	}, { Right = true, Enabled_D = true }),
 })
