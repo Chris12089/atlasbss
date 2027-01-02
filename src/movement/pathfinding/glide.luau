@@ -390,13 +390,24 @@ const function GetRoute(start: Vector3, path: Types.Path): Types.Path
 	return result
 end
 
-const function wait_until_can_jump(humanoid: Humanoid, timeout: number): boolean
+const function wait_until_can_jump(humanoid: Humanoid, timeout: number, climb_target: Vector3?): boolean
 	const end_time = os.clock() + timeout
+	local climbed = false
 
 	while not Stopped(humanoid) and os.clock() < end_time do
-		if humanoid:GetState() == Enum.HumanoidStateType.Running then
+		const state = humanoid:GetState()
+		if state == Enum.HumanoidStateType.Running then
 			return true
 		end
+
+		climbed = climbed or state == Enum.HumanoidStateType.Climbing
+
+		if climbed and climb_target then
+			const position = State.Root.Position
+			const offset = Vector3.new(climb_target.X - position.X, 0, climb_target.Z - position.Z)
+			humanoid:Move(if offset.Magnitude > 1 then offset.Unit else Vector3.zero, false)
+		end
+
 		PreRender:Wait()
 	end
 
@@ -512,7 +523,7 @@ const function Glide(target: Vector3): boolean
 	const humanoid, root = State.Humanoid, State.Root
 	const player = get_player_stats()
 
-	if not wait_until_can_jump(humanoid, 2) then
+	if not wait_until_can_jump(humanoid, 4, target) then
 		return false
 	end
 
