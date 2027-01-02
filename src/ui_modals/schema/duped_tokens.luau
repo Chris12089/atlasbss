@@ -18,4 +18,4 @@ return UI.Tab("Duped Tokens", "", {
 			Multiple = true,
 		}),
 	}),
-})
+}, "duped_tokens_open")

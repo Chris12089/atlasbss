@@ -41,7 +41,7 @@ const function HttpRequest(data: { [string]: any }, message: string): (string?, 
 			warn(req.Body or req.StatusMessage)
 		end
 
-		return nil, nil
+		return nil, req.StatusCode
 	end
 
 	return req.Body, req.StatusCode

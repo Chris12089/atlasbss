@@ -21,4 +21,4 @@ return UI.Tab("Priority Tokens", "", {
 			Multiple = true,
 		}),
 	}),
-})
+}, "priority_tokens_open")

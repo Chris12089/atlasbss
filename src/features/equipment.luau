@@ -59,11 +59,11 @@ const function Equip(item: string, silent: boolean?): boolean
 
 	if not silent then
 		const console = assert(State.Console)
-		console.Status(nil, "Equiping", item)
+		console.Status(nil, "Equipping", item)
 	end
 
 	for i = 1, 4 do
-		if Move(ShopMap[item], item) then
+		if Move(shop, item) then
 			task.wait(0.25)
 			break
 		end

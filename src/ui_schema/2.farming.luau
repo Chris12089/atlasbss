@@ -109,8 +109,14 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Farm Fuzz Bombs", "fuzz_bombs", false),
 			UI.Switch("Farm Leaves", "leaves", false),
-			UI.Switch("Farm Marks", "marks", false),
 
+			UI.Switch("Kick Puppy Bee Ball", "puppy_ball", false),
+			UI.Switch("Stop At 10x Reindeer Guidance", "puppy_ball_guidance", true, {
+				Indent = true,
+				ShowIf = { Id = "puppy_ball" },
+			}),
+
+			UI.Switch("Farm Marks", "marks", false),
 			UI.Switch("Farm Under Clouds", "clouds", true),
 			UI.Switch("Farm Under Balloons", "balloons", false),
 		}, { Right = true, Enabled_D = true }),

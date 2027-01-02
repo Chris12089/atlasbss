@@ -5,6 +5,7 @@ const Services = require("@s/services")
 const TweenService = Services.TweenService
 
 const Icons = require("@s/utils/constants/dropdown_icons")
+const GetChoices = require("@s/library/dropdown_choices")
 const ShowIf = require("@s/library/show_if")
 
 const Utils = require("@s/library/utils")
@@ -172,33 +173,6 @@ const function clone_option()
 	return button:Clone()
 end
 
-const function get_values(values: unknown, start_value: string?): { string }
-	const seen: { [string]: boolean? } = {}
-	const result = {}
-
-	if type(values) == "table" then
-		const is_array = #values > 0
-
-		for key, value in values do
-			const choice = if is_array then value else key
-			if type(choice) == "string" and not seen[choice] then
-				seen[choice] = true
-				table.insert(result, choice)
-			end
-		end
-
-		if not is_array then
-			table.sort(result)
-		end
-	end
-
-	if start_value and not seen[start_value] then
-		table.insert(result, 1, start_value)
-	end
-
-	return result
-end
-
 return function(
 	parent: Instance,
 	title: string,
@@ -210,11 +184,7 @@ return function(
 	on_height_changed: ((height: number) -> ())?
 )
 	const settings: Types.DropdownOptions = options or {}
-	local choices = get_values(values, settings.Start)
-
-	if #choices == (settings.Start and 1 or 0) and settings.Values then
-		choices = get_values(settings.Values(), settings.Start)
-	end
+	local choices = GetChoices(values, settings)
 
 	const indent = settings.Indent == true
 	const multiple = settings.Multiple == true or settings.Blacklist == true
@@ -462,7 +432,7 @@ return function(
 		end
 
 		if settings.Values then
-			choices = get_values(settings.Values(), settings.Start)
+			choices = GetChoices(values, settings)
 			refresh_options = true
 		end
 

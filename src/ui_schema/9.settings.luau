@@ -16,7 +16,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",
 		}),
-		UI.Button("Open Changelogs", "changelogs_open"),
+		UI.Button("Open Changelogs", "changelogs_open", { Local = true }),
 	}, { Enabled_D = true }),
 
 	UI.Folder("Auto Rejoin", {
@@ -24,7 +24,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Public Server Fallback", "auto_rejoin_public_fallback", true, {
 			Tooltip = "Join a public server if the private server is unavailable or the original server cannot be rejoined.",
 		}),
-		UI.TextBox("Private Server Link", "private_server_link", ""),
+		UI.TextBox("Private Server Link", "private_server_link", "", { Local = true }),
 		UI.Button("Join Private Server", "private_server_join"),
 	}, { Enabled_D = true }),
 

@@ -137,7 +137,7 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 
 		if not cooldown and not playtime_cooldown then
 			const cooldown2 = toy:FindFirstChild("Cooldown")
-			const playtime_cooldown2 = if not cooldown then toy:FindFirstChild("PlaytimeCooldown") else nil
+			const playtime_cooldown2 = toy:FindFirstChild("PlaytimeCooldown")
 
 			if cooldown2 and cooldown2:IsA("NumberValue") then
 				const val = cooldown2.Value
@@ -150,10 +150,6 @@ const function GetCooldown(name: string, toy: Instance, data: Types.ClientStatCa
 			else
 				return 300
 			end
-		end
-
-		if not cooldown and not playtime_cooldown then
-			return 300
 		end
 
 		const last = data.ToyTimes[name]

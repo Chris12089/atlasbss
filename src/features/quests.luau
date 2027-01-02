@@ -1,7 +1,10 @@
 const Types = require("@s/types")
-const StateConfig = require("@s/core/config").State
 const FieldNames = require("@s/movement/field").FieldNames
 const Items = require("@s/listeners/state").Items
+
+const Config = require("@s/core/config")
+const StateConfig = Config.State
+const ConfigValues = Config.Values
 
 const SecureCall = require("@s/remotes/secure_call")
 const ReplicatedStorage = require("@s/services").ReplicatedStorage
@@ -54,23 +57,33 @@ const StateQuests: StateQuests = {
 	Tasks = {},
 }
 
-const function npc_enabled(npc: string, repeatable: boolean)
-	return npc == "Black Bear" and not repeatable and StateConfig.quest_blackbear
-		or npc == "Mother Bear" and StateConfig.quest_motherbear
-		or npc == "Panda Bear" and StateConfig.quest_pandabear
-		or npc == "Science Bear" and StateConfig.quest_sciencebear
-		or npc == "Dapper Bear" and StateConfig.quest_dapperbear
-		or npc == "Onett" and StateConfig.quest_onett
-		or npc == "Spirit Bear" and StateConfig.quest_spiritbear
-		or npc == "Black Bear" and repeatable and StateConfig.quest_blackbear2
-		or npc == "Brown Bear" and StateConfig.quest_brownbear
-		or npc == "Bucko Bee" and StateConfig.quest_buckobee
-		or npc == "Riley Bee" and StateConfig.quest_rileybee
-		or npc == "Honey Bee" and StateConfig.quest_honeybee
-		or npc == "Polar Bear" and StateConfig.quest_polarbear
-		--or npc == "Stick Bug" and StateConfig.quest_stickbug
-		or string.find(npc, "Gummy Bear", 1, true) and StateConfig.quest_gummybear
-		or string.find(npc, "Bee Bear", 1, true) and StateConfig.quest_beebear
+const NPC_CONFIG_KEYS: { [string]: string } = {
+	["Mother Bear"] = "quest_motherbear",
+	["Panda Bear"] = "quest_pandabear",
+	["Science Bear"] = "quest_sciencebear",
+	["Dapper Bear"] = "quest_dapperbear",
+	Onett = "quest_onett",
+	["Spirit Bear"] = "quest_spiritbear",
+	["Brown Bear"] = "quest_brownbear",
+	["Bucko Bee"] = "quest_buckobee",
+	["Riley Bee"] = "quest_rileybee",
+	["Honey Bee"] = "quest_honeybee",
+	["Polar Bear"] = "quest_polarbear",
+	--["Stick Bug"] = "quest_stickbug",
+}
+
+const function npc_enabled(npc: string, repeatable: boolean): boolean
+	if npc == "Black Bear" then
+		return if repeatable then StateConfig.quest_blackbear2 else StateConfig.quest_blackbear
+	end
+
+	const key = NPC_CONFIG_KEYS[npc]
+	if key then
+		return ConfigValues[key] == true
+	end
+
+	return string.find(npc, "Gummy Bear", 1, true) ~= nil and StateConfig.quest_gummybear
+		or string.find(npc, "Bee Bear", 1, true) ~= nil and StateConfig.quest_beebear
 end
 
 const function get_quest_type(task_info: Types.QuestTask): string?
