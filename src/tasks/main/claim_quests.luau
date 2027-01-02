@@ -18,6 +18,7 @@ const Move = require("@s/movement").Move
 const Remotes = require("@s/remotes")
 
 const SecureCall = require("@s/remotes/secure_call")
+const RunConnections = require("@s/remotes/run_connections")
 const Mask = Player.PlayerGui.Camera.Controllers.NPC
 
 const CHECK_INTERVAL = 1
@@ -153,13 +154,7 @@ const function claim(name: string, npc: Types.Npc, phase: string, quest: string?
 		const option = Question.Box.YesButton
 
 		WaitWhile(function()
-			const conns = getconnections(option.MouseButton1Click)
-			for _, conn in conns do
-				const fn = conn.Function
-				if fn then
-					SecureCall(fn, Mask)
-				end
-			end
+			RunConnections(option.MouseButton1Click, Mask)
 
 			return is_asking_for_stickers()
 		end)

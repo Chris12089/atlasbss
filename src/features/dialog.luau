@@ -8,7 +8,7 @@ const Player = Services.LocalPlayer
 const Dialog = Player.PlayerGui.ScreenGui.NPC
 const Options = Dialog.OptionFrame
 
-const SecureCall = require("@s/remotes/secure_call")
+const RunConnections = require("@s/remotes/run_connections")
 const Mask = Player.PlayerGui.Camera.Controllers.NPC
 
 const DIALOG_STALL_TIMEOUT = 10
@@ -77,21 +77,9 @@ const function DoDialog(): boolean
 				end
 			end
 
-			const conns = getconnections(option.MouseButton1Click)
-			for _, conn in conns do
-				const fn = conn.Function
-				if fn then
-					SecureCall(fn, Mask)
-				end
-			end
+			RunConnections(option.MouseButton1Click, Mask)
 		else
-			const conns = getconnections(Dialog.ButtonOverlay.MouseButton1Click)
-			for _, conn in conns do
-				const fn = conn.Function
-				if fn then
-					SecureCall(fn, Mask)
-				end
-			end
+			RunConnections(Dialog.ButtonOverlay.MouseButton1Click, Mask)
 		end
 	end
 

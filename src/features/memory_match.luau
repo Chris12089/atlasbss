@@ -10,7 +10,7 @@ const ReplicatedStorage = game:GetService("ReplicatedStorage")
 const Mask = ReplicatedStorage.Gui.MemoryMatchGui.MemoryMatchGuiTile
 
 const Remotes = require("@s/remotes")
-const SecureCall = require("@s/remotes/secure_call")
+const RunConnections = require("@s/remotes/run_connections")
 const Count = require("@s/utils/count")
 const Titles = require("@s/utils/constants/memory_match").Titles
 
@@ -106,13 +106,7 @@ const function click_slot(
 	const last_selected = active_game.LastSelectedIndex
 	const revealed_before = active_game.RevealedTiles[slot.Index]
 
-	const conns = getconnections(button.Activated)
-	for _, conn in conns do
-		const fn = conn.Function
-		if fn then
-			SecureCall(fn, Mask)
-		end
-	end
+	RunConnections(button.Activated, Mask)
 
 	const ready = WaitWhile(function()
 		return not Context.Cancelled

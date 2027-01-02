@@ -12,7 +12,7 @@ const Mask = Services.ReplicatedStorage.Stickers.HiddenStickers
 const WaitWhile = Services.WaitWhile
 
 const Remotes = require("@s/remotes")
-const SecureCall = Remotes.SecureCall
+const RunConnections = require("@s/remotes/run_connections")
 
 const Move = require("@s/movement").Move
 const GetPath = require("@s/movement/pathfinding").GetPath
@@ -73,12 +73,7 @@ const function collect(part: index<Types.HiddenSticker, "Part">): boolean
 		return false
 	end
 
-	for _, conn in getconnections(part.ClickDetector.MouseClick) do
-		const fn = conn.Function
-		if fn then
-			SecureCall(fn, Mask, Services.LocalPlayer)
-		end
-	end
+	RunConnections(part.ClickDetector.MouseClick, Mask, Services.LocalPlayer)
 
 	return WaitWhile(function()
 		return not Context.Cancelled and part.Parent ~= nil
