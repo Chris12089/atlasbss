@@ -3,30 +3,34 @@ const Types = require("@s/types")
 export type AnomalyName = "SunflowerBeamsAnomaly" | "BrambleAnomaly" | "BambooMinigame"
 
 export type BrambleWave = {
+	read Start: number,
 	read From: Vector3,
 	read Dir: Vector3,
 	read Dist: number,
 	read Speed: number,
-	read Start: number,
-	read Bramble: number?,
+	read Radius: number,
+}
+
+export type BramblePulse = {
+	read Hit: number,
+	read End: number,
 }
 
 export type BambooState = {
-	TokenPos: Vector3?,
-	TokenUp: boolean,
-	Status: string,
-	SpringHeight: number?,
+	Status: ("Locked" | "Unlocked" | "Claimed" | "Ended")?,
+	EndTime: number?,
 }
 
 export type AnomaliesState = {
 	Anomaly: { [AnomalyName]: Instance? },
 	BrambleWave: { [number]: BrambleWave? },
-	BramblePulse: { [number]: number? },
-	Bamboo: BambooState?,
+	BramblePulse: { [number]: BramblePulse? },
+	Bamboo: BambooState,
 }
 
 return function(items: Types.ItemsState)
 	items.Anomaly = {}
 	items.BrambleWave = {}
 	items.BramblePulse = {}
+	items.Bamboo = {}
 end

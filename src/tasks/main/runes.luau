@@ -1,87 +1,32 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const Config = require("@s/core/config")
+const StateConfig = Config.State
 
 const State = require("@s/state")
 const Context = State.Context
 
-const Config = require("@s/core/config")
-const StateConfig = Config.State
-
 const Runes = require("@s/features/runes")
-const RuneStatus = require("@s/features/runes/status")
 const GetBagPercentage = require("@s/features/instant_convert").GetBagPercentage
-const WaitWhile = require("@s/services").WaitWhile
 
-const Move = require("@s/movement").Move
-const WalkTo = require("@s/movement/walk").WalkTo
-const GetPath = require("@s/movement/pathfinding").GetPath
-const Waypoints = require("@s/movement/pathfinding/mesh_data/waypoints")
-
-const REACH = 12
-const NODE_RANGE = 60
-const MAX_PATHS = 5
-const RETRY_COOLDOWN = 120
-const ERROR_COOLDOWN = 3600
+--- The bag isn't worth emptying below this percentage
+const ALMOST_EMPTY = 10
+--- Seconds a natural rune needs to have left to empty the bag first
+const EMPTY_BAG_TIME = 150
 const EMPTY_BAG_COOLDOWN = 300
 
 local empty_bag_at = 0
 
-const function in_reach(pos: Vector3): boolean
-	const diff = pos - State.Root.Position
-	return math.abs(diff.Y) <= REACH and diff.X * diff.X + diff.Z * diff.Z <= REACH * REACH
-end
-
-const function get_spots(pos: Vector3): { Vector3 }
-	const spots: { Vector3 } = {}
-
-	for _, point in Waypoints do
-		if (point - pos).Magnitude <= NODE_RANGE then
-			table.insert(spots, point)
-		end
-	end
-
-	table.sort(spots, function(a: Vector3, b: Vector3)
-		return (a - pos).Magnitude < (b - pos).Magnitude
-	end)
-
-	return spots
-end
-
-const function walk_to_rune(pos: Vector3): boolean
-	if in_reach(pos) then
-		return true
-	end
-
-	const start = State.Root.Position
-	const spots = get_spots(pos)
-
-	for i = 1, math.min(MAX_PATHS, #spots) do
-		const spot = spots[i]
-		const path = GetPath(start, spot, StateConfig.cannon, StateConfig.jump_shortcuts)
-
-		if path then
-			if not Move(spot, "Rune", path) then
-				return false
-			end
-			break
-		end
-	end
-
-	if not in_reach(pos) and (State.Root.Position - pos).Magnitude <= NODE_RANGE then
-		WalkTo(State.Humanoid, State.Root, pos, REACH - 1)
-		State.Humanoid:Move(Vector3.zero, false)
-	end
-
-	return in_reach(pos)
-end
-
+--- A full bag would interrupt the anomaly
 const function should_empty_bag(rune: Types.Rune): boolean
+	const ends = rune.Entry.Ends
 	return StateConfig.convert_honey
 		and os.clock() >= empty_bag_at
-		and RuneStatus.ShouldEmptyBag(rune.View, GetBagPercentage(), workspace:GetServerTimeNow())
+		and GetBagPercentage() > ALMOST_EMPTY
+		and (not ends or ends - workspace:GetServerTimeNow() > EMPTY_BAG_TIME)
 end
 
-const function empty_bag(rune: Types.Rune)
+const function empty_bag()
 	for _, entry in Manager.Fallback do
 		if entry.Name == "convert" then
 			entry.FN(Context, "the rune")
@@ -89,47 +34,37 @@ const function empty_bag(rune: Types.Rune)
 		end
 	end
 
-	if not Context.Cancelled and should_empty_bag(rune) then
+	if not Context.Cancelled then
 		empty_bag_at = os.clock() + EMPTY_BAG_COOLDOWN
 	end
 end
 
-const function activate(rune: Types.Rune): boolean
-	if not walk_to_rune(rune.Position) or Context.Cancelled or not Runes.Press(rune.ID) then
-		return false
-	end
-
-	return WaitWhile(function()
-		const current = Runes.Find(rune.ID)
-		return current ~= nil and Runes.IsReady(current)
-	end, 8)
-end
-
+--startup/3.combat enables this when there is a rune to use
 Manager.Add("runes", function(context)
-	const rune = Runes.Next()
-	if not rune then
+	const rune, action = Runes.Find()
+
+	if not rune or not action then
 		Manager.EnabledTasks.runes = nil
 		return true
 	end
 
-	if should_empty_bag(rune) then
-		empty_bag(rune)
+	if action == "Activate" and should_empty_bag(rune) then
+		empty_bag()
 		return false
 	end
 
 	const console = assert(State.Console)
-	console.Status(nil, `Activating the rune in {rune.Field}`)
+	const field = rune.Entry.Field
+	console.Status(
+		nil,
+		if action == "Activate" then "Activating the rune in" else "Changing the rune's shape in",
+		field
+	)
 
-	const ok, result = pcall(activate, rune)
-
-	if not ok then
-		Runes.Delay(rune.ID, ERROR_COOLDOWN)
-		console.Error("The rune in", rune.Field, "caused an error:", result)
-	elseif result then
-		console.Log("Activated the rune in", rune.Field)
-	elseif not Context.Cancelled then
-		Runes.Delay(rune.ID, RETRY_COOLDOWN)
-		console.Warn("Failed to activate the rune in", rune.Field)
+	if Runes.Use(rune, action) then
+		console.Log(if action == "Activate" then "Activated the rune in" else "Changed the rune's shape in", field)
+	elseif not context.Cancelled then
+		console.Warn("Failed to use the rune in", field)
 	end
 
 	return false

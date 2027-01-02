@@ -1,4 +1,3 @@
-const Types = require("@s/types")
 const Tasks = require("@s/core/tasks")
 const Manager = require("@s/core/manager")
 
@@ -9,10 +8,11 @@ const Config = require("@s/core/config")
 const StateConfig = Config.State
 const GetUpdateEvent = Config.GetUpdateEvent
 
-const Runes = require("@s/features/runes")
-const RuneStatus = require("@s/features/runes/status")
+const Remotes = require("@s/remotes")
+const GetMobCooldown = Remotes.GetMobCooldown
+const RuneBucket = Remotes.Runes
 
-const GetMobCooldown = require("@s/remotes").GetMobCooldown
+const Runes = require("@s/features/runes")
 const FormatTime = require("@s/utils/format").FormatTime
 
 const BOSSES = {
@@ -50,89 +50,69 @@ Tasks.Add("boss_timers", function()
 	end
 end)
 
-const function update_rune_labels(list: { Types.Rune }?, now: number)
-	for field, id in RUNE_LABELS do
-		local shown: Types.Rune?
+const function update_rune_label(field: string, id: string)
+	const update = GetUpdateEvent(id)
+	if not update then
+		return
+	end
 
-		for _, rune in list or {} do
-			if rune.Field == field and (not shown or RuneStatus.Better(rune.View, shown.View, now)) then
-				shown = rune
-			end
-		end
-
-		const update = GetUpdateEvent(id)
-		if update then
-			const text = if not list then "?" elseif shown then RuneStatus.Text(shown.View, now) else "no rune"
-			update(`{field}: {text}`)
+	local text = "no rune"
+	for _, rune in RuneBucket do
+		--natural runes can be next to the one that's always there
+		if rune.Entry.Field == field and (text == "no rune" or Runes.GetStatus(rune) == "ready") then
+			text = Runes.GetText(rune)
 		end
 	end
+
+	update(`{field}: {text}`)
 end
 
 const alerted: { [number]: boolean? } = {}
 
-const function alert_runes(list: { Types.Rune }, now: number)
-	const active: { [number]: boolean? } = {}
-
-	for _, rune in list do
-		const status = RuneStatus.Get(rune.View, now)
-		if status == "cooldown" or status == "expired" then
-			continue
-		end
-
-		active[rune.ID] = true
-		if status == "busy" or alerted[rune.ID] then
-			continue
-		end
-
-		alerted[rune.ID] = true
-		const notify = assert(State.Notify)
-		notify(`Rune in {rune.Field}`, RuneStatus.Text(rune.View, now), { Type = "info", Duration = 15 })
-	end
-
+const function alert_runes()
 	for id in alerted do
-		if not active[id] then
+		if not RuneBucket[id] then
 			alerted[id] = nil
 		end
 	end
-end
 
-const function check_runes()
-	const list = Runes.List()
-	const now = workspace:GetServerTimeNow()
-	update_rune_labels(list, now)
+	for id, rune in RuneBucket do
+		const status = Runes.GetStatus(rune)
+		const waiting = status == "ready" or status == "no_match"
 
-	if not StateConfig.rune_alerts then
-		table.clear(alerted)
-	elseif list then
-		alert_runes(list, now)
-	end
+		if waiting and not alerted[id] then
+			const notify = assert(State.Notify)
+			notify(`Rune in {rune.Entry.Field or "?"}`, Runes.GetText(rune), { Type = "info", Duration = 15 })
+		end
 
-	if StateConfig.runes and not Manager.EnabledTasks.runes and list and Runes.Next(list) then
-		Manager.EnabledTasks.runes = true
-
-		if not Items.SproutLooting and not Items.PuffshroomLooting then
-			Manager.CancelTask1("runes")
+		--someone using it doesn't make it a new rune
+		if status ~= "busy" then
+			alerted[id] = waiting or nil
 		end
 	end
 end
 
 Tasks.Add("runes", function()
-	local reported = false
-
 	while true do
-		const ok, err = pcall(check_runes)
+		for field, id in RUNE_LABELS do
+			update_rune_label(field, id)
+		end
 
-		if not ok then
-			update_rune_labels(nil, 0)
+		if StateConfig.rune_alerts then
+			alert_runes()
+		else
+			table.clear(alerted)
+		end
 
-			const console = State.Console
-			if console and not reported then
-				reported = true
-				console.Error("Could not read the runes:", err)
+		if StateConfig.runes and not Manager.EnabledTasks.runes and Runes.Find() then
+			Manager.EnabledTasks.runes = true
+
+			if not Items.SproutLooting and not Items.PuffshroomLooting then
+				Manager.CancelTask1("runes")
 			end
 		end
 
-		task.wait(if ok then 1 else 10)
+		task.wait(1)
 	end
 end)
 return nil

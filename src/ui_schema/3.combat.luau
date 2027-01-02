@@ -59,8 +59,18 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 		UI.Switch("Rune Alerts", "rune_alerts", false),
 		UI.Switch("Auto Activate Runes", "runes", false, {
-			Tooltip = "Only activates runes your hive already matches, it never changes their shape",
+			Tooltip = "Activates runes that match your Hive Combos",
 		}),
+		UI.Switch("Change Shape If No Match", "runes_change_shape", false, {
+			Tooltip = "Changes the shape of runes you don't have a Hive Combo for (every 2 hours)",
+			Indent = true,
+			ShowIf = { Id = "runes" },
+		}),
+		UI.Dropdown("Allowed Fields", "runes_fields_bl", {
+			"Sunflower Field",
+			"Rose Field",
+			"Bamboo Field",
+		}, nil, { Field = true, Multiple = true, Blacklist = true, Indent = true, ShowIf = { Id = "runes" } }),
 	}, { Right = true }),
 
 	UI.Folder("Anomalies", {

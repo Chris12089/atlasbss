@@ -52,6 +52,7 @@ return {
 		"avoid_snail",
 		"avoid_vicious",
 		"avoid_aphid",
+		"avoid_anomaly",
 		"farm_graph_status",
 		"combo",
 		"avoid_mobs",
