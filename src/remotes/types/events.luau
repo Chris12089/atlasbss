@@ -30,6 +30,7 @@ export type Events = {
 	PlayerActivesCommand: (data: ItemData) -> (),
 	StickerPrinterActivate: (egg_name: string) -> (),
 	StickerStackActivate: (sticker: StickerFile | "Tickets") -> (),
+	NectarCondenser: (nectar_type: string) -> (),
 	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
 	PlanterModelCollect: (actor_id: number) -> (),
 	WindShrineTrigger: () -> (),
