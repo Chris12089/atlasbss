@@ -19,6 +19,7 @@ const RETRY_COOLDOWN = 60
 
 local next_check = 0
 local next_use = 0
+local stack_listeners_started = false
 
 const function is_allowed(sticker: Types.Sticker): boolean
 	return sticker.CosmeticType == "Sticker"
@@ -27,6 +28,10 @@ const function is_allowed(sticker: Types.Sticker): boolean
 end
 
 const function get_offering(data: Types.ClientStatCache): ((Types.StickerFile | "Tickets")?, string?)
+	if StateConfig.stacker_tickets and (data.Eggs.Ticket or 0) >= Remotes.STACK_TICKET_COST then
+		return "Tickets", `{Remotes.STACK_TICKET_COST} tickets`
+	end
+
 	if next(StateConfig.stacker_stickers) then
 		for _, file in Remotes.GetStackStickers(data) do
 			const sticker = Remotes.GetStickerType(file)
@@ -35,10 +40,6 @@ const function get_offering(data: Types.ClientStatCache): ((Types.StickerFile | 
 				return file, sticker.Name
 			end
 		end
-	end
-
-	if StateConfig.stacker_tickets and (data.Eggs.Ticket or 0) >= Remotes.STACK_TICKET_COST then
-		return "Tickets", `{Remotes.STACK_TICKET_COST} tickets`
 	end
 
 	return nil, nil
@@ -93,7 +94,11 @@ Manager.Add("stacker", function(context, rbc)
 	end
 
 	next_use = os.clock() + RETRY_COOLDOWN
-	Remotes.ListenToStack()
+	--ListenToStack guards its listeners via an upvalue that SecureCall restores, so only init once here.
+	if not stack_listeners_started then
+		Remotes.ListenToStack()
+		stack_listeners_started = true
+	end
 	Remotes.Event.StickerStackActivate(offering)
 
 	const activated = WaitWhile(function()
