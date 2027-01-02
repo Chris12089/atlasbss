@@ -5,7 +5,7 @@ const Bucket = require("@s/listeners/state").Items.Leaves
 const StateConfig = require("@s/core/config").State
 
 const FarmParticle = require("@s/movement").FarmParticle
-const RunService = require("@s/services").RunService
+const WaitWhile = require("@s/services").WaitWhile
 
 const CheckOverlap = require("@s/tasks/farm/overlap")
 const CheckRange = require("@s/tasks/farm/utils/check_range")
@@ -60,16 +60,22 @@ Manager.Add("leaves", function(context)
 		end
 	end
 
-	if not nearest then
+	const leaf = id
+	if not nearest or not leaf then
 		return true
 	end
 
-	if not FarmParticle(nearest, 4, Bucket, id) then
+	if not FarmParticle(nearest, 4, Bucket, leaf) then
 		return false
 	end
 
-	while not context.Cancelled and not context.Cancelled2 and id and Bucket[id] do
-		RunService.Heartbeat:Wait()
+	const done = WaitWhile(function()
+		return not context.Cancelled and not context.Cancelled2 and Bucket[leaf] ~= nil
+	end, 4)
+
+	--otherwise it would be picked again right away
+	if not done then
+		Bucket[leaf] = nil
 	end
 
 	return true
