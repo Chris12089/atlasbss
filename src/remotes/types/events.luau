@@ -15,6 +15,13 @@ export type EquipData = {
 	Category: "Accessory" | "Collector",
 }
 
+export type BlenderRecipes = {
+	[string]: {
+		Time: number,
+		Ingredients: { { Type: string, Amount: number } },
+	},
+}
+
 export type StatModifier = {
 	read Dur: number,
 	read Start: number,
@@ -35,6 +42,7 @@ export type Events = {
 	WindShrineTrigger: () -> (),
 
 	-- RemoteFunctions
+	BlenderCommand: (action: "PlaceOrder" | "StopOrder", order: Types.BlenderOrder?) -> Types.BlenderState?,
 	WindShrineDonation: (item: string, amount: number) -> (),
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,
 }

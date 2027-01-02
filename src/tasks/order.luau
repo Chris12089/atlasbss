@@ -23,6 +23,7 @@ return {
 		"quests_priority",
 		"ant_challenge",
 		"toys",
+		"blender",
 		"dapper_shop",
 		"nectar_condenser",
 		"stacker",

@@ -82,7 +82,10 @@ return function(box: ScrollingFrame, layout: UIListLayout)
 		end
 
 		scroll_pending = true
+		const identity = getthreadidentity()
+
 		RunService.Heartbeat:Once(function()
+			setthreadidentity(identity)
 			scroll_pending = false
 			const bottom = math.max(0, layout.AbsoluteContentSize.Y - box.AbsoluteWindowSize.Y)
 			box.CanvasPosition = Vector2.new(box.CanvasPosition.X, bottom)

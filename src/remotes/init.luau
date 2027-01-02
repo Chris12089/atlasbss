@@ -47,6 +47,10 @@ const function Cache(): Types.ClientStatCache
 	return debug.getupvalue(ClientStatCache.Get, 1)
 end
 
+const function RefreshCache(path: { string })
+	SecureCall(ClientStatCache.Update, ReplicatedStorage.ClientStatCache, ClientStatCache, path)
+end
+
 const StatTools: Types.StatTools = setmetatable({}, {
 	__index = function(_, name: string)
 		return function(data: Types.ClientStatCache?, ...: unknown): ...unknown
@@ -200,6 +204,7 @@ return {
 
 	Button = Button,
 	Cache = Cache,
+	RefreshCache = RefreshCache,
 	StatTools = StatTools,
 	Event = Event,
 
@@ -220,6 +225,8 @@ return {
 	--for planters
 	GetPlanters = GetPlanters,
 	PlanterTypes = debug.getupvalue(require(ReplicatedStorage.PlanterTypes).GetTypes, 1) :: Types.PlanterTypes,
+
+	BlenderRecipes = debug.getupvalue(require(ReplicatedStorage.BlenderRecipes).Get, 1) :: Types.BlenderRecipes,
 
 	--for autodig
 	LocalCollect = require(ReplicatedStorage.Collectors.LocalCollect),

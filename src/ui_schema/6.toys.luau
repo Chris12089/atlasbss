@@ -1,6 +1,7 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
 const Nectars = require("@s/utils/constants/planters/nectars")
+const BlenderItems = require("@s/utils/constants/blender_items")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 return UI.Tab("Toys", "rbxassetid://10747361919", {
@@ -151,12 +152,22 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 			UI.Button("Configure Materials", "materials_open"),
 		}, { Enabled = true }),
 
+		UI.Folder("Blender", {
+			UI.Switch("Auto Blender", "blender", false, {
+				Tooltip = "Needs access to the Badge Bearers' Guild",
+			}),
+			UI.Dropdown("Items To Craft", "blender_items", BlenderItems, nil, { Multiple = true }),
+			UI.Switch("Craft Missing Ingredients", "blender_ingredients", false, {
+				Tooltip = "Blends the ingredients an item is missing first",
+			}),
+			UI.TextBox("Craft Until You Have", "blender_target", 10, { Width = 200, Number = true }),
+			UI.Slider("Max Per Order", "blender_max", 1, 100, 10),
+		}, { Enabled_D = true }),
+
 		UI.Folder("Nectar Condenser", {
 			UI.Switch("Auto Nectar Condenser", "condenser", false),
 			UI.Dropdown("Nectars", "condenser_nectars", Nectars, nil, { Multiple = true }),
 		}, { Right = true, Enabled_D = true }),
-
-		--todo auto blender
 	}),
 
 	--[[ UI.Folder("Progression", {
