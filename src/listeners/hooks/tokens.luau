@@ -64,6 +64,10 @@ const function on_event(name: string, t: unknown): ...unknown
 			return original(name, data)
 		end
 
+		if token_names[icon] == "Fetch" then
+			Items.FetchToken = { Pos = pos, Time = os.clock() }
+		end
+
 		const field = FindField(pos) or "None"
 		const field_bucket = Fields[field]
 

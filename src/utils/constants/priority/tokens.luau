@@ -15,6 +15,12 @@ const ability: { Token } = {
 		Color = Color3.fromRGB(2, 2, 5),
 		IconColor = Color3.fromRGB(152, 211, 255),
 	},
+	{
+		Name = "Fetch",
+		Icon = "2319100769",
+		Color = Color3.fromRGB(250, 255, 250),
+		IconColor = Color3.fromRGB(215, 255, 56),
+	},
 	{ Name = "Festive Nymph Blessing", Icon = "6299503651", Color = Color3.fromRGB(71, 172, 83) },
 	{ Name = "Festive Blessing", Icon = "2652424740", Default = true, Color = Color3.fromRGB(23, 181, 45) },
 	{ Name = "Beesmas Cheer", Icon = "2652364563", Default = true, Color = Color3.fromRGB(23, 181, 45) },

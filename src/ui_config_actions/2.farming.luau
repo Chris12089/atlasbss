@@ -17,6 +17,7 @@ const CloudsToggle = require("@s/listeners/events/clouds")
 const FlowersToggle = require("@s/listeners/events/flowers")
 const PassivesToggle = require("@s/listeners/events/passives")
 const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
+const PuppyBallToggle = require("@s/listeners/events/puppy_ball")
 const SproutsToggle = require("@s/listeners/events/sprouts")
 
 const BloomsToggle = require("@s/listeners/hooks/blooms")
@@ -88,6 +89,7 @@ do -- Tokens
 	end)
 
 	OnChange("clouds", CloudsToggle)
+	OnChange("puppy_ball", PuppyBallToggle)
 	OnChange("leaves", FlowersToggle)
 
 	const function overlap()

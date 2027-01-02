@@ -67,6 +67,7 @@ return {
 		"lobs",
 		"token_link",
 		"prio_token",
+		"puppy_ball",
 		"clouds",
 		"blooms",
 		"fuzz_bombs",

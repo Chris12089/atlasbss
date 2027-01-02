@@ -108,6 +108,9 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Farm Lobs", "lobs", true, { Settings = "lobs_open" }),
 
 			UI.Switch("Farm Fuzz Bombs", "fuzz_bombs", false),
+			UI.Switch("Kick Puppy Bee Ball", "puppy_ball", false, {
+				Tooltip = "Also picks up Fetch tokens first",
+			}),
 			UI.Switch("Farm Leaves", "leaves", false),
 			UI.Switch("Farm Marks", "marks", false),
 
