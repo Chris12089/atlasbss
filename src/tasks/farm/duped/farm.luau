@@ -66,12 +66,14 @@ return function(
 			and nearest ~= nil
 			and not nearest.ChargeStart
 			and id ~= nil
-			and bucket[id] ~= nil
+			and bucket[id] == nearest
 	end, 1.5)
 
 	while
 		not context.Cancelled
 		and not context.Cancelled2
+		and id ~= nil
+		and bucket[id] == nearest
 		and nearest.ChargeStart
 		and os.clock() - nearest.ChargeStart < 1
 	do
