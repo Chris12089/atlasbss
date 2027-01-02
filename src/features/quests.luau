@@ -19,6 +19,7 @@ export type QuestData = {
 
 	Type: string,
 	Progress: { number }?,
+	ShareStart: number?,
 	Amount: number?,
 	NPC: string?,
 	Field: string?,
@@ -190,8 +191,8 @@ const function compare(a: QuestData, b: QuestData): boolean
 	return (a.Amount or math.huge) < (b.Amount or math.huge)
 end
 
-const function Refresh()
-	if os.clock() - last_refresh < REFRESH_INTERVAL then
+const function Refresh(force: boolean?)
+	if not force and os.clock() - last_refresh < REFRESH_INTERVAL then
 		return
 	end
 
@@ -334,6 +335,9 @@ const function Refresh()
 						or quest_type == "RJ"
 						or quest_type == "Donate"
 					then
+						if quest_type == "Share" then
+							quest.ShareStart = v.StartValues[i]
+						end
 						quest.Progress = task_prog
 						table.insert(priority, quest)
 					elseif quest_type == "Puffshrooms" then

@@ -111,6 +111,10 @@ const function Run(
 		end
 
 		const name = material.Name
+		if name == "Jelly Beans" and StateConfig.bean_sync then
+			continue
+		end
+
 		const last = times[name]
 
 		const elapsed = if last then now - last else math.huge
