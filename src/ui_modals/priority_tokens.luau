@@ -1,13 +1,10 @@
-const Types = require("@s/types")
 const Config = require("@s/core/config")
-
-const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
 
 const CreateButton = require("@s/library/elements/button")
 const CreateFolder = require("@s/library/elements/folder")
-const CreateSwitch = require("@s/library/elements/switch")
 const CreateToggle = require("@s/ui_modals/toggle")
+const CreateSwitches = require("@s/ui_modals/switches")
 
 const DupedTokens = require("@s/utils/constants/priority/duped")
 const Tokens = require("@s/utils/constants/priority/tokens")
@@ -47,12 +44,8 @@ const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists))
 end
 
 return CreateToggle("Priority Tokens", function(modal)
-	const saved = Config.State.priority_tokens
 	const box = modal.Box
-	const search = box.TextBox
-
-	const switches: { [GuiObject]: string } = {}
-	const updates: { [string]: (Types.ConfigValue) -> () } = {}
+	const add_switch = CreateSwitches(box.TextBox)
 
 	for i, data in folders do
 		const folder = CreateFolder(nil, data.Title, box, nil, { Enabled = true })
@@ -61,16 +54,7 @@ return CreateToggle("Priority Tokens", function(modal)
 
 		for _, list in data.Lists do
 			for _, token in list do
-				const name = token.Name
-				const id = `priority_tokens_{name}`
-				const enabled = type(saved) == "table" and saved[name] == true
-
-				const switch = CreateSwitch(folder.Box, name, id, enabled, function(_id, value)
-					const updated = table.clone(Config.State.priority_tokens)
-					updated[name] = if value then true else nil
-					Config.Set("priority_tokens", updated)
-				end)
-
+				const switch = add_switch(folder.Box, "priority_tokens", token.Name)
 				const icon = Utils.AddSwitchIcon(switch, `rbxassetid://{token.DisplayIcon or token.Icon}`)
 				if i == 1 then
 					if token.Color then
@@ -86,26 +70,7 @@ return CreateToggle("Priority Tokens", function(modal)
 					corner.CornerRadius = UDim.new(0.5, 0)
 					corner.Parent = icon
 				end
-
-				updates[name] = Config.GetUpdateEvent(id)
-				switches[switch] = string.lower(name)
 			end
 		end
 	end
-
-	search:GetPropertyChangedSignal("Text"):Connect(function()
-		const text = string.lower(search.Text)
-
-		for switch, name in switches do
-			ShowIf.SetVisible(switch, string.find(name, text, 1, true) ~= nil, false)
-		end
-	end)
-
-	modal.Instance.Destroying:Once(Config.Subscribe("priority_tokens", function(value)
-		if type(value) == "table" then
-			for name, update in updates do
-				update(value[name] == true)
-			end
-		end
-	end))
 end, Vector2.new(270, 200))
