@@ -23,10 +23,10 @@ const BOSSES = {
 	{ Name = "Stump Snail", Spawner = "StumpSnail", Update = GetUpdateEvent("boss_timer_snail") },
 }
 
-const RUNE_LABELS: { read [string]: string } = {
-	["Sunflower Field"] = "rune_sunflower",
-	["Rose Field"] = "rune_rose",
-	["Bamboo Field"] = "rune_bamboo",
+const RUNES = {
+	{ Field = "Sunflower Field", Update = GetUpdateEvent("rune_sunflower") },
+	{ Field = "Rose Field", Update = GetUpdateEvent("rune_rose") },
+	{ Field = "Bamboo Field", Update = GetUpdateEvent("rune_bamboo") },
 }
 
 const function get_text(remaining: number?): string
@@ -37,25 +37,16 @@ const function get_text(remaining: number?): string
 	return if remaining > 0 then FormatTime(remaining) else "✅"
 end
 
-Tasks.Add("boss_timers", function()
-	while true do
-		for _, boss in BOSSES do
-			const update = boss.Update
-			if update then
-				update(`{boss.Name}: {get_text(GetMobCooldown(boss.Spawner))}`)
-			end
+const function update_boss_timers()
+	for _, boss in BOSSES do
+		const update = boss.Update
+		if update then
+			update(`{boss.Name}: {get_text(GetMobCooldown(boss.Spawner))}`)
 		end
-
-		task.wait(1)
 	end
-end)
+end
 
-const function update_rune_label(field: string, id: string)
-	const update = GetUpdateEvent(id)
-	if not update then
-		return
-	end
-
+const function get_rune_text(field: string): string
 	local text = "no rune"
 	for _, rune in RuneBucket do
 		--natural runes can be next to the one that's always there
@@ -64,7 +55,7 @@ const function update_rune_label(field: string, id: string)
 		end
 	end
 
-	update(`{field}: {text}`)
+	return text
 end
 
 const alerted: { [number]: boolean? } = {}
@@ -92,26 +83,33 @@ const function alert_runes()
 	end
 end
 
-Tasks.Add("runes", function()
+const function update_runes()
+	for _, label in RUNES do
+		const update = label.Update
+		if update then
+			update(`{label.Field}: {get_rune_text(label.Field)}`)
+		end
+	end
+
+	if StateConfig.rune_alerts then
+		alert_runes()
+	else
+		table.clear(alerted)
+	end
+
+	if StateConfig.runes and not Manager.EnabledTasks.runes and Runes.Find() then
+		Manager.EnabledTasks.runes = true
+
+		if not Items.SproutLooting and not Items.PuffshroomLooting then
+			Manager.CancelTask1("runes")
+		end
+	end
+end
+
+Tasks.Add("combat_timers", function()
 	while true do
-		for field, id in RUNE_LABELS do
-			update_rune_label(field, id)
-		end
-
-		if StateConfig.rune_alerts then
-			alert_runes()
-		else
-			table.clear(alerted)
-		end
-
-		if StateConfig.runes and not Manager.EnabledTasks.runes and Runes.Find() then
-			Manager.EnabledTasks.runes = true
-
-			if not Items.SproutLooting and not Items.PuffshroomLooting then
-				Manager.CancelTask1("runes")
-			end
-		end
-
+		update_boss_timers()
+		update_runes()
 		task.wait(1)
 	end
 end)
