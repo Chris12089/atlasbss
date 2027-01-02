@@ -159,6 +159,21 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		--todo auto blender
 	}),
 
+	UI.NavBar("Hive", {
+		UI.Folder("Level Up Hive", {
+			UI.Switch("Auto Level Up Hive", "hive_lvl_up", false, {
+				Tooltip = "Feeds your treats to the lowest level bees first",
+			}),
+			UI.Switch("Auto Buy Treats", "hive_buy_treats", false, {
+				Tooltip = "Spends your honey on the treats needed for the target level",
+			}),
+			UI.Slider("Target Level", "hive_target_lvl", 2, 25, 10),
+
+			UI.Label("Honey Needed: 0?", "hive_honey_needed"),
+			UI.Button("Refresh Honey", "hive_refresh_honey"),
+		}, { Enabled = true }),
+	}),
+
 	--[[ UI.Folder("Progression", {
 		UI.Label("Documentation and hive features are not done yet"),
 		UI.Label("Default route is blue."),
@@ -228,14 +243,5 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Slider("Feed Amount", "hive_feed_amount", 1, 200, 50),
 		UI.Dropdown("Bee Types", "hive_mutations_bee_types", nil, nil, { Multiple = true }),
 		UI.Button("Configure Mutations", "hive_mutations_open"),
-		UI.Space(10),
-
-		UI.Switch("Auto Level Up Hive", "hive_lvl_up", false),
-		UI.Switch("Auto Buy Treats", "hive_buy_treats", false),
-		UI.Switch("Buy All At Once (Level)", "hive_lvl_up_buy_all", false),
-		UI.Slider("Target Level", "hive_target_lvl", 2, 25, 10),
-
-		UI.Label("Honey Needed: 0?", "hive_honey_needed"),
-		UI.Button("Refresh Honey", "hive_refresh_honey"),
 	}, { Right = true }), ]]
 })

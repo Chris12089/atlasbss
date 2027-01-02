@@ -12,7 +12,8 @@ export type ItemData = {
 
 export type EquipData = {
 	Type: string,
-	Category: "Accessory" | "Collector",
+	Category: "Accessory" | "Collector" | "Eggs",
+	Amount: number?,
 }
 
 export type StatModifier = {
@@ -37,4 +38,13 @@ export type Events = {
 	-- RemoteFunctions
 	WindShrineDonation: (item: string, amount: number) -> (),
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,
+	RetrievePlayerStat: (path: { string }) -> unknown,
+	GetBondToLevel: (x: number, y: number, item: string) -> (number?, number?),
+	ConstructHiveCellFromEgg: (
+		x: number,
+		y: number,
+		item: string,
+		amount: number,
+		until_gifted: boolean
+	) -> (number?, boolean?, Types.Honeycomb?),
 }

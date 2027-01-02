@@ -20,6 +20,10 @@ export type AbilityData = {
 	TriggerValues: { number },
 }
 
+export type Honeycomb = {
+	[string]: { [string]: { Type: string?, Lvl: number, Bond: number? } },
+}
+
 export type BeequipFile = {
 	T: Types.BeequipTypeName,
 	Q: number,
@@ -51,6 +55,7 @@ export type ClientStatCache = {
 		["Stump Snail"]: number?,
 		["Commando Chick"]: number?,
 	}?,
+	Honeycomb: Honeycomb,
 	MonsterTimes: CacheNumberMap,
 	PlayerActiveTimes: CacheNumberMap,
 	Quests: {
