@@ -8,7 +8,7 @@ const Context = State.Context
 const Manager = require("@s/core/manager")
 const EnabledTasks = Manager.EnabledTasks
 const Cancel = Manager.Cancel
-const CancelTask2 = Manager.CancelTask2
+const CancelInField = require("@s/listeners/cancel_in_field")
 
 const avoid = Items.Avoid
 const guiding = Items.Guiding
@@ -48,7 +48,7 @@ const function added(instance: Instance)
 			}
 
 			EnabledTasks.fuzz_bombs = true
-			CancelTask2("fuzz_bombs")
+			CancelInField("fuzz_bombs", plane.Position)
 		end
 	end
 end

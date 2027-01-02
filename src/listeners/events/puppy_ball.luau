@@ -3,6 +3,7 @@ const Listeners = require("@s/core/listeners")
 const StateConfig = require("@s/core/config").State
 const State = require("@s/state")
 const RunService = require("@s/services").RunService
+const CancelInField = require("@s/listeners/cancel_in_field")
 
 const Items = require("@s/listeners/state").Items
 const Balls = Items.PuppyBall
@@ -21,7 +22,7 @@ const function watch(ball: BasePart)
 	Balls[ball] = data
 
 	Manager.EnabledTasks.puppy_ball = true
-	Manager.CancelTask2("puppy_ball")
+	CancelInField("puppy_ball", ball.Position)
 
 	local peak = 0
 	local touched = 0
@@ -51,7 +52,7 @@ const function watch(ball: BasePart)
 
 			if not near and velocity:Dot(offset) < 0 then
 				data.ReadyAt = now
-				Manager.CancelTask2("puppy_ball")
+				CancelInField("puppy_ball", ball.Position)
 			else
 				-- go after it again if it never gets kicked back
 				data.ReadyAt = now + 3
