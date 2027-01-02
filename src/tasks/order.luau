@@ -8,6 +8,7 @@ return {
 		"crab",
 		"tunnel_bear",
 		"king_beetle",
+		"commando",
 		"rare",
 		"boosters",
 		"mondo",
