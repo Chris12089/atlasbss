@@ -59,6 +59,7 @@ do -- Tokens
 		"combo",
 		"coconuts",
 		"showers",
+		"meteors",
 	}
 
 	for _, name in simple_tasks do

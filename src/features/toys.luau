@@ -280,6 +280,68 @@ const function wait_for_loot(name: string)
 	end
 end
 
+const function collect_meteors(): boolean
+	const options: Types.Context = {
+		NoFarm = true,
+		LootOnly = true,
+		LootTreats = true,
+
+		SkipMask = true,
+		SkipMats = true,
+		SkipConvert = true,
+		SkipSprinklers = true,
+		SkipStatus = true,
+	}
+
+	const old = table.clone(Context)
+	const start = os.clock()
+	const end_time = start + 50
+	local last_meteor = start
+
+	while not Context.Cancelled and State.Active and StateConfig.autofarm and os.clock() < end_time do
+		local target_field: string?
+		for pos in Items.Meteor do
+			const field = Field.Find(pos)
+			if
+				field
+				and (field ~= "Stump Field" or not Remotes.IsMobReady("StumpSnail"))
+				and (field ~= "Coconut Field" or not Remotes.IsMobReady("CoconutCrab"))
+				and (field ~= "Mountain Top Field" or not Items.Mondo)
+			then
+				target_field = field
+				break
+			end
+		end
+
+		if target_field then
+			last_meteor = os.clock()
+			if State.FieldName ~= target_field then
+				Field.Set(target_field)
+			end
+		elseif os.clock() - last_meteor > 15 then
+			break
+		end
+
+		if State.FieldName then
+			Farm(options)
+		end
+
+		Heartbeat:Wait()
+	end
+
+	if Context.Cancelled then
+		return false
+	end
+
+	table.clear(Context)
+
+	for key, value in old do
+		Context[key] = value
+	end
+
+	return true
+end
+
 const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 	const console = assert(State.Console)
 	console.Status(true, "Doing", name)
@@ -347,6 +409,8 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 		return not Context.Cancelled and collect_loot(name, toy.Position)
 	elseif name == "Snow Machine" or name == "Honeystorm" then
 		return collect_loot(name, toy.Position)
+	elseif name == "Mythic Meteor Shower" then
+		return collect_meteors()
 	elseif name:find("Memory Match", 1, true) then
 		WaitWhile(function()
 			return not Context.Cancelled
