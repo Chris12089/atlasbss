@@ -37,20 +37,7 @@ return function(parent: Instance, text: string, id: string?, options: Types.Labe
 
 	local frame = label
 	if options and options.Indent then
-		frame = Instance.new("Frame")
-		frame.BackgroundTransparency = 1
-		frame.Size = label.Size
-
-		const icon = Instance.new("ImageLabel")
-		icon.BackgroundTransparency = 1
-		icon.Image = Utils.IndentIcon
-		icon.Position = UDim2.fromOffset(5, 2.5)
-		icon.Size = UDim2.fromOffset(12, 12)
-		icon.Parent = frame
-
-		label.Position = UDim2.fromOffset(22, 0)
-		label.Size = UDim2.new(1, -22, 1, 0)
-		label.Parent = frame
+		frame = Utils.IndentRow(label)
 	end
 
 	ShowIf.Bind(frame, options and options.ShowIf)

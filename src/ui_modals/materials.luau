@@ -1,33 +1,17 @@
 const Types = require("@s/types")
-const Config = require("@s/core/config")
 const Materials = require("@s/features/materials")
 const Folders = require("@s/ui_modals/schema/materials").Children
 const EggTypes = require("@s/services").ReplicatedStorage.EggTypes
 
-const CreateModal = require("@s/library/elements/modal")
-const CreateSlider = require("@s/library/elements/slider")
-const CreateSwitch = require("@s/library/elements/switch")
+const CreateItem = require("@s/ui_modals/item")
+const CreateToggle = require("@s/ui_modals/toggle")
 
 const Utils = require("@s/library/utils")
 const AddListLayout = Utils.AddListLayout
 
 const GAP = 4
-local modal_instance: Frame?
 
-const function set_value(id: string, value: Types.ConfigValue, silent: boolean?)
-	Config.Set(id, value, silent)
-end
-
-return function(library: Types.UI)
-	if modal_instance then
-		modal_instance:Destroy()
-		modal_instance = nil
-		return
-	end
-
-	const modal = CreateModal(library.Screen, library.Main, "Materials")
-	modal_instance = modal.Instance
-
+return CreateToggle("Materials", function(modal)
 	const box = modal.Box
 	const search = box.TextBox
 
@@ -61,31 +45,15 @@ return function(library: Types.UI)
 		})
 
 		for i, item in children do
-			const kind = item.Kind
+			const instance = CreateItem(group, item)
 
-			if kind == "switch" or kind == "slider" then
-				const id = item.ID
-				const saved = Config.Values[id]
-				local instance: GuiObject
+			if i == 1 and item.Kind == "switch" then
+				const egg_type = Materials.EggType(material.Name)
+				const decal = EggTypes:FindFirstChild(egg_type .. "Icon")
 
-				if kind == "switch" then
-					const switch = CreateSwitch(group, item.Title, id, saved == true, set_value, item.Options)
-					instance = switch
-
-					if i == 1 then
-						const egg_type = Materials.EggType(material.Name)
-						const decal = EggTypes:FindFirstChild(egg_type .. "Icon")
-
-						if decal and decal:IsA("Decal") then
-							Utils.AddSwitchIcon(switch, decal.Texture)
-						end
-					end
-				elseif kind == "slider" then
-					const initial = if type(saved) == "number" then saved else item.Default or item.Min
-					instance = CreateSlider(group, item.Title, id, item.Min, item.Max, initial, set_value, item.Options)
+				if decal and decal:IsA("Decal") then
+					Utils.AddSwitchIcon(instance :: Types.SwitchInstance, decal.Texture)
 				end
-
-				instance.Size = UDim2.new(1, 0, 0, 20)
 			end
 		end
 	end
@@ -104,8 +72,4 @@ return function(library: Types.UI)
 			end
 		end
 	end)
-
-	modal.Instance.Destroying:Once(function()
-		modal_instance = nil
-	end)
-end
+end)

@@ -76,12 +76,7 @@ return function(
 	const settings_action = if options then options.Settings else nil
 
 	if indent then
-		const icon = Instance.new("ImageLabel")
-		icon.BackgroundTransparency = 1
-		icon.Image = Utils.IndentIcon
-		icon.Position = UDim2.fromOffset(5, 4)
-		icon.Size = UDim2.fromOffset(12, 12)
-		icon.Parent = instance
+		Utils.AddIndentIcon(instance)
 		text_btn.Position = UDim2.fromOffset(22, 0)
 	end
 

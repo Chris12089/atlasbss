@@ -1,5 +1,4 @@
-const Types = require("@s/types")
-const CreateModal = require("@s/library/elements/modal")
+const CreateToggle = require("@s/ui_modals/toggle")
 const Releases = require("@s/ui_modals/schema/changelogs")
 
 const function add_row(box: ScrollingFrame, text: string, heading: boolean)
@@ -16,18 +15,7 @@ const function add_row(box: ScrollingFrame, text: string, heading: boolean)
 	label.Parent = box
 end
 
-local modal_instance: Frame?
-
-return function(library: Types.UI)
-	if modal_instance then
-		modal_instance:Destroy()
-		modal_instance = nil
-		return
-	end
-
-	const modal = CreateModal(library.Screen, library.Main, "Changelogs")
-	modal_instance = modal.Instance
-
+return CreateToggle("Changelogs", function(modal)
 	const box = modal.Box
 	box.TextBox:Destroy()
 
@@ -38,4 +26,4 @@ return function(library: Types.UI)
 			add_row(box, `• {change}`, false)
 		end
 	end
-end
+end)

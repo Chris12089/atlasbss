@@ -1,10 +1,8 @@
 const Types = require("@s/types")
-const Config = require("@s/core/config")
 
-const CreateModal = require("@s/library/elements/modal")
-const CreateSlider = require("@s/library/elements/slider")
-const CreateSwitch = require("@s/library/elements/switch")
 const CreateLabel = require("@s/library/elements/label")
+const CreateItem = require("@s/ui_modals/item")
+const CreateToggle = require("@s/ui_modals/toggle")
 
 const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
@@ -12,23 +10,8 @@ const AddListLayout = Utils.AddListLayout
 
 const GAP = 4
 
-const function set_value(id: string, value: Types.ConfigValue, silent: boolean?)
-	Config.Set(id, value, silent)
-end
-
 return function(schema: Types.SchemaTab, note: string?)
-	local modal_instance: Frame?
-
-	return function(library: Types.UI)
-		if modal_instance then
-			modal_instance:Destroy()
-			modal_instance = nil
-			return
-		end
-
-		const modal = CreateModal(library.Screen, library.Main, schema.Title)
-		modal_instance = modal.Instance
-
+	return CreateToggle(schema.Title, function(modal)
 		const box = modal.Box
 		box.TextBox:Destroy()
 
@@ -55,23 +38,7 @@ return function(schema: Types.SchemaTab, note: string?)
 			end
 
 			for _, item in children do
-				const kind = item.Kind
-
-				if kind == "switch" or kind == "slider" then
-					const id = item.ID
-					const saved = Config.Values[id]
-					local instance: GuiObject
-
-					if kind == "switch" then
-						instance = CreateSwitch(group, item.Title, id, saved == true, set_value, item.Options)
-					elseif kind == "slider" then
-						-- stylua: ignore start
-						const initial = if type(saved) == "number" then saved else item.Default or item.Min
-						instance = CreateSlider(group, item.Title, id, item.Min, item.Max, initial, set_value, item.Options)
-					end
-
-					instance.Size = UDim2.new(1, 0, 0, 20)
-				end
+				CreateItem(group, item)
 			end
 
 			local apply_pending: (boolean) -> ()
@@ -94,9 +61,5 @@ return function(schema: Types.SchemaTab, note: string?)
 
 			apply_pending = ShowIf.Track(group, refresh_group).ApplyPending
 		end
-
-		modal.Instance.Destroying:Once(function()
-			modal_instance = nil
-		end)
-	end
+	end)
 end
