@@ -34,9 +34,9 @@ Manager.Add("follow", function(context)
 			console.Status(true, "Following player in", field)
 
 			return "farm"
-		elseif StateConfig.follow_sprinkler_only then
-			context.SkipSprinklers = true
 		end
+
+		context.SkipSprinklers = true
 	end
 
 	return true
