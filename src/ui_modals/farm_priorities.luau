@@ -1,23 +1,11 @@
-const Types = require("@s/types")
 const Config = require("@s/core/config")
 const FarmPriorities = require("@s/utils/farm_priorities")
 
 const CreateBarButton = require("@s/library/elements/button_bar")
-const CreateModal = require("@s/library/elements/modal")
 const CreateSlider = require("@s/library/elements/slider")
+const CreateToggle = require("@s/ui_modals/toggle")
 
-local modal_instance: Frame?
-
-return function(library: Types.UI)
-	if modal_instance then
-		modal_instance:Destroy()
-		modal_instance = nil
-		return
-	end
-
-	const modal = CreateModal(library.Screen, library.Main, "Farming Priorities")
-	modal_instance = modal.Instance
-
+return CreateToggle("Farming Priorities", function(modal)
 	const box = modal.Box
 	box.TextBox:Destroy()
 
@@ -56,15 +44,10 @@ return function(library: Types.UI)
 	end
 	render()
 
-	const unsubscribe = Config.Subscribe("farm_priorities", function(value)
+	modal.Instance.Destroying:Once(Config.Subscribe("farm_priorities", function(value)
 		if type(value) == "string" then
 			order = FarmPriorities.Parse(value)
 			render()
 		end
-	end)
-
-	modal.Instance.Destroying:Once(function()
-		modal_instance = nil
-		unsubscribe()
-	end)
-end
+	end))
+end)

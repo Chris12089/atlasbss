@@ -1,22 +1,12 @@
 const Types = require("@s/types")
 const Config = require("@s/core/config")
-const CreateModal = require("@s/library/elements/modal")
 const CreateSwitch = require("@s/library/elements/switch")
+const CreateToggle = require("@s/ui_modals/toggle")
 
 const DupedTokens = require("@s/utils/constants/priority/duped")
-local modal_instance: Frame?
 
-return function(library: Types.UI)
-	if modal_instance then
-		modal_instance:Destroy()
-		modal_instance = nil
-		return
-	end
-
+return CreateToggle("Allowed Duped Tokens", function(modal)
 	const saved = Config.State.duped_tokens_wl
-	const modal = CreateModal(library.Screen, library.Main, "Allowed Duped Tokens")
-	modal_instance = modal.Instance
-
 	const box = modal.Box
 	const search = box.TextBox
 
@@ -46,16 +36,11 @@ return function(library: Types.UI)
 		end
 	end)
 
-	const unsubscribe = Config.Subscribe("duped_tokens_wl", function(value)
+	modal.Instance.Destroying:Once(Config.Subscribe("duped_tokens_wl", function(value)
 		if type(value) == "table" then
 			for name, update in updates do
 				update(value[name] == true)
 			end
 		end
-	end)
-
-	modal.Instance.Destroying:Once(function()
-		modal_instance = nil
-		unsubscribe()
-	end)
-end
+	end))
+end)

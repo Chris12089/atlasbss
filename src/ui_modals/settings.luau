@@ -1,10 +1,10 @@
 const Types = require("@s/types")
 const Config = require("@s/core/config")
 
-const CreateModal = require("@s/library/elements/modal")
 const CreateSlider = require("@s/library/elements/slider")
 const CreateSwitch = require("@s/library/elements/switch")
 const CreateLabel = require("@s/library/elements/label")
+const CreateToggle = require("@s/ui_modals/toggle")
 
 const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
@@ -17,18 +17,7 @@ const function set_value(id: string, value: Types.ConfigValue, silent: boolean?)
 end
 
 return function(schema: Types.SchemaTab, note: string?)
-	local modal_instance: Frame?
-
-	return function(library: Types.UI)
-		if modal_instance then
-			modal_instance:Destroy()
-			modal_instance = nil
-			return
-		end
-
-		const modal = CreateModal(library.Screen, library.Main, schema.Title)
-		modal_instance = modal.Instance
-
+	return CreateToggle(schema.Title, function(modal)
 		const box = modal.Box
 		box.TextBox:Destroy()
 
@@ -94,9 +83,5 @@ return function(schema: Types.SchemaTab, note: string?)
 
 			apply_pending = ShowIf.Track(group, refresh_group).ApplyPending
 		end
-
-		modal.Instance.Destroying:Once(function()
-			modal_instance = nil
-		end)
-	end
+	end)
 end

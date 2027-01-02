@@ -4,30 +4,20 @@ const Materials = require("@s/features/materials")
 const Folders = require("@s/ui_modals/schema/materials").Children
 const EggTypes = require("@s/services").ReplicatedStorage.EggTypes
 
-const CreateModal = require("@s/library/elements/modal")
 const CreateSlider = require("@s/library/elements/slider")
 const CreateSwitch = require("@s/library/elements/switch")
+const CreateToggle = require("@s/ui_modals/toggle")
 
 const Utils = require("@s/library/utils")
 const AddListLayout = Utils.AddListLayout
 
 const GAP = 4
-local modal_instance: Frame?
 
 const function set_value(id: string, value: Types.ConfigValue, silent: boolean?)
 	Config.Set(id, value, silent)
 end
 
-return function(library: Types.UI)
-	if modal_instance then
-		modal_instance:Destroy()
-		modal_instance = nil
-		return
-	end
-
-	const modal = CreateModal(library.Screen, library.Main, "Materials")
-	modal_instance = modal.Instance
-
+return CreateToggle("Materials", function(modal)
 	const box = modal.Box
 	const search = box.TextBox
 
@@ -104,8 +94,4 @@ return function(library: Types.UI)
 			end
 		end
 	end)
-
-	modal.Instance.Destroying:Once(function()
-		modal_instance = nil
-	end)
-end
+end)

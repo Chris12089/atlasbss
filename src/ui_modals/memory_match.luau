@@ -12,27 +12,15 @@ const TitlesMap = MemoryMatch.Titles
 const ShowIf = require("@s/library/show_if")
 
 const Utils = require("@s/library/utils")
-const CreateModal = require("@s/library/elements/modal")
 const CreateFolder = require("@s/library/elements/folder")
 const CreateSwitch = require("@s/library/elements/switch")
+const CreateToggle = require("@s/ui_modals/toggle")
 
-local modal_instance: Frame?
-
-return function(library: Types.UI)
-	if modal_instance then
-		modal_instance:Destroy()
-		modal_instance = nil
-		return
-	end
-
-	const modal = CreateModal(library.Screen, library.Main, "Memory Match Items Blacklist")
-	modal_instance = modal.Instance
-
+return CreateToggle("Memory Match Items Blacklist", function(modal)
 	const box = modal.Box
 	const search = box.TextBox
 
 	const switches: { [GuiObject]: string } = {}
-	const unsubscribes: { () -> () } = {}
 
 	for name: string, data: typeof(GameTypes.Basic) in GameTypes do
 		const title = TitlesMap[name]
@@ -92,15 +80,13 @@ return function(library: Types.UI)
 			updates[item_name] = Config.GetUpdateEvent(item_id)
 		end
 
-		const unsubscribe = Config.Subscribe(id, function(value)
+		modal.Instance.Destroying:Once(Config.Subscribe(id, function(value)
 			if type(value) == "table" then
 				for item_name, update in updates do
 					update(value[item_name] == true)
 				end
 			end
-		end)
-
-		table.insert(unsubscribes, unsubscribe)
+		end))
 	end
 
 	search:GetPropertyChangedSignal("Text"):Connect(function()
@@ -110,11 +96,4 @@ return function(library: Types.UI)
 			ShowIf.SetVisible(switch, string.find(name, text, 1, true) ~= nil, false)
 		end
 	end)
-
-	modal.Instance.Destroying:Once(function()
-		modal_instance = nil
-		for _, unsubscribe in unsubscribes do
-			unsubscribe()
-		end
-	end)
-end
+end)

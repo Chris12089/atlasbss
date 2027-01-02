@@ -5,9 +5,9 @@ const ShowIf = require("@s/library/show_if")
 const Utils = require("@s/library/utils")
 
 const CreateButton = require("@s/library/elements/button")
-const CreateModal = require("@s/library/elements/modal")
 const CreateFolder = require("@s/library/elements/folder")
 const CreateSwitch = require("@s/library/elements/switch")
+const CreateToggle = require("@s/ui_modals/toggle")
 
 const DupedTokens = require("@s/utils/constants/priority/duped")
 const Tokens = require("@s/utils/constants/priority/tokens")
@@ -17,8 +17,6 @@ const folders = {
 	{ Title = "Loot", Lists = { Tokens.Loot } },
 	{ Title = "Treats", Lists = { Tokens.Treats } },
 }
-
-local modal_instance: Frame?
 
 const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists))
 	const row = Instance.new("Frame")
@@ -48,17 +46,8 @@ const function create_buttons(parent: Instance, lists: typeof(folders[1].Lists))
 	-- stylua: ignore end
 end
 
-return function(library: Types.UI)
-	if modal_instance then
-		modal_instance:Destroy()
-		modal_instance = nil
-		return
-	end
-
+return CreateToggle("Priority Tokens", function(modal)
 	const saved = Config.State.priority_tokens
-	const modal = CreateModal(library.Screen, library.Main, "Priority Tokens", Vector2.new(270, 200))
-	modal_instance = modal.Instance
-
 	const box = modal.Box
 	const search = box.TextBox
 
@@ -112,16 +101,11 @@ return function(library: Types.UI)
 		end
 	end)
 
-	const unsubscribe = Config.Subscribe("priority_tokens", function(value)
+	modal.Instance.Destroying:Once(Config.Subscribe("priority_tokens", function(value)
 		if type(value) == "table" then
 			for name, update in updates do
 				update(value[name] == true)
 			end
 		end
-	end)
-
-	modal.Instance.Destroying:Once(function()
-		modal_instance = nil
-		unsubscribe()
-	end)
-end
+	end))
+end, Vector2.new(270, 200))
