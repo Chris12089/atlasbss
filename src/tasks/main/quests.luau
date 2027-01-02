@@ -12,6 +12,7 @@ const QuestTasks = StateQuests.Tasks
 const Field = require("@s/movement/field")
 const FieldNames = Field.FieldNames
 
+const FarmField = require("@s/features/farm_field")
 const FieldAvailable = require("@s/features/field_available")
 const PetalFields = require("@s/utils/constants/petal_fields")
 
@@ -65,14 +66,14 @@ const function get_quest_field(quest: Types.QuestData): string?
 
 	const color = quest.Color
 	if not color then
-		return nil
+		return if quest.Type == "Goo" then FarmField() else nil
 	end
 
 	if quest.Type ~= "Petals" then
 		return get_best_field(color)
 	end
 
-	return if color == "Any" then StateConfig.field else find_available(PetalFields[color])
+	return if color == "Any" then FarmField() else find_available(PetalFields[color])
 end
 
 const function get_target(quest: Types.QuestData): string

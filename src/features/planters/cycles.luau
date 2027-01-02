@@ -1,6 +1,7 @@
 const Types = require("@s/types")
 const Values = require("@s/core/config").Values
 
+const GetPlanters = require("@s/remotes").GetPlanters
 const Planters = require("@s/features/planters")
 const PlantersState = Planters.State
 
@@ -9,6 +10,7 @@ const Planting = require("@s/features/planters/plant")
 
 const CYCLE_AMOUNT = 5
 local current_cycle: number?
+local skipped_cycle: number?
 
 const function get_cycle_planter(cycle: number, planter_index: number): string?
 	const name = Values[`planters_cycles_cycle{cycle}_planter{planter_index}`]
@@ -78,7 +80,11 @@ const function Harvest(planters: { Types.Planter }): boolean
 	const last = if saved and has_planters(saved) then saved else nil
 
 	const done = not last or is_cycle_done(last, planters)
-	current_cycle = if done then get_next_cycle(saved or 0) else last
+	if not done then
+		skipped_cycle = nil
+	end
+
+	current_cycle = if done then get_next_cycle(skipped_cycle or saved or 0) else last
 
 	const current = last or current_cycle
 	if not done or not current then
@@ -105,9 +111,10 @@ const function Plant(): boolean
 		return true
 	end
 
+	local found = false
 	for planter_index = 1, 3 do
 		if not Planting.CanPlant() then
-			break
+			return true
 		end
 
 		const name = get_cycle_planter(cycle, planter_index)
@@ -122,13 +129,20 @@ const function Plant(): boolean
 			continue
 		end
 
+		found = true
 		if not Planting.Plant(best_type, best_field, `Cycle {cycle}`) then
 			return false
 		end
 
+		skipped_cycle = nil
 		PlantersState.Cycle = cycle
 		PlantersState.CycleStarted = os.time()
 		Planters.SaveState()
+	end
+
+	--none of its planters are available, go on with the next cycle
+	if not found and #GetPlanters() == 0 then
+		skipped_cycle = cycle
 	end
 
 	return true

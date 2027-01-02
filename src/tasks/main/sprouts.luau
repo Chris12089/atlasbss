@@ -25,6 +25,7 @@ const Movement = require("@s/movement")
 const Pathfind = require("@s/movement/pathfinding").Pathfind
 
 const Farm = require("@s/tasks").Farm
+const FarmField = require("@s/features/farm_field")
 const FieldAvailable = require("@s/features/field_available")
 const Config = require("@s/core/config")
 
@@ -59,7 +60,8 @@ const function find_sprout(field: string): (Instance?, Types.Sprout?)
 end
 
 const function can_plant(): boolean
-	if not StateConfig.sprouts_plant or plant_amount_left <= 0 or not FieldAvailable(StateConfig.field) then
+	const own = FarmField()
+	if not StateConfig.sprouts_plant or plant_amount_left <= 0 or not FieldAvailable(own) then
 		return false
 	end
 
@@ -145,7 +147,7 @@ const function farm_sprout(instance: Instance, data: Types.Sprout): boolean
 				console.Status(nil, "Farming", data_new.RarityName, "Sprout in", data_new.Field)
 				return farm_sprout(new_sprout, data_new)
 			end
-		elseif StateConfig.field ~= data.Field or find_sprout(data.Field) or not can_plant() then
+		elseif FarmField() ~= data.Field or find_sprout(data.Field) or not can_plant() then
 			if not collect then
 				break
 			end
@@ -180,16 +182,17 @@ const function plant_sprout(): boolean
 	const magic_beans = data.Eggs.MagicBean
 
 	if magic_beans and magic_beans > 0 then
+		const own = FarmField()
 		const console = assert(State.Console)
-		console.Status(nil, "Planting sprout in", StateConfig.field)
-		SetField(StateConfig.field)
+		console.Status(nil, "Planting sprout in", own)
+		SetField(own)
 
-		if FindField(State.Root.Position) ~= StateConfig.field then
+		if FindField(State.Root.Position) ~= own then
 			if not Movement.GummyLeave() then
 				return false
 			end
 
-			if not Pathfind(assert(State.FieldPosition), StateConfig.field) then
+			if not Pathfind(assert(State.FieldPosition), own) then
 				return false
 			end
 		end
@@ -197,10 +200,10 @@ const function plant_sprout(): boolean
 		const last = data.PlayerActiveTimes["Magic Bean"]
 		if last and workspace:GetServerTimeNow() - last < 5 then
 			WaitWhile(function()
-				return not Context.Cancelled and not find_sprout(StateConfig.field)
+				return not Context.Cancelled and not find_sprout(own)
 			end, 5)
 
-			planted_sprout = find_sprout(StateConfig.field)
+			planted_sprout = find_sprout(own)
 			if planted_sprout or Context.Cancelled then
 				return not Context.Cancelled
 			end
@@ -214,10 +217,10 @@ const function plant_sprout(): boolean
 		})
 
 		WaitWhile(function()
-			return not Context.Cancelled and not find_sprout(StateConfig.field)
+			return not Context.Cancelled and not find_sprout(own)
 		end, 5)
 
-		planted_sprout = find_sprout(StateConfig.field)
+		planted_sprout = find_sprout(own)
 	end
 
 	return not Context.Cancelled
@@ -226,6 +229,7 @@ end
 const function get_best_sprout(): (Instance?, Types.Sprout?)
 	local id
 	local nearest, nearestd
+	const own = FarmField()
 	const start_pos = State.Root.Position
 
 	for i, data in Sprouts do
@@ -233,11 +237,8 @@ const function get_best_sprout(): (Instance?, Types.Sprout?)
 		const rarity = data.Rarity
 
 		if
-			(
-				field == StateConfig.field
-				or StateConfig.sprouts_enabled and not StateConfig.sprouts_rarity_bl[data.RarityName]
-			)
-			and not (field ~= StateConfig.field and StateConfig.sprouts_fields_bl[field] or not FieldAvailable(field))
+			(field == own or StateConfig.sprouts_enabled and not StateConfig.sprouts_rarity_bl[data.RarityName])
+			and not (field ~= own and StateConfig.sprouts_fields_bl[field] or not FieldAvailable(field))
 		then
 			const pos = data.Pos
 			const dx = pos.X - start_pos.X

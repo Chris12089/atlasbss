@@ -25,6 +25,7 @@ const RETRY_COOLDOWN = 60
 
 local next_check = 0
 const retry_at: { [string]: number? } = {}
+const intros: { [string]: number? } = {}
 
 const npc_reqs: { [string]: { Bees: number?, Gate: string? }? } = {
 	["Panda Bear"] = { Bees = 5 },
@@ -82,24 +83,29 @@ const function get_active_quest(pool: string, data: Types.ClientStatCache): stri
 	return nil
 end
 
-const function get_ready_quest(npc: Types.Npc, data: Types.ClientStatCache): (string?, string?)
+const function get_ready_quest(npc: Types.Npc, data: Types.ClientStatCache): (string?, string?, number?)
 	const index, phase = Remotes.GetNextEventPhase(npc.Name, data)
 	const event = if index then npc.Events[index] else nil
 
 	if event and (phase == "Start" or phase == "Finish") then
 		if event.Type == "Single Quest" then
-			return phase, event.Quest
+			return phase, event.Quest, nil
 		elseif event.Type == "Repeat Quest" then
-			return phase, get_active_quest(event.QuestPool, data)
+			return phase, get_active_quest(event.QuestPool, data), nil
 		end
 	end
 
 	const override, override_phase = Remotes.ResolveOverrideEvent(npc.Name)
 	if override and override.Type == "Single Quest" and (override_phase == "Start" or override_phase == "Finish") then
-		return override_phase, override.Quest
+		return override_phase, override.Quest, nil
 	end
 
-	return nil, nil
+	--some npcs only give quests after their first talk
+	if event and event.Type == "Dialogue" and phase == "Ongoing" and intros[npc.Name] ~= index then
+		return "Start", nil, index
+	end
+
+	return nil, nil, nil
 end
 
 const function is_asking_for_stickers(): boolean
@@ -199,9 +205,11 @@ Manager.Add("claim_quests", function(context)
 			continue
 		end
 
-		const phase, quest = get_ready_quest(npc, data)
+		const phase, quest, intro = get_ready_quest(npc, data)
 		if phase then
-			if not claim(name, npc, phase, quest) and not Context.Cancelled then
+			if claim(name, npc, phase, quest) then
+				intros[npc.Name] = intro or intros[npc.Name]
+			elseif not Context.Cancelled then
 				retry_at[name] = os.clock() + RETRY_COOLDOWN
 			end
 

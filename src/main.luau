@@ -24,6 +24,15 @@ const ok, initialized = xpcall(function()
 		return false
 	end
 
+	--has to be gone before the config is loaded, its cleanup restores hooks
+	if _G.atlas then
+		_G.atlas:Destroy()
+
+		Services.WaitWhile(function()
+			return _G.atlas ~= nil
+		end, 3)
+	end
+
 	--this also loads other config actions
 	const LibraryConfigActions = require("@s/ui_config_actions")
 	require("@s/movement/field").Load()

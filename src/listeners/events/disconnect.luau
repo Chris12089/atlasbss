@@ -69,14 +69,15 @@ const function JoinPrivateServer(): boolean
 		return false
 	end
 
-	if StateConfig.auto_rejoin_public_fallback then
-		if clear_queue then
-			clear_queue()
-		end
+	if clear_queue then
+		clear_queue()
+	end
 
-		if queue then
-			const atlas = GetUrl("script.lua")
-			queue(atlas)
+	if queue then
+		const atlas = GetUrl("script.lua")
+		queue(atlas)
+
+		if StateConfig.auto_rejoin_public_fallback then
 			queue(LOADER:format(WATCHER, LOADER, atlas, PUBLIC_SERVER_ATTEMPTS, game.PlaceId, code))
 		end
 	end

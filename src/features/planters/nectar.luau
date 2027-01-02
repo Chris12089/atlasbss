@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Field = require("@s/movement/field")
+const FieldNames = Field.FieldNames
 const GetPlanters = require("@s/remotes").GetPlanters
 
 const Config = require("@s/core/config")
@@ -110,11 +111,18 @@ const function find_best(): (Types.PlanterTypeName?, string?, string?)
 		const fields = {}
 
 		for _, field in NectarFields[name] or {} do
-			if
-				not StateConfig.planters_nectar_fields_bl[field]
-				and (StateConfig.planters_nectar_ignore_field_degradation or PlantersState.LastFields[name] ~= field)
-			then
+			if FieldNames[field] and not StateConfig.planters_nectar_fields_bl[field] then
 				table.insert(fields, field)
+			end
+		end
+
+		--with only one field there is no other one to switch to
+		if not StateConfig.planters_nectar_ignore_field_degradation and #fields > 1 then
+			const last = PlantersState.LastFields[name]
+			const index = if last then table.find(fields, last) else nil
+
+			if index then
+				table.remove(fields, index)
 			end
 		end
 

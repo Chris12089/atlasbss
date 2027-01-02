@@ -40,7 +40,7 @@ const function autofarm(value: Types.ConfigValue?)
 				end
 
 				SecureCall(LocalCollect.Run, Mask)
-				const t = SecureCall(LocalCollect.GetCollectorCooldown, Mask)
+				const t = SecureCall(LocalCollect.GetCooldownNow, Mask)
 				task.wait(t)
 			end
 		end)

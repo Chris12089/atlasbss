@@ -4,6 +4,7 @@ const StateConfig = require("@s/core/config").State
 
 const Remotes = require("@s/remotes")
 const Field = require("@s/movement/field")
+const FieldAvailable = require("@s/features/field_available")
 
 Manager.Add("planter_field", function()
 	const any_planter = StateConfig.planters_method == "Nectar"
@@ -15,7 +16,7 @@ Manager.Add("planter_field", function()
 		if planter.GrowthPercent < 1 and data and (any_planter or data.DisplayName == name) then
 			const field = Field.Find(planter.Pos)
 
-			if field then
+			if field and (FieldAvailable(field) or field == "Stump Field" and StateConfig.snail) then
 				if field ~= State.FieldName then
 					Field.Set(field, true, true)
 				end

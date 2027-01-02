@@ -3,24 +3,13 @@ const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
 const Field = require("@s/movement/field")
-const IsMobReady = require("@s/remotes").IsMobReady
+const FarmField = require("@s/features/farm_field")
 
 local last_reason: string?
 local dismiss: (() -> ())?
 
-const function avoid_boss(field: string): (string, string?)
-	if field == "Coconut Field" and IsMobReady("CoconutCrab") then
-		return "Spider Field", "Coconut Crab is alive"
-	elseif field == "Stump Field" and not StateConfig.snail and IsMobReady("StumpSnail") then
-		return "Pine Tree Forest", "Stump Snail is alive"
-	end
-
-	return field, nil
-end
-
 Manager.Add("set_field", function()
-	const wanted = StateConfig.field
-	const field, reason = avoid_boss(wanted)
+	const field, reason = FarmField()
 	const console = assert(State.Console)
 
 	if reason ~= last_reason then
@@ -32,7 +21,7 @@ Manager.Add("set_field", function()
 		end
 
 		if reason then
-			const message = `Farming {field} instead of {wanted}: {reason}`
+			const message = `Farming {field} instead of {StateConfig.field}: {reason}`
 			const notify = assert(State.Notify)
 
 			dismiss = notify("Field switched", message, { Persistent = true })
