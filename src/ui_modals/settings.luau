@@ -1,9 +1,7 @@
 const Types = require("@s/types")
-const Config = require("@s/core/config")
 
-const CreateSlider = require("@s/library/elements/slider")
-const CreateSwitch = require("@s/library/elements/switch")
 const CreateLabel = require("@s/library/elements/label")
+const CreateItem = require("@s/ui_modals/item")
 const CreateToggle = require("@s/ui_modals/toggle")
 
 const ShowIf = require("@s/library/show_if")
@@ -11,10 +9,6 @@ const Utils = require("@s/library/utils")
 const AddListLayout = Utils.AddListLayout
 
 const GAP = 4
-
-const function set_value(id: string, value: Types.ConfigValue, silent: boolean?)
-	Config.Set(id, value, silent)
-end
 
 return function(schema: Types.SchemaTab, note: string?)
 	return CreateToggle(schema.Title, function(modal)
@@ -44,23 +38,7 @@ return function(schema: Types.SchemaTab, note: string?)
 			end
 
 			for _, item in children do
-				const kind = item.Kind
-
-				if kind == "switch" or kind == "slider" then
-					const id = item.ID
-					const saved = Config.Values[id]
-					local instance: GuiObject
-
-					if kind == "switch" then
-						instance = CreateSwitch(group, item.Title, id, saved == true, set_value, item.Options)
-					elseif kind == "slider" then
-						-- stylua: ignore start
-						const initial = if type(saved) == "number" then saved else item.Default or item.Min
-						instance = CreateSlider(group, item.Title, id, item.Min, item.Max, initial, set_value, item.Options)
-					end
-
-					instance.Size = UDim2.new(1, 0, 0, 20)
-				end
+				CreateItem(group, item)
 			end
 
 			local apply_pending: (boolean) -> ()
