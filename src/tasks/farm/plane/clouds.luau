@@ -9,6 +9,8 @@ const Hit = require("@s/tasks/farm/utils/hit")
 const FarmParticle = require("@s/movement").FarmParticle
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
+const RETRY_DELAY = 10
+
 const function has_boost(): boolean
 	const now = workspace:GetServerTimeNow()
 	const started = GetBuffInfo("Cloud Boost")
@@ -38,7 +40,12 @@ Manager.Add("clouds", function(context)
 	local id
 	local nearest, nearestd
 
+	const now = os.clock()
 	for i, data in Bucket do
+		if data.RetryAt and now < data.RetryAt then
+			continue
+		end
+
 		const pos = data.Plane.Position
 
 		if GetField(pos, data, Bucket, i) ~= field then
@@ -62,6 +69,21 @@ Manager.Add("clouds", function(context)
 		nearestd = distance
 	end
 
-	return if nearest and id then FarmParticle(nearest, 8, Bucket, id, nil, nil, true, true) else true
+	const target_id = id
+	if target_id == nil then
+		return true
+	end
+
+	if not nearest then
+		return true
+	end
+
+	const cloud = Bucket[target_id]
+	const reached = FarmParticle(nearest, 8, Bucket, target_id, nil, nil, true, true)
+	if not reached and not context.Cancelled and not context.Cancelled2 and cloud and Bucket[target_id] == cloud then
+		cloud.RetryAt = os.clock() + RETRY_DELAY
+	end
+
+	return reached
 end, { "NoFarm" })
 return nil
