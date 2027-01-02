@@ -22,7 +22,7 @@ return function(title: string, key: string, priorities: Order.Order)
 		const box = modal.Box
 		box.TextBox:Destroy()
 
-		const reset_btn = CreateBarButton(modal.Bar, "Reset", UDim2.new(1, -155, 0, 3.5))
+		const reset_btn = CreateBarButton(modal.Bar, "Reset", UDim.new(1, -155))
 		reset_btn.Activated:Connect(function()
 			Config.Set(key, priorities.Default)
 		end)

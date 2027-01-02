@@ -132,6 +132,8 @@ const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
 Config.OnChange("quest_puffs", PuffshroomsToggle)
 PuffshroomsToggle()
 
+const MobsToggle = require("@s/tasks/main/mobs")
+
 const function refresh()
 	Quests.Reset()
 	Manager.Cancel("quests", StateConfig.quest_enabled, State.Task1, "Cancelled", true)
@@ -158,6 +160,7 @@ end
 Config.OnChange("quest_enabled", function()
 	refresh()
 	PuffshroomsToggle()
+	MobsToggle()
 end)
 
 refresh()

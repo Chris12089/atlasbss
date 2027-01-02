@@ -86,6 +86,12 @@ const function JoinPrivateServer(): boolean
 		linkCode = code,
 	})
 
+	if ok and typeof(err) == "string" then
+		pcall(function()
+			TeleportService:TeleportToPlaceInstance(game.PlaceId, err, Player)
+		end)
+	end
+
 	if not ok then
 		const notify = assert(State.Notify)
 		notify("Private Server", `Failed to join private server: {err}`, { Type = "error" })
@@ -229,6 +235,12 @@ OnChange("private_server_join", function()
 	if StateConfig.private_server_link == "" then
 		const notify = assert(State.Notify)
 		notify("Private Server", "Add a private server link first", { Type = "error" })
+		return
+	end
+
+	if not get_link_code(StateConfig.private_server_link) then
+		const notify = assert(State.Notify)
+		notify("Private Server", "The link needs to have privateServerLinkCode in it", { Type = "error" })
 		return
 	end
 

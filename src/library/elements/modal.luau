@@ -48,7 +48,6 @@ const function clone_modal()
 		search.Text = ""
 		search.Size = UDim2.fromOffset(150, 20)
 		AddCorner(search, 4)
-		AddPadding(search, { Bottom = 4 })
 		search.Parent = box
 
 		modal_instance = frame
@@ -86,7 +85,7 @@ return function(parent: ScreenGui, main_window: GuiObject?, title: string, min_s
 	main.Position = UDim2.fromOffset(x, y)
 	main.Parent = parent
 
-	const close_btn = CreateBarButton(window.Bar, "Close", UDim2.new(1, -90, 0, 3.5))
+	const close_btn = CreateBarButton(window.Bar, "Close", UDim.new(1, -90))
 	close_btn.Activated:Once(function()
 		main:Destroy()
 	end)

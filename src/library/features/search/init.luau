@@ -106,6 +106,8 @@ return function(ui: Types.UI): Search
 			result_count.Text = "Search settings by name"
 		else
 			local total = 0
+			local selected: { string }?
+
 			for _, item in items do
 				if not item.IsAvailable() or not item.SearchText:find(search_query, 1, true) then
 					continue
@@ -160,7 +162,7 @@ return function(ui: Types.UI): Search
 				elseif type(value) == "boolean" then
 					button.Value.Text = if value then "On" else "Off"
 				elseif type(value) == "table" then
-					const selected = {}
+					selected = selected or {}
 					for key, enabled in value do
 						if enabled then
 							table.insert(selected, key)
@@ -169,6 +171,7 @@ return function(ui: Types.UI): Search
 
 					table.sort(selected)
 					const text = table.concat(selected, ", ")
+					table.clear(selected)
 
 					if item.Blacklist then
 						button.Value.Text = if text == "" then "All" else `All except {text}`
@@ -237,7 +240,7 @@ return function(ui: Types.UI): Search
 			text_box.Text = cleaned
 
 			if cursor > 0 then
-				const _, tabs_before_cursor = text:sub(1, cursor - 1):gsub("\t", "")
+				const _cleaned, tabs_before_cursor = text:sub(1, cursor - 1):gsub("\t", "")
 				text_box.CursorPosition = cursor - tabs_before_cursor
 			end
 		end
