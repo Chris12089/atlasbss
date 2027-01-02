@@ -8,27 +8,44 @@ const IsMobReady = require("@s/remotes").IsMobReady
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 
-Manager.Add("set_field", function()
-	const badge_field = if StateConfig.badges then Badges.GetField() else nil
-	local field = badge_field or StateConfig.field
-	const console = assert(State.Console)
+local last_reason: string?
+local dismiss: (() -> ())?
 
-	local reason: string?
-	if not badge_field and field == "Coconut Field" and IsMobReady("CoconutCrab") then
-		field = "Spider Field"
-		reason = "Coconut Crab is alive"
-	elseif not badge_field and field == "Stump Field" and not StateConfig.snail and IsMobReady("StumpSnail") then
-		field = "Pine Tree Forest"
-		reason = "Stump Snail is alive"
+const function avoid_boss(field: string): (string, string?)
+	if field == "Coconut Field" and IsMobReady("CoconutCrab") then
+		return "Spider Field", "Coconut Crab is alive"
+	elseif field == "Stump Field" and not StateConfig.snail and IsMobReady("StumpSnail") then
+		return "Pine Tree Forest", "Stump Snail is alive"
 	end
 
-	if reason then
-		const previous = StateConfig.field
-		Config.Set("field", field, true)
+	return field, nil
+end
 
-		const notify = assert(State.Notify)
-		notify("Field switched", `Switched from {previous} to {field} because {reason}.`, { Persistent = true })
-		console.Log(`Switched from {previous} to {field} ({reason})`)
+Manager.Add("set_field", function()
+	const badge_field = if StateConfig.badges then Badges.GetField() else nil
+	const wanted = badge_field or StateConfig.field
+	local field: string, reason: string? = wanted, nil
+	if not badge_field then
+		field, reason = avoid_boss(wanted)
+	end
+
+	const console = assert(State.Console)
+
+	if reason ~= last_reason then
+		last_reason = reason
+
+		if dismiss then
+			dismiss()
+			dismiss = nil
+		end
+
+		if reason then
+			const message = `Farming {field} instead of {wanted}: {reason}`
+			const notify = assert(State.Notify)
+
+			dismiss = notify("Field switched", message, { Persistent = true })
+			console.Log(message)
+		end
 	end
 
 	if field ~= State.FieldName then

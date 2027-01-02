@@ -210,7 +210,7 @@ return function(
 		end)
 
 		update_from_hsv(current_h, current_s, current_v)
-		const reset_btn = CreateBarButton(modal.Bar, "Reset", UDim2.new(1, -155, 0, 3.5))
+		const reset_btn = CreateBarButton(modal.Bar, "Reset", UDim.new(1, -155))
 
 		reset_btn.Activated:Connect(function()
 			if update_from_hsv then

@@ -75,4 +75,5 @@ end
 
 require("@s/listeners")
 require("@s/tasks/setup")
+require("@s/integrations/dashboard").Connect()
 require("@s/tasks").Start()

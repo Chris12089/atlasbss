@@ -1,23 +1,20 @@
 const Types = require("@s/types")
 const State = require("@s/state")
-const Cache = require("@s/remotes").Cache
+const Config = require("@s/core/config")
 const TweenService = require("@s/services").TweenService
 
-const Config = require("@s/core/config")
-const StateConfig = Config.State
-
+const CanEnable = require("@s/library/can_enable_switch")
 const CreateConfirm = require("@s/library/features/confirm")
 const ShowIf = require("@s/library/show_if")
+
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
 
-const GROUP_ID = 3982592
 local switch_instance: SwitchInstance?
 
 export type SwitchInstance = Frame & {
-	read TextButton: TextButton & {
-		read TextLabel: TextLabel,
-	},
+	read TextButton: TextButton,
+	read TextLabel: TextLabel,
 }
 
 const function clone_switch()
@@ -27,7 +24,7 @@ const function clone_switch()
 
 	const frame = Instance.new("Frame") :: SwitchInstance
 	frame.BackgroundTransparency = 1
-	frame.Size = UDim2.new(1, -20, 0, 20)
+	frame.Size = UDim2.new(1, 0, 0, 20)
 
 	const switch = Instance.new("TextButton")
 	switch.AutoButtonColor = false
@@ -45,10 +42,9 @@ const function clone_switch()
 	label.Font = Enum.Font.GothamMedium
 	label.TextColor3 = Color3.fromRGB(200, 200, 200)
 	label.TextSize = 13
+	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.Position = UDim2.fromOffset(25, 0)
-	label.Size = UDim2.fromOffset(0, 20)
-	label.Parent = switch
+	label.Parent = frame
 
 	switch_instance = frame
 	return frame:Clone()
@@ -72,7 +68,7 @@ return function(
 	const text_btn = instance.TextButton
 	Utils.BindMainColor(text_btn)
 
-	const text_label = text_btn.TextLabel
+	const text_label = instance.TextLabel
 	text_label.Text = title
 
 	const indent = if options then options.Indent else nil
@@ -105,20 +101,19 @@ return function(
 		end)
 	end
 
-	if settings_action then
-		const label_x = if indent then 47 else 25
-		const right_inset = if tooltip then 43 else 24
-		text_label.Position = UDim2.fromOffset(label_x, 0)
-		text_label.Size = UDim2.new(1, -label_x - right_inset, 0, 20)
-		text_label.Parent = instance
+	const label_x = text_btn.Position.X.Offset + 25
+	const right_inset = (if settings_action then 24 else 0) + (if tooltip then 19 else 0)
+	text_label.Position = UDim2.fromOffset(label_x, 0)
+	text_label.Size = UDim2.new(1, -label_x - right_inset, 0, 20)
 
+	if settings_action then
 		const button = Instance.new("TextButton")
 		button.AutoButtonColor = false
 		button.BackgroundColor3 = Utils.ObjectColor
 		button.BackgroundTransparency = 0.35
 		button.BorderSizePixel = 0
 		button.Text = ""
-		button.Position = UDim2.new(1, -13, 0, 0)
+		button.Position = UDim2.new(1, -20, 0, 0)
 		button.Size = UDim2.fromOffset(20, 20)
 		AddCorner(button, 4)
 		button.Parent = instance
@@ -154,47 +149,8 @@ return function(
 	const function render() text_btn.Text = if enabled then utf8.char(10003) else "" end
 	render()
 
-	const function can_enable(): boolean
-		if not options then
-			return true
-		end
-
-		local message: string?
-
-		if options.Cannon and not StateConfig.cannon then
-			message = "You must enable the red cannon"
-		elseif options.Bee then
-			--todo hive features
-			--[[ const bees = Config.State.hive_bee
-			if type(bees) ~= "table" or not next(bees) then
-				message = "No bee selected"
-			end ]]
-		elseif options.Group then
-			local joined
-
-			for _, group in Cache().Groups do
-				if group == GROUP_ID then
-					joined = true
-					break
-				end
-			end
-
-			if not joined then
-				message = "You must join the bss group"
-			end
-		end
-
-		if message then
-			const notify = assert(State.Notify)
-			notify(title, message, { Type = "warning" })
-			return false
-		end
-
-		return true
-	end
-
 	const function set_value(value: boolean, notify: boolean?)
-		if enabled == value or value and notify and not can_enable() then
+		if enabled == value or value and notify and not CanEnable(title, options) then
 			return
 		end
 
