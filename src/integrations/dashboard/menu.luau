@@ -10,7 +10,9 @@ const Windows = require("@s/ui_modals").Schemas
 const Items: { [string]: Types.SchemaItem? } = {}
 const changed_ids: { [string]: boolean? } = {}
 
--- Last sent labels and dropdown choices
+-- Only labels and dynamic dropdowns need polling between config changes.
+const labels: { string } = {}
+const dynamic_dropdowns: { Types.SchemaDropdown } = {}
 const last_sent: { [string]: string? } = {}
 
 Config.OnAnyChange(function(id)
@@ -45,7 +47,11 @@ const function serialize_node(node: any): Types.DashboardNode?
 	if node.Children then
 		serialized.Children = serialize_nodes(node.Children)
 	elseif node.Kind == "dropdown" then
-		serialized.Values = GetChoices(node.Values, options)
+		const choices = GetChoices(node.Values, options)
+		serialized.Values = choices
+		if id and options and options.Values then
+			last_sent[id] = table.concat(choices, "\n")
+		end
 	end
 
 	if id and node.Kind ~= "tab" then
@@ -95,7 +101,7 @@ const function add_choices(changes: Types.DashboardChanges, dropdown: Types.Sche
 	end
 end
 
-const function collect_changes(): Types.DashboardChanges
+const function collect_changes(initial: boolean?): Types.DashboardChanges
 	const changes: Types.DashboardChanges = {
 		type = "settings_changed",
 		values = {},
@@ -103,24 +109,33 @@ const function collect_changes(): Types.DashboardChanges
 		choices = {},
 	}
 
-	for id, item in Items do
-		if item.Kind == "label" then
-			add_label(changes, id)
-		elseif changed_ids[id] then
+	for id in changed_ids do
+		const item = Items[id]
+		if item and item.Kind ~= "label" then
 			add_setting(changes, id)
 		end
+	end
+	table.clear(changed_ids)
 
-		if item.Kind == "dropdown" and item.Options and item.Options.Values then
-			add_choices(changes, item)
+	for _, id in labels do
+		add_label(changes, id)
+	end
+
+	-- The full menu already contains the choices read by serialize_node.
+	if not initial then
+		for _, dropdown in dynamic_dropdowns do
+			add_choices(changes, dropdown)
 		end
 	end
 
-	table.clear(changed_ids)
 	return changes
 end
 
 const function Describe(): Types.DashboardMenu
 	table.clear(Items)
+	table.clear(changed_ids)
+	table.clear(labels)
+	table.clear(dynamic_dropdowns)
 	table.clear(last_sent)
 
 	const menu = serialize_nodes(Schema)
@@ -132,11 +147,18 @@ const function Describe(): Types.DashboardMenu
 		end
 	end
 
-	for id in Items do
-		changed_ids[id] = true
+	for id, item in Items do
+		if item.Kind == "label" then
+			table.insert(labels, id)
+		else
+			changed_ids[id] = true
+			if item.Kind == "dropdown" and item.Options and item.Options.Values then
+				table.insert(dynamic_dropdowns, item)
+			end
+		end
 	end
 
-	const changes = collect_changes()
+	const changes = collect_changes(true)
 
 	return {
 		menu = menu,

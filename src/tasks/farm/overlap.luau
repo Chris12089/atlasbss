@@ -19,6 +19,8 @@ type ZoneData = {
 	z: { number },
 	r: { number },
 	counts: { number },
+	distance: { number },
+	nearest: { number },
 	count: number,
 }
 
@@ -29,23 +31,16 @@ local active_zones: { Zone }?
 local cached_field: string?
 local next_check = 0
 
-const function get_min_dist_sq(origin: Vector3, group: { Zone }): number
-	local min_dist = math.huge
-	const ox = origin.X
-	const oz = origin.Z
-
-	for _, zone in group do
-		const dx = zone.x - ox
-		const dz = zone.z - oz
-		const distance = dx * dx + dz * dz
-
-		if distance < min_dist then
-			min_dist = distance
-		end
-	end
-
-	return min_dist
-end
+-- Reuse scratch arrays. Only the winning group escapes the overlap check.
+const scratch: ZoneData = {
+	x = {},
+	z = {},
+	r = {},
+	counts = {},
+	distance = {},
+	nearest = {},
+	count = 0,
+}
 
 const function add_zone(zone_data: ZoneData, pos: Vector3, radius: number)
 	const index = zone_data.count + 1
@@ -57,13 +52,8 @@ const function add_zone(zone_data: ZoneData, pos: Vector3, radius: number)
 end
 
 const function collect_zones(field: string): ZoneData
-	const zone_data = {
-		x = {},
-		z = {},
-		r = {},
-		counts = {},
-		count = 0,
-	}
+	const zone_data = scratch
+	zone_data.count = 0
 
 	if StateConfig.balloons then
 		for i, data in Balloons do
@@ -138,10 +128,17 @@ const function find_best_overlap(zone_data: ZoneData): { Zone }?
 		return { { x = x[1], z = z[1], radius_sq = radius * radius } }
 	end
 
+	const origin = State.Root.Position
+	const distances, nearest = zone_data.distance, zone_data.nearest
+	for i = 1, total_zones do
+		const dx = x[i] - origin.X
+		const dz = z[i] - origin.Z
+		distances[i] = dx * dx + dz * dz
+		nearest[i] = distances[i]
+	end
+
 	local max_count = 0
 	local best_index = 1
-	local tie_count = 0
-
 	for i = 1, total_zones do
 		const current_x = x[i]
 		const current_z = z[i]
@@ -157,43 +154,19 @@ const function find_best_overlap(zone_data: ZoneData): { Zone }?
 			if distance < radius_sum * radius_sum then
 				overlap_count += 1
 				counts[j] += 1
+				-- Only direct neighbors belong to each group.
+				nearest[i] = math.min(nearest[i], distances[j])
+				nearest[j] = math.min(nearest[j], distances[i])
 			end
 		end
 
-		counts[i] = overlap_count
-
-		if overlap_count > max_count then
+		if overlap_count > max_count or (overlap_count == max_count and nearest[i] < nearest[best_index]) then
 			max_count = overlap_count
 			best_index = i
-			tie_count = 1
-		elseif overlap_count == max_count then
-			tie_count += 1
 		end
 	end
 
-	if tie_count == 1 then
-		return build_group(zone_data, best_index, max_count)
-	end
-
-	const start_pos = State.Root.Position
-	local best_dist = math.huge
-	local best_group
-
-	for i = 1, total_zones do
-		if counts[i] ~= max_count then
-			continue
-		end
-
-		const group = build_group(zone_data, i, max_count)
-		const dist = get_min_dist_sq(start_pos, group)
-
-		if not best_group or dist < best_dist then
-			best_dist = dist
-			best_group = group
-		end
-	end
-
-	return best_group
+	return build_group(zone_data, best_index, max_count)
 end
 
 const function CheckOverlap(pos: Vector3): boolean

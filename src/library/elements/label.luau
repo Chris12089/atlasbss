@@ -24,15 +24,22 @@ return function(parent: Instance, text: string, id: string?, options: Types.Labe
 	if id then
 		const events = Config.GetEvents(id)
 
-		events.Update = function(new_text)
+		Config.BindUpdate(label, id, function(new_text)
 			if type(new_text) == "string" then
 				label.Text = new_text
 			end
-		end
+		end)
 
-		events.GetText = function()
+		const function get_text()
 			return label.Text
 		end
+
+		events.GetText = get_text
+		label.Destroying:Once(function()
+			if events.GetText == get_text then
+				events.GetText = nil
+			end
+		end)
 	end
 
 	local frame = label

@@ -17,6 +17,11 @@ const CoreStats = Services.LocalPlayer.CoreStats
 const Capacity = CoreStats.Capacity
 const Pollen = CoreStats.Pollen
 
+-- Scratch space for the non-yielding target scan.
+const group_sizes: { [number]: number? } = {}
+const touched_groups: { [number]: boolean? } = {}
+const actions: { [number]: string } = {}
+
 Manager.Add("precise_avoid", function(context)
 	if not next(Bucket) then
 		Manager.EnabledTasks.precise_avoid = nil
@@ -47,6 +52,9 @@ Manager.Add("precise_avoid", function(context)
 		local count = 0
 		for _ in Items.PreciseMark do
 			count += 1
+			if count == 3 then
+				break
+			end
 		end
 
 		if count < 3 then
@@ -64,50 +72,46 @@ Manager.Add("precise_avoid", function(context)
 	const speed = State.Humanoid.WalkSpeed
 	const start_pos = State.Root.Position
 
-	const actions: { [number]: string } = {}
+	table.clear(actions)
+	if collectmark then
+		table.clear(group_sizes)
+		table.clear(touched_groups)
+		for id, group in Group do
+			group_sizes[group] = (group_sizes[group] or 0) + 1
+			const target = Bucket[id]
+			if target and not target.Mark and target.Touched then
+				touched_groups[group] = true
+			end
+		end
+	end
 
 	for i, instance in Bucket do
 		if instance.Touched or instance.Field ~= field or Collected[i] then
 			continue
 		end
 
-		local action: string? = "Collect"
+		local action: string = "Collect"
 		if collectmark then
-			action = nil
-			local group_amount = 0
 			const group = Group[i]
-
-			for instance2, group2 in Group do
-				if group == group2 then
-					group_amount += 1
-					const target = Bucket[instance2]
-
-					if target and not target.Mark and target.Touched then
-						action = "Collect"
-					end
-				end
-			end
-
-			if not action then
-				if group_amount == 3 and instance.Mark then
+			if not group or not touched_groups[group] then
+				if group and group_sizes[group] == 3 and instance.Mark then
 					action = "Purple"
 				else
 					const avoid = context.Avoid or {}
 					context.Avoid = avoid
-
 					avoid[instance.Position] = 8
+					continue
 				end
 			end
 		end
 
-		if action then
-			actions[i] = action
-		end
+		actions[i] = action
 	end
 
 	local id, nearest_action
 	local nearest, nearestd
 
+	const now = os.clock()
 	for i, action in actions do
 		const instance = Bucket[i]
 		if not instance then
@@ -119,14 +123,11 @@ Manager.Add("precise_avoid", function(context)
 		const dz = pos.Z - start_pos.Z
 		const distance = dx * dx + dz * dz
 
-		if instance.End - os.clock() - 0.5 < math.sqrt(distance) / speed then
-			continue
-		end
-
 		const hit_start = if action == "Purple" and not context.AvoidMobs then pos else start_pos
 
 		if
 			nearestd and distance >= nearestd
+			or instance.End - now - 0.5 < math.sqrt(distance) / speed
 			or context.XFlame and not CheckRange(pos, context.Origin, context.Range)
 			or context.Avoid and Hit(context.Avoid, hit_start, pos)
 		then

@@ -100,6 +100,8 @@ end
 
 const function Load()
 	table.clear(FieldSearch)
+	table.clear(FieldNames)
+	table.clear(FieldColors)
 	table.clear(AllFields)
 
 	table.clear(BlueFields)
@@ -110,13 +112,11 @@ const function Load()
 	State.Bees = bees
 
 	for _, zone in BEE_ZONES do
-		table.move(zone.fields, 1, #zone.fields, #AllFields + 1, AllFields)
-		const req = zone.req
-
-		if bees < req then
+		if bees < zone.req then
 			break
 		end
 
+		table.move(zone.fields, 1, #zone.fields, #AllFields + 1, AllFields)
 		for _, name in zone.fields do
 			FieldNames[name] = true
 

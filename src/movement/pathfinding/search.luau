@@ -14,6 +14,15 @@ type SearchNode = {
 
 type SearchNodes = { [number]: SearchNode? }
 
+type Buffers = {
+	Heap: { SearchNode },
+	Nodes: SearchNodes,
+	Pool: { SearchNode },
+}
+
+-- Lend out one workspace at a time. Nested calls get independent storage.
+local spare: Buffers?
+
 const function comes_before(a: SearchNode, b: SearchNode): boolean
 	return a.Priority < b.Priority or (a.Priority == b.Priority and a.Serial < b.Serial)
 end
@@ -155,24 +164,50 @@ return function(
 	const goal = waypoints[goal_serial]
 	const walk_speed = if shortcuts and State.Humanoid then math.max(State.Humanoid.WalkSpeed, 16) else 16
 
-	const first: SearchNode = {
-		Serial = start_serial,
-		Cost = 0,
-		Heuristic = 0,
-		Priority = 0,
-		Index = 1,
-		Label = "",
-	}
+	const buffers: Buffers = spare or { Heap = {}, Nodes = {}, Pool = {} }
+	spare = nil
+	const open_set, nodes, pool = buffers.Heap, buffers.Nodes, buffers.Pool
+	table.clear(open_set)
+	table.clear(nodes)
+	local used = 0
 
-	const open_set = { first }
-	const nodes: SearchNodes = { [start_serial] = first }
+	const function acquire(serial: number, cost: number, heuristic: number, parent: number?, label: string): SearchNode
+		used += 1
+		local node = pool[used]
+		if not node then
+			node = {
+				Serial = serial,
+				Cost = cost,
+				Heuristic = heuristic,
+				Priority = cost + heuristic,
+				Index = #open_set + 1,
+				Parent = parent,
+				Label = label,
+			}
+			pool[used] = node
+		else
+			node.Serial = serial
+			node.Cost = cost
+			node.Heuristic = heuristic
+			node.Priority = cost + heuristic
+			node.Index = #open_set + 1
+			node.Parent = parent
+			node.Label = label
+		end
+		nodes[serial] = node
+		return node
+	end
+
+	open_set[1] = acquire(start_serial, 0, 0, nil, "")
 
 	while #open_set > 0 do
 		const current = take_next(open_set)
 		const serial = current.Serial
 
 		if serial == goal_serial then
-			return build_path(nodes, waypoints, start_serial, serial, destination, start_blocked)
+			const path = build_path(nodes, waypoints, start_serial, serial, destination, start_blocked)
+			spare = buffers
+			return path
 		end
 
 		current.Index = 0
@@ -218,21 +253,11 @@ return function(
 			else
 				const heuristic = if shortcuts then 0 else (target - goal).Magnitude
 
-				const node: SearchNode = {
-					Serial = neighbor,
-					Cost = cost,
-					Heuristic = heuristic,
-					Priority = cost + heuristic,
-					Index = #open_set + 1,
-					Parent = serial,
-					Label = label,
-				}
-
-				nodes[neighbor] = node
-				move_up(open_set, node)
+				move_up(open_set, acquire(neighbor, cost, heuristic, serial, label))
 			end
 		end
 	end
 
+	spare = buffers
 	return nil
 end

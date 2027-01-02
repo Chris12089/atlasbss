@@ -12,6 +12,7 @@ type Target<K> = {
 	Weight: number,
 	ArriveTime: number,
 	EndTime: number,
+	Finish: number,
 }
 
 const function distance(from: Vector3, to: Vector3): number
@@ -42,7 +43,7 @@ return function<K, V>(
 
 	while not context.Cancelled and not context.Cancelled2 do
 		const start_pos = State.Root.Position
-		const walk_speed = State.Humanoid.WalkSpeed
+		const walk_speed = math.max(0, State.Humanoid.WalkSpeed)
 
 		const now = os.clock()
 		const avoid = context.Avoid
@@ -59,13 +60,23 @@ return function<K, V>(
 				continue
 			end
 
+			-- Even a direct walk must reach the collection radius by the deadline.
+			-- A detour via another stop cannot make this any faster.
+			const reach = range + walk_speed * (arrive_time - now)
+			const dx, dz = pos.X - start_pos.X, pos.Z - start_pos.Z
+			if dx * dx + dz * dz > reach * reach then
+				continue
+			end
+
 			if GetField(pos, data, bucket, id) == field then
+				const end_time = (data :: any).End
 				targets[#targets + 1] = {
 					Id = id,
 					Pos = pos,
 					Weight = weight,
 					ArriveTime = arrive_time,
-					EndTime = (data :: any).End,
+					EndTime = end_time,
+					Finish = end_time,
 				}
 			end
 		end
@@ -75,14 +86,14 @@ return function<K, V>(
 			return true
 		end
 
-		table.sort(targets, function(a: Target<K>, b: Target<K>)
-			return a.EndTime < b.EndTime
-		end)
+		if total > 1 then
+			table.sort(targets, function(a: Target<K>, b: Target<K>)
+				return a.EndTime < b.EndTime
+			end)
+		end
 
 		local best_weight, best_finish, best_arrival = 0, math.huge, math.huge
 
-		const weight_from = table.create(total, 0)
-		const finish_from = table.create(total, 0)
 		local best = nil
 
 		for i = total, 1, -1 do
@@ -99,8 +110,8 @@ return function<K, V>(
 						continue
 					end
 
-					const extended_weight = target.Weight + weight_from[j]
-					const extended_finish = finish_from[j]
+					const extended_weight = target.Weight + next_stop.Weight
+					const extended_finish = next_stop.Finish
 
 					if not better_route(extended_weight, extended_finish, route_weight, route_finish) then
 						continue
@@ -121,8 +132,9 @@ return function<K, V>(
 				end
 			end
 
-			weight_from[i] = route_weight
-			finish_from[i] = route_finish
+			-- Earlier stops only need the best suffix weight and finish time.
+			target.Weight = route_weight
+			target.Finish = route_finish
 
 			if better_route(best_weight, best_finish, route_weight, route_finish) then
 				continue

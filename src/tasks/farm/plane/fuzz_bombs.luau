@@ -1,4 +1,5 @@
 const Manager = require("@s/core/manager")
+const StateConfig = require("@s/core/config").State
 const State = require("@s/state")
 
 const GetField = require("@s/listeners/get_item_field")
@@ -9,7 +10,7 @@ const Bucket = require("@s/listeners/state").Items.Fuzzbomb
 const FarmParticle = require("@s/movement").FarmParticle
 
 Manager.Add("fuzz_bombs", function(context)
-	if not next(Bucket) then
+	if not StateConfig.fuzz_bombs or not next(Bucket) then
 		Manager.EnabledTasks.fuzz_bombs = nil
 		return true
 	end

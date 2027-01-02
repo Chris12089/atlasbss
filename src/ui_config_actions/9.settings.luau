@@ -33,7 +33,9 @@ do -- Anti Lag
 		if value and not Listeners.Get("hide_bees") then
 			const conn = workspace.Bees.ChildAdded:Connect(function(v)
 				RunService.Heartbeat:Wait()
-				v:Destroy()
+				if Listeners.Get("hide_bees") and v.Parent == workspace.Bees then
+					v:Destroy()
+				end
 			end)
 
 			workspace.Bees:ClearAllChildren()
@@ -84,6 +86,10 @@ do -- Anti Lag
 		end
 	end)
 
+	const function character_key(player: Player): string
+		return `hide_character_{player.UserId}`
+	end
+
 	OnChange("hide_other_players", function(value)
 		if value and not Listeners.Get("hide_other_players") then
 			const function hide(player: Player)
@@ -94,8 +100,10 @@ do -- Anti Lag
 					end
 
 					-- stylua: ignore
-					Listeners.Add(player.Name, player.CharacterAdded:Connect(function(v)
-						v:Destroy()
+					Listeners.Add(character_key(player), player.CharacterAdded:Connect(function(v)
+						if Listeners.Get("hide_other_players") then
+							v:Destroy()
+						end
 					end))
 				end
 			end
@@ -105,11 +113,16 @@ do -- Anti Lag
 			end
 
 			Listeners.Add("hide_other_players", Players.PlayerAdded:Connect(hide))
+			-- stylua: ignore
+			Listeners.Add("hide_player_removing", Players.PlayerRemoving:Connect(function(player)
+				Listeners.Disconnect(character_key(player))
+			end))
 		elseif not value then
 			Listeners.Disconnect("hide_other_players")
+			Listeners.Disconnect("hide_player_removing")
 
 			for _, player in Players:GetPlayers() do
-				Listeners.Disconnect(player.Name)
+				Listeners.Disconnect(character_key(player))
 			end
 		end
 	end)
@@ -172,11 +185,16 @@ do -- Anti Lag
 			Lighting.Brightness = 0
 
 			-- stylua: ignore
-			Listeners.Add("hide_main", Lighting.Changed:Connect(function()
-				Lighting.GlobalShadows = false
-				Lighting.FogEnd = math.huge
-				Lighting.FogStart = math.huge
-				Lighting.Brightness = 0
+			Listeners.Add("hide_main", Lighting.Changed:Connect(function(property)
+				if property == "GlobalShadows" and Lighting.GlobalShadows then
+					Lighting.GlobalShadows = false
+				elseif property == "FogEnd" and Lighting.FogEnd ~= math.huge then
+					Lighting.FogEnd = math.huge
+				elseif property == "FogStart" and Lighting.FogStart ~= math.huge then
+					Lighting.FogStart = math.huge
+				elseif property == "Brightness" and Lighting.Brightness ~= 0 then
+					Lighting.Brightness = 0
+				end
 			end))
 		elseif not value and saved then
 			Listeners.Disconnect("hide_main")
