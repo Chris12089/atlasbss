@@ -283,11 +283,7 @@ const function loot()
 end
 
 Manager.Add("commando", function()
-	if
-		os.clock() < next_try
-		or not Remotes.IsMobReady(NAME)
-		or not Remotes.IsGateOpen("Vines", Remotes.Cache())
-	then
+	if os.clock() < next_try or not Remotes.IsMobReady(NAME) or not Remotes.IsGateOpen("Vines", Remotes.Cache()) then
 		return true
 	end
 
