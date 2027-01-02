@@ -104,8 +104,9 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Items", {
 		UI.Folder("Stickers", {
 			UI.Switch("Auto Sticker Stacker", "stacker", false),
-			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true, {
+			UI.Switch("Prefer Tickets Over Stickers", "stacker_tickets", true, {
 				Indent = true,
+				Tooltip = "Spend 25 Tickets first; only donate a selected sticker when tickets are unavailable or this is off.",
 				ShowIf = { Id = "stacker" },
 			}),
 			UI.Button("Configure Stickers", "sticker_stacker_open"),
