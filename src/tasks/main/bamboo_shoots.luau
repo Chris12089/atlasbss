@@ -2,10 +2,10 @@ const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 
 const Field = require("@s/movement/field")
+const FIELD = require("@s/features/anomalies/list").Anomalies.BambooMinigame.Field
+
 const Play = require("@s/features/anomalies/play")
 const Shoots = require("@s/features/anomalies/shoots")
-
-const FIELD = require("@s/features/anomalies/list").BambooMinigame.Field
 
 Play.Add("BambooMinigame", function(context, folder)
 	const shoots = Shoots.Read(folder)
@@ -18,6 +18,7 @@ Play.Add("BambooMinigame", function(context, folder)
 		if Shoots.Climb(folder) then
 			console.Log("Claimed the bamboo shoot token")
 		end
+
 		return false
 	end
 

@@ -7,56 +7,44 @@ const Bamboo = require("@s/listeners/state").Items.Bamboo
 
 export type BambooShoot = {
 	read ID: number,
-	--- A cylinder on its side, so X is the height
-	read Platform: BasePart,
+	read Platform: BasePart, --on its side, so X is the height
 	read Column: number,
-	--- It can be jumped on
 	read Solid: boolean,
-	--- It doesn't need more pollen
 	read Grown: boolean,
-	--- From 0 to 1
+	---0 to 1
 	read Progress: number,
-	--- The token is above this one
 	read HasToken: boolean,
 }
 
 const TARGET_RANGE = 14
 const OBSTACLE_MARGIN = 1.5
 
---- No new tries from the ground after this
-const CLIMB_TIME = 20
+const CLIMB_TIME = 20 --only from the ground
 const MAX_CLIMB_TIME = 45
---- How long it takes to walk to the first shoot, and to jump on each one
 const WALK_TIME = 4
 const JUMP_TIME = 1.4
 const MAX_FALLS = 4
 const MAX_ATTEMPTS = 3
 
---- Distance to the first shoot to jump from
 const JUMP_DISTANCE = 9
---- The root is 3 studs above what it stands on
-const MAX_STAND_HEIGHT = 4.5
+const MAX_STAND_HEIGHT = 4.5 --the root is 3 studs above the ground
 const LAUNCH_SPEED = 40
---- Slows down close to the middle of a shoot, so it doesn't go past it
-const STEER_RATE = 6
+const STEER_RATE = 6 --slows down so it doesn't go past the shoot
 
---- Jumps are 1.2 seconds long, the longer ones need a run-up to the edge of the shoot
+--- Long jumps need a run-up
 const RUN_UP_JUMP = 0.9
 const RUN_UP_DISTANCE = 3
 const MAX_JUMP = 1.1
 const JUMP_REACH = 4
---- Tries jumps that are probably too long when there is less time left than this
-const LATE_TIME = 30
+const LATE_TIME = 30 --seconds left, then it also tries long jumps
 
---- Walks sideways after not moving for this long, other shoots can be in the way
+--- Other shoots can be in the way
 const STUCK_TIME = 0.25
 const SIDESTEP_TIME = 0.4
 
---- Progress of the current anomaly
 local last_folder: Instance?
 local attempts = 0
---- Jumps longer than this failed before
-local max_jump = math.huge
+local max_jump = math.huge --longer ones failed before
 local target_id: number?
 
 const function flat_distance(from: Vector3, to: Vector3): number
@@ -72,7 +60,7 @@ const function Read(folder: Instance): { Types.BambooShoot }
 		target_id = nil
 	end
 
-	const shoots: { Types.BambooShoot } = {}
+	const shoots = {}
 
 	for _, model in folder:GetChildren() do
 		const id, column = model:GetAttribute("ShootID"), model:GetAttribute("Column")
@@ -82,7 +70,8 @@ const function Read(folder: Instance): { Types.BambooShoot }
 			continue
 		end
 
-		const need, meter = model:GetAttribute("Need"), model:GetAttribute("Meter")
+		const need = model:GetAttribute("Need")
+		const meter = model:GetAttribute("Meter")
 
 		table.insert(shoots, {
 			ID = id,
@@ -98,11 +87,10 @@ const function Read(folder: Instance): { Types.BambooShoot }
 	return shoots
 end
 
---- The shoot that's the closest to being done, it finishes one before going to the next one
 const function GetTarget(shoots: { Types.BambooShoot }): (Vector3?, number?)
 	const start_pos = State.Root.Position
-	local best: Types.BambooShoot?
 	local best_distance = math.huge
+	local best
 
 	for _, shoot in shoots do
 		if shoot.Grown then
@@ -124,15 +112,15 @@ const function GetTarget(shoots: { Types.BambooShoot }): (Vector3?, number?)
 	end
 
 	target_id = if best then best.ID else nil
+
 	if best then
 		return best.Platform.Position, TARGET_RANGE
 	end
 	return nil, nil
 end
 
---- Solid shoots block the way, so farming has to walk around them
 const function GetObstacles(shoots: { Types.BambooShoot }, y: number): Types.AvoidMap
-	const obstacles: Types.AvoidMap = {}
+	const obstacles = {}
 
 	for _, shoot in shoots do
 		if shoot.Solid then
@@ -144,11 +132,9 @@ const function GetObstacles(shoots: { Types.BambooShoot }, y: number): Types.Avo
 	return obstacles
 end
 
---- Platforms to jump on, one from each column. The last one has the token above it.
---- Also returns the distance of the longest jump. One long jump costs a lot more than a few short ones
 const function get_route(shoots: { Types.BambooShoot }): ({ BasePart }?, number)
-	const columns: { [number]: { BasePart } } = {}
-	local token_shoot: Types.BambooShoot?
+	const columns = {}
+	local token_shoot
 
 	for _, shoot in shoots do
 		if not shoot.Solid then
@@ -169,7 +155,7 @@ const function get_route(shoots: { Types.BambooShoot }): ({ BasePart }?, number)
 
 	columns[last.Column] = { last.Platform }
 	const costs: { [BasePart]: number } = {}
-	const previous: { [BasePart]: BasePart } = {}
+	const previous = {}
 
 	for column = 2, last.Column do
 		for _, platform in columns[column] or {} do
@@ -182,6 +168,7 @@ const function get_route(shoots: { Types.BambooShoot }): ({ BasePart }?, number)
 					previous[platform] = other
 				end
 			end
+
 			costs[platform] = best_cost
 		end
 	end
@@ -208,7 +195,7 @@ const function is_unlocked(folder: Instance): boolean
 		return false
 	end
 
-	--there is no status if the anomaly started before the script
+	--no status if it started before the script
 	const columns = folder:GetAttribute("Columns")
 	return status == "Unlocked" or columns ~= nil and folder:GetAttribute("ColumnsDone") == columns
 end
@@ -232,7 +219,6 @@ const function CanClimb(folder: Instance, shoots: { Types.BambooShoot }): boolea
 		return true
 	end
 
-	--more shoots make the jumps shorter
 	return longest <= math.min(State.Humanoid.WalkSpeed * MAX_JUMP + JUMP_REACH, max_jump)
 end
 
@@ -242,12 +228,12 @@ end
 
 const function is_on(platform: BasePart, pos: Vector3): boolean
 	const height = get_height(platform, pos)
+
 	return height > 1
 		and height < MAX_STAND_HEIGHT
 		and flat_distance(platform.Position, pos) < platform.Size.Y / 2 + 1.5
 end
 
---- Where to stand on a shoot to jump to the next one
 const function get_launch_pos(from: BasePart, to: BasePart, pos: Vector3, speed: number): Vector3
 	const start, jump = from.Position, to.Position - from.Position
 	const distance = math.sqrt(jump.X * jump.X + jump.Z * jump.Z)
@@ -272,12 +258,10 @@ const function steer(humanoid: Humanoid, pos: Vector3, target: Vector3)
 	end
 end
 
---- Jumps up the shoots to the token, true if it was claimed.
---- Jumping on a shoot launches the player a lot higher than on the ground
 const function Climb(folder: Instance): boolean
 	attempts += 1
-
 	local route, longest = get_route(Read(folder))
+
 	if not route then
 		return false
 	end
@@ -317,7 +301,7 @@ const function Climb(folder: Instance): boolean
 			end
 		elseif velocity.Y < LAUNCH_SPEED and is_on(route[index], pos) then
 			launching = route[index]
-			--it keeps jumping on the last one until the token is collected
+			--keeps jumping on the last one until the token is collected
 			index = math.min(index + 1, #route)
 			Walk.Jump()
 		elseif grounded and index > 1 then
@@ -329,7 +313,6 @@ const function Climb(folder: Instance): boolean
 				break
 			end
 
-			--more shoots could be done now
 			const new_route, new_longest = get_route(Read(folder))
 			if new_route then
 				route, longest = new_route, new_longest

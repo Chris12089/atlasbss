@@ -16,12 +16,13 @@ const Events = require("@s/remotes").Events
 const Heartbeat = require("@s/services").RunService.Heartbeat
 const FindField = require("@s/movement/field").Find
 
-const ANOMALIES = require("@s/features/anomalies/list")
-const GetHazards = require("@s/features/anomalies/get_hazards")
+const List = require("@s/features/anomalies/list")
+const ANOMALIES = List.Anomalies
+const GetHazards = List.GetHazards
+
 const GetWaveRadius = require("@s/features/anomalies/brambles").GetWaveRadius
 const IsSafe = require("@s/features/anomalies/zones").IsSafe
 
---- Stops the current farm task when something is about to hit, avoid_anomaly then moves out of the way
 const function check()
 	const t2 = State.Task2
 	const hazards = GetHazards()
@@ -30,24 +31,23 @@ const function check()
 		return
 	end
 
-	const pos = State.Root.Position
+	const start_pos = State.Root.Position
 	const entering = t2.Name == "move_to_field"
 
 	if entering then
-		if FindField(pos) ~= State.FieldName then
+		if FindField(start_pos) ~= State.FieldName then
 			return
 		end
 	elseif State.Status ~= "farm" then
 		return
 	end
 
-	if not IsSafe(hazards.GetZones(), pos) then
+	if not IsSafe(hazards.GetZones(), start_pos) then
 		--pathfinding only stops for Cancelled
 		Context[if entering then "Cancelled" else "Cancelled2"] = true
 	end
 end
 
---- The check runs every frame, so it's only connected while there is something to dodge
 const function toggle_check()
 	if not Anomaly.SunflowerBeamsAnomaly and not Anomaly.BrambleAnomaly then
 		Listeners.Disconnect("anomalies_check")
@@ -59,6 +59,7 @@ end
 const function added(instance: Instance)
 	const name = instance.Name :: Types.AnomalyName
 	const info = ANOMALIES[name] :: Types.AnomalyInfo?
+
 	if not info then
 		return
 	end
@@ -76,7 +77,6 @@ const function added(instance: Instance)
 	end
 end
 
---- The task disables itself after it collected the loot
 const function removed(instance: Instance)
 	const name = instance.Name :: Types.AnomalyName
 	if Anomaly[name] == instance then
@@ -86,7 +86,8 @@ const function removed(instance: Instance)
 end
 
 const function on_bramble(data: any)
-	const action, start = data.Action, data.Start
+	const action = data.Action
+	const start = data.Start
 
 	if action == "Wave" then
 		const flat_dir = Vector3.new(data.Dir.X, 0, data.Dir.Z)
@@ -103,6 +104,7 @@ const function on_bramble(data: any)
 		end
 	elseif action == "ThornPulse" then
 		const hit = start + (data.Warn or 0.5)
+
 		Pulses[data.Bramble] = {
 			Hit = hit,
 			End = hit + (data.Out or 0.1) + (data.Hold or 0.2) + (data.Back or 0.1),
@@ -122,7 +124,6 @@ const function on_bamboo(data: any)
 	elseif action == "State" then
 		Bamboo.Status = data.Status or Bamboo.Status
 	elseif action == "End" then
-		--the shoots are still there for a few seconds
 		Bamboo.Status = "Ended"
 	end
 end
@@ -132,8 +133,8 @@ Listeners.Add("anomalies_bamboo", Events.BambooMinigameEvent.OnClientEvent:Conne
 
 const happenings = workspace:FindFirstChild("Happenings")
 if happenings then
-	Listeners.Add("anomalies_added", happenings.ChildAdded:Connect(added))
-	Listeners.Add("anomalies_removed", happenings.ChildRemoved:Connect(removed))
+	Listeners.Add("anomalies1", happenings.ChildAdded:Connect(added))
+	Listeners.Add("anomalies2", happenings.ChildRemoved:Connect(removed))
 
 	for _, instance in happenings:GetChildren() do
 		added(instance)

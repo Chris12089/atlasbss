@@ -49,7 +49,6 @@ end
 
 const alerted: { [number]: boolean? } = {}
 
---- Once for every rune, and again after its cooldown
 const function alert_rune(id: number, field: string, status: Types.RuneStatus, text: string)
 	const waiting = status == "ready" or status == "no_match"
 
@@ -58,29 +57,28 @@ const function alert_rune(id: number, field: string, status: Types.RuneStatus, t
 		notify(`Rune in {field}`, text, { Type = "info", Duration = 15 })
 	end
 
-	--someone using it doesn't make it a new rune
 	if status ~= "busy" then
 		alerted[id] = waiting or nil
 	end
 end
 
 const function update_runes()
-	const texts: { [string]: string? } = {}
-
 	for id in alerted do
 		if not StateConfig.rune_alerts or not RuneBucket[id] then
 			alerted[id] = nil
 		end
 	end
 
+	const texts: { [string]: string? } = {}
+
 	for id, rune in RuneBucket do
 		const field = rune.Entry.Field or "?"
 		const status, text = Runes.GetInfo(rune)
 
-		--natural runes can be next to the one that's always there
 		if not texts[field] or status == "ready" then
 			texts[field] = text
 		end
+
 		if StateConfig.rune_alerts then
 			alert_rune(id, field, status, text)
 		end
@@ -89,7 +87,7 @@ const function update_runes()
 	for _, label in RUNES do
 		const update = label.Update
 		if update then
-			update(`{label.Field}: {texts[label.Field] or "no rune"}`)
+			update(`{label.Field}: {texts[label.Field] or "No rune"}`)
 		end
 	end
 

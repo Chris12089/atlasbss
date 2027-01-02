@@ -1,14 +1,11 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
-const GetHazards = require("@s/features/anomalies/get_hazards")
+const GetHazards = require("@s/features/anomalies/list").GetHazards
 const FindSafeSpot = require("@s/features/anomalies/safe_spot")
 
 const Zones = require("@s/features/anomalies/zones")
 const PreRender = require("@s/services").RunService.PreRender
-
-const DODGE_TIME = 4
-const UPDATE_INTERVAL = 0.1
 
 Manager.Add("avoid_anomaly", function(context)
 	const hazards = GetHazards()
@@ -29,26 +26,27 @@ Manager.Add("avoid_anomaly", function(context)
 			context.AvoidLive = true
 
 			for _, zone in zones do
-				avoid[Vector3.new(zone.X, pos.Y, zone.Z)] = zone.Radius + Zones.SafeDistance
+				const avoid_pos = Vector3.new(zone.X, pos.Y, zone.Z)
+				avoid[avoid_pos] = zone.Radius + Zones.SafeDistance
 			end
 		end
+
 		return true
 	end
 
-	const end_time = os.clock() + DODGE_TIME
+	const end_time = os.clock() + 4
 	local next_update = 0
-	local spot: Vector3?
+	local spot
 
 	while not context.Cancelled and humanoid.Health > 0 and os.clock() < end_time do
-		if Zones.GetClearance(zones, pos.X, pos.Z, Zones.SafeDistance) >= Zones.SafeDistance then
+		if Zones.IsSafe(zones, pos, Zones.SafeDistance) then
 			break
 		end
 
 		const now = os.clock()
 		if now >= next_update then
-			next_update = now + UPDATE_INTERVAL
+			next_update = now + 0.1
 
-			--the good light keeps moving while dodging
 			const target, range = hazards.GetTarget()
 			spot = FindSafeSpot(hazards, pos, target, range, spot)
 		end

@@ -6,9 +6,8 @@ export type RuneEntry = {
 
 	read LastUsed: number?,
 	read Cooldown: number?,
-	--- Only natural runes disappear
+
 	read Ends: number?,
-	--- When the shape can be changed is counted from this
 	read SilentSince: number?,
 
 	read Busy: boolean?,

@@ -23,12 +23,10 @@ const WaitWhile = Services.WaitWhile
 export type RuneAction = "Activate" | "Change"
 export type RuneStatus = "ready" | "no_match" | "cooldown" | "busy" | "gone"
 
---- Runes are on walls, so stand on the ground in front of them
-const STAND_DISTANCE = 4
+const STAND_DISTANCE = 4 --in front of the wall
 const STAND_HEIGHT = 30
 const PRESS_TIMEOUT = 5
 
---- Doubles every time the same rune fails, in seconds
 const RETRY_TIME = 60
 const MAX_RETRY_TIME = 1800
 
@@ -43,7 +41,6 @@ const function get_cooldown(entry: Types.RuneEntry, now: number): number
 	return if last then math.max(last + (entry.Cooldown or RunesConfig.COOLDOWN) - now, 0) else 0
 end
 
---- Someone is using it, or it's not out of the wall
 const function is_busy(rune: Types.Rune): boolean
 	const entry = rune.Entry
 	return not rune.Model or rune.Hold or rune.Sunk or entry.Busy or entry.Closed or false
@@ -54,7 +51,6 @@ const function matches_hive(rune: Types.Rune): boolean
 	return model ~= nil and HasCombo(model)
 end
 
---- Runes on cooldown can be busy as well
 const function get_status(rune: Types.Rune, now: number): RuneStatus
 	const entry = rune.Entry
 	if entry.Ends and entry.Ends <= now then
@@ -75,26 +71,24 @@ const function can_change_shape(entry: Types.RuneEntry, now: number): boolean
 		and now - since >= RunesConfig.CHANGE_SHAPE_SECONDS
 end
 
---- The status of a rune and the text to show for it
 const function GetInfo(rune: Types.Rune): (RuneStatus, string)
 	const entry = rune.Entry
 	const now = workspace:GetServerTimeNow()
 	const status = get_status(rune, now)
 
 	if status == "gone" then
-		return status, "gone"
+		return status, "Gone"
 	elseif status == "busy" then
-		return status, "in use"
+		return status, "In use"
 	elseif status == "cooldown" then
 		const suffix = if matches_hive(rune) then "" else " (no hive match)"
-		return status, `sleeping, {FormatTime(get_cooldown(entry, now))}{suffix}`
+		return status, `Sleeping, {FormatTime(get_cooldown(entry, now))}{suffix}`
 	end
 
-	const text = if status == "ready" then "hive matches" else "no hive match"
+	const text = if status == "ready" then "Hive matches" else "No hive match"
 	return status, if entry.Ends then `{text}, {FormatTime(entry.Ends - now)} left` else text
 end
 
---- What the button of a rune would do now
 const function get_action(rune: Types.Rune): RuneAction?
 	const entry = rune.Entry
 	const now = workspace:GetServerTimeNow()
@@ -109,15 +103,13 @@ const function get_action(rune: Types.Rune): RuneAction?
 		return nil
 	end
 
-	--this also works while it's on cooldown
 	return "Change"
 end
 
---- Activating comes before changing, then runes that disappear soon, then the closest one
 const function Find(): (Types.Rune?, RuneAction?)
 	const start_pos = State.Root.Position
-	local best: Types.Rune?, best_action: RuneAction?
 	local best_ends, best_distance = math.huge, math.huge
+	local best, best_action
 
 	for id, rune in Runes do
 		const entry = rune.Entry
@@ -158,6 +150,10 @@ const function Find(): (Types.Rune?, RuneAction?)
 end
 
 const function move_to_rune(rune: Types.Rune, model: Model): boolean
+	if not Movement.GummyLeave() then
+		return false
+	end
+
 	const cframe = rune.Entry.CFrame
 	const front = cframe.Position + cframe.ZVector * STAND_DISTANCE
 
@@ -165,16 +161,13 @@ const function move_to_rune(rune: Types.Rune, model: Model): boolean
 	const hit = workspace:Raycast(front, Vector3.new(0, -STAND_HEIGHT, 0), params)
 	const pos = if hit then hit.Position + Vector3.yAxis else front
 
-	if not Movement.GummyLeave() then
-		return false
-	end
-
 	const start_pos = State.Root.Position
-	local path: Types.Path?
+	local path
 
 	if (start_pos - pos).Magnitude > 9 then
 		--Pathfind resets the character if there is no path
 		path = GetPath(start_pos, pos, StateConfig.cannon, StateConfig.jump_shortcuts)
+
 		if not path then
 			return false
 		end
@@ -189,32 +182,28 @@ const function press(rune: Types.Rune, action: RuneAction): boolean
 		return false
 	end
 
-	--someone else could have used it on the way
 	if rune.Model ~= model or get_action(rune) ~= action then
 		return false
 	end
 
 	Remotes.Button("Runes", nil, Player, model)
 
-	--the cutscene cancels the task, that also means it worked
 	return WaitWhile(function()
 		return not Context.Cancelled and get_action(rune) == action
 	end, PRESS_TIMEOUT)
 end
 
---- Returns true if the rune was activated or its shape was changed
 const function Use(rune: Types.Rune, action: RuneAction): boolean
 	const id = rune.ID
-	const times = failures[id] or 0
-
-	--it counts as failed until it worked, so an error can't make it retry forever
-	failures[id] = times + 1
-	retry_at[id] = os.clock() + math.min(RETRY_TIME * 2 ^ times, MAX_RETRY_TIME)
-
 	const used = press(rune, action)
-	if used or Context.Cancelled then
-		failures[id] = if used then nil else times
+
+	if used then
+		failures[id] = nil
 		retry_at[id] = nil
+	elseif not Context.Cancelled then
+		const times = failures[id] or 0
+		failures[id] = times + 1
+		retry_at[id] = os.clock() + math.min(RETRY_TIME * 2 ^ times, MAX_RETRY_TIME)
 	end
 
 	return used

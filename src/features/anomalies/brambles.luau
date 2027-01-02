@@ -8,59 +8,72 @@ const Pulses = Items.BramblePulse
 type Bramble = {
 	read ID: number,
 	read Pos: Vector3,
-	--- Pollen that's still needed
-	read Left: number,
+	read Left: number, --pollen
 }
 
 const READ_INTERVAL = 0.2
---- How far ahead waves are avoided, in seconds
-const LOOK_AHEAD = 0.5
+const LOOK_AHEAD = 0.5 --seconds
 
---- Brambles hurt when touched and are 15x9 studs, so each one is a row of circles that also covers the corners
+--- They are 15x9, so each one is a row of circles
 const OFFSETS = { -4, 0, 4 }
 const BODY_RADIUS = 5.7
 
---- How much further the thorns reach during a pulse
 const PULSE_REACH = 8
---- Slower players stand further out, so they can still get away when a pulse starts
+--- Slower players stand further out
 const DODGE_TIME = 0.2
 const MIN_MARGIN = 1
 
---- Has to be wider than a pulse, so there is still a place to farm during one
-const TARGET_RANGE = 24
---- Brambles that need at most this much more than the easiest one are picked by distance
+const TARGET_RANGE = 24 --has to be wider than a pulse
+--- The closest one is picked if they need about the same
 const SIMILAR = 1.25
---- Switches to another bramble when it needs less than this much of the current one
 const MUCH_EASIER = 0.5
 
 const MIN_WAVE_RADIUS = 6
 const MAX_WAVE_RADIUS = 12
 
 local brambles: { Bramble } = {}
+local bodies: { Types.AnomalyZone } = {}
+
 local last_folder: Instance?
+local last_speed = 0
 local next_read = 0
 local target_id: number?
 
 const function get_left(model: Instance): number
-	const need, meter = model:GetAttribute("Need"), model:GetAttribute("Meter")
+	const need = model:GetAttribute("Need")
+	const meter = model:GetAttribute("Meter")
+
 	if type(need) ~= "number" then
 		return math.huge
 	end
 	return math.max(need - (if type(meter) == "number" then meter else 0), 0)
 end
 
---- Growing brambles are also included, they don't move so they're only read a few times per second
-const function get_brambles(): { Bramble }
+const function add_bramble(zones: { Types.AnomalyZone }, pos: Vector3, radius: number)
+	for _, offset in OFFSETS do
+		table.insert(zones, {
+			X = pos.X + offset,
+			Z = pos.Z,
+			Radius = radius,
+		})
+	end
+end
+
+const function get_brambles(): ({ Bramble }, { Types.AnomalyZone })
 	const folder = Items.Anomaly.BrambleAnomaly
+	const speed = State.Humanoid.WalkSpeed
 	const now = os.clock()
 
-	if folder == last_folder and now < next_read then
-		return brambles
+	if folder == last_folder and speed == last_speed and now < next_read then
+		return brambles, bodies
 	end
 
 	last_folder = folder
+	last_speed = speed
 	next_read = now + READ_INTERVAL
-	brambles = {}
+	brambles, bodies = {}, {}
+
+	const margin = math.clamp(PULSE_REACH - speed * DODGE_TIME, MIN_MARGIN, PULSE_REACH)
 
 	for _, model in if folder then folder:GetChildren() else {} do
 		const id = model:GetAttribute("BrambleID")
@@ -68,32 +81,20 @@ const function get_brambles(): { Bramble }
 
 		if type(id) == "number" and top and top:IsA("BasePart") and model:GetAttribute("State") == "Up" then
 			table.insert(brambles, { ID = id, Pos = top.Position, Left = get_left(model) })
+			add_bramble(bodies, top.Position, BODY_RADIUS + margin)
 		end
 	end
 
-	return brambles
+	return brambles, bodies
 end
 
-const function add_bramble(zones: { Types.AnomalyZone }, pos: Vector3, radius: number)
-	for _, offset in OFFSETS do
-		table.insert(zones, { X = pos.X + offset, Z = pos.Z, Radius = radius })
-	end
-end
+const function add_pulses(zones: { Types.AnomalyZone }, now: number, seconds: number)
+	const check_at = now + seconds
 
-const function add_bodies(zones: { Types.AnomalyZone })
-	const margin = math.clamp(PULSE_REACH - State.Humanoid.WalkSpeed * DODGE_TIME, MIN_MARGIN, PULSE_REACH)
-	for _, bramble in get_brambles() do
-		add_bramble(zones, bramble.Pos, BODY_RADIUS + margin)
-	end
-end
-
---- Thorns that are out in `ahead` seconds, the ones that are about to come out also count for 0
-const function add_pulses(zones: { Types.AnomalyZone }, now: number, ahead: number)
 	for _, bramble in get_brambles() do
 		const pulse = Pulses[bramble.ID]
-		const time = now + ahead
 
-		if pulse and time <= pulse.End and (ahead == 0 or time >= pulse.Hit) then
+		if pulse and check_at <= pulse.End and (seconds == 0 or check_at >= pulse.Hit) then
 			add_bramble(zones, bramble.Pos, BODY_RADIUS + PULSE_REACH)
 		end
 	end
@@ -107,7 +108,6 @@ const function add_wave(zones: { Types.AnomalyZone }, wave: Types.BrambleWave, d
 	})
 end
 
---- The event has no size, but the wave is a copy of the bramble it came from
 const function GetWaveRadius(id: number?, from: Vector3): number
 	const folder = Items.Anomaly.BrambleAnomaly
 	const model = if folder and id then folder:FindFirstChild(`Bramble{id}`) else nil
@@ -123,12 +123,10 @@ const function GetWaveRadius(id: number?, from: Vector3): number
 	return math.min(radius, MAX_WAVE_RADIUS)
 end
 
---- No brambles are left and the rosebud is about to drop its tokens
 const function IsEnding(): boolean
 	return #get_brambles() == 0
 end
 
---- The bramble that needs the least pollen, it only switches when another one is a lot easier
 const function GetTarget(): (Vector3?, number?)
 	const list = get_brambles()
 	const start_pos = State.Root.Position
@@ -158,6 +156,7 @@ const function GetTarget(): (Vector3?, number?)
 	end
 
 	target_id = if best then best.ID else nil
+
 	if best then
 		return best.Pos, TARGET_RANGE
 	end
@@ -166,19 +165,18 @@ end
 
 const function GetZones(): { Types.AnomalyZone }
 	const now = workspace:GetServerTimeNow()
-	const zones: { Types.AnomalyZone } = {}
-
-	add_bodies(zones)
+	const _brambles, static = get_brambles()
+	const zones = table.clone(static)
 	add_pulses(zones, now, 0)
 
 	for id, wave in Waves do
 		const start = math.max(now - wave.Start, 0) * wave.Speed
+
 		if start >= wave.Dist then
 			Waves[id] = nil
 			continue
 		end
 
-		--the part of the lane that it will go through soon
 		const length = math.min(wave.Speed * LOOK_AHEAD, wave.Dist - start)
 		const steps = math.ceil(length / wave.Radius)
 
@@ -192,16 +190,16 @@ end
 
 const function GetWalk(walk_time: number, walk_step: number): Types.AnomalyWalk
 	const now = workspace:GetServerTimeNow()
-	const static: { Types.AnomalyZone } = {}
+	const _brambles, static = get_brambles()
 	const steps: { { Types.AnomalyZone } } = {}
-	add_bodies(static)
 
-	for ahead = 0, walk_time, walk_step do
+	for seconds = 0, walk_time, walk_step do
 		const zones: { Types.AnomalyZone } = {}
-		add_pulses(zones, now, ahead)
+		add_pulses(zones, now, seconds)
 
 		for _, wave in Waves do
-			const distance = math.max(now + ahead - wave.Start, 0) * wave.Speed
+			const distance = math.max(now + seconds - wave.Start, 0) * wave.Speed
+
 			if distance < wave.Dist then
 				add_wave(zones, wave, distance)
 			end
@@ -210,12 +208,14 @@ const function GetWalk(walk_time: number, walk_step: number): Types.AnomalyWalk
 		table.insert(steps, zones)
 	end
 
-	return { Steps = steps, Static = static, Chasers = {} }
+	return {
+		Steps = steps,
+		Static = static,
+		Chasers = {},
+	}
 end
 
 const hazards: Types.AnomalyHazards = {
-	Name = "BrambleAnomaly",
-
 	GetTarget = GetTarget,
 	GetZones = GetZones,
 	GetWalk = GetWalk,

@@ -9,12 +9,6 @@ const Context = State.Context
 const Runes = require("@s/features/runes")
 const GetBagPercentage = require("@s/features/instant_convert").GetBagPercentage
 
---- The bag isn't worth emptying below this percentage
-const ALMOST_EMPTY = 10
---- Seconds a natural rune needs to have left to empty the bag first
-const EMPTY_BAG_TIME = 150
-const EMPTY_BAG_COOLDOWN = 300
-
 const MESSAGES = {
 	Activate = { Status = "Activating the rune in", Log = "Activated the rune in" },
 	Change = { Status = "Changing the rune's shape in", Log = "Changed the rune's shape in" },
@@ -22,13 +16,13 @@ const MESSAGES = {
 
 local empty_bag_at = 0
 
---- A full bag would interrupt the anomaly
 const function should_empty_bag(rune: Types.Rune): boolean
 	const ends = rune.Entry.Ends
+
 	return StateConfig.convert_honey
 		and os.clock() >= empty_bag_at
-		and GetBagPercentage() > ALMOST_EMPTY
-		and (not ends or ends - workspace:GetServerTimeNow() > EMPTY_BAG_TIME)
+		and GetBagPercentage() > 10
+		and (not ends or ends - workspace:GetServerTimeNow() > 150)
 end
 
 const function empty_bag()
@@ -40,11 +34,10 @@ const function empty_bag()
 	end
 
 	if not Context.Cancelled then
-		empty_bag_at = os.clock() + EMPTY_BAG_COOLDOWN
+		empty_bag_at = os.clock() + 300
 	end
 end
 
---startup/3.combat enables this when there is a rune to use
 Manager.Add("runes", function(context)
 	const rune, action = Runes.Find()
 
@@ -58,9 +51,10 @@ Manager.Add("runes", function(context)
 		return false
 	end
 
-	const console = assert(State.Console)
 	const field = rune.Entry.Field
 	const messages = MESSAGES[action]
+
+	const console = assert(State.Console)
 	console.Status(nil, messages.Status, field)
 
 	if Runes.Use(rune, action) then

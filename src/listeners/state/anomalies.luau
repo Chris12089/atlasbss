@@ -1,5 +1,4 @@
 const Types = require("@s/types")
-
 export type AnomalyName = "SunflowerBeamsAnomaly" | "BrambleAnomaly" | "BambooMinigame"
 
 export type BrambleWave = {
