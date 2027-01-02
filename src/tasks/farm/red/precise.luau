@@ -12,14 +12,11 @@ const Collected = Items.PreciseCollected
 const GetMesh = require("@s/movement/pathfinding/mesh_cache")
 const GetPath = require("@s/movement/pathfinding").GetPath
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
+const GetBagPercentage = require("@s/features/instant_convert").GetBagPercentage
 
 const Services = require("@s/services")
 const RunService = Services.RunService
 const WaitWhile = Services.WaitWhile
-
-const CoreStats = Services.LocalPlayer.CoreStats
-const Capacity = CoreStats.Capacity
-const Pollen = CoreStats.Pollen
 
 Manager.Add("precise", function(context)
 	const data = context.Precise
@@ -27,8 +24,7 @@ Manager.Add("precise", function(context)
 		return true
 	end
 
-	local convert = StateConfig.convert_precise_stand
-		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+	local convert = StateConfig.convert_precise_stand and GetBagPercentage() >= StateConfig.convert_precise_stand_at
 
 	local id = data.ID
 	local nearest = data.Pos
@@ -59,8 +55,7 @@ Manager.Add("precise", function(context)
 				end
 			end
 
-			convert = StateConfig.convert_precise_stand
-				and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+			convert = StateConfig.convert_precise_stand and GetBagPercentage() >= StateConfig.convert_precise_stand_at
 
 			Collected[id] = true
 

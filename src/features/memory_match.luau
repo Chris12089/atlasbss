@@ -10,7 +10,8 @@ const ReplicatedStorage = game:GetService("ReplicatedStorage")
 const Mask = ReplicatedStorage.Gui.MemoryMatchGui.MemoryMatchGuiTile
 
 const Remotes = require("@s/remotes")
-const SecureCall = require("@s/remotes/secure_call")
+const RunConnections = require("@s/remotes/run_connections")
+const Count = require("@s/utils/count")
 const Titles = require("@s/utils/constants/memory_match").Titles
 
 --connect the listeners at identity 2 before a match connects at 8
@@ -26,14 +27,6 @@ export type MemoryMatchGame = Types.MemoryMatch & {
 
 const MAX_STALLS = 3
 const STUCK_TIMEOUT = 10
-
-const function count(t: { [any]: any }): number
-	local total = 0
-	for _ in t do
-		total += 1
-	end
-	return total
-end
 
 const function get_matches(active_game: MemoryMatchGame): { Types.MemoryMatchSlot }?
 	const slots = active_game.Grid.SlotArray
@@ -113,13 +106,7 @@ const function click_slot(
 	const last_selected = active_game.LastSelectedIndex
 	const revealed_before = active_game.RevealedTiles[slot.Index]
 
-	const conns = getconnections(button.Activated)
-	for _, conn in conns do
-		const fn = conn.Function
-		if fn then
-			SecureCall(fn, Mask)
-		end
-	end
+	RunConnections(button.Activated, Mask)
 
 	const ready = WaitWhile(function()
 		return not Context.Cancelled
@@ -178,14 +165,14 @@ return function(): boolean
 	local stalls = 0
 
 	local last_chances = active_game.Chances
-	local last_matched = count(active_game.MatchedTiles)
-	local last_revealed = count(active_game.RevealedTiles)
+	local last_matched = Count(active_game.MatchedTiles)
+	local last_revealed = Count(active_game.RevealedTiles)
 	local last_change = os.clock()
 
 	const function is_stuck(): boolean
 		const chances = active_game.Chances
-		const matched = count(active_game.MatchedTiles)
-		const revealed = count(active_game.RevealedTiles)
+		const matched = Count(active_game.MatchedTiles)
+		const revealed = Count(active_game.RevealedTiles)
 
 		if chances ~= last_chances or matched ~= last_matched or revealed ~= last_revealed then
 			last_chances, last_matched, last_revealed = chances, matched, revealed
@@ -252,7 +239,7 @@ return function(): boolean
 			end
 
 			if #available == 0 then
-				if count(matched) == num_tiles then
+				if Count(matched) == num_tiles then
 					break
 				end
 

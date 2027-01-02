@@ -35,7 +35,27 @@ const function get_token(
 		table.insert(buckets, field.TreatToken)
 	end
 
-	for _, bucket in buckets do
+	--ignore overlap check for the buckets after this
+	const overlap_buckets = #buckets
+
+	if not context.LootOnly then
+		if context.IgnorePrio then
+			table.insert(buckets, field.PriorityToken)
+			table.insert(buckets, field.Sticker)
+		end
+
+		if context.IgnorePrio or context.IgnorePrioBuff then
+			table.insert(buckets, field.BuffToken)
+		end
+
+		if context.IgnorePrio or context.IgnoreTokenLink then
+			table.insert(buckets, field.TokenLink)
+		end
+	elseif context.IgnorePrio then
+		table.insert(buckets, field.Sticker)
+	end
+
+	for index, bucket in buckets do
 		for i, entry in bucket do
 			const pos = if typeof(entry) == "Vector3" then entry else entry.Pos
 
@@ -55,71 +75,19 @@ const function get_token(
 				continue
 			end
 
-			if skip_overlap or CheckOverlap(pos) then
-				const token = TokensIdMap[i]
-				if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
-					continue
-				end
-
-				id_bucket = bucket
-				id = i
-				nearest = pos
-				nearestd = distance
-			end
-		end
-	end
-
-	if context.IgnorePrio or context.IgnorePrioBuff or context.IgnoreTokenLink then
-		--ignore overlap check
-		const buckets2: { Types.TokenBucket } = {}
-
-		if not context.LootOnly then
-			if context.IgnorePrio then
-				table.insert(buckets2, field.PriorityToken)
-				table.insert(buckets2, field.Sticker)
+			if index <= overlap_buckets and not skip_overlap and not CheckOverlap(pos) then
+				continue
 			end
 
-			if context.IgnorePrio or context.IgnorePrioBuff then
-				table.insert(buckets2, field.BuffToken)
+			const token = TokensIdMap[i]
+			if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
+				continue
 			end
 
-			if context.IgnorePrio or context.IgnoreTokenLink then
-				table.insert(buckets2, field.TokenLink)
-			end
-		elseif context.IgnorePrio then
-			table.insert(buckets2, field.Sticker)
-		end
-
-		for _, bucket in buckets2 do
-			for i, entry in bucket do
-				const pos = if typeof(entry) == "Vector3" then entry else entry.Pos
-
-				if not context.IgnoreHeight and math.abs(pos.Y - start_pos.Y) > 6 then
-					continue
-				end
-
-				const dx = pos.X - start_pos.X
-				const dz = pos.Z - start_pos.Z
-				const distance = dx * dx + dz * dz
-
-				if
-					nearestd and distance >= nearestd
-					or not CheckRange(pos, context.Origin, context.Range)
-					or context.Avoid and Hit(context.Avoid, start_pos, pos)
-				then
-					continue
-				end
-
-				const token = TokensIdMap[i]
-				if token and token.End - now - 0.5 < math.sqrt(distance) / speed then
-					continue
-				end
-
-				id_bucket = bucket
-				id = i
-				nearest = pos
-				nearestd = distance
-			end
+			id_bucket = bucket
+			id = i
+			nearest = pos
+			nearestd = distance
 		end
 	end
 

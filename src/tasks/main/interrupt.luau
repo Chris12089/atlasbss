@@ -19,7 +19,6 @@ Manager.Add("interrupt", function(context)
 		or StateConfig.gummy_star and GetBuffInfo("Gummy Star Aura")
 	then
 		context.Passive = true
-		return true
 	end
 
 	return true

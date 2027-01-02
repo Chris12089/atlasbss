@@ -4,6 +4,7 @@ const Config = require("@s/core/config")
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.DupedSmiley
 
+const Count = require("@s/utils/count")
 const Smiley = require("@s/utils/constants/smiley")
 const BearMorphIcons = require("@s/utils/constants/bear_morph")
 
@@ -59,24 +60,12 @@ Manager.Add("duped_smiley", function(context)
 					break
 				end
 			elseif value == "duped" then
-				local count = 0
-
-				for _ in Items.DupedIdMap do
-					count += 1
-				end
-
-				if count < Config.State.smiley_duped_min then
+				if Count(Items.DupedIdMap) < Config.State.smiley_duped_min then
 					all_conditions_met = false
 					break
 				end
 			elseif value == "marks" then
-				local count = 0
-
-				for _ in Items.Mark do
-					count += 1
-				end
-
-				if count < Config.State.smiley_marks_min then
+				if Count(Items.Mark) < Config.State.smiley_marks_min then
 					all_conditions_met = false
 					break
 				end
