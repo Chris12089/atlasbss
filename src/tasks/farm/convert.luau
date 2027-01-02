@@ -295,8 +295,10 @@ Manager.Add("convert", function(context, early: (boolean | string)?)
 	const console = assert(State.Console)
 	console.Status(true, "Converting", if early then `honey for {if early == true then "rbc" else early}` else item)
 
+	const bag_only = type(early) == "string"
 	local current = should_convert(nil, true)
-	while current and RunService.Heartbeat:Wait() do
+
+	while current and not (bag_only and current == "balloon") and RunService.Heartbeat:Wait() do
 		if not Move(Player.SpawnPos.Value.Position, "Hive") then
 			return false
 		end
