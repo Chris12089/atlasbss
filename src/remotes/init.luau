@@ -266,6 +266,7 @@ return {
 	StickersTaken = require(ReplicatedStorage.Gui.StickerGiveWarning).StickersTaken,
 	QuestProgress = QuestProgress,
 
+	SetBeequipFile = (require(ReplicatedStorage.Gui.BeequipMenus.BeequipInspector) :: any).SetBeequipFile,
 	ResolveOverrideEvent = ResolveOverrideEvent,
 	GetNextEventPhase = GetNextEventPhase,
 
