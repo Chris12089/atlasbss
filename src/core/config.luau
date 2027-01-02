@@ -26,6 +26,8 @@ const PRIVATE_FIELDS: { [string]: boolean? } = {
 	webhook_graph_url = true,
 	webhook_disconnect_id = true,
 	dashboard_key = true,
+	alt_account_ids = true,
+	alt_field_sync = true,
 	stacker_discard = true,
 	discard_stickers = true,
 }

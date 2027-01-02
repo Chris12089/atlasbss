@@ -5,6 +5,14 @@ const Movement = require("@s/movement")
 const Pathfind = require("@s/movement/pathfinding").Pathfind
 const Field = require("@s/movement/field")
 
+const resolve_alt_field = require("@s/integrations/alt_sync")
+const sync_sources: { [string]: boolean } = {
+	set_field = true,
+	quests = true,
+	planter_field = true,
+	field_winds = true,
+}
+
 Manager.Add("move_to_field", function(context)
 	const root = State.Root
 	const player_pos = root.Position
@@ -14,6 +22,12 @@ Manager.Add("move_to_field", function(context)
 
 	if not field or not pos then
 		return false
+	end
+
+	-- Field.Set is skipped when autofarm resumes in the same field.
+	const source = State.Task1
+	if source and sync_sources[source.Name] then
+		resolve_alt_field(field, true)
 	end
 
 	if Field.Find(player_pos) == field then
