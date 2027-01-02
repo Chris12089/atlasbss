@@ -24,6 +24,8 @@ const UseMaterials = require("@s/tasks/farm/avoid/mob_materials")
 const NAME = "Commando Chick"
 const CENTER = Vector3.new(520, 46.5, 161)
 const LEDGE = Vector3.new(470, 52.4, 166)
+const EDGE = Vector3.new(475.4, 52.4, 166)
+const LEDGE_HEIGHT = 50
 
 const ROOM_MIN = Vector3.new(480, 0, 122)
 const ROOM_MAX = Vector3.new(559, 0, 200)
@@ -116,6 +118,34 @@ const function dodge(chick: Chick)
 	State.Humanoid:Move(dir, false)
 end
 
+const function step_toward(target: Vector3): number
+	const offset = flatten(target - State.Root.Position)
+	const distance = offset.Magnitude
+	State.Humanoid:Move(if distance > 0.3 then offset.Unit * math.min(distance / 4, 1) else Vector3.zero, false)
+	return distance
+end
+
+const function step_to(target: Vector3): boolean
+	local distance = math.huge
+	WaitWhile(function()
+		PreRender:Wait()
+		distance = step_toward(target)
+		return distance > 0.5 and not Context.Cancelled and State.Humanoid.Health > 0
+	end, 3)
+	return distance <= 0.5 and not Context.Cancelled
+end
+
+const function is_on_ledge(): boolean
+	return State.Root.Position.Y > LEDGE_HEIGHT
+end
+
+const function enter(): boolean
+	if StateConfig.commando_edge then
+		return Move(LEDGE, NAME) and step_to(EDGE)
+	end
+	return Move(CENTER, NAME)
+end
+
 const function get_options(chick: Chick?): Types.Context
 	return {
 		NoFarm = true,
@@ -142,7 +172,7 @@ const function get_options(chick: Chick?): Types.Context
 end
 
 const function respawn(chick: Chick): (boolean, boolean)
-	if not Move(LEDGE, NAME) then
+	if not Move(LEDGE, NAME) or not step_to(LEDGE) then
 		return false, false
 	end
 
@@ -151,7 +181,7 @@ const function respawn(chick: Chick): (boolean, boolean)
 	end, 8)
 
 	const gone = chick.Model.Parent == nil
-	return not Context.Cancelled and Move(CENTER, NAME), gone
+	return not Context.Cancelled and enter(), gone
 end
 
 const function fight(chick: Chick): boolean
@@ -197,9 +227,23 @@ const function fight(chick: Chick): boolean
 			continue
 		end
 
+		const edge = StateConfig.commando_edge == true
+		if is_on_ledge() ~= edge then
+			if not enter() then
+				return false
+			end
+			continue
+		end
+
 		const options = get_options(chick)
 		if not hiding then
 			UseMaterials(options, NAME)
+		end
+
+		if edge then
+			step_toward(EDGE)
+			continue
+		elseif not hiding then
 			dodge(chick)
 			continue
 		end
@@ -251,7 +295,7 @@ Manager.Add("commando", function()
 	console.Status(nil, "Going to", NAME)
 	next_try = os.clock() + 300
 
-	if not Move(CENTER, NAME) then
+	if not enter() then
 		return false
 	end
 
