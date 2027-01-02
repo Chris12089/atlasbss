@@ -12,6 +12,7 @@ const Puffshrooms = require("@s/features/puffshrooms")
 
 const SetField = require("@s/movement/field").Set
 const Farm = require("@s/tasks").Farm
+const CheckRange = require("@s/tasks/farm/utils/check_range")
 
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.Puffshroom
@@ -73,6 +74,18 @@ const function get_spore_field(): string?
 	return field
 end
 
+const LOOT_RANGE = 25
+
+const function has_loot(tokens: { [number]: Vector3? }, origin: Vector3): boolean
+	for _, pos in tokens do
+		if CheckRange(pos, origin, LOOT_RANGE) then
+			return true
+		end
+	end
+
+	return false
+end
+
 const function collect_loot(data: Types.Puffshroom)
 	const options: Types.Context = {
 		Origin = data.Pos,
@@ -89,9 +102,9 @@ const function collect_loot(data: Types.Puffshroom)
 
 	while not Context.Cancelled and os.clock() < end_time and RunService.Heartbeat:Wait() do
 		const sticker_loot = next(bucket.Sticker) ~= nil
-		options.Range = if sticker_loot then nil else 25
+		options.Range = if sticker_loot then nil else LOOT_RANGE
 
-		if sticker_loot or next(bucket.ItemToken) then
+		if sticker_loot or has_loot(bucket.ItemToken, data.Pos) then
 			end_time = os.clock() + 2
 		end
 
