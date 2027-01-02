@@ -31,7 +31,8 @@ Manager.Add("prio_token", function(context)
 	const bucket_prio = field.PriorityToken
 	const bucket_items = field.ItemToken
 
-	for _, bucket in { field.Sticker, bucket_prio } do
+	for index = 1, 2 do
+		const bucket = if index == 1 then field.Sticker else bucket_prio
 		for i, pos in bucket do
 			if loot_only and bucket == bucket_prio and not bucket_items[i] then
 				continue
@@ -65,7 +66,7 @@ Manager.Add("prio_token", function(context)
 		end
 	end
 
-	if not context.IgnorePrioBuff then
+	if not context.IgnorePrioBuff and next(field.BuffToken) then
 		const bucket_buff = field.BuffToken
 		local nearest_time, buff_dist
 
@@ -88,7 +89,7 @@ Manager.Add("prio_token", function(context)
 
 			const tile = GetBuffTile(data.Name)
 			const time_left = if tile then (tile.TimerDur - (server_time - tile.TimerStart)) else 0
-			const time_left_p = if tile then (time_left / tile.TimerDur) else 0
+			const time_left_p = if tile and tile.TimerDur > 0 then (time_left / tile.TimerDur) else 0
 
 			if
 				time_left > 4

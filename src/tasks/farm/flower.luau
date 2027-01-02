@@ -78,7 +78,9 @@ Manager.Add("flower", function(context)
 
 			if distance >= 36 then
 				const flower = Vector3.new(flower_x, field_pos.Y, flower_z)
-				if not CheckRange(flower, context.Origin, context.Range) or (avoid and Hit(avoid, start_pos, flower)) then
+				if
+					not CheckRange(flower, context.Origin, context.Range) or (avoid and Hit(avoid, start_pos, flower))
+				then
 					continue
 				end
 

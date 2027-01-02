@@ -73,6 +73,43 @@ const function get_spore_field(): string?
 	return field
 end
 
+const LOOT_RANGE = 25
+const MAX_LOOT_TIME = 30
+
+const function has_loot(tokens: { [number]: Vector3? }, origin: Vector3?, now: number): boolean
+	if not next(tokens) then
+		return false
+	end
+
+	const root = State.Root.Position
+	const speed = State.Humanoid.WalkSpeed
+	for id, pos in tokens do
+		if math.abs(pos.Y - root.Y) > 6 then
+			continue
+		end
+
+		if origin then
+			const dx, dz = pos.X - origin.X, pos.Z - origin.Z
+			if dx * dx + dz * dz > LOOT_RANGE * LOOT_RANGE then
+				continue
+			end
+		end
+
+		const token = Items.TokensIdMap[id]
+		if not token then
+			return true
+		end
+
+		const reach = (token.End - now - 0.5) * speed
+		const dx, dz = pos.X - root.X, pos.Z - root.Z
+		if reach >= 0 and dx * dx + dz * dz <= reach * reach then
+			return true
+		end
+	end
+
+	return false
+end
+
 const function collect_loot(data: Types.Puffshroom)
 	const options: Types.Context = {
 		Origin = data.Pos,
@@ -85,14 +122,23 @@ const function collect_loot(data: Types.Puffshroom)
 	}
 
 	const bucket = assert(Items.Field[data.Field])
-	local end_time = os.clock() + 4
+	const start = os.clock()
+	const deadline = start + MAX_LOOT_TIME
+	local end_time = start + 4
 
-	while not Context.Cancelled and os.clock() < end_time and RunService.Heartbeat:Wait() do
-		const sticker_loot = next(bucket.Sticker) ~= nil
-		options.Range = if sticker_loot then nil else 25
+	while not Context.Cancelled and os.clock() < end_time do
+		RunService.Heartbeat:Wait()
+		const now = os.clock()
+		if Context.Cancelled or now >= end_time then
+			break
+		end
 
-		if sticker_loot or next(bucket.ItemToken) then
-			end_time = os.clock() + 2
+		const sticker_loot = has_loot(bucket.Sticker, nil, now)
+		options.Range = if sticker_loot then nil else LOOT_RANGE
+
+		-- Only scan item tokens when a drop could extend the current window.
+		if now + 2 > end_time and (sticker_loot or has_loot(bucket.ItemToken, data.Pos, now)) then
+			end_time = math.min(deadline, now + 2)
 		end
 
 		Farm(options)
@@ -107,7 +153,7 @@ const function farm_puff(instance: Instance, data: Types.Puffshroom)
 	const options: Types.Context = {
 		OneSprinkler = data.Pos,
 		Origin = data.Pos,
-		Range = 25,
+		Range = LOOT_RANGE,
 	}
 
 	while instance.Parent and RunService.Heartbeat:Wait() and not Context.Cancelled do

@@ -5,13 +5,16 @@ const Bucket = require("@s/listeners/state").Items.Leaves
 const StateConfig = require("@s/core/config").State
 
 const FarmParticle = require("@s/movement").FarmParticle
-const RunService = require("@s/services").RunService
+const WaitWhile = require("@s/services").WaitWhile
 
 const CheckOverlap = require("@s/tasks/farm/overlap")
 const CheckRange = require("@s/tasks/farm/utils/check_range")
 
 const GetField = require("@s/listeners/get_item_field")
 const Hit = require("@s/tasks/farm/utils/hit")
+
+const RETRY_DELAY = 10
+const LEAF_TIMEOUT = 4
 
 Manager.Add("leaves", function(context)
 	if not next(Bucket) then
@@ -34,7 +37,12 @@ Manager.Add("leaves", function(context)
 	const skip_overlap = context.NoFarm or context.Avoid
 		or not StateConfig.balloons and not StateConfig.marks
 
+	const now = os.clock()
 	for i, data in Bucket do
+		if data.RetryAt and data.RetryAt > now then
+			continue
+		end
+
 		const pos = i.Position
 
 		if GetField(pos, data, Bucket, i) ~= field then
@@ -60,18 +68,27 @@ Manager.Add("leaves", function(context)
 		end
 	end
 
-	if not nearest then
+	const target = id
+	if not target or not nearest then
 		return true
 	end
 
-	if not FarmParticle(nearest, 4, Bucket, id) then
-		return false
+	const entry = Bucket[target]
+	if not entry then
+		return true
 	end
 
-	while not context.Cancelled and not context.Cancelled2 and id and Bucket[id] do
-		RunService.Heartbeat:Wait()
+	const reached = FarmParticle(nearest, 4, Bucket, target)
+	if reached then
+		WaitWhile(function()
+			return not context.Cancelled and not context.Cancelled2 and Bucket[target] == entry
+		end, LEAF_TIMEOUT)
 	end
 
-	return true
+	if not context.Cancelled and not context.Cancelled2 and Bucket[target] == entry then
+		entry.RetryAt = os.clock() + RETRY_DELAY
+	end
+
+	return reached
 end, { "NoFarm" })
 return nil
