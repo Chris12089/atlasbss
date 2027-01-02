@@ -107,12 +107,83 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 	return ready, cooldown
 end
 
+type Candidate = {
+	Name: string,
+	Glue: boolean,
+	Target: Vector3,
+	Est: number,
+	Ord: number,
+}
+
 const function get_next(ready: { [string]: Types.Toy }): Route?
 	const start_pos = State.Root.Position
 	local best: Route?
 	local best_cost = math.huge
 
+	const function evaluate(cand: Candidate): (Types.Path?, boolean)
+		const target = cand.Target
+		const glue = cand.Glue
+		const glue_direct = glue and target == ready[cand.Name].Position
+		const distance = (start_pos - target).Magnitude
+
+		local path: Types.Path?
+		local cost = distance
+
+		if distance > 9 and not glue_direct then
+			path = GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
+
+			if not path then
+				toy_failed(cand.Name)
+				ready[cand.Name] = nil
+				return nil, false
+			end
+
+			cost = 0
+			local previous = start_pos
+
+			for _, point in path do
+				cost += (point.Position - previous).Magnitude
+				previous = point.Position
+			end
+		end
+
+		if cost < best_cost then
+			best_cost = cost
+			best = {
+				Name = cand.Name,
+				Waypoints = if glue then nil else path,
+			}
+		end
+
+		return path, true
+	end
+
+	-- Preserve the Night Memory Match shortcut regardless of candidate order
+	local nmm = ready["Night Memory Match"]
+	if nmm then
+		const path, ok = evaluate({
+			Name = "Night Memory Match",
+			Glue = false,
+			Target = nmm.Position,
+			Est = 0,
+			Ord = 0,
+		})
+		if ok then
+			return {
+				Name = "Night Memory Match",
+				Waypoints = path,
+			}
+		end
+	end
+
+	-- Euclidean distance is a lower bound on the summed segment length of any
+	-- polyline route from start_pos to target. Evaluate candidates in ascending
+	-- lower-bound order and stop once a candidate's lower bound can no longer
+	-- beat best_cost, avoiding full A* runs for distant toys on every pick.
+	const cands: { Candidate } = {}
+	local ord = 0
 	for name, toy in ready do
+		ord += 1
 		const glue = name == "Glue Dispenser"
 		const glue_claimer = glue and (start_pos - toy.Position).Magnitude > 500
 
@@ -128,45 +199,28 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 		end
 
 		const target = if glue_claimer and gummy_platform then assert(gummy_platform).Position else toy.Position
-		const distance = (start_pos - target).Magnitude
+		table.insert(cands, {
+			Name = name,
+			Glue = glue,
+			Target = target,
+			Est = (start_pos - target).Magnitude,
+			Ord = ord,
+		})
+	end
 
-		local path: Types.Path?
-		local cost = distance
+	table.sort(cands, function(a: Candidate, b: Candidate)
+		if a.Est ~= b.Est then
+			return a.Est < b.Est
+		end
+		return a.Ord < b.Ord
+	end)
 
-		if distance > 9 and not (glue and target == toy.Position) then
-			path = GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
-
-			if not path then
-				toy_failed(name)
-				ready[name] = nil
-				continue
-			end
-
-			cost = 0
-			local previous = start_pos
-
-			for _, point in path do
-				cost += (point.Position - previous).Magnitude
-				previous = point.Position
-			end
+	for _, cand in cands do
+		if cand.Est >= best_cost then
+			break
 		end
 
-		if name == "Night Memory Match" then
-			return {
-				Name = name,
-				Waypoints = path,
-			}
-		end
-
-		if cost < best_cost then
-			const route: Route = {
-				Name = name,
-				Waypoints = if glue then nil else path,
-			}
-
-			best_cost = cost
-			best = route
-		end
+		evaluate(cand)
 	end
 
 	return best

@@ -14,18 +14,18 @@ type SearchNode = {
 
 type SearchNodes = { [number]: SearchNode? }
 
-const function comes_before(a: SearchNode, b: SearchNode): boolean
-	return a.Priority < b.Priority or (a.Priority == b.Priority and a.Serial < b.Serial)
-end
-
+-- Inlined heap comparisons: avoids tens of thousands of comes_before function
+-- calls per search while keeping the exact same Priority then Serial ordering.
 const function move_up(open_set: { SearchNode }, node: SearchNode)
 	local index = node.Index
+	const priority = node.Priority
+	const serial = node.Serial
 
 	while index > 1 do
 		const parent_index = index // 2
 		const parent = open_set[parent_index]
 
-		if not comes_before(node, parent) then
+		if not (priority < parent.Priority or (priority == parent.Priority and serial < parent.Serial)) then
 			break
 		end
 
@@ -40,22 +40,31 @@ end
 
 const function take_next(open_set: { SearchNode }): SearchNode
 	const first = open_set[1]
-	const last = table.remove(open_set)
-	const size = #open_set
+	const size = #open_set - 1
+	const last = open_set[size + 1]
+	open_set[size + 1] = nil
 
 	if size > 0 and last then
 		local index = 1
+		const priority = last.Priority
+		const serial = last.Serial
 
 		while index * 2 <= size do
 			local child = index * 2
-			if child < size and comes_before(open_set[child + 1], open_set[child]) then
-				child += 1
+			if child < size then
+				const left = open_set[child]
+				const right = open_set[child + 1]
+				if
+					right.Priority < left.Priority or (right.Priority == left.Priority and right.Serial < left.Serial)
+				then
+					child += 1
+				end
 			end
 
-			-- stylua: ignore start
 			const node = open_set[child]
-			if not comes_before(node, last) then break end
-			-- stylua: ignore end
+			if not (node.Priority < priority or (node.Priority == priority and node.Serial < serial)) then
+				break
+			end
 
 			open_set[index] = node
 			node.Index = index
