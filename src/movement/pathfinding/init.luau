@@ -138,8 +138,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	local walking_fallback = false
 	for attempt = 0, 2 do
 		-- stylua: ignore start
-		Walk.WaitUntilLanded(character, humanoid)
-		if Stopped(humanoid) then return false end
+		if not Walk.WaitUntilLanded(character, humanoid) or Stopped(humanoid) then return false end
 		-- stylua: ignore end
 
 		const walk_path = if waypoints and attempt == 0
