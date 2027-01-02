@@ -103,7 +103,7 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 	UI.Folder("Commando Chick", {
 		UI.Switch("Auto Kill Commando Chick", "commando", false),
-		UI.Switch("Stand On Edge", "commando_edge", false, {
+		UI.Switch("Stand On Edge", "commando_edge", true, {
 			Indent = true,
 			Tooltip = "Fights from the edge of the hideout, out of its reach, instead of dodging",
 		}),
