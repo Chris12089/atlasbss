@@ -3,6 +3,7 @@ const State = require("@s/state")
 
 const StateConfig = require("@s/core/config").State
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
+const GetBagPercentage = require("@s/features/instant_convert").GetBagPercentage
 
 const Items = require("@s/listeners/state").Items
 const Collected = Items.PreciseCollected
@@ -11,11 +12,7 @@ const Bucket = Items.Precise
 
 const CheckRange = require("@s/tasks/farm/utils/check_range")
 const Hit = require("@s/tasks/farm/utils/hit")
-
-const Services = require("@s/services")
-const CoreStats = Services.LocalPlayer.CoreStats
-const Capacity = CoreStats.Capacity
-const Pollen = CoreStats.Pollen
+const Count = require("@s/utils/count")
 
 Manager.Add("precise_avoid", function(context)
 	if not next(Bucket) then
@@ -30,8 +27,7 @@ Manager.Add("precise_avoid", function(context)
 	if not field then return false end
 	-- stylua: ignore end
 
-	const convert = StateConfig.convert_precise_stand
-		and Pollen.Value / Capacity.Value * 100 >= StateConfig.convert_precise_stand_at
+	const convert = StateConfig.convert_precise_stand and GetBagPercentage() >= StateConfig.convert_precise_stand_at
 
 	if not StateConfig.precise and not convert then
 		return true
@@ -43,15 +39,8 @@ Manager.Add("precise_avoid", function(context)
 	local scorching_collect_all = if StateConfig.scorching then GetBuffInfo("Scorching Star Aura") else nil
 
 	-- Collect mark if <3 during scorching
-	if scorching_collect_all then
-		local count = 0
-		for _ in Items.PreciseMark do
-			count += 1
-		end
-
-		if count < 3 then
-			scorching_collect_all = false
-		end
+	if scorching_collect_all and Count(Items.PreciseMark) < 3 then
+		scorching_collect_all = false
 	end
 
 	-- Collect mark if not scorching and combo 10 and <30s since precision started
