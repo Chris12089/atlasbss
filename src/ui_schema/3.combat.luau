@@ -83,7 +83,7 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}),
 
 	UI.Folder("Windy Bee", {
-		UI.Label("This is not done yet"),
+		UI.Label("Beta: Auto Kill Windy Bee"),
 		UI.Switch("Auto Kill Windy Bee", "windy", false),
 		UI.Slider("Min Level", "windy_min", 1, 25, 1, { Indent = true }),
 		UI.Slider("Max Level", "windy_max", 1, 25, 25, { Indent = true }),
