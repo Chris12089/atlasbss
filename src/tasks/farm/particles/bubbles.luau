@@ -1,3 +1,4 @@
+const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
 
@@ -7,11 +8,12 @@ const StateConfig = require("@s/core/config").State
 const FarmParticle = require("@s/movement").FarmParticle
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
 
-const GetField = require("@s/listeners/get_item_field")
-const CheckRange = require("@s/tasks/farm/utils/check_range")
-const Hit = require("@s/tasks/farm/utils/hit")
-
+const FindNearest = require("@s/tasks/farm/utils/find_nearest")
 const RANGE = 8.5
+
+const function get_pos(_: number, data: Types.BubbleData): Vector3
+	return data.Position
+end
 
 Manager.Add("bubbles", function(context)
 	if not next(Bucket) then
@@ -31,40 +33,13 @@ Manager.Add("bubbles", function(context)
 		return true
 	end
 
-	const root = State.Root
-	const start_pos = root.Position
-
 	const speed = State.Humanoid.WalkSpeed
 	const now = os.clock()
 
-	local id
-	local nearest, nearestd
+	const id, bubble = FindNearest(context, Bucket, field, get_pos, function(data: Types.BubbleData, distance)
+		return data.End - now >= (math.sqrt(distance) - RANGE) / speed
+	end)
 
-	for i, data in Bucket do
-		const pos = data.Position
-
-		if GetField(pos, data, Bucket, i) ~= field then
-			continue
-		end
-
-		const dx = pos.X - start_pos.X
-		const dz = pos.Z - start_pos.Z
-		const distance = dx * dx + dz * dz
-
-		if
-			nearestd and distance >= nearestd
-			or data.End - now < (math.sqrt(distance) - RANGE) / speed
-			or not CheckRange(pos, context.Origin, context.Range)
-			or context.Avoid and Hit(context.Avoid, start_pos, pos)
-		then
-			continue
-		end
-
-		id = i
-		nearest = pos
-		nearestd = distance
-	end
-
-	return if nearest and id then FarmParticle(nearest, RANGE, Bucket, id, true) else true
+	return if id and bubble then FarmParticle(bubble.Position, RANGE, Bucket, id, true) else true
 end, { "NoFarm" })
 return nil
