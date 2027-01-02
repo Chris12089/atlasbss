@@ -1,9 +1,10 @@
 const Types = require("@s/types")
+const FieldNames = require("@s/movement/field").FieldNames
+const Items = require("@s/listeners/state").Items
+
 const Config = require("@s/core/config")
 const StateConfig = Config.State
 const ConfigValues = Config.Values
-const FieldNames = require("@s/movement/field").FieldNames
-const Items = require("@s/listeners/state").Items
 
 const SecureCall = require("@s/remotes/secure_call")
 const ReplicatedStorage = require("@s/services").ReplicatedStorage
