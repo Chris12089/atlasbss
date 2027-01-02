@@ -1,4 +1,12 @@
+const Types = require("@s/types")
 const UI = require("@s/ui_schema/builder")
+const Credits = require("@s/utils/constants/credits")
+
+const credits: { Types.SchemaItem? } = {}
+for _, text in Credits do
+	table.insert(credits, UI.Label(text))
+end
+table.insert(credits, UI.Button("Copy Discord", "discord_copy"))
 
 return UI.Tab("Home", "rbxassetid://10723415903", {
 	UI.Folder("Home", {
@@ -11,10 +19,5 @@ return UI.Tab("Home", "rbxassetid://10723415903", {
 		UI.Button("Reset stats", "reset_stats"),
 	}, { Enabled = true }),
 
-	UI.Folder("Credits", {
-		UI.Label("Script by chris12089"),
-		UI.Label("Dashboard by rosegoldisntgay"),
-		UI.Label("Thanks to everyone who donated!"),
-		UI.Button("Copy Discord", "discord_copy"),
-	}, { Right = true, Enabled = true }),
-})
+	UI.Folder("Credits", credits, { Right = true, Enabled = true }),
+}, nil, { Local = true })
