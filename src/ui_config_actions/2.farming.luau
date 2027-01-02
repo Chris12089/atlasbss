@@ -17,6 +17,7 @@ const CloudsToggle = require("@s/listeners/events/clouds")
 const FlowersToggle = require("@s/listeners/events/flowers")
 const PassivesToggle = require("@s/listeners/events/passives")
 const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
+const PuppyBallToggle = require("@s/listeners/events/puppy_ball")
 const SproutsToggle = require("@s/listeners/events/sprouts")
 
 const BloomsToggle = require("@s/listeners/hooks/blooms")
@@ -89,6 +90,7 @@ do -- Tokens
 
 	OnChange("clouds", CloudsToggle)
 	OnChange("leaves", FlowersToggle)
+	OnChange("puppy_ball", PuppyBallToggle)
 
 	const function overlap()
 		EnabledTasks.overlap = StateConfig.balloons or StateConfig.marks or nil

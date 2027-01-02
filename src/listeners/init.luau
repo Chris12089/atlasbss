@@ -7,6 +7,9 @@ require("@s/listeners/events/particles")
 const CloudsToggle = require("@s/listeners/events/clouds")
 CloudsToggle()
 
+const PuppyBallToggle = require("@s/listeners/events/puppy_ball")
+PuppyBallToggle()
+
 const PassivesToggle = require("@s/listeners/events/passives")
 PassivesToggle()
 
