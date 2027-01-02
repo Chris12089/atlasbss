@@ -20,7 +20,7 @@ for _, material in Materials.List do
 		UI.Slider(`Interval ({unit})`, prefix .. "_interval", material.Seconds or 1, 60, material.DefaultInterval, {
 			Scale = true,
 		}),
-		UI.Switch("Use After Interval", prefix .. "_after_interval", false),
+		UI.Switch("Use After Interval", prefix .. "_after_interval", true),
 	}
 
 	if name == "Stinger" then
