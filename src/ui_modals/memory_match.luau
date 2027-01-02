@@ -27,7 +27,8 @@ return CreateToggle("Memory Match Items Blacklist", function(modal)
 		folder.Instance.LayoutOrder = table.find(MemoryMatch.Order, name) or 10
 
 		for _, pool in data.Pool do
-			const switch = add_switch(folder.Box, `memorymatch_bl_{name}`, pool.Name, pool.Prize.Type .. name)
+			const text = `{pool.Name} {pool.Prize.Type} {name}`
+			const switch = add_switch(folder.Box, `memorymatch_bl_{name}`, pool.Name, text)
 
 			const cat = pool.Prize.Category
 			const sticker_type = if cat == "Sticker" then StickerTypes[pool.Prize.Type :: any] else nil
