@@ -1,7 +1,7 @@
 return {
-	RequiresDecorationsDestroyed = {
-		3263,
-		3264,
-		3265,
-	},
+    RequiresDecorationsDestroyed = {
+        3263,
+        3264,
+        3265
+    }
 }

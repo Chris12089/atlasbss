@@ -13,8 +13,6 @@ const Remotes = require("@s/remotes")
 const Shops = require("@s/movement/shops")
 
 const Pathfind = require("@s/movement/pathfinding").Pathfind
-const Hit = require("@s/tasks/farm/utils/hit")
-
 const Walk = require("@s/movement/walk")
 const Stopped = Walk.Stopped
 
@@ -192,7 +190,7 @@ const function FarmParticle<K, V>(
 		end
 
 		const player_pos = root.Position
-		const pos = if moving then target.Position else target :: Vector3
+		const pos = if moving then target.Position else target
 
 		const dx = pos.X - player_pos.X
 		const dz = pos.Z - player_pos.Z
@@ -223,11 +221,6 @@ const function FarmParticle<K, V>(
 
 				return true
 			end
-		end
-
-		const avoid = if Context.AvoidMobs then Context.Avoid else nil
-		if avoid and Hit(avoid, player_pos, pos) then
-			return false
 		end
 
 		walking = true

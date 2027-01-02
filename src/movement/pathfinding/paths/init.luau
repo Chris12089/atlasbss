@@ -7,6 +7,7 @@ type CannonTime = { read Delay: number, read Duration: number }
 const handlers: { [string]: Handler? } = {
 	KingBeetle = require("@s/movement/pathfinding/paths/kingbeetle"),
 	Glide = require("@s/movement/pathfinding/glide").Glide,
+	GlideOnly = require("@s/movement/pathfinding/glide").GlideOnly,
 }
 
 const groups = {
@@ -36,6 +37,8 @@ const cannon_times: { [string]: CannonTime? } = {
 	["Blue Flower Field"] = { Delay = 0.7, Duration = 3.3 },
 	["Blue HQ"] = { Delay = 0.4, Duration = 4.4 },
 	["Brown Bear"] = { Delay = 1.4, Duration = 6 },
+	["Sticker Printer"] = { Delay = 1.5, Duration = 2 },
+	["Stick Bug"] = { Delay = 0.3, Duration = 1 },
 	["Cactus Field"] = { Delay = 0.95, Duration = 2.7 },
 	["Clover Field"] = { Delay = 0.5, Duration = 4 },
 	["Honey Bee"] = { Delay = 1.15, Duration = 6 },

@@ -137,11 +137,9 @@ const function WalkRoute(
 	root: BasePart,
 	target: Vector3,
 	next_target: Vector3?,
-	route_start_y: number,
-	radius: number?
+	route_start_y: number
 ): boolean
-	radius = radius or 4
-	local reached = WalkTo(humanoid, root, target, radius, false, next_target, route_start_y)
+	local reached = WalkTo(humanoid, root, target, 4, false, next_target, route_start_y)
 	local misses = 0
 
 	for _ = 1, 12 do
@@ -151,7 +149,7 @@ const function WalkRoute(
 		end
 
 		Jump()
-		reached = WalkTo(humanoid, root, target, radius, false, next_target, route_start_y)
+		reached = WalkTo(humanoid, root, target, 4, false, next_target, route_start_y)
 		misses = if root.Position.Y > y + 1 then 0 else misses + 1
 	end
 
