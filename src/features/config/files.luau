@@ -210,7 +210,7 @@ const function Import(content: { [string]: unknown }, loaded_name: string?): (bo
 			new = import
 		end
 
-		if Config.Set(id, new, true) then
+		if Config.Set(id, new, true) and Config.HasAction(id) then
 			table.insert(changed, {
 				Id = id,
 				Value = new,

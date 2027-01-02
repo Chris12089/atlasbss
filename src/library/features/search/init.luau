@@ -113,7 +113,7 @@ return function(ui: Types.UI): Search
 			local selected: { string }?
 
 			for _, item in items do
-				if not item.IsAvailable() or not item.SearchText:find(search_query, 1, true) then
+				if not item.SearchText:find(search_query, 1, true) or not item.IsAvailable() then
 					continue
 				end
 

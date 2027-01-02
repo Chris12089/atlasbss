@@ -141,8 +141,11 @@ const function connect()
 
 				if FieldNames[content.field] and not StateConfig.follow_fields_bl[content.field] then
 					StateFollow.Field = content.field
+				else
+					StateFollow.Field = nil
 				end
 			elseif content.type == "follow_stop" then
+				StateFollow.Field = nil
 				StateFollow.Following = nil
 			elseif content.type == "followed" then
 				StateFollow.Followed = content.value

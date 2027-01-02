@@ -21,6 +21,20 @@ type OptionButton = TextButton & {
 	read Caption: TextLabel,
 }
 
+const function same_choices(a: { string }, b: { string }): boolean
+	if #a ~= #b then
+		return false
+	end
+
+	for i, value in a do
+		if b[i] ~= value then
+			return false
+		end
+	end
+
+	return true
+end
+
 const function add_caption(button: TextButton, left: number, right: number)
 	const caption = Instance.new("TextLabel")
 	caption.Name = "Caption"
@@ -270,7 +284,11 @@ return function(
 		end
 
 		for _, option_btn in option_buttons do
-			option_btn.Check.Visible = is_selected(option_btn.Name)
+			const check = option_btn.Check
+			const selected = is_selected(option_btn.Name)
+			if check.Visible ~= selected then
+				check.Visible = selected
+			end
 		end
 	end
 
@@ -280,7 +298,9 @@ return function(
 
 		for index, option_btn in option_buttons do
 			const show = search_query == "" or string.find(search_labels[index], search_query, 1, true) ~= nil
-			option_btn.Visible = show
+			if option_btn.Visible ~= show then
+				option_btn.Visible = show
+			end
 
 			if show then
 				visible_count += 1
@@ -432,8 +452,11 @@ return function(
 		end
 
 		if settings.Values then
-			choices = GetChoices(values, settings)
-			refresh_options = true
+			const next_choices = GetChoices(values, settings)
+			if not same_choices(choices, next_choices) then
+				choices = next_choices
+				refresh_options = true
+			end
 		end
 
 		if refresh_options then
@@ -471,16 +494,23 @@ return function(
 		end
 	end)
 
-	const events_map = Config.GetEvents(id)
-
-	events_map.Update = function(new_value)
+	Config.BindUpdate(instance, id, function(new_value)
 		if not clear then
 			set_value(new_value)
 		end
-	end
-	events_map.DropdownClose = function()
+	end)
+
+	const events = Config.GetEvents(id)
+	const function close()
 		set_open(false)
 	end
+
+	events.DropdownClose = close
+	instance.Destroying:Once(function()
+		if events.DropdownClose == close then
+			events.DropdownClose = nil
+		end
+	end)
 
 	instance.Parent = parent
 	return instance

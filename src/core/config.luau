@@ -263,7 +263,9 @@ const function BindUpdate(instance: Instance, id: string, update: (ConfigValue) 
 	events.Update = update
 
 	instance.Destroying:Once(function()
-		events.Update = nil
+		if events.Update == update then
+			events.Update = nil
+		end
 	end)
 end
 

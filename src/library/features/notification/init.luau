@@ -1,5 +1,5 @@
 const Prefabs = require("@s/library/features/notification/prefabs")
-const RunService = require("@s/services").RunService
+const TweenService = require("@s/services").TweenService
 const Utils = require("@s/library/utils")
 
 const COLORS = {
@@ -101,34 +101,47 @@ return function(parent: ScreenGui): Notify
 			end
 		end
 
+		header.TextButton.Activated:Once(dismiss)
+		notification.Parent = container
+
 		if timed then
 			const end_time = os.clock() + duration
-			local seconds = math.ceil(duration)
-			header.Countdown.Text = `{seconds}s`
+			const tween = TweenService:Create(fill, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+				Size = UDim2.fromScale(0, 1),
+			})
+			local timer: thread?
+			local destroyed = false
 
-			const timer = RunService.Heartbeat:Connect(function()
+			const function tick_countdown()
+				timer = nil
+				if destroyed then
+					return
+				end
+
 				const remaining = end_time - os.clock()
 				if remaining <= 0 then
 					dismiss()
 					return
 				end
 
-				fill.Size = UDim2.fromScale(remaining / duration, 1)
-				const next_seconds = math.ceil(remaining)
+				const seconds = math.ceil(remaining)
+				header.Countdown.Text = `{seconds}s`
+				timer = task.delay(remaining - (seconds - 1), tick_countdown)
+			end
 
-				if next_seconds ~= seconds then
-					seconds = next_seconds
-					header.Countdown.Text = `{seconds}s`
+			notification.Destroying:Once(function()
+				destroyed = true
+				tween:Destroy()
+				if timer then
+					task.cancel(timer)
+					timer = nil
 				end
 			end)
 
-			notification.Destroying:Once(function()
-				timer:Disconnect()
-			end)
+			tween:Play()
+			tick_countdown()
 		end
 
-		header.TextButton.Activated:Once(dismiss)
-		notification.Parent = container
 		return dismiss
 	end
 
