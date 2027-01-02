@@ -11,7 +11,7 @@ const Player = Services.LocalPlayer
 Services.WaitWhile(function()
 	const gui = Player.PlayerGui:FindFirstChild("LoadingScreenGui")
 	const message = if gui then gui:FindFirstChild("LoadingMessage") else nil
-	return not message or message:IsA("GuiObject") and message.Visible
+	return message ~= nil and message:IsA("GuiObject") and message.Visible
 end, 10)
 
 -- stylua: ignore
