@@ -20,7 +20,12 @@ type AutoloadMap = { [string]: { string }? }
 local autoload_map: AutoloadMap = {}
 local load_error: string?
 
-if isfile(AUTOLOAD_PATH) then
+const function read_map(): AutoloadMap?
+	if not isfile(AUTOLOAD_PATH) then
+		return nil
+	end
+
+	const result: AutoloadMap = {}
 	const read_ok, raw = pcall(readfile, AUTOLOAD_PATH)
 	const ok, map = pcall(HttpService.JSONDecode, HttpService, raw)
 
@@ -29,20 +34,43 @@ if isfile(AUTOLOAD_PATH) then
 			if type(key) == "string" and key ~= "" and type(entry) == "table" then
 				const config, username = entry[1], entry[2]
 				if type(config) == "string" and config ~= "" and type(username) == "string" and username ~= "" then
-					autoload_map[key] = { config, username }
+					result[key] = { config, username }
 				end
 			end
 		end
-	else
-		load_error = "Autoload profiles could not be read"
-		if read_ok and pcall(writefile, BACKUP_PATH, raw) then
-			load_error = `Autoload profiles are corrupted, copy saved to {BACKUP_PATH}`
-		end
+
+		return result
 	end
+
+	load_error = "Autoload profiles could not be read"
+	if read_ok and pcall(writefile, BACKUP_PATH, raw) then
+		load_error = `Autoload profiles are corrupted, copy saved to {BACKUP_PATH}`
+	end
+
+	return nil
 end
 
+--other accounts use the same file, so what was read earlier may be outdated
+const function refresh()
+	autoload_map = read_map() or autoload_map
+end
+
+const function find_key(username: string): string?
+	const lower = username:lower()
+	for key, entry in autoload_map do
+		if key ~= OWN_ID and entry and entry[2]:lower() == lower then
+			return key
+		end
+	end
+
+	return nil
+end
+
+refresh()
+
 const own_entry = autoload_map[OWN_ID]
-const alias = autoload_map[Player.Name]
+const alias_key = find_key(Player.Name)
+const alias = if alias_key then autoload_map[alias_key] else nil
 
 const function save_autoload_file(map: AutoloadMap): (boolean, string?)
 	const ok, err = pcall(function()
@@ -53,15 +81,16 @@ const function save_autoload_file(map: AutoloadMap): (boolean, string?)
 end
 
 if not own_entry or own_entry[2] ~= Player.Name or alias then
-	const old = own_entry or alias
+	--an added profile is the newer choice
+	const old: { string }? = if alias then alias else own_entry
 
 	autoload_map[OWN_ID] = {
 		if old then old[1] else DEFAULT,
 		Player.Name,
 	}
 
-	if alias then
-		autoload_map[Player.Name] = nil
+	if alias_key then
+		autoload_map[alias_key] = nil
 	end
 
 	if not load_error then
@@ -88,6 +117,7 @@ const function save_autoload(map: AutoloadMap): (boolean, string?)
 end
 
 const function set_autoload_entry(index: string, entry: { string }?): (boolean, string?)
+	refresh()
 	const map = table.clone(autoload_map)
 	map[index] = entry
 	return save_autoload(map)
@@ -96,16 +126,10 @@ end
 const function Add(username: string): (boolean, string?)
 	if username == "" then
 		return false, "Username cannot be empty"
-	elseif username == Player.Name then
+	elseif username:lower() == Player.Name:lower() then
 		return false, "Cannot add your own username"
-	elseif autoload_map[username] then
+	elseif find_key(username) then
 		return false, "Username already added"
-	else
-		for _, data in autoload_map do
-			if data[2] == username then
-				return false, "Username already added"
-			end
-		end
 	end
 
 	-- stylua: ignore start
@@ -203,6 +227,7 @@ const function LoadPlayerConfig(load_config: (string) -> (boolean, string?)): st
 end
 
 const function Redirect(name: string, replacement: string): (boolean, string?)
+	refresh()
 	const old_map = autoload_map
 	local updated: AutoloadMap?
 
