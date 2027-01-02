@@ -1,5 +1,5 @@
 const CreateSettings = require("@s/ui_modals/settings")
-const Blooms, Petals = unpack(require("@s/ui_modals/schema/petal_priorities"))
+const Blooms, Petals, Lobs = unpack(require("@s/ui_modals/schema/priorities"))
 const Stacker, Discard = unpack(require("@s/ui_modals/schema/stickers"))
 
 return {
@@ -15,7 +15,7 @@ return {
 	Stickers = require("@s/ui_modals/stickers"),
 
 	Blooms = CreateSettings(Blooms),
-	Lobs = CreateSettings(require("@s/ui_modals/schema/lobs")),
+	Lobs = CreateSettings(Lobs),
 	Petals = CreateSettings(Petals),
 	Smiley = CreateSettings(
 		require("@s/ui_modals/schema/smiley"),
@@ -26,7 +26,7 @@ return {
 		Blooms,
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/farm_priorities"),
-		require("@s/ui_modals/schema/lobs"),
+		Lobs,
 		require("@s/ui_modals/schema/materials"),
 		require("@s/ui_modals/schema/memory_match"),
 		Petals,
