@@ -28,6 +28,7 @@ return {
 		"stacker",
 		"rbc_start",
 		"combo_field",
+		"badges",
 		"follow",
 		"field_boost",
 		"field_winds",
@@ -36,7 +37,6 @@ return {
 		"stump_snail",
 		"planter_field",
 		"quests",
-		"badges",
 		"set_field",
 	},
 

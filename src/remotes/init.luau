@@ -27,6 +27,7 @@ const StickerStackMachine = require(ReplicatedStorage.StickerStack.StickerStackM
 const LocalAnimation = ReplicatedStorage.LocalAnimation
 const LocalBees = require(LocalAnimation.LocalBees) :: any
 
+const Badges = require(ReplicatedStorage.Badges)
 const Quests = require(ReplicatedStorage.Quests)
 const NPCs = require(ReplicatedStorage.NPCs)
 const GateReqs = {}
@@ -160,6 +161,10 @@ const function ResolveOverrideEvent(name: string): (Types.NpcOverrideEvent?, str
 	return SecureCall(NPCs.ResolveOverrideEvent, ReplicatedStorage.NPCs, name)
 end
 
+const function GetBadgeData(name: string, data: Types.ClientStatCache): Types.BadgeData?
+	return SecureCall(Badges.GetSetData, ReplicatedStorage.Badges, name, data)
+end
+
 const function GetPlanters(): { Types.Planter }
 	return debug.getupvalue(LocalPlanters, 1)
 end
@@ -266,6 +271,8 @@ return {
 	StickersTaken = require(ReplicatedStorage.Gui.StickerGiveWarning).StickersTaken,
 	QuestProgress = QuestProgress,
 
+	BadgeSets = debug.getupvalue(Badges.GetSets, 1) :: { [string]: Types.BadgeSet },
+	GetBadgeData = GetBadgeData,
 	ResolveOverrideEvent = ResolveOverrideEvent,
 	GetNextEventPhase = GetNextEventPhase,
 

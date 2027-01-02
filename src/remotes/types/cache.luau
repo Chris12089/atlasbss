@@ -33,6 +33,7 @@ export type BeequipEntry = BeequipFile & {
 export type ClientStatCache = {
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
+	Badges: CacheNumberMap?,
 	Beequips: {
 		Case: { BeequipEntry },
 		Storage: { BeequipEntry },

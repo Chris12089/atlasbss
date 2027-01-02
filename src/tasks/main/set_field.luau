@@ -1,9 +1,12 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
-const StateConfig = require("@s/core/config").State
+const Badges = require("@s/features/badges")
 
 const Field = require("@s/movement/field")
 const IsMobReady = require("@s/remotes").IsMobReady
+
+const Config = require("@s/core/config")
+const StateConfig = Config.State
 
 local last_reason: string?
 local dismiss: (() -> ())?
@@ -19,8 +22,13 @@ const function avoid_boss(field: string): (string, string?)
 end
 
 Manager.Add("set_field", function()
-	const wanted = StateConfig.field
-	const field, reason = avoid_boss(wanted)
+	const badge_field = if StateConfig.badges then Badges.GetField() else nil
+	const wanted = badge_field or StateConfig.field
+	local field: string, reason: string? = wanted, nil
+	if not badge_field then
+		field, reason = avoid_boss(wanted)
+	end
+
 	const console = assert(State.Console)
 
 	if reason ~= last_reason then
@@ -44,9 +52,18 @@ Manager.Add("set_field", function()
 		Field.Set(field, true, true)
 	end
 
-	console.Status(true, `Farming {field}`)
+	console.Status(true, if badge_field then `Farming {field} for its badge` else `Farming {field}`)
 	return "farm"
 end)
 
 Manager.EnabledTasks.set_field = true
+
+const function refresh()
+	Badges.Reset()
+	Manager.Cancel("set_field", true, State.Task1, "Cancelled")
+end
+
+for _, name in { "badges", "badges_bl", "badges_prio" } do
+	Config.OnChange(name, refresh)
+end
 return nil
