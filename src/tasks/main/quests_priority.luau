@@ -126,6 +126,98 @@ const function partner_id(): number?
 	return id
 end
 
+-- Consent is local, bound to the actual Player instance, and never persisted.
+local approved: Player? = nil
+local prompted: Player? = nil
+local prompt: ScreenGui? = nil
+local consent_epoch = 0
+
+const function revoke_consent()
+	consent_epoch += 1
+	approved = nil
+	prompted = nil
+	if prompt then
+		prompt:Destroy()
+		prompt = nil
+	end
+end
+
+Services.Players.PlayerRemoving:Connect(function(player)
+	if player == approved or player == prompted then
+		revoke_consent()
+	end
+end)
+
+const function has_consent(player: Player): boolean
+	return approved == player
+		and player.Parent == Services.Players
+		and Config.Values.bean_sync == true
+		and Config.State.quest_share_beans
+		and partner_id() == player.UserId
+end
+
+const function request_consent(player: Player)
+	if prompted == player then
+		return
+	end
+	const player_gui = Services.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if not player_gui then
+		return
+	end
+	revoke_consent()
+	prompted = player
+	const epoch = consent_epoch
+	const gui = Instance.new("ScreenGui")
+	gui.Name = "JellyBeanPairConsent"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 100
+	prompt = gui
+	const panel = Instance.new("Frame")
+	panel.Size = UDim2.fromOffset(320, 180)
+	panel.Position = UDim2.fromScale(0.5, 0.5)
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+	panel.Parent = gui
+	const message = Instance.new("TextLabel")
+	message.Size = UDim2.new(1, -20, 0, 110)
+	message.Position = UDim2.fromOffset(10, 5)
+	message.BackgroundTransparency = 1
+	message.TextColor3 = Color3.new(1, 1, 1)
+	message.TextWrapped = true
+	message.TextSize = 17
+	message.Text = "Allow Jelly Bean Sync with @" .. player.Name .. " (" .. tostring(player.UserId) .. ") for this session?"
+	message.Parent = panel
+	const expires = os.clock() + 30
+	for i, choice in {"Decline", "Accept"} do
+		const button = Instance.new("TextButton")
+		button.Text = choice
+		button.Size = UDim2.fromOffset(140, 40)
+		button.Position = UDim2.fromOffset(10 + (i - 1) * 160, 125)
+		button.Parent = panel
+		button.Activated:Connect(function()
+			if epoch ~= consent_epoch or prompt ~= gui then
+				return
+			end
+			if choice == "Accept" and os.clock() < expires
+				and player.Parent == Services.Players
+				and Config.Values.bean_sync == true
+				and Config.State.quest_share_beans
+				and partner_id() == player.UserId then
+				approved = player
+			end
+			prompt = nil
+			gui:Destroy()
+		end)
+	end
+	gui.Parent = player_gui
+	task.delay(30, function()
+		if epoch == consent_epoch and prompt == gui then
+			prompt = nil
+			gui:Destroy()
+		end
+	end)
+end
+
 const function needs_beans(force: boolean?): boolean
 	if not Config.State.quest_enabled or not Config.State.quest_share_beans then
 		return false
@@ -303,6 +395,12 @@ Manager.Add("quests_priority", function(context)
 		return true
 	end
 
+	if not has_consent(partner) then
+		request_consent(partner)
+		status("Partner approval required (toggle Sync to retry)")
+		return true
+	end
+
 	if partner_missing then
 		partner_missing = false
 		resuming = true
@@ -356,6 +454,7 @@ Manager.Add("quests_priority", function(context)
 	local deadline = os.clock() + 60
 	const function connected(): boolean
 		return generation == version
+			and has_consent(partner)
 			and State.Active
 			and Config.State.autofarm
 			and not context.Cancelled
@@ -601,6 +700,9 @@ Manager.Add("quests_priority", function(context)
 		then
 			return
 		end
+		if not has_consent(partner) then
+			return
+		end
 		const snapshot = retry_snapshot
 		if snapshot and not unchanged(data, snapshot) then
 			finished = true
@@ -694,6 +796,7 @@ Manager.Add("quests_priority", function(context)
 end)
 
 const function refresh()
+	revoke_consent()
 	-- Keep the partner ID, but never leave a hidden sync switch enabled.
 	if not Config.State.quest_share_beans and Config.Values.bean_sync then
 		Config.Set("bean_sync", false, true)
