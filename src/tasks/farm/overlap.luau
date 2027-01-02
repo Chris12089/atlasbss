@@ -29,22 +29,28 @@ local active_zones: { Zone }?
 local cached_field: string?
 local next_check = 0
 
-const function get_min_dist_sq(origin: Vector3, group: { Zone }): number
-	local min_dist = math.huge
-	const ox = origin.X
-	const oz = origin.Z
+const function get_min_dist_sq(origin: Vector3, zones: ZoneData, center: number, count: number): number
+	const x, z, r = zones.x, zones.z, zones.r
+	const cx, cz = x[center], z[center]
+	const dx, dz = cx - origin.X, cz - origin.Z
+	local nearest = dx * dx + dz * dz
+	if count == 1 then
+		return nearest
+	end
 
-	for _, zone in group do
-		const dx = zone.x - ox
-		const dz = zone.z - oz
-		const distance = dx * dx + dz * dz
-
-		if distance < min_dist then
-			min_dist = distance
+	for i = 1, zones.count do
+		const ox, oz = x[i] - origin.X, z[i] - origin.Z
+		const distance = ox * ox + oz * oz
+		if distance < nearest then
+			const sx, sz = x[i] - cx, z[i] - cz
+			const radius_sum = r[center] + r[i]
+			if sx * sx + sz * sz < radius_sum * radius_sum then
+				nearest = distance
+			end
 		end
 	end
 
-	return min_dist
+	return nearest
 end
 
 const function add_zone(zone_data: ZoneData, pos: Vector3, radius: number)
@@ -177,23 +183,20 @@ const function find_best_overlap(zone_data: ZoneData): { Zone }?
 
 	const start_pos = State.Root.Position
 	local best_dist = math.huge
-	local best_group
 
 	for i = 1, total_zones do
 		if counts[i] ~= max_count then
 			continue
 		end
 
-		const group = build_group(zone_data, i, max_count)
-		const dist = get_min_dist_sq(start_pos, group)
-
-		if not best_group or dist < best_dist then
+		const dist = get_min_dist_sq(start_pos, zone_data, i, max_count)
+		if dist < best_dist then
 			best_dist = dist
-			best_group = group
+			best_index = i
 		end
 	end
 
-	return best_group
+	return build_group(zone_data, best_index, max_count)
 end
 
 const function CheckOverlap(pos: Vector3): boolean
