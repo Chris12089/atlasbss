@@ -41,7 +41,7 @@ const function kill_vicious(data: Types.ViciousData): boolean
 		Farm(options)
 	end
 
-	return not Context.Cancelled
+	return false --the next tasks would still have the options
 end
 
 Manager.Add("vicious", function()

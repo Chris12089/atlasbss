@@ -101,7 +101,7 @@ const function kill_mondo(mondo: Model): boolean
 		console.Warn("Mondo Chick got away")
 	end
 
-	return not Context.Cancelled
+	return false --the next tasks would still have the options
 end
 
 Manager.Add("mondo", function(context)
