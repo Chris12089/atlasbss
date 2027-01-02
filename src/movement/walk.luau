@@ -89,6 +89,8 @@ const function WalkTo(
 	local elapsed, stuck, stuck_frames = 0, 0, 0
 	local last = root.Position
 	local pos = last
+	local best_distance = (target - pos).Magnitude
+	local no_progress = 0
 
 	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
 		const dx, dz = x - pos.X, z - pos.Z
@@ -105,6 +107,17 @@ const function WalkTo(
 			end
 		end
 
+		if route_start_y then
+			-- Count climbing as progress, but not sideways sliding or oscillation.
+			const remaining = (target - pos).Magnitude
+			if remaining <= best_distance - 0.25 then
+				best_distance = remaining
+				no_progress = 0
+			elseif no_progress >= 2 then
+				break
+			end
+		end
+
 		if (bounded and elapsed >= 6) or (stuck > 0.1 and stuck_frames >= STUCK_FRAMES) or horizontal == 0 then
 			break
 		end
@@ -112,6 +125,7 @@ const function WalkTo(
 		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
 		const dt = PreRender:Wait()
 		elapsed += dt
+		no_progress += dt
 
 		pos = root.Position
 		if elapsed > 0.2 and (pos - last).Magnitude < 0.1 then

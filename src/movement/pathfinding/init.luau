@@ -52,6 +52,61 @@ const function apply_links(links: Connections, enabled: boolean)
 	end
 end
 
+const function configure_links(cannon: boolean?, jump_shortcuts: boolean?)
+	const use_cannon = cannon == true
+	if cannon_enabled ~= use_cannon then
+		cannon_enabled = use_cannon
+		apply_links(CannonLinks, use_cannon)
+	end
+
+	const use_jump = jump_shortcuts == true
+	if jump_enabled ~= use_jump then
+		jump_enabled = use_jump
+		apply_links(JumpLinks, use_jump)
+	end
+end
+
+const function GetBestPath(
+	start: Vector3,
+	targets: { [string]: Vector3 },
+	cannon: boolean?,
+	jump_shortcuts: boolean?
+): (string?, Path?, number)
+	configure_links(cannon, jump_shortcuts)
+	const blocked = Blocked(EdgeRules, NodeRules)
+	const nodes = blocked and blocked.Nodes
+	const from = FindNodes(start, nil, Waypoints, nodes)
+	if not from then
+		return nil, nil, math.huge
+	end
+	const goals: { [number]: Vector3 } = {}
+	const names: { [number]: string } = {}
+	for name, target in targets do
+		const to = FindNodesModule.FindGoal(target, nodes)
+		if to then
+			const other = goals[to]
+			const point = Waypoints[to]
+			if not other or (target - point).Magnitude < (other - point).Magnitude then
+				goals[to] = target
+				names[to] = name
+			end
+		end
+	end
+	const path, cost, winner = Search(
+		Waypoints,
+		Connections,
+		from,
+		goals,
+		start,
+		if cannon then CannonLinks else nil,
+		blocked,
+		function(first: Vector3): boolean
+			return HasObstacle(start, first)
+		end
+	)
+	return if winner then names[winner] else nil, path, cost
+end
+
 const function GetPath(
 	start: Vector3,
 	destination: Vector3,
@@ -59,19 +114,9 @@ const function GetPath(
 	jump_shortcuts: boolean?,
 	custom_waypoints: Waypoints?,
 	custom_connections: Connections?
-): Path?
+): (Path?, number)
 	if not custom_connections then
-		const use_cannon = cannon == true
-		if cannon_enabled ~= use_cannon then
-			cannon_enabled = use_cannon
-			apply_links(CannonLinks, use_cannon)
-		end
-
-		const use_jump = jump_shortcuts == true
-		if jump_enabled ~= use_jump then
-			jump_enabled = use_jump
-			apply_links(JumpLinks, use_jump)
-		end
+		configure_links(cannon, jump_shortcuts)
 	end
 
 	const waypoints = custom_waypoints or Waypoints
@@ -80,7 +125,7 @@ const function GetPath(
 
 	-- stylua: ignore start
 	const from, to = FindNodes(start, destination, waypoints, blocked and blocked.Nodes)
-	if not from or not to then return nil end
+	if not from or not to then return nil, math.huge end
 	-- stylua: ignore end
 
 	const cannon_links = if cannon and not custom_connections then CannonLinks else nil
@@ -90,7 +135,9 @@ const function GetPath(
 		end
 		else nil
 
-	return Search(waypoints, connections, from, to, start, destination, cannon_links, blocked, start_blocked)
+	const path, cost =
+		Search(waypoints, connections, from, { [to] = destination }, start, cannon_links, blocked, start_blocked)
+	return path, cost
 end
 
 const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boolean
@@ -203,5 +250,6 @@ end
 
 return {
 	GetPath = GetPath,
+	GetBestPath = GetBestPath,
 	Pathfind = Pathfind,
 }

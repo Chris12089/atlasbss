@@ -6,7 +6,7 @@ const Config = require("@s/core/config")
 const StateConfig = Config.State
 
 const Movement = require("@s/movement")
-const GetPath = require("@s/movement/pathfinding").GetPath
+const Routing = require("@s/movement/pathfinding")
 const Shops = require("@s/movement/shops")
 
 const Remotes = require("@s/remotes")
@@ -111,6 +111,20 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 	const start_pos = State.Root.Position
 	local best: Route?
 	local best_cost = math.huge
+	const targets: { [string]: Vector3 } = {}
+	const night = ready["Night Memory Match"]
+	if night then
+		const target = night.Position
+		if (target - start_pos).Magnitude <= 9 then
+			return { Name = "Night Memory Match" }
+		end
+		const path = Routing.GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
+		if path then
+			return { Name = "Night Memory Match", Waypoints = path }
+		end
+		toy_failed("Night Memory Match")
+		ready["Night Memory Match"] = nil
+	end
 
 	for name, toy in ready do
 		const glue = name == "Glue Dispenser"
@@ -130,45 +144,26 @@ const function get_next(ready: { [string]: Types.Toy }): Route?
 		const target = if glue_claimer and gummy_platform then assert(gummy_platform).Position else toy.Position
 		const distance = (start_pos - target).Magnitude
 
-		local path: Types.Path?
-		local cost = distance
-
 		if distance > 9 and not (glue and target == toy.Position) then
-			path = GetPath(start_pos, target, StateConfig.cannon, StateConfig.jump_shortcuts)
-
-			if not path then
-				toy_failed(name)
-				ready[name] = nil
-				continue
-			end
-
-			cost = 0
-			local previous = start_pos
-
-			for _, point in path do
-				cost += (point.Position - previous).Magnitude
-				previous = point.Position
-			end
-		end
-
-		if name == "Night Memory Match" then
-			return {
-				Name = name,
-				Waypoints = path,
-			}
-		end
-
-		if cost < best_cost then
-			const route: Route = {
-				Name = name,
-				Waypoints = if glue then nil else path,
-			}
-
-			best_cost = cost
+			targets[name] = target
+		elseif distance < best_cost then
+			const route: Route = { Name = name, Waypoints = nil }
 			best = route
+			best_cost = distance
 		end
 	end
 
+	if next(targets) then
+		const name, path, cost = Routing.GetBestPath(start_pos, targets, StateConfig.cannon, StateConfig.jump_shortcuts)
+		if not name then
+			for failed in targets do
+				toy_failed(failed)
+				ready[failed] = nil
+			end
+		elseif cost < best_cost then
+			return { Name = name, Waypoints = if name == "Glue Dispenser" then nil else path }
+		end
+	end
 	return best
 end
 

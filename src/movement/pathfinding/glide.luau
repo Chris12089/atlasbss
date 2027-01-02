@@ -256,6 +256,8 @@ const function add_ground_between(ground_points: { GroundPoint }, from: Vector3,
 	end
 end
 
+const MAX_CANDIDATES = 12
+
 const function find_fastest_flights(ground_points: { GroundPoint }, player: PlayerStats): { [number]: number? }
 	const count = #ground_points
 	const flights: { [number]: number? } = {}
@@ -294,17 +296,23 @@ const function find_fastest_flights(ground_points: { GroundPoint }, player: Play
 
 				const flight = calculate_flight(player, distance, to.Y - from.Y)
 				if flight and flight.Time + after < best_time then
-					table.insert(candidates, { Landing = j, TotalTime = flight.Time + after, Flight = flight })
+					const total = flight.Time + after
+					if #candidates == MAX_CANDIDATES then
+						if total >= candidates[MAX_CANDIDATES].TotalTime then
+							continue
+						end
+						table.remove(candidates)
+					end
+					local slot = #candidates + 1
+					while slot > 1 and total < candidates[slot - 1].TotalTime do
+						candidates[slot] = candidates[slot - 1]
+						slot -= 1
+					end
+					candidates[slot] = { Landing = j, TotalTime = total, Flight = flight }
 				end
 			end
 
-			table.sort(candidates, function(a: Candidate, b: Candidate): boolean
-				return a.TotalTime < b.TotalTime
-			end)
-
-			for k = 1, math.min(#candidates, 12) do
-				const candidate = candidates[k]
-
+			for _, candidate in candidates do
 				if is_flight_clear(from, ground_points[candidate.Landing].Position, candidate.Flight, player) then
 					best_time = candidate.TotalTime
 					flights[i] = candidate.Landing

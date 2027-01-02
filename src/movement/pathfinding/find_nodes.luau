@@ -21,6 +21,22 @@ params.RespectCanCollide = true
 const START_LIMIT = 100
 const START_LIMIT_SQ = START_LIMIT * START_LIMIT
 
+const function FindGoal(destination: Vector3, blocked_nodes: Types.BlockedNodes?): number?
+	const nearest = nearest_index or BuildNearestIndex(Waypoints)
+	nearest_index = nearest
+	const id = nearest(destination, nil, nil, blocked_nodes)
+	if not id then
+		return nil
+	end
+	-- Platforms may contain the destination itself. Check at walking height.
+	const point = Waypoints[id]
+	const probe = Vector3.new(destination.X, math.clamp(point.Y, destination.Y, destination.Y + 3), destination.Z)
+	if not workspace:Raycast(probe, point - probe, params) then
+		return id
+	end
+	return nearest(probe, START_LIMIT, params, blocked_nodes)
+end
+
 const function FindNodes(
 	start: Vector3,
 	destination: Vector3?,
@@ -32,7 +48,7 @@ const function FindNodes(
 		nearest_index = nearest
 
 		const from = nearest(start, START_LIMIT, params, blocked_nodes)
-		return from, if from and destination then nearest(destination, nil, nil, blocked_nodes) else nil
+		return from, if from and destination then FindGoal(destination, blocked_nodes) else nil
 	end
 
 	local start_serial: number?
@@ -74,5 +90,6 @@ end
 
 return {
 	Find = FindNodes,
+	FindGoal = FindGoal,
 	HasObstacle = HasObstacle,
 }
