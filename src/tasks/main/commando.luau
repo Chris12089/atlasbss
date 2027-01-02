@@ -29,6 +29,7 @@ const ROOM_MIN = Vector3.new(480, 0, 122)
 const ROOM_MAX = Vector3.new(559, 0, 200)
 const ROOM_RANGE = 62
 const AVOID_RANGE = 14
+const KEEP_RANGE = 30
 
 local next_try = 0
 
@@ -61,24 +62,58 @@ const function is_hiding(chick: Chick): boolean
 	return emote ~= nil and emote:IsA("StringValue") and emote.Value == "Hide"
 end
 
-const function run_away(from: Vector3)
-	const pos = State.Root.Position
-	local best, best_distance = Vector3.zero, 0
+const function flatten(pos: Vector3): Vector3
+	return Vector3.new(pos.X, 0, pos.Z)
+end
 
-	for i = 0, 7 do
-		const angle = i * math.pi / 4
+const function pick_direction(reach: number, current: number, score: (point: Vector3) -> number): Vector3
+	const pos = flatten(State.Root.Position)
+	local best, best_score = Vector3.zero, current
+
+	for i = 0, 15 do
+		const angle = i * math.pi / 8
 		const dir = Vector3.new(math.cos(angle), 0, math.sin(angle))
-		const point = (pos + dir * 12):Max(ROOM_MIN):Min(ROOM_MAX)
+		const point = (pos + dir * reach):Max(ROOM_MIN):Min(ROOM_MAX)
+		const point_score = score(point)
 
-		const offset = Vector3.new(point.X - pos.X, 0, point.Z - pos.Z)
-		const distance = Vector3.new(point.X - from.X, 0, point.Z - from.Z).Magnitude
-
-		if offset.Magnitude > 1 and distance > best_distance then
-			best, best_distance = offset.Unit, distance
+		if (point - pos).Magnitude > 1 and point_score > best_score + 0.01 then
+			best, best_score = dir, point_score
 		end
 	end
 
-	State.Humanoid:Move(best, false)
+	return best
+end
+
+const function dodge(chick: Chick)
+	const pos = flatten(State.Root.Position)
+	const chick_pos = flatten(chick.Root.Position)
+	const velocity = flatten(chick.Root.AssemblyLinearVelocity)
+	const speed = velocity.Magnitude
+
+	if speed > 10 then
+		const dir = velocity.Unit
+		const ahead = (pos - chick_pos):Dot(dir)
+
+		const function get_gap(point: Vector3): number
+			return math.min((point - chick_pos):Cross(dir).Magnitude, AVOID_RANGE)
+		end
+
+		const gap = get_gap(pos)
+		if ahead > -6 and gap < AVOID_RANGE then
+			const time = math.clamp(ahead / speed, 0.15, 1)
+			State.Humanoid:Move(pick_direction(State.Humanoid.WalkSpeed * time, gap, get_gap), false)
+			return
+		end
+	end
+
+	const distance = (pos - chick_pos).Magnitude
+	const dir = if distance < KEEP_RANGE
+		then pick_direction(12, distance, function(point)
+			return (point - chick_pos).Magnitude
+		end)
+		else Vector3.zero
+
+	State.Humanoid:Move(dir, false)
 end
 
 const function get_options(chick: Chick?): Types.Context
@@ -163,15 +198,10 @@ const function fight(chick: Chick): boolean
 		end
 
 		const options = get_options(chick)
-		const offset = chick.Root.Position - State.Root.Position
-
-		if Vector3.new(offset.X, 0, offset.Z).Magnitude < AVOID_RANGE then
-			run_away(chick.Root.Position)
-			continue
-		end
-
 		if not hiding then
 			UseMaterials(options, NAME)
+			dodge(chick)
+			continue
 		end
 
 		Farm(options)
