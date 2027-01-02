@@ -75,7 +75,8 @@ const function added(instance: Instance)
 			return
 		end
 
-		if target.Value == Player then
+		const value = target.Value
+		if value and value.Name == Player.Name then
 			tracked_bosses[instance] = key
 			set_boss(key, instance)
 		end
