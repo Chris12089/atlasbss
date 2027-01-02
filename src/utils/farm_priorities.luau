@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Order = require("@s/tasks/order")
+const CreateOrder = require("@s/utils/order")
 
 const titles: { [Types.TaskName]: string? } = {
 	showers = "Showers",
@@ -22,39 +23,14 @@ const titles: { [Types.TaskName]: string? } = {
 	flower = "Flowers",
 }
 
-const Tasks: { { read Name: string, read Title: string } } = {}
-const names: { string } = {}
+const items: { CreateOrder.Item } = {}
 
 for _, name in Order.farm :: { Types.TaskName } do
 	const title = titles[name]
 
 	if title then
-		table.insert(Tasks, { Name = name, Title = title })
-		table.insert(names, name)
+		table.insert(items, { Name = name, Title = title })
 	end
 end
 
-const function Parse(value: string): { string }
-	const order: { string } = {}
-
-	for name in string.gmatch(value, "[^,]+") do
-		if table.find(names, name) and not table.find(order, name) then
-			table.insert(order, name)
-		end
-	end
-
-	for i, name in names do
-		if not table.find(order, name) then
-			const previous = if i > 1 then table.find(order, names[i - 1]) else nil
-			table.insert(order, (previous or 0) + 1, name)
-		end
-	end
-
-	return order
-end
-
-return {
-	Tasks = Tasks,
-	Default = table.concat(names, ","),
-	Parse = Parse,
-}
+return CreateOrder(items)

@@ -1,4 +1,5 @@
 const CreateSettings = require("@s/ui_modals/settings")
+const CreateOrder = require("@s/ui_modals/order")
 const Blooms, Petals = unpack(require("@s/ui_modals/schema/petal_priorities"))
 const Stacker, Discard = unpack(require("@s/ui_modals/schema/stickers"))
 
@@ -8,7 +9,8 @@ return {
 
 	DupedTokens = require("@s/ui_modals/duped_tokens"),
 	PriorityTokens = require("@s/ui_modals/priority_tokens"),
-	FarmPriorities = require("@s/ui_modals/farm_priorities"),
+	FarmPriorities = CreateOrder("Farming Priorities", "farm_priorities", require("@s/utils/farm_priorities")),
+	BearPriorities = CreateOrder("Bear Priorities", "quest_bear_order", require("@s/utils/bear_priorities")),
 
 	Materials = require("@s/ui_modals/materials"),
 	MemoryMatch = require("@s/ui_modals/memory_match"),
@@ -23,6 +25,7 @@ return {
 	),
 
 	Schemas = {
+		require("@s/ui_modals/schema/bear_priorities"),
 		Blooms,
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/farm_priorities"),

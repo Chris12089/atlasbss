@@ -2,6 +2,7 @@ const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 const FieldNames = require("@s/movement/field").FieldNames
 const Items = require("@s/listeners/state").Items
+const ParseBears = require("@s/utils/bear_priorities").Parse
 
 const SecureCall = require("@s/remotes/secure_call")
 const ReplicatedStorage = require("@s/services").ReplicatedStorage
@@ -45,6 +46,7 @@ export type StateQuests = {
 
 const REFRESH_INTERVAL = 0.25
 local last_refresh = 0
+local bear_order: { string } = {}
 
 const StateQuests: StateQuests = {
 	List = {},
@@ -161,6 +163,19 @@ const function get_score(quest: QuestData): number
 	return score
 end
 
+const function get_bear_rank(quest: QuestData): number
+	const npc = quest.NPC
+	if npc then
+		for i, name in bear_order do
+			if string.find(npc, name, 1, true) then
+				return i
+			end
+		end
+	end
+
+	return #bear_order + 1
+end
+
 const function compare(a: QuestData, b: QuestData): boolean
 	--finish the current quest first
 	const current_a, current_b = is_current(a), is_current(b)
@@ -168,7 +183,18 @@ const function compare(a: QuestData, b: QuestData): boolean
 		return current_a
 	end
 
-	--todo quest_bear_priority
+	if StateConfig.quest_bear_priority then
+		const xmas_a, xmas_b = a.Theme == "Xmas", b.Theme == "Xmas"
+		if StateConfig.quest_xmas_prio and xmas_a ~= xmas_b then
+			return xmas_a
+		end
+
+		const rank_a, rank_b = get_bear_rank(a), get_bear_rank(b)
+		if rank_a ~= rank_b then
+			return rank_a < rank_b
+		end
+	end
+
 	const score_a, score_b = get_score(a), get_score(b)
 	if score_a ~= score_b then
 		return score_a > score_b
@@ -359,6 +385,7 @@ const function Refresh()
 	end
 
 	last_refresh = os.clock()
+	bear_order = ParseBears(StateConfig.quest_bear_order)
 	table.sort(list, compare)
 
 	--nectar last
