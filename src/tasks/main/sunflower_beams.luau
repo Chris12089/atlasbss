@@ -9,7 +9,6 @@ const Items = require("@s/listeners/state").Items
 const SetField = require("@s/movement/field").Set
 const FindField = require("@s/movement/field").Find
 const CanPlay = require("@s/features/anomalies/can_play")
-const Guard = require("@s/utils/guard")
 
 const Beams = require("@s/features/anomalies/beams")
 const Dodge = require("@s/features/anomalies/dodge")
@@ -28,7 +27,7 @@ const function fill(map: Types.AvoidMap, pos: Vector3)
 	end
 end
 
-const function play(context: Types.Context): boolean | string
+Manager.Add("sunflower_beams", function(context)
 	const folder = Items.Anomaly.SunflowerBeamsAnomaly
 	if not folder or not CanPlay(FIELD) then
 		return true
@@ -75,13 +74,7 @@ const function play(context: Types.Context): boolean | string
 	end
 
 	return "farm"
-end
-
-const function get_folder(): Instance?
-	return Items.Anomaly.SunflowerBeamsAnomaly
-end
-
-Manager.Add("sunflower_beams", Guard("Auto Sunflower Beams", get_folder, play))
+end)
 
 const function refresh()
 	const enabled = Config.State.sunflower_beams and Items.Anomaly.SunflowerBeamsAnomaly ~= nil

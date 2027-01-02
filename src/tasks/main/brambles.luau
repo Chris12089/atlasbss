@@ -9,7 +9,6 @@ const Items = require("@s/listeners/state").Items
 const SetField = require("@s/movement/field").Set
 const FindField = require("@s/movement/field").Find
 const CanPlay = require("@s/features/anomalies/can_play")
-const Guard = require("@s/utils/guard")
 
 const Dodge = require("@s/features/anomalies/dodge")
 const Thorns = require("@s/features/anomalies/thorns")
@@ -40,7 +39,7 @@ const function fill(map: Types.AvoidMap, pos: Vector3)
 	Thorns.FillWaves(map, Items.BrambleWave, brambles, now, pos.Y)
 end
 
-const function play(context: Types.Context): boolean | string
+Manager.Add("brambles", function(context)
 	if not Items.Anomaly.BrambleAnomaly or not CanPlay(FIELD) then
 		return true
 	end
@@ -91,13 +90,7 @@ const function play(context: Types.Context): boolean | string
 	end
 
 	return "farm"
-end
-
-const function get_folder(): Instance?
-	return Items.Anomaly.BrambleAnomaly
-end
-
-Manager.Add("brambles", Guard("Auto Brambles", get_folder, play))
+end)
 
 const function refresh()
 	const enabled = Config.State.brambles and Items.Anomaly.BrambleAnomaly ~= nil

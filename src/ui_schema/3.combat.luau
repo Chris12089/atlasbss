@@ -56,6 +56,7 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Label("Sunflower Field: ?", "rune_sunflower"),
 		UI.Label("Rose Field: ?", "rune_rose"),
 		UI.Label("Bamboo Field: ?", "rune_bamboo"),
+
 		UI.Switch("Rune Alerts", "rune_alerts", false),
 		UI.Switch("Auto Activate Runes", "runes", false, {
 			Tooltip = "Only activates runes your hive already matches, it never changes their shape",
@@ -63,15 +64,9 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Right = true }),
 
 	UI.Folder("Anomalies", {
-		UI.Switch("Auto Sunflower Beams", "sunflower_beams", false, {
-			Tooltip = "Farms in the good light and dodges the others",
-		}),
-		UI.Switch("Auto Brambles", "brambles", false, {
-			Tooltip = "Farms next to the brambles and dodges their thorns and waves",
-		}),
-		UI.Switch("Auto Bamboo Shoots", "bamboo_shoots", false, {
-			Tooltip = "Grows the shoots, then climbs them to the token",
-		}),
+		UI.Switch("Auto Sunflower Beams", "sunflower_beams", false),
+		UI.Switch("Auto Brambles", "brambles", false),
+		UI.Switch("Auto Bamboo Shoots", "bamboo_shoots", false),
 	}, { Right = true }),
 
 	UI.Folder("Bosses", {

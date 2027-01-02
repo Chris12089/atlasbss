@@ -10,7 +10,6 @@ const StateConfig = Config.State
 const Runes = require("@s/features/runes")
 const RuneStatus = require("@s/features/runes/status")
 const GetBagPercentage = require("@s/features/instant_convert").GetBagPercentage
-const Guard = require("@s/utils/guard")
 const WaitWhile = require("@s/services").WaitWhile
 
 const Move = require("@s/movement").Move
@@ -106,7 +105,7 @@ const function activate(rune: Types.Rune): boolean
 	end, 8)
 end
 
-const function run(): boolean
+Manager.Add("runes", function(context)
 	const rune = Runes.Next()
 	if not rune then
 		Manager.EnabledTasks.runes = nil
@@ -134,13 +133,7 @@ const function run(): boolean
 	end
 
 	return false
-end
-
-const function get_key(): unknown
-	return "runes"
-end
-
-Manager.Add("runes", Guard("Auto Activate Runes", get_key, run))
+end)
 
 Config.OnChange("runes", function(enabled)
 	if not enabled then

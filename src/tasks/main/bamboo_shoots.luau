@@ -8,7 +8,6 @@ const Items = require("@s/listeners/state").Items
 const SetField = require("@s/movement/field").Set
 const FindField = require("@s/movement/field").Find
 const CanPlay = require("@s/features/anomalies/can_play")
-const Guard = require("@s/utils/guard")
 const Shoots = require("@s/features/anomalies/shoots")
 
 const Walk = require("@s/movement/walk")
@@ -213,7 +212,7 @@ const function get_obstacles(shoots: { Types.Shoot }, y: number): Types.AvoidMap
 	return obstacles
 end
 
-const function play(context: Types.Context): boolean | string
+Manager.Add("bamboo_shoots", function(context)
 	const folder = Items.Anomaly.BambooMinigame
 	if not folder or not CanPlay(FIELD) then
 		return true
@@ -277,13 +276,7 @@ const function play(context: Types.Context): boolean | string
 	end
 
 	return "farm"
-end
-
-const function get_folder(): Instance?
-	return Items.Anomaly.BambooMinigame
-end
-
-Manager.Add("bamboo_shoots", Guard("Auto Bamboo Shoots", get_folder, play))
+end)
 
 const function refresh()
 	const enabled = Config.State.bamboo_shoots and Items.Anomaly.BambooMinigame ~= nil
