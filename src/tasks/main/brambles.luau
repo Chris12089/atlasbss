@@ -36,16 +36,7 @@ const function fill(map: Types.AvoidMap, pos: Vector3)
 	end
 
 	const now = workspace:GetServerTimeNow()
-	const pulse_at = folder:GetAttribute("PulseAt")
-
-	Thorns.FillBrambles(
-		map,
-		brambles,
-		if type(pulse_at) == "number" then pulse_at else nil,
-		Items.BramblePulse,
-		now,
-		pos.Y
-	)
+	Thorns.FillBrambles(map, brambles, Items.BramblePulse, now, pos.Y, State.Humanoid.WalkSpeed)
 	Thorns.FillWaves(map, Items.BrambleWave, brambles, now, pos.Y)
 end
 

@@ -11,6 +11,9 @@ export type RuneView = {
 
 export type RuneStatus = "ready" | "no_match" | "cooldown" | "busy" | "expired"
 
+const ALMOST_EMPTY = 10
+const EMPTY_BAG_SECONDS = 150
+
 const function Get(view: RuneView, now: number): RuneStatus
 	if view.Ends and view.Ends <= now then
 		return "expired"
@@ -37,6 +40,19 @@ const function Text(view: RuneView, now: number): string
 
 	const match = if view.Matched then "hive matches" else "no hive match"
 	return if view.Ends then `{match}, {FormatTime(view.Ends - now)} left` else match
+end
+
+const function CooldownLeft(last: unknown, cooldown: unknown, default: number, now: number): number
+	if type(last) ~= "number" then
+		return 0
+	end
+
+	const seconds = if type(cooldown) == "number" and cooldown >= 0 then cooldown else default
+	return math.max(0, last + seconds - now)
+end
+
+const function ShouldEmptyBag(view: RuneView, bag_percentage: number, now: number): boolean
+	return bag_percentage > ALMOST_EMPTY and (not view.Ends or view.Ends - now > EMPTY_BAG_SECONDS)
 end
 
 const function Better(a: RuneView, b: RuneView, now: number): boolean
@@ -67,6 +83,8 @@ end
 return {
 	Get = Get,
 	Text = Text,
+	CooldownLeft = CooldownLeft,
+	ShouldEmptyBag = ShouldEmptyBag,
 	Better = Better,
 	NearestField = NearestField,
 }

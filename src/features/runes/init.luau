@@ -43,7 +43,7 @@ const ANOMALIES: { read [string]: Types.AnomalyName? } = {
 	["Bamboo Field"] = "BambooMinigame",
 }
 
-const DEFAULT_COOLDOWN = 43200
+local default_cooldown = 7200
 const field_positions: { [string]: Vector3 } = {}
 
 for name in ANOMALIES do
@@ -84,6 +84,11 @@ const function load(): { [number]: RuneRecord }?
 
 	for _, value in debug.getupvalues(local_runes.FindRune) do
 		if type(value) == "table" and value ~= local_runes and value ~= runes and value ~= runes.Config then
+			const config = runes.Config
+			if type(config) == "table" and type(config.COOLDOWN) == "number" then
+				default_cooldown = config.COOLDOWN
+			end
+
 			module = local_runes
 			records = value
 			return records
@@ -113,8 +118,6 @@ const function read(record: RuneRecord, now: number): Rune?
 	end
 
 	const model = record.Model
-	const last = entry.LastUsed
-	const left = if type(last) == "number" then last + (entry.Cooldown or DEFAULT_COOLDOWN) - now else 0
 
 	return {
 		ID = entry.ID,
@@ -124,7 +127,7 @@ const function read(record: RuneRecord, now: number): Rune?
 
 		View = {
 			Matched = has_match(model),
-			CooldownLeft = math.max(0, left),
+			CooldownLeft = Status.CooldownLeft(entry.LastUsed, entry.Cooldown, default_cooldown, now),
 			Closed = entry.Closed == true,
 			Busy = entry.Busy == true or record.Hold == true,
 			Hidden = record.Sunk == true or model == nil,

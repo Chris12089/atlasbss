@@ -4,6 +4,7 @@ export type Bramble = {
 	read ID: number,
 	read Pos: Vector3,
 	read Reach: number,
+	read Left: number,
 }
 
 const MIN_REACH = 4
@@ -11,11 +12,12 @@ const MAX_REACH = 14
 const BODY_MARGIN = 1
 
 const PULSE_REACH = 8
-const PULSE_WARNING = 1
-const PULSE_LENGTH = 0.9
+const DODGE_SECONDS = 0.2
 
 const FARM_WIDTH = 8
 const WAVE_MARGIN = 2
+const SIMILAR = 1.25
+const MUCH_EASIER = 0.5
 const WAVE_LOOK_AHEAD = 1
 const DEFAULT_WAVE_REACH = 8
 
@@ -26,6 +28,17 @@ end
 const function add_zone(zones: Types.AvoidMap, pos: Vector3, y: number, radius: number)
 	const key = Vector3.new(pos.X, y, pos.Z)
 	zones[key] = math.max(zones[key] or 0, radius)
+end
+
+const function get_left(model: Instance): number
+	const need = model:GetAttribute("Need")
+	const meter = model:GetAttribute("Meter")
+
+	if type(need) ~= "number" then
+		return math.huge
+	end
+
+	return math.max(0, need - if type(meter) == "number" then meter else 0)
 end
 
 const function Read(folder: Instance): { Bramble }
@@ -50,7 +63,10 @@ const function Read(folder: Instance): { Bramble }
 			end
 		end
 
-		table.insert(brambles, { ID = id, Pos = center, Reach = clamp_reach(math.sqrt(reach_sq)) })
+		table.insert(
+			brambles,
+			{ ID = id, Pos = center, Reach = clamp_reach(math.sqrt(reach_sq)), Left = get_left(model) }
+		)
 	end
 
 	return brambles
@@ -59,17 +75,17 @@ end
 const function FillBrambles(
 	zones: Types.AvoidMap,
 	brambles: { Bramble },
-	pulse_at: number?,
 	pulses: { [number]: number? },
 	now: number,
-	y: number
+	y: number,
+	speed: number
 )
-	const all = pulse_at ~= nil and pulse_at - now <= PULSE_WARNING and now - pulse_at <= PULSE_LENGTH
+	const calm = math.clamp(PULSE_REACH - speed * DODGE_SECONDS, BODY_MARGIN, PULSE_REACH)
 
 	for _, bramble in brambles do
 		const pulse_end = pulses[bramble.ID]
-		const pulsing = all or pulse_end ~= nil and pulse_end >= now
-		add_zone(zones, bramble.Pos, y, bramble.Reach + if pulsing then PULSE_REACH else BODY_MARGIN)
+		const pulsing = pulse_end ~= nil and pulse_end >= now
+		add_zone(zones, bramble.Pos, y, bramble.Reach + if pulsing then PULSE_REACH else calm)
 	end
 end
 
@@ -109,12 +125,19 @@ const function FillWaves(
 end
 
 const function Pick(brambles: { Bramble }, pos: Vector3, current: number?): Bramble?
+	local easiest = math.huge
+	for _, bramble in brambles do
+		easiest = math.min(easiest, bramble.Left)
+	end
+
 	local nearest: Bramble?
 	local nearest_dist = math.huge
 
 	for _, bramble in brambles do
-		if bramble.ID == current then
+		if bramble.ID == current and easiest >= bramble.Left * MUCH_EASIER then
 			return bramble
+		elseif bramble.Left > easiest * SIMILAR then
+			continue
 		end
 
 		const dx, dz = bramble.Pos.X - pos.X, bramble.Pos.Z - pos.Z
