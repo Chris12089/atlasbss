@@ -9,6 +9,7 @@ const Context = State.Context
 
 const Services = require("@s/services")
 const Heartbeat = Services.RunService.Heartbeat
+const PreRender = Services.RunService.PreRender
 const WaitWhile = Services.WaitWhile
 
 const Items = require("@s/listeners/state").Items
@@ -126,7 +127,7 @@ const function fight(chick: Chick): boolean
 	local lowest = math.huge
 	local last_hit = os.clock()
 
-	while Heartbeat:Wait() and not Context.Cancelled and State.Humanoid.Health > 0 do
+	while PreRender:Wait() and not Context.Cancelled and State.Humanoid.Health > 0 do
 		if not chick.Model.Parent then
 			return true
 		end
