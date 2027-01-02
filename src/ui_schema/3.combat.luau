@@ -58,9 +58,7 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Label("Bamboo Field: ?", "rune_bamboo"),
 
 		UI.Switch("Rune Alerts", "rune_alerts", false),
-		UI.Switch("Auto Activate Runes", "runes", false, {
-			Tooltip = "Activates runes that match your Hive Combos",
-		}),
+		UI.Switch("Auto Activate Runes", "runes", false),
 		UI.Switch("Change Shape If No Match", "runes_change_shape", false, {
 			Tooltip = "Changes the shape of runes you don't have a Hive Combo for (every 2 hours)",
 			Indent = true,

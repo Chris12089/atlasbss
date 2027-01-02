@@ -11,10 +11,6 @@ const SPOT_DISTANCES = { 1.2, 3, 8, 20, 40 } --studs, the small ones fit between
 const WALK_TIME = 2.1 --seconds
 const WALK_STEP = 0.15
 
-const HIT_COST = 10
-const TARGET_WEIGHT = 0.01
-const LAST_SPOT_COST = 0.8 --so it doesn't go back and forth
-
 type Chaser = {
 	X: number,
 	Z: number,
@@ -65,7 +61,7 @@ const function get_danger(clearance: number, seconds: number): number
 		return 0
 	end
 
-	const hit_cost = if clearance < 0 then HIT_COST else 0
+	const hit_cost = if clearance < 0 then 10 else 0
 	return (SAFE_DISTANCE - clearance + hit_cost) / (1 + seconds) --later is less certain
 end
 
@@ -116,7 +112,7 @@ return function(hazards: Types.AnomalyHazards, pos: Vector3, target: Vector3?, r
 			cost += get_danger(math.min(zone_clearance, chaser_clearance), seconds)
 
 			const outside = get_distance(walk_x, walk_z, goal.X, goal.Z) - goal_range
-			cost += math.max(outside, 0) * TARGET_WEIGHT
+			cost += math.max(outside, 0) * 0.01 --stay close to the target
 
 			if cost >= best_cost then
 				break
@@ -137,7 +133,7 @@ return function(hazards: Types.AnomalyHazards, pos: Vector3, target: Vector3?, r
 
 	if last then
 		check_spot(last.X, last.Z)
-		best_cost *= LAST_SPOT_COST
+		best_cost *= 0.8 --so it doesn't go back and forth
 	end
 
 	check_spot(pos.X, pos.Z)

@@ -14,20 +14,14 @@ type Bramble = {
 const READ_INTERVAL = 0.2
 const LOOK_AHEAD = 0.5 --seconds
 
---- They are 15x9, so each one is a row of circles
-const OFFSETS = { -4, 0, 4 }
-const BODY_RADIUS = 5.7
-
 const PULSE_REACH = 8
---- Slower players stand further out
 const DODGE_TIME = 0.2
 const MIN_MARGIN = 1
 
-const TARGET_RANGE = 24 --has to be wider than a pulse
---- The closest one is picked if they need about the same
 const SIMILAR = 1.25
 const MUCH_EASIER = 0.5
 
+const BODY_RADIUS = 5.7
 const MIN_WAVE_RADIUS = 6
 const MAX_WAVE_RADIUS = 12
 
@@ -50,7 +44,8 @@ const function get_left(model: Instance): number
 end
 
 const function add_bramble(zones: { Types.AnomalyZone }, pos: Vector3, radius: number)
-	for _, offset in OFFSETS do
+	-- they are 15x9, so each one is a row of circles
+	for _, offset in { -4, 0, 4 } do
 		table.insert(zones, {
 			X = pos.X + offset,
 			Z = pos.Z,
@@ -158,7 +153,7 @@ const function GetTarget(): (Vector3?, number?)
 	target_id = if best then best.ID else nil
 
 	if best then
-		return best.Pos, TARGET_RANGE
+		return best.Pos, 24 --range has to be wider than a pulse
 	end
 	return nil, nil
 end

@@ -16,13 +16,15 @@ export type BambooShoot = {
 	read HasToken: boolean,
 }
 
-const TARGET_RANGE = 14
 const OBSTACLE_MARGIN = 1.5
+const SIDESTEP_TIME = 0.4
 
 const CLIMB_TIME = 20 --only from the ground
 const MAX_CLIMB_TIME = 45
+
 const WALK_TIME = 4
 const JUMP_TIME = 1.4
+
 const MAX_FALLS = 4
 const MAX_ATTEMPTS = 3
 
@@ -31,19 +33,16 @@ const MAX_STAND_HEIGHT = 4.5 --the root is 3 studs above the ground
 const LAUNCH_SPEED = 40
 const STEER_RATE = 6 --slows down so it doesn't go past the shoot
 
---- Long jumps need a run-up
+-- long jumps need a run-up
 const RUN_UP_JUMP = 0.9
 const RUN_UP_DISTANCE = 3
 const MAX_JUMP = 1.1
 const JUMP_REACH = 4
 const LATE_TIME = 30 --seconds left, then it also tries long jumps
 
---- Other shoots can be in the way
-const STUCK_TIME = 0.25
-const SIDESTEP_TIME = 0.4
-
 local last_folder: Instance?
 local attempts = 0
+
 local max_jump = math.huge --longer ones failed before
 local target_id: number?
 
@@ -114,7 +113,7 @@ const function GetTarget(shoots: { Types.BambooShoot }): (Vector3?, number?)
 	target_id = if best then best.ID else nil
 
 	if best then
-		return best.Platform.Position, TARGET_RANGE
+		return best.Platform.Position, 14 --range
 	end
 	return nil, nil
 end
@@ -322,7 +321,7 @@ const function Climb(folder: Instance): boolean
 				Walk.Jump()
 			elseif velocity.X * velocity.X + velocity.Z * velocity.Z > 9 then
 				last_move = now
-			elseif now - last_move > STUCK_TIME then
+			elseif now - last_move > 0.25 then
 				last_move = now + SIDESTEP_TIME
 				sidestep_until = last_move
 			end

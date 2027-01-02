@@ -14,20 +14,20 @@ export type AnomalyChaser = {
 }
 
 export type AnomalyWalk = {
-	---moving zones for every step
+	--moving zones for every step
 	read Steps: { { AnomalyZone } },
 	read Static: { AnomalyZone },
 	read Chasers: { AnomalyChaser },
 }
 
 export type AnomalyHazards = {
-	---nil for the whole field
+	--nil for the whole field
 	read GetTarget: () -> (Vector3?, number?),
 	read GetZones: () -> { AnomalyZone },
 	read GetWalk: (walk_time: number, walk_step: number) -> AnomalyWalk,
 }
 
----Dodges when closer than this
+--dodges when closer than this
 const MIN_DISTANCE = 1
 const SAFE_DISTANCE = 3
 
