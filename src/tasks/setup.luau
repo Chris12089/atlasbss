@@ -22,6 +22,10 @@ require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
 require("@s/tasks/main/vicious")
+require("@s/tasks/main/sunflower_beams")
+require("@s/tasks/main/brambles")
+require("@s/tasks/main/bamboo_shoots")
+require("@s/tasks/main/runes")
 require("@s/tasks/main/sprouts")
 require("@s/tasks/main/puffshrooms")
 require("@s/tasks/main/interrupt")
@@ -57,6 +61,7 @@ require("@s/tasks/farm/avoid/avoid_mondo")
 require("@s/tasks/farm/avoid/avoid_snail")
 require("@s/tasks/farm/avoid/avoid_vicious")
 require("@s/tasks/farm/avoid/avoid_aphid")
+require("@s/tasks/farm/avoid/avoid_anomaly")
 require("@s/tasks/farm/farm_graph_status")
 require("@s/tasks/farm/falling/combo")
 require("@s/tasks/farm/avoid/avoid_mobs")
@@ -102,6 +107,10 @@ export type TaskName =
 	| "boosters"
 	| "mondo"
 	| "vicious"
+	| "sunflower_beams"
+	| "brambles"
+	| "bamboo_shoots"
+	| "runes"
 	| "sprouts"
 	| "puffshrooms"
 	| "interrupt"
@@ -135,6 +144,7 @@ export type TaskName =
 	| "avoid_snail"
 	| "avoid_vicious"
 	| "avoid_aphid"
+	| "avoid_anomaly"
 	| "farm_graph_status"
 	| "combo"
 	| "avoid_mobs"

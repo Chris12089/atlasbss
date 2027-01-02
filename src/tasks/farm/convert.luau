@@ -267,7 +267,9 @@ end
 
 local hive: typeof(workspace.Honeycombs.Hive1)?
 
-Manager.Add("convert", function(context, rbc: boolean?)
+Manager.Add("convert", function(context, early: (boolean | string)?)
+	const rbc = if early then true else nil
+
 	if not hive and Player:FindFirstChild("Honeycomb") then
 		hive = Player.Honeycomb.Value
 	end
@@ -287,7 +289,7 @@ Manager.Add("convert", function(context, rbc: boolean?)
 	end
 
 	const console = assert(State.Console)
-	console.Status(true, "Converting", if rbc then "honey for rbc" else item)
+	console.Status(true, "Converting", if early then `honey for {if early == true then "rbc" else early}` else item)
 
 	while should_convert(nil, true) and RunService.Heartbeat:Wait() do
 		if not Move(Player.SpawnPos.Value.Position, "Hive") then

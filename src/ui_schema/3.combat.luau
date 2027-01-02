@@ -52,6 +52,31 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Label("Stump Snail: 0?", "boss_timer_snail"),
 	}, { Right = true, Enabled_D = true }),
 
+	UI.Folder("Runes", {
+		UI.Label("Sunflower Field: ?", "rune_sunflower"),
+		UI.Label("Rose Field: ?", "rune_rose"),
+		UI.Label("Bamboo Field: ?", "rune_bamboo"),
+
+		UI.Switch("Rune Alerts", "rune_alerts", false),
+		UI.Switch("Auto Activate Runes", "runes", false),
+		UI.Switch("Change Shape If No Match", "runes_change_shape", false, {
+			Tooltip = "Changes the shape of runes you don't have a Hive Combo for (every 2 hours)",
+			Indent = true,
+			ShowIf = { Id = "runes" },
+		}),
+		UI.Dropdown("Allowed Fields", "runes_fields_bl", {
+			"Sunflower Field",
+			"Rose Field",
+			"Bamboo Field",
+		}, nil, { Field = true, Multiple = true, Blacklist = true, Indent = true, ShowIf = { Id = "runes" } }),
+	}, { Right = true }),
+
+	UI.Folder("Anomalies", {
+		UI.Switch("Auto Sunflower Beams", "sunflower_beams", false),
+		UI.Switch("Auto Brambles", "brambles", false),
+		UI.Switch("Auto Bamboo Shoots", "bamboo_shoots", false),
+	}, { Right = true }),
+
 	UI.Folder("Bosses", {
 		UI.Switch("Wait For Baby Love", "baby_love", false),
 		UI.Switch("Farm Baby Love", "baby_love_farm", false, { Indent = true, ShowIf = { Id = "baby_love" } }),

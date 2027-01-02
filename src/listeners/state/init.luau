@@ -3,6 +3,7 @@ const Hooks: { [(...any) -> ...any]: boolean? } = setmetatable({}, { __mode = "k
 
 export type ItemsState =
 	Types.AlertsState
+	& Types.AnomaliesState
 	& Types.BalloonsState
 	& Types.BloomsState
 	& Types.CloudsState
@@ -22,6 +23,7 @@ const Items: ItemsState = {} :: ItemsState
 --darklua breaks if I do require()()
 const list = {
 	require("@s/listeners/state/alerts"),
+	require("@s/listeners/state/anomalies"),
 	require("@s/listeners/state/balloons"),
 	require("@s/listeners/state/blooms"),
 	require("@s/listeners/state/clouds"),

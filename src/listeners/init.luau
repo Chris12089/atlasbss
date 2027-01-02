@@ -1,4 +1,5 @@
 require("@s/listeners/expire_items")
+require("@s/listeners/events/anomalies")
 require("@s/listeners/events/disconnect")
 require("@s/listeners/events/monsters")
 require("@s/listeners/events/particles")

@@ -225,7 +225,7 @@ const function FarmParticle<K, V>(
 			end
 		end
 
-		const avoid = if Context.AvoidMobs then Context.Avoid else nil
+		const avoid = if Context.AvoidMobs or Context.AvoidLive then Context.Avoid else nil
 		if avoid and Hit(avoid, player_pos, pos) then
 			return false
 		end
