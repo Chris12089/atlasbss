@@ -125,6 +125,7 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 					or filter == "Enabled" and checked
 					or filter == "Disabled" and not checked
 					or filter == "Not Stacked" and tile.Buff ~= nil and not table.find(stacked, tile.ID)
+					or filter == "Stacked" and table.find(stacked, tile.ID) ~= nil
 				)
 
 			tile.Check.Visible = checked
@@ -136,9 +137,7 @@ return function(library: Types.UI, mode: "stacker" | "discard")
 	const filter_id = `sticker_modal_filter_{next_filter_id}`
 
 	const filters = { "All", "Enabled", "Disabled" }
-	if stacker then
-		table.insert(filters, "Not Stacked")
-	end
+	table.insert(filters, if stacker then "Not Stacked" else "Stacked")
 
 	CreateDropdown(box, "Filter", filter_id, filters, filter, function(_, value)
 		if type(value) == "string" then
