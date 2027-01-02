@@ -15,6 +15,11 @@ const ALMOST_EMPTY = 10
 const EMPTY_BAG_TIME = 150
 const EMPTY_BAG_COOLDOWN = 300
 
+const MESSAGES = {
+	Activate = { Status = "Activating the rune in", Log = "Activated the rune in" },
+	Change = { Status = "Changing the rune's shape in", Log = "Changed the rune's shape in" },
+}
+
 local empty_bag_at = 0
 
 --- A full bag would interrupt the anomaly
@@ -55,14 +60,11 @@ Manager.Add("runes", function(context)
 
 	const console = assert(State.Console)
 	const field = rune.Entry.Field
-	console.Status(
-		nil,
-		if action == "Activate" then "Activating the rune in" else "Changing the rune's shape in",
-		field
-	)
+	const messages = MESSAGES[action]
+	console.Status(nil, messages.Status, field)
 
 	if Runes.Use(rune, action) then
-		console.Log(if action == "Activate" then "Activated the rune in" else "Changed the rune's shape in", field)
+		console.Log(messages.Log, field)
 	elseif not context.Cancelled then
 		console.Warn("Failed to use the rune in", field)
 	end

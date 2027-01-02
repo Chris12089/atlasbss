@@ -241,7 +241,6 @@ end
 
 const hazards: Types.AnomalyHazards = {
 	Name = "SunflowerBeamsAnomaly",
-	Task = "sunflower_beams",
 
 	GetTarget = GetTarget,
 	GetZones = GetZones,

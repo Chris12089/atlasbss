@@ -1,22 +1,13 @@
-const Manager = require("@s/core/manager")
 const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 
 const Field = require("@s/movement/field")
 const Play = require("@s/features/anomalies/play")
-const CanPlay = require("@s/features/anomalies/can_play")
 const Shoots = require("@s/features/anomalies/shoots")
 
-const FIELD = "Bamboo Field"
+const FIELD = require("@s/features/anomalies/list").BambooMinigame.Field
 
-Manager.Add("bamboo_shoots", function(context)
-	const folder = Items.Anomaly.BambooMinigame
-	if not folder then
-		return Play.Finish("bamboo_shoots", FIELD)
-	elseif not CanPlay(FIELD) then
-		return true
-	end
-
+Play.Add("BambooMinigame", function(context, folder)
 	const shoots = Shoots.Read(folder)
 
 	if Field.Find(State.Root.Position) == FIELD and Shoots.CanClimb(folder, shoots) then
@@ -32,13 +23,11 @@ Manager.Add("bamboo_shoots", function(context)
 
 	const target, range = Shoots.GetTarget(shoots)
 	if not target and Items.Bamboo.Status == "Claimed" then
-		return Play.Finish("bamboo_shoots", FIELD)
+		return nil
 	end
 
-	const result = Play.Farm(context, "bamboo_shoots", FIELD, "Growing Bamboo Shoots", target, range)
+	const result = Play.Farm(context, "BambooMinigame", "Growing Bamboo Shoots", target, range)
 	context.Avoid = Shoots.GetObstacles(shoots, assert(State.FieldPosition).Y + 1)
 	return result
 end)
-
-Play.BindSwitch("bamboo_shoots", "BambooMinigame")
 return nil

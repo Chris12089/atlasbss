@@ -215,7 +215,6 @@ end
 
 const hazards: Types.AnomalyHazards = {
 	Name = "BrambleAnomaly",
-	Task = "brambles",
 
 	GetTarget = GetTarget,
 	GetZones = GetZones,

@@ -27,7 +27,6 @@ export type AnomalyWalk = {
 --- What a farm task needs to know to not get hurt by an anomaly
 export type AnomalyHazards = {
 	read Name: Types.AnomalyName,
-	read Task: Types.TaskName,
 
 	--- Where to farm and how far from it, nil for the whole field
 	read GetTarget: () -> (Vector3?, number?),

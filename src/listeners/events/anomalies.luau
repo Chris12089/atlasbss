@@ -16,15 +16,10 @@ const Events = require("@s/remotes").Events
 const Heartbeat = require("@s/services").RunService.Heartbeat
 const FindField = require("@s/movement/field").Find
 
+const ANOMALIES = require("@s/features/anomalies/list")
 const GetHazards = require("@s/features/anomalies/get_hazards")
 const GetWaveRadius = require("@s/features/anomalies/brambles").GetWaveRadius
 const IsSafe = require("@s/features/anomalies/zones").IsSafe
-
-const TASKS: { read [string]: Types.TaskName? } = {
-	SunflowerBeamsAnomaly = "sunflower_beams",
-	BrambleAnomaly = "brambles",
-	BambooMinigame = "bamboo_shoots",
-}
 
 --- Stops the current farm task when something is about to hit, avoid_anomaly then moves out of the way
 const function check()
@@ -62,14 +57,16 @@ const function toggle_check()
 end
 
 const function added(instance: Instance)
-	const task_name = TASKS[instance.Name]
-	if not task_name then
+	const name = instance.Name :: Types.AnomalyName
+	const info = ANOMALIES[name] :: Types.AnomalyInfo?
+	if not info then
 		return
 	end
 
-	Anomaly[instance.Name :: Types.AnomalyName] = instance
+	Anomaly[name] = instance
 	toggle_check()
 
+	const task_name = info.Task
 	if Config.Values[task_name] then
 		Manager.EnabledTasks[task_name] = true
 
@@ -82,7 +79,7 @@ end
 --- The task disables itself after it collected the loot
 const function removed(instance: Instance)
 	const name = instance.Name :: Types.AnomalyName
-	if TASKS[name] and Anomaly[name] == instance then
+	if Anomaly[name] == instance then
 		Anomaly[name] = nil
 		toggle_check()
 	end

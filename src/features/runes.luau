@@ -38,72 +38,79 @@ const retry_at: { [number]: number? } = {}
 const params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
---- The model of a rune that can be used, it could still be on cooldown
-const function get_model(rune: Types.Rune): Model?
-	const entry = rune.Entry
-	return if rune.Hold or rune.Sunk or entry.Busy or entry.Closed then nil else rune.Model
-end
-
 const function get_cooldown(entry: Types.RuneEntry, now: number): number
 	const last = entry.LastUsed
 	return if last then math.max(last + (entry.Cooldown or RunesConfig.COOLDOWN) - now, 0) else 0
 end
 
-const function GetStatus(rune: Types.Rune): RuneStatus
+--- Someone is using it, or it's not out of the wall
+const function is_busy(rune: Types.Rune): boolean
 	const entry = rune.Entry
-	const now = workspace:GetServerTimeNow()
+	return not rune.Model or rune.Hold or rune.Sunk or entry.Busy or entry.Closed or false
+end
 
+const function matches_hive(rune: Types.Rune): boolean
+	const model = rune.Model
+	return model ~= nil and HasCombo(model)
+end
+
+--- Runes on cooldown can be busy as well
+const function get_status(rune: Types.Rune, now: number): RuneStatus
+	const entry = rune.Entry
 	if entry.Ends and entry.Ends <= now then
 		return "gone"
 	elseif get_cooldown(entry, now) > 0 then
 		return "cooldown"
-	end
-
-	const model = get_model(rune)
-	if not model then
+	elseif is_busy(rune) then
 		return "busy"
 	end
-	return if HasCombo(model) then "ready" else "no_match"
+	return if matches_hive(rune) then "ready" else "no_match"
 end
 
-const function GetText(rune: Types.Rune): string
-	const entry, model = rune.Entry, rune.Model
+const function can_change_shape(entry: Types.RuneEntry, now: number): boolean
+	const since = entry.SilentSince
+	return StateConfig.runes_change_shape
+		and RunesConfig.CHANGE_SHAPE_ENABLED
+		and since ~= nil
+		and now - since >= RunesConfig.CHANGE_SHAPE_SECONDS
+end
+
+--- The status of a rune and the text to show for it
+const function GetInfo(rune: Types.Rune): (RuneStatus, string)
+	const entry = rune.Entry
 	const now = workspace:GetServerTimeNow()
-	const status = GetStatus(rune)
+	const status = get_status(rune, now)
 
 	if status == "gone" then
-		return "gone"
+		return status, "gone"
 	elseif status == "busy" then
-		return "in use"
+		return status, "in use"
 	elseif status == "cooldown" then
-		const suffix = if model and HasCombo(model) then "" else " (no hive match)"
-		return `sleeping, {FormatTime(get_cooldown(entry, now))}{suffix}`
+		const suffix = if matches_hive(rune) then "" else " (no hive match)"
+		return status, `sleeping, {FormatTime(get_cooldown(entry, now))}{suffix}`
 	end
 
-	const match = if status == "ready" then "hive matches" else "no hive match"
-	return if entry.Ends then `{match}, {FormatTime(entry.Ends - now)} left` else match
+	const text = if status == "ready" then "hive matches" else "no hive match"
+	return status, if entry.Ends then `{text}, {FormatTime(entry.Ends - now)} left` else text
 end
 
 --- What the button of a rune would do now
 const function get_action(rune: Types.Rune): RuneAction?
 	const entry = rune.Entry
-	const field = entry.Field
-	const model = get_model(rune)
 	const now = workspace:GetServerTimeNow()
+	const status = get_status(rune, now)
 
-	if not model or not field or entry.Ends and entry.Ends <= now then
+	if status == "ready" then
+		const anomaly = RunesConfig.ANOMALIES[entry.Field or ""] :: Types.AnomalyName
+		return if Anomaly[anomaly] then nil else "Activate"
+	elseif status == "gone" or status == "busy" or not can_change_shape(entry, now) then
+		return nil
+	elseif status == "cooldown" and (is_busy(rune) or matches_hive(rune)) then
 		return nil
 	end
 
-	if HasCombo(model) then
-		const active = Anomaly[RunesConfig.ANOMALIES[field] :: Types.AnomalyName]
-		return if not active and get_cooldown(entry, now) <= 0 then "Activate" else nil
-	end
-
 	--this also works while it's on cooldown
-	const since = entry.SilentSince
-	const can_change = StateConfig.runes_change_shape and RunesConfig.CHANGE_SHAPE_ENABLED
-	return if can_change and since and now - since >= RunesConfig.CHANGE_SHAPE_SECONDS then "Change" else nil
+	return "Change"
 end
 
 --- Activating comes before changing, then runes that disappear soon, then the closest one
@@ -214,8 +221,7 @@ const function Use(rune: Types.Rune, action: RuneAction): boolean
 end
 
 return {
-	GetStatus = GetStatus,
-	GetText = GetText,
+	GetInfo = GetInfo,
 	Find = Find,
 	Use = Use,
 }
