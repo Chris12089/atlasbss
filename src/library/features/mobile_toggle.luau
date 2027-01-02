@@ -33,7 +33,12 @@ return function(parent: ScreenGui, main: GuiObject): (boolean) -> ()
 
 	const function hide()
 		for _, child in parent:GetChildren() do
-			if child:IsA("GuiObject") and child ~= button and child.Visible then
+			if
+				child:IsA("GuiObject")
+				and child ~= button
+				and child.Visible
+				and not child:GetAttribute("KeepVisible")
+			then
 				child.Visible = false
 				table.insert(hidden, child)
 			end
